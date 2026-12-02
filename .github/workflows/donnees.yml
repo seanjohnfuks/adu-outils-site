@@ -1,15 +1,15 @@
-# Données téléchargées d'avance pour l'outil Cartes (backlog H5). Source : Cartes/Outil_cartes_ADU/cloud/ du dépôt privé adu-outils,
-# copié ici par « bash publier_site.sh workflow » (.github/workflows/donnees.yml et .github/donnees/).
-# Une fois par semaine (lundi vers 4 h, heure de Paris), à la main (Actions → Données → Run workflow), et quand ce workflow change.
-# Écrit donnees/ et le commite avec le GITHUB_TOKEN du dépôt (aucun jeton personnel).
+# Données téléchargées d'avance pour l'outil Cartes (backlog H5) : OpenStreetMap de toute la France (métropole et 5 DROM), par département.
+# Source : Cartes/Outil_cartes_ADU/cloud/ du dépôt privé adu-outils, copié ici par « bash publier_site.sh workflow »
+# (.github/workflows/donnees.yml et .github/donnees/).
+# Le 1er de chaque mois vers 3 h 40 (heure de Paris) et à la main (Actions → Données → Run workflow).
+# Rien n'est commité : les fichiers sont contrôlés (controler.py) puis rangés dans la Release « donnees » (assets remplacés).
+# Contrôle raté : la Release ne change pas, le site garde le mois précédent, GitHub prévient par mail (workflow en échec).
+# Une fois réussi, le workflow « Déployer » publie le site avec ces données dans donnees/.
 name: Données
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '43 2 1 * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/donnees.yml', '.github/donnees/**']
 permissions:
   contents: write
 concurrency:
@@ -18,9 +18,13 @@ concurrency:
 jobs:
   donnees:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -28,16 +32,35 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq osmium-tool
-          pip install -q osmium==4.3.2 shapely==2.2.0
+          pip install -q osmium==4.3.2 shapely==2.2.0 numpy
+          df -h / | tail -1
       - name: Extraction
         run: python .github/donnees/extraire.py --departements .github/donnees/departements.json --sortie donnees
-      - name: Commit
+      - name: Contrôles
+        run: |
+          mkdir -p ancien
+          gh release download donnees -R "$GITHUB_REPOSITORY" -p 'index-*.json' -D ancien 2>/dev/null || echo 'Pas de Release précédente'
+          python .github/donnees/controler.py --nouveau donnees --departements .github/donnees/departements.json --ancien "$(ls ancien/index-*.json 2>/dev/null | sort | tail -1)"
+      - name: Release
+        run: |
+          M=$(date -u +%Y%m%d-%H%M)
+          tar -czf "donnees-$M.tar.gz" -C donnees .
+          cp donnees/index.json "index-$M.json"
+          ls -la "donnees-$M.tar.gz" "index-$M.json"
+          gh release view donnees -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create donnees -R "$GITHUB_REPOSITORY" --latest=false \
+            --title 'Données téléchargées d'"'"'avance (outil Cartes)' --notes 'Écrite par le workflow « Données », lue par « Déployer ». Assets remplacés à chaque exécution.'
+          # nouveaux fichiers d'abord, anciens retirés ensuite : la Release n'est jamais sans données
+          gh release upload donnees -R "$GITHUB_REPOSITORY" "donnees-$M.tar.gz" "index-$M.json"
+          gh release view donnees -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -v -- "-$M\." | while read -r a; do
+            gh release delete-asset donnees "$a" -R "$GITHUB_REPOSITORY" -y; done
+      - name: Résumé
         if: always()
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add donnees
-          if git diff --cached --quiet; then echo 'Rien de nouveau'; exit 0; fi
-          git commit -q -m "Données du $(date -u +%d/%m/%Y)"
-          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin main && exit 0; sleep $((5 * i)); done
-          exit 1
+          [ -f donnees/index.json ] || exit 0
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          i = json.load(open('donnees/index.json', encoding='utf-8'))
+          print(f"**{len(i['departements'])} départements**, {i['octets'] / 1e6:.0f} Mo de fichiers, {i['duree_s'] / 60:.0f} min d'extraction")
+          for r, e in i['extraits'].items():
+              print(f"- {r} : extrait du {e['date']}, {e['octets'] / 1e6:.0f} Mo, téléchargé en {e['telechargement_s']} s, filtré en {e['filtre_s']} s, découpé en {e['decoupe_s']} s, lu en {e['lecture_s']} s")
+          EOF

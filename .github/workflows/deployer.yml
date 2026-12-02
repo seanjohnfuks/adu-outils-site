@@ -1,0 +1,55 @@
+# Publie le site sur GitHub Pages (mode « GitHub Actions ») : la branche main (racine et test/) plus les données téléchargées d'avance
+# de la Release « donnees » dans donnees/. Ne télécharge jamais Geofabrik.
+# Source : Cartes/Outil_cartes_ADU/cloud/deployer.yml du dépôt privé adu-outils, copié ici par « bash publier_site.sh workflow ».
+# Lancé par chaque push sur main (publier_site.sh), par la fin réussie de « Données », et à la main (Actions → Déployer → Run workflow).
+name: Déployer
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Données]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deployer:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Site et données
+        run: |
+          mkdir _site
+          tar -c --exclude=.git --exclude=.github --exclude=_site --exclude=donnees . | tar -x -C _site
+          if gh release view donnees -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            A=$(gh release view donnees -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep '^donnees-.*\.tar\.gz$' | sort | tail -1)
+            [ -n "$A" ] || { echo "::error::Release « donnees » sans archive de données"; exit 1; }
+            gh release download donnees -R "$GITHUB_REPOSITORY" -p "$A" -D /tmp/rel
+            mkdir -p _site/donnees && tar -xzf "/tmp/rel/$A" -C _site/donnees
+            echo "Données : $A" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Pas encore de Release « donnees » : site publié sans données (l'outil interroge les serveurs OpenStreetMap)"
+          fi
+          T=$(du -sb _site | cut -f1); D=$(du -sb _site/donnees 2>/dev/null | cut -f1 || echo 0)
+          echo "Total publié : $((T / 1000000)) Mo, dont données $((D / 1000000)) Mo (limite de GitHub Pages : 1 Go)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$T" -lt 1000000000 ] || { echo "::error::Site de plus de 1 Go, refusé par GitHub Pages"; exit 1; }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@v4

@@ -1,25 +1,39 @@
 # Données téléchargées d'avance pour l'outil Cartes (backlog H5). Tourne dans GitHub Actions, dépôt public adu-outils-site,
-# une fois par semaine et à la main (« Run workflow »). Écrit donnees/ à la racine du dépôt public :
-#   donnees/index.json            départements disponibles (contour et zone couverte, simplifiés), et pour chaque source : fichier, date, taille
-#   donnees/osm/<dép>.json        OpenStreetMap sans les bus (lignes ferrées, gares, mairies, équipements)
-#   donnees/osm/<dép>_bus.json    OpenStreetMap, lignes de bus seulement (chargé par l'outil seulement si les bus sont demandés)
+# workflow « Données » (le 1er de chaque mois et à la main). Écrit un dossier (donnees/ par défaut) :
+#   index.json            départements disponibles (zone couverte simplifiée), et pour chaque source : fichier, date, taille, nombre d'objets
+#   osm/<dép>.json        OpenStreetMap sans les bus (lignes ferrées, gares, mairies, équipements)
+#   osm/<dép>_bus.json    OpenStreetMap, lignes de bus seulement (chargé par l'outil seulement si les bus sont demandés)
+#   (.json.gz au lieu de .json si le total dépasse SEUIL_GZ, lus par l'outil avec DecompressionStream)
+# Ce dossier n'est jamais commité : le workflow le contrôle (controler.py) puis le range dans la Release « donnees » du dépôt public,
+# et le workflow « Déployer » le publie dans donnees/ du site.
 # Mêmes objets que la requête Overpass de l'outil (requeteOsmGroupe, js/03_services.js), au même format (JSON Overpass), pour que
 # l'outil les lise sans changer construireLignes ni construirePoints.
-# Source : extraits régionaux Geofabrik (.osm.pbf), date de l'extrait lue dans son en-tête (osmosis_replication_timestamp).
-# Contour des départements : geo.api.gouv.fr. Outils : osmium-tool (filtre, découpe) et pyosmium (lecture).
-# Usage : python extraire.py [--departements departements.json] [--sortie donnees] [--pbf fichier.osm.pbf] [--contour contour.geojson] [--seul 93]
-# --pbf et --contour servent aux essais sans réseau (un seul département).
-import argparse, datetime, json, os, subprocess, sys, tempfile, time, urllib.request
+# Chaîne, un seul téléchargement par extrait Geofabrik (europe/france couvre la métropole et les 5 DROM, vérifié par son contour .poly) :
+#   1. contour de l'extrait (.poly) : chaque département doit y être, sinon arrêt avant le gros téléchargement
+#   2. téléchargement, osmium tags-filter une fois, osmium renumber (identifiants 1, 2, 3… : la mémoire de la découpe dépend du plus
+#      grand identifiant, doc d'osmium extract), table des vrais identifiants gardée et remise à la lecture
+#   3. osmium extract avec un fichier de config : tous les départements de l'extrait en une passe (stratégie smart)
+# Date : en-tête de l'extrait Geofabrik (osmosis_replication_timestamp), jamais inventée.
+# Contour des départements : geo.api.gouv.fr (communes réunies). Outils : osmium-tool, pyosmium, shapely, numpy.
+# Usage : python extraire.py [--departements departements.json] [--sortie donnees] [--gz auto|oui|non]
+#                            [--pbf fichier.osm.pbf] [--contour contour.geojson] [--seul 93]
+# --pbf et --contour servent aux essais sans réseau (un seul département, --seul).
+import argparse, datetime, gzip, json, os, subprocess, sys, tempfile, time, urllib.request
 
+import numpy as np
 import osmium
-from shapely.geometry import shape, mapping
+from shapely.geometry import shape, mapping, Polygon, MultiPolygon
 from shapely.ops import unary_union
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 GEOFABRIK = 'https://download.geofabrik.de/{}-latest.osm.pbf'
+POLY = 'https://download.geofabrik.de/{}.poly'
 CONTOUR = 'https://geo.api.gouv.fr/departements/{}/communes?format=geojson&geometry=contour'
+UA = {'User-Agent': 'adu-outils-site (GitHub Actions, extrait mensuel)'}
 MARGE_DEG = 0.015        # découpe un peu plus large que le département (environ 1,1 à 1,7 km) : un cadre au bord reste complet
-SIMPLIF_DEG = 0.0005     # contour gardé dans index.json (environ 50 m), sert à l'outil pour savoir si le cadre est couvert
+SIMPLIF_DEG = 0.002      # zone couverte gardée dans index.json (environ 200 m), sert à l'outil pour savoir si le cadre est couvert
+COUV_DEG = MARGE_DEG - 0.004   # zone couverte annoncée : découpe réduite de 0,004°, la simplification (0,002°) reste dedans
+SEUIL_GZ = 800e6         # au-delà (total des fichiers), fichiers .json.gz (limite de GitHub Pages : 1 Go pour tout le site)
 DEC = 6                  # décimales des coordonnées (environ 10 cm)
 MODES_FERRES = {'subway', 'tram', 'light_rail', 'monorail', 'train'}
 MODES_BUS = {'bus', 'trolleybus'}
@@ -36,19 +50,27 @@ FILTRE = ['r/route=' + ','.join(sorted(MODES_FERRES | MODES_BUS)), 'r/type=route
 def journal(t): print(time.strftime('%H:%M:%S'), t, flush=True)
 
 
-def telecharger(url, chemin, essais=4):
+def ouvrir_url(url, timeout):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout)
+
+
+def essayer(f, quoi, essais=4):
     for k in range(essais):
-        try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'adu-outils-site (GitHub Actions, extrait hebdomadaire)'})
-            with urllib.request.urlopen(req, timeout=600) as r, open(chemin, 'wb') as f:
-                while True:
-                    b = r.read(1 << 20)
-                    if not b: break
-                    f.write(b)
-            return chemin
+        try: return f()
         except Exception as e:
             if k == essais - 1: raise
-            journal(f'{url} : {e}, nouvel essai'); time.sleep(10 * 2 ** k)
+            journal(f'{quoi} : {e}, nouvel essai'); time.sleep(10 * 2 ** k)
+
+
+def telecharger(url, chemin):
+    def f():
+        with ouvrir_url(url, 600) as r, open(chemin, 'wb') as fo:
+            while True:
+                b = r.read(1 << 20)
+                if not b: break
+                fo.write(b)
+        return chemin
+    return essayer(f, url)
 
 
 def osmium_cli(*args):
@@ -61,11 +83,27 @@ def date_extrait(pbf):
     return t or None   # jamais inventée : sans date dans l'en-tête, l'outil dira « date non fournie »
 
 
+def lire_poly(texte):
+    """Format .poly d'Osmosis (contour des extraits Geofabrik) : sections de points, « !nom » pour un trou."""
+    exterieurs, trous, cur, trou = [], [], None, False
+    for ligne in texte.splitlines()[1:]:
+        l = ligne.strip()
+        if not l: continue
+        if l == 'END':
+            if cur is None: break
+            (trous if trou else exterieurs).append(Polygon(cur)); cur = None
+        elif cur is None: cur, trou = [], l.startswith('!')
+        else: x, y = l.split()[:2]; cur.append((float(x), float(y)))
+    return unary_union(exterieurs).difference(unary_union(trous)) if trous else unary_union(exterieurs)
+
+
 def contour_departement(code, chemin=None):
     if chemin:
         g = json.load(open(chemin, encoding='utf-8'))
     else:
-        with urllib.request.urlopen(CONTOUR.format(code), timeout=120) as r: g = json.load(r)
+        def f():
+            with ouvrir_url(CONTOUR.format(code), 180) as r: return json.load(r)
+        g = essayer(f, f'contour {code}')
     feats = g.get('features') or [g]
     return unary_union([shape(f['geometry']) for f in feats if f.get('geometry')]).buffer(0)
 
@@ -74,16 +112,31 @@ def garder_tags(t):
     return {k: v for k, v in t if not k.startswith(INUTILES)}
 
 
-def lire(pbf):
-    """Tout le fichier découpé (petit) en mémoire : nœuds, voies, relations."""
+class VraisIds:
+    """Table d'osmium renumber (-i) : vrai identifiant = table[nouvel identifiant - premier]. Sans table : identifiants tels quels."""
+    def __init__(self, dossier=None):
+        self.t = {}
+        if dossier:
+            debut = [int(x) for x in open(os.path.join(dossier, 'start_ids')).read().strip().split(',')]
+            for k, (nom, d0) in enumerate(zip(('node', 'way', 'relation'), debut)):
+                self.t['nwr'[k]] = (np.fromfile(os.path.join(dossier, nom + '.idx'), dtype='<u8'), d0)
+
+    def __call__(self, typ, i):
+        if typ not in self.t: return i
+        a, d0 = self.t[typ]; j = i - d0
+        return int(a[j]) if 0 <= j < len(a) else i
+
+
+def lire(pbf, vrai):
+    """Tout le fichier découpé (un département) en mémoire : nœuds, voies, relations, avec les vrais identifiants OSM."""
     noeuds, voies, rels = {}, {}, []
     for o in osmium.FileProcessor(pbf):
         if o.is_node():
-            if o.location.valid(): noeuds[o.id] = (round(o.location.lon, DEC), round(o.location.lat, DEC), garder_tags(o.tags) if len(o.tags) else None)
+            if o.location.valid(): noeuds[vrai('n', o.id)] = (round(o.location.lon, DEC), round(o.location.lat, DEC), garder_tags(o.tags) if len(o.tags) else None)
         elif o.is_way():
-            voies[o.id] = ([n.ref for n in o.nodes], garder_tags(o.tags))
+            voies[vrai('w', o.id)] = ([vrai('n', n.ref) for n in o.nodes], garder_tags(o.tags))
         elif o.is_relation():
-            rels.append((o.id, [(m.type, m.ref, m.role) for m in o.members], garder_tags(o.tags)))
+            rels.append((vrai('r', o.id), [(m.type, vrai(m.type, m.ref), m.role) for m in o.members], garder_tags(o.tags)))
     return noeuds, voies, rels
 
 
@@ -146,66 +199,108 @@ def construire(noeuds, voies, rels):
 
 
 def ecrire(chemin, contenu):
-    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    os.makedirs(os.path.dirname(chemin) or '.', exist_ok=True)
     with open(chemin, 'w', encoding='utf-8') as f: json.dump(contenu, f, ensure_ascii=False, separators=(',', ':'))
     return os.path.getsize(chemin)
 
 
-def traiter_departement(code, conf, sortie, index, tmp, pbf_region, contour_fichier=None):
+def geo_simple(forme):
+    arrondir = lambda c: [arrondir(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 4), round(c[1], 4)]
+    g = mapping(forme.simplify(SIMPLIF_DEG, preserve_topology=True))
+    return {'type': g['type'], 'coordinates': arrondir(g['coordinates'])}
+
+
+def traiter_departement(code, conf, sortie, index, decoupe, region, dep, vrai):
     t0 = time.time()
-    dep = contour_departement(code, contour_fichier)
-    poly = os.path.join(tmp, f'poly_{code}.geojson')
-    json.dump({'type': 'Feature', 'properties': {}, 'geometry': mapping(dep.buffer(MARGE_DEG))}, open(poly, 'w'))
-    decoupe = os.path.join(tmp, f'dep_{code}.osm.pbf')
-    osmium_cli('extract', '-p', poly, '-s', 'smart', '--overwrite', '-o', decoupe, pbf_region['filtre'])
-    noeuds, voies, rels = lire(decoupe)
+    noeuds, voies, rels = lire(decoupe, vrai)
     sans_bus, avec_bus = construire(noeuds, voies, rels)
-    date = pbf_region['date']
+    del noeuds, voies, rels
+    date = region['date']
     entete = {'format': 'adu-osm', 'version': 1, 'departement': code, 'nom': conf.get('nom', ''), 'source': 'Geofabrik ' + conf['geofabrik'],
               'osm3s': {'timestamp_osm_base': date} if date else {}}
     sources = {}
     for cle, els, nom in (('osm', sans_bus, f'osm/{code}.json'), ('osm_bus', avec_bus, f'osm/{code}_bus.json')):
         octets = ecrire(os.path.join(sortie, nom), {**entete, 'contenu': 'bus' if cle == 'osm_bus' else 'sans bus', 'elements': els})
         sources[cle] = {'fichier': nom, 'date': date, 'octets': octets, 'elements': len(els)}
-        journal(f'{code} {cle} : {len(els)} éléments, {octets / 1e6:.2f} Mo')
-    arrondir = lambda c: [arrondir(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 5), round(c[1], 5)]
-    geo = lambda forme: (lambda g: {'type': g['type'], 'coordinates': arrondir(g['coordinates'])})(mapping(forme.simplify(SIMPLIF_DEG, preserve_topology=True)))
-    # couverture : zone réellement découpée, un peu moins large que la découpe (marge de 0,002° pour la simplification)
-    index['departements'][code] = {'nom': conf.get('nom', ''), 'contour': geo(dep), 'couverture': geo(dep.buffer(MARGE_DEG - 0.002)),
-                                   'sources': {**index['departements'].get(code, {}).get('sources', {}), **sources},
+    journal(f'{code} {conf.get("nom", "")} : {sources["osm"]["elements"]} objets ({sources["osm"]["octets"] / 1e6:.1f} Mo), '
+            f'bus {sources["osm_bus"]["elements"]} ({sources["osm_bus"]["octets"] / 1e6:.1f} Mo)')
+    # couverture : zone réellement découpée, un peu réduite (la simplification reste dedans)
+    index['departements'][code] = {'nom': conf.get('nom', ''), 'couverture': geo_simple(dep.buffer(COUV_DEG)), 'sources': sources,
                                    'duree_s': round(time.time() - t0, 1)}
+
+
+def compresser(sortie, index):
+    """Fichiers des départements en .json.gz (gzip, niveau 9). index.json reste en clair (petit, compressé par Pages au transfert)."""
+    for d in index['departements'].values():
+        for s in d['sources'].values():
+            p = os.path.join(sortie, s['fichier'])
+            with open(p, 'rb') as fi, gzip.open(p + '.gz', 'wb', 9) as fo: fo.write(fi.read())
+            os.remove(p); s['octets_json'] = s['octets']; s['fichier'] += '.gz'; s['octets'] = os.path.getsize(p + '.gz')
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--departements', default=os.path.join(ICI, 'departements.json'))
     a.add_argument('--sortie', default='donnees')
+    a.add_argument('--gz', choices=('auto', 'oui', 'non'), default='auto')
     a.add_argument('--pbf'); a.add_argument('--contour'); a.add_argument('--seul')
     o = a.parse_args()
+    debut = time.time()
     deps = json.load(open(o.departements, encoding='utf-8'))
     if o.seul: deps = {o.seul: deps.get(o.seul, {'nom': o.seul, 'geofabrik': 'essai'})}
-    chemin_index = os.path.join(o.sortie, 'index.json')
-    index = json.load(open(chemin_index, encoding='utf-8')) if os.path.exists(chemin_index) else {'format': 'adu-donnees', 'version': 1, 'departements': {}}
-    echecs = []
+    index = {'format': 'adu-donnees', 'version': 2, 'departements': {}, 'extraits': {}}
+    par_region = {}
+    for code, conf in deps.items(): par_region.setdefault(conf['geofabrik'], []).append(code)
     with tempfile.TemporaryDirectory() as tmp:
-        regions = {}
-        for code, conf in deps.items():
-            try:
-                r = conf['geofabrik']
-                if r not in regions:
-                    t0 = time.time()
-                    brut = o.pbf or telecharger(GEOFABRIK.format(r), os.path.join(tmp, r.replace('/', '_') + '.osm.pbf'))
-                    filtre = os.path.join(tmp, r.replace('/', '_') + '_filtre.osm.pbf')
-                    osmium_cli('tags-filter', '--overwrite', '-o', filtre, brut, *FILTRE)
-                    regions[r] = {'filtre': filtre, 'date': date_extrait(brut)}
-                    journal(f'{r} : {os.path.getsize(brut) / 1e6:.0f} Mo téléchargés, filtrés en {time.time() - t0:.0f} s, extrait du {regions[r]["date"]}')
-                    if not o.pbf: os.remove(brut)
-                traiter_departement(code, conf, o.sortie, index, tmp, regions[r], o.contour)
-            except Exception as e:
-                echecs.append(code); journal(f'{code} : ÉCHEC {e}')   # l'ancien fichier du département reste (l'outil le lit tant qu'il a moins de 14 jours)
+        for r, codes in par_region.items():
+            t0 = time.time(); nom_r = r.replace('/', '_')
+            # 1. contours des départements, et contrôle qu'ils sont dans l'extrait (avant le gros téléchargement)
+            contours = {c: contour_departement(c, o.contour) for c in codes}
+            journal(f'{r} : {len(codes)} contours de départements lus en {time.time() - t0:.0f} s')
+            if not o.pbf:
+                with ouvrir_url(POLY.format(r), 120) as f: zone = lire_poly(f.read().decode('utf-8'))
+                hors = [c for c in codes if not zone.contains(contours[c].representative_point())]
+                if hors: raise SystemExit(f'{r} ne couvre pas : ' + ', '.join(f'{c} {deps[c]["nom"]}' for c in hors))
+                journal(f'{r} : contour Geofabrik ({POLY.format(r)}) lu, couvre les {len(codes)} départements')
+            # 2. téléchargement, filtre, renumérotation
+            t1 = time.time()
+            brut = o.pbf or telecharger(GEOFABRIK.format(r), os.path.join(tmp, nom_r + '.osm.pbf'))
+            taille_brut = os.path.getsize(brut); date = date_extrait(brut); t2 = time.time()
+            filtre = os.path.join(tmp, nom_r + '_filtre.osm.pbf')
+            osmium_cli('tags-filter', '--overwrite', '-o', filtre, brut, *FILTRE)
+            if not o.pbf: os.remove(brut)
+            num, idx = os.path.join(tmp, nom_r + '_num.osm.pbf'), os.path.join(tmp, nom_r + '_ids')
+            os.makedirs(idx, exist_ok=True)
+            osmium_cli('renumber', '--overwrite', '-i', idx, '-o', num, filtre); os.remove(filtre)
+            t3 = time.time()
+            journal(f'{r} : {taille_brut / 1e6:.0f} Mo téléchargés en {t2 - t1:.0f} s, filtrés et renumérotés en {t3 - t2:.0f} s '
+                    f'({os.path.getsize(num) / 1e6:.0f} Mo), extrait du {date}')
+            # 3. découpe de tous les départements en une passe
+            conf_ext = {'directory': os.path.join(tmp, 'dep'), 'extracts': []}; os.makedirs(conf_ext['directory'], exist_ok=True)
+            for c in codes:
+                poly = os.path.join(tmp, f'poly_{c}.geojson')
+                json.dump({'type': 'Feature', 'properties': {}, 'geometry': mapping(contours[c].buffer(MARGE_DEG))}, open(poly, 'w'))
+                conf_ext['extracts'].append({'output': f'{c}.osm.pbf', 'polygon': {'file_name': poly, 'file_type': 'geojson'}})
+            chemin_conf = os.path.join(tmp, nom_r + '_extraits.json'); json.dump(conf_ext, open(chemin_conf, 'w'))
+            osmium_cli('extract', '-c', chemin_conf, '-s', 'smart', '--overwrite', num)
+            t4 = time.time(); journal(f'{r} : {len(codes)} départements découpés en une passe en {t4 - t3:.0f} s')
+            os.remove(num)
+            vrai = VraisIds(idx); region = {'date': date}
+            for c in codes:
+                d = os.path.join(conf_ext['directory'], f'{c}.osm.pbf')
+                traiter_departement(c, deps[c], o.sortie, index, d, region, contours[c], vrai)
+                os.remove(d)
+            index['extraits'][r] = {'date': date, 'octets': taille_brut, 'telechargement_s': round(t2 - t1), 'filtre_s': round(t3 - t2),
+                                    'decoupe_s': round(t4 - t3), 'lecture_s': round(time.time() - t4), 'departements': len(codes)}
+    total = sum(s['octets'] for d in index['departements'].values() for s in d['sources'].values())
+    if o.gz == 'oui' or (o.gz == 'auto' and total > SEUIL_GZ):
+        journal(f'total {total / 1e6:.0f} Mo, au-delà de {SEUIL_GZ / 1e6:.0f} Mo : fichiers compressés (.json.gz)')
+        compresser(o.sortie, index)
+    index['octets'] = sum(s['octets'] for d in index['departements'].values() for s in d['sources'].values())
+    index['duree_s'] = round(time.time() - debut)
     index['maj'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    ecrire(chemin_index, index)
-    if echecs: journal('Départements en échec : ' + ', '.join(echecs)); sys.exit(1)
+    taille_index = ecrire(os.path.join(o.sortie, 'index.json'), index)
+    journal(f'{len(index["departements"])} départements, {index["octets"] / 1e6:.0f} Mo de fichiers, index {taille_index / 1e3:.0f} ko, {index["duree_s"]} s en tout')
 
 
 if __name__ == '__main__':
