@@ -1,6 +1,6 @@
 # Données téléchargées d'avance pour l'outil Cartes (backlog H5). Tourne dans GitHub Actions, dépôt public adu-outils-site,
 # une fois par semaine et à la main (« Run workflow »). Écrit donnees/ à la racine du dépôt public :
-#   donnees/index.json            départements disponibles (contour simplifié), et pour chaque source : fichier, date, taille
+#   donnees/index.json            départements disponibles (contour et zone couverte, simplifiés), et pour chaque source : fichier, date, taille
 #   donnees/osm/<dép>.json        OpenStreetMap sans les bus (lignes ferrées, gares, mairies, équipements)
 #   donnees/osm/<dép>_bus.json    OpenStreetMap, lignes de bus seulement (chargé par l'outil seulement si les bus sont demandés)
 # Mêmes objets que la requête Overpass de l'outil (requeteOsmGroupe, js/03_services.js), au même format (JSON Overpass), pour que
@@ -168,10 +168,10 @@ def traiter_departement(code, conf, sortie, index, tmp, pbf_region, contour_fich
         octets = ecrire(os.path.join(sortie, nom), {**entete, 'contenu': 'bus' if cle == 'osm_bus' else 'sans bus', 'elements': els})
         sources[cle] = {'fichier': nom, 'date': date, 'octets': octets, 'elements': len(els)}
         journal(f'{code} {cle} : {len(els)} éléments, {octets / 1e6:.2f} Mo')
-    contour = dep.simplify(SIMPLIF_DEG, preserve_topology=True)
-    g = mapping(contour)
     arrondir = lambda c: [arrondir(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 5), round(c[1], 5)]
-    index['departements'][code] = {'nom': conf.get('nom', ''), 'contour': {'type': g['type'], 'coordinates': arrondir(g['coordinates'])},
+    geo = lambda forme: (lambda g: {'type': g['type'], 'coordinates': arrondir(g['coordinates'])})(mapping(forme.simplify(SIMPLIF_DEG, preserve_topology=True)))
+    # couverture : zone réellement découpée, un peu moins large que la découpe (marge de 0,002° pour la simplification)
+    index['departements'][code] = {'nom': conf.get('nom', ''), 'contour': geo(dep), 'couverture': geo(dep.buffer(MARGE_DEG - 0.002)),
                                    'sources': {**index['departements'].get(code, {}).get('sources', {}), **sources},
                                    'duree_s': round(time.time() - t0, 1)}
 
