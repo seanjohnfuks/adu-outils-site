@@ -1,0 +1,15 @@
+# Temporaire : mesure des sources de la partie 2 (H5). Retiré après usage.
+name: Mesure partie 2
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python .github/mesure/mesurer.py | tee -a "$GITHUB_STEP_SUMMARY"
