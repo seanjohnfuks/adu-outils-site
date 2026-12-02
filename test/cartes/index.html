@@ -1093,7 +1093,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.17',
+  VERSION: '1.18',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -1159,8 +1159,8 @@ const REGLAGES = {
   // Délai maximal par service (ms) et nombre d'essais pour les erreurs passagères (429, 502, 503, 504, coupure réseau)
   DELAIS: { geocodage: 20000, lieux: 30000, wfs: 90000, overpass: 90000, idfm: 120000, qpv: 90000, navigation: 30000, gpu: 60000, georisques: 60000, donnees: 30000 },
   // v1.17 (H5) : données téléchargées d'avance (dossier donnees/ du site public), lues seulement si l'outil est ouvert depuis le site.
-  // Plus vieilles que ce nombre de jours : l'outil repasse aux serveurs.
-  DONNEES_AGE_MAX_J: 14,
+  // v1.18 : préparées le 1er de chaque mois. Plus vieilles que ce nombre de jours : l'outil repasse aux serveurs.
+  DONNEES_AGE_MAX_J: 45,
   ESSAIS: 3,
   // v1.15 : temps total donné au complément OpenStreetMap d'un chargement (tous serveurs, attentes et sous-zones). L'export ne l'attend pas.
   // Une requête lourde prend 20 à 60 s : 90 s par requête (DELAIS.overpass), plus une attente annoncée par le serveur.
@@ -1170,7 +1170,11 @@ const REGLAGES = {
   // pas encore vérifiés depuis le bureau : « Tester les services » le dit. Le serveur bloqué passe en dernier.
   // v1.17 (H3) : overpass-api.de ne répond presque jamais depuis le réseau de Sean (02/12/2026) : en dernier par défaut. Ensuite l'ordre suit
   // ce que le navigateur a vu (5 derniers essais par serveur, 30 jours, localStorage « cartes_adu_overpass », serveursOverpass dans 03_services).
-  OVERPASS: ['https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter'],
+  // v1.18 (H6, Sean 02/12/2026) : kumi.systems retiré (absent du wiki OpenStreetMap « Overpass API », lu le 02/12/2026, et sans réponse au test
+  // du 02/12/2026 à 22 h 30). openstreetmap.fr gardé : seul serveur disponible ce soir-là (2,1 s, téléphone de Sean), refusé au bureau le
+  // 25/11/2026 (le classement H3 le mettra en dernier là-bas). ovp.dresel.systems ajouté (Europe, sans clé). overpass-api.de en dernier
+  // (502 immédiat, ne fait pas perdre de temps). Aucun serveur à clé.
+  OVERPASS: ['https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://ovp.dresel.systems/api/interpreter', 'https://overpass-api.de/api/interpreter'],
   OVERPASS_CLASSEMENT: true,   // false : ordre fixe ci-dessus (suites qui testent un serveur précis en tête)
   IDFM: 'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/referentiel-des-lignes/exports/json',
   // Secours vérifiés le 25/11/2026 (v1.10) : même jeu QPV 2024 diffusé par l'ANCT sur data.gouv.fr (archive GeoJSON, lien stable de la ressource)
@@ -2064,6 +2068,8 @@ function servicesATester(centre) {
   const wfs = type => `https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&SRSNAME=EPSG:3857&TYPENAMES=${type}&COUNT=1&BBOX=${b.join(',')},EPSG:3857`;
   const records = u => u.replace(/\/exports\/(geojson|json)$/, '/records?limit=1');
   const osm = serveursOverpass();   // v1.17 : dans l'ordre où le chargement les essaiera
+  // v1.18 : cadre en cours (sinon environ 1,5 km autour du centre) pour la ligne « Données téléchargées d'avance »
+  const c = typeof cadreActuel === 'function' && cadreActuel(), zone = c ? c.deg : { w: lon - 0.01, e: lon + 0.01, s: lat - 0.007, n: lat + 0.007 };
   return [
     { nom: 'Géocodage IGN (adresses)', url: 'https://data.geopf.fr/geocodage/search?limit=1&q=' + encodeURIComponent('Paris'), rechange: 'aucune : dessiner le site directement sur la carte' },
     { nom: 'Photo aérienne IGN', image: urlTuile('photo', z, tx, ty), rechange: 'image WMS de l\'IGN à la place des tuiles' },
@@ -2077,12 +2083,14 @@ function servicesATester(centre) {
     { nom: 'QPV (Caisse des Dépôts)', url: records(REGLAGES.QPV), rechange: 'QPV absents' },
     { nom: 'Géoportail de l\'urbanisme (zonage PLU)', url: REGLAGES.GPU + 'municipality?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [+lon.toFixed(5), +lat.toFixed(5)] })), rechange: 'zonage PLU, PPR inondation et bruit absents de la carte' },
     { nom: 'Géorisques (zones inondables, sites pollués)', url: REGLAGES.GEORISQUES + `?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:SSP_CLASSIF_SIS_GE&outputFormat=geojson&count=1&bbox=${(lat - 0.002).toFixed(5)},${(lon - 0.003).toFixed(5)},${(lat + 0.002).toFixed(5)},${(lon + 0.003).toFixed(5)},urn:ogc:def:crs:EPSG::4326`, rechange: 'zones inondables et sites pollués absents de la carte' },
+    { nom: 'Données téléchargées d\'avance (OpenStreetMap)', avance: true, zone, rechange: 'serveurs OpenStreetMap ci-dessous' },
     ...osm.map((u, i) => ({ nom: 'OpenStreetMap, serveur ' + new URL(u).host, url: u, osm: true, post: 'data=' + encodeURIComponent('[out:json][timeout:5];node(1);out ids;'),
       rechange: i < osm.length - 1 ? 'serveur OpenStreetMap suivant' : 'si tous les serveurs échouent : bus IDFM, équipements et tracés IGN' })),
   ];
 }
 async function testerUnService(s) {
   const t = performance.now();
+  if (s.avance) return { ...s, ...(await etatDonneesAvance(s.zone)), ms: Math.round(performance.now() - t) };   // v1.18
   try {
     // v1.16 : OpenStreetMap jugé avec le délai du chargement (90 s), plus avec 8 s (le 02/12/2026 : « trop lent » au test, chargement réussi)
     const max = s.osm ? REGLAGES.DELAIS.overpass : DIAG_MAX_MS;
@@ -2111,12 +2119,22 @@ async function pourquoiOsm(r) {
   return { ...r, erreur: m + (pq ? ' : ' + pq : '') + att };
 }
 // chaque(i, r) (facultatif) : appelé dès qu'un service a répondu, pour afficher la liste au fur et à mesure (v1.16)
-async function testerServices(centre, chaque) { return Promise.all(servicesATester(centre).map(async (s, i) => { const r = await pourquoiOsm(await testerUnService(s)); if (chaque) chaque(i, r); return r; })); }
+// v1.18 (Sean, 02/12/2026 : « en cours… » sans fin pour un serveur) : chaque ligne a un délai maximal (délaiDiag) et finit toujours
+// par un résultat, même si une requête ou la lecture de /api/status ne rend jamais la main.
+const delaiDiag = s => (s.osm ? REGLAGES.DELAIS.overpass : s.avance ? REGLAGES.DELAIS.donnees : DIAG_MAX_MS) + 8000;
+function avecDelaiDiag(s, travail) {
+  const max = delaiDiag(s); let t;
+  const bout = new Promise(ok => { t = setTimeout(() => ok({ ...s, ms: max, etat: 'ko', erreur: `pas de résultat en ${Math.round(max / 1000)} s, test arrêté` }), max); });
+  return Promise.race([travail.catch(e => ({ ...s, ms: 0, etat: 'ko', erreur: e.message })), bout]).finally(() => clearTimeout(t));
+}
+async function testerServices(centre, chaque) { return Promise.all(servicesATester(centre).map(async (s, i) => { const r = await avecDelaiDiag(s, (async () => pourquoiOsm(await testerUnService(s)))()); if (chaque) chaque(i, r); return r; })); }
 // v1.16 : aucun service ne répond (ou navigateur hors ligne) : un seul message (#diagHorsLigne) au lieu de 16 lignes rouges
-const toutEnPanne = r => r.length > 0 && r.every(x => x.etat === 'ko');
+const toutEnPanne = r => { const v = r.filter(x => !x.avance); return v.length > 0 && v.every(x => x.etat === 'ko'); };   // v1.18 : la ligne des données d'avance n'est pas un service
 
-// v1.17 (backlog H5) : données téléchargées d'avance chaque semaine par le workflow « Données » du dépôt public adu-outils-site
-// (cloud/extraire.py), écrites dans donnees/ à la racine du site : index.json, puis osm/<département>.json (sans bus) et osm/<département>_bus.json.
+// v1.17 (backlog H5) : données téléchargées d'avance par le workflow « Données » du dépôt public adu-outils-site (cloud/extraire.py).
+// v1.18 : toute la France (métropole et 5 DROM), le 1er de chaque mois, rangées dans la Release « donnees » et publiées dans donnees/
+// à la racine du site par le workflow « Déployer » : index.json, puis osm/<département>.json (sans bus) et osm/<département>_bus.json,
+// en .json.gz si le total dépasse 800 Mo (lus avec DecompressionStream).
 // Lues seulement quand l'outil est ouvert depuis le site (http ou https, page dans un dossier cartes/). Ouvert en fichier, dossier absent,
 // cadre hors des départements préparés ou extrait de plus de REGLAGES.DONNEES_AGE_MAX_J jours : serveurs OpenStreetMap comme avant.
 // Les fichiers ont le format de la réponse Overpass : construireLignes et construirePoints les lisent sans changement.
@@ -2138,32 +2156,67 @@ function dansContour(p, g) {
   return polys.some(P => dansAnneau(p, P[0]) && !P.slice(1).some(t => dansAnneau(p, t)));
 }
 const dateExtraitFr = t => new Date(t).toLocaleDateString('fr-FR');
-// Réponse au format Overpass pour la zone d et la demande o (mêmes objets que requeteOsmGroupe), ou null (raison dite au journal).
-async function extraitOsm(d, o) {
-  const b = baseDonnees(); if (!b) return null;
-  const non = raison => { noterService(`Données téléchargées d'avance : ${raison}, serveurs OpenStreetMap interrogés`); return null; };
-  let idx; try { idx = await lireIndexDonnees(b); } catch (e) { return non('liste des départements illisible (' + e.message + ')'); }
-  const deps = Object.values(idx.departements || {}).filter(x => x.contour && x.sources && x.sources.osm);
+// v1.18 : fichier .json ou .json.gz. Un .gz est lu octet par octet et décompressé avec DecompressionStream (GitHub Pages l'envoie
+// tel quel, sans Content-Encoding). Si le navigateur l'a déjà décompressé (en-tête Content-Encoding), il est lu directement.
+async function lireJsonAvance(url) {
+  const cle = url + '|';
+  if (MEMOIRE.has(cle)) return MEMOIRE.get(cle);
+  const buf = await req(url, {}, REGLAGES.DELAIS.donnees, r => r.arrayBuffer()), o = new Uint8Array(buf);
+  let t;
+  if (o[0] === 0x1f && o[1] === 0x8b) {
+    if (typeof DecompressionStream !== 'function') throw new Error('navigateur trop ancien pour lire les fichiers compressés');
+    t = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  } else t = new TextDecoder().decode(buf);
+  let j; try { j = JSON.parse(t); } catch (e) { throw new Error('fichier illisible'); }
+  if (MEMOIRE.size > 200) MEMOIRE.clear();
+  MEMOIRE.set(cle, j); return j;
+}
+// v1.17 : « couverture » = zone réellement découpée (département élargi d'environ 1 km), « contour » pour les fichiers d'avant
+const zoneDep = x => x.couverture || x.contour;
+// Choix des fichiers pour la zone d : { b, utiles, fichiers } ou { raison } (dossier, cadre couvert, date de moins de DONNEES_AGE_MAX_J jours).
+async function choisirExtrait(d, bus) {
+  const b = baseDonnees(); if (!b) return { raison: /^https?:$/.test(location.protocol) ? 'outil ouvert hors du site de l\'équipe (pas dans un dossier cartes/)' : 'outil ouvert en fichier, pas depuis le site' };
+  let idx; try { idx = await lireIndexDonnees(b); } catch (e) { return { raison: 'liste des départements illisible (' + e.message + ')' }; }
+  const deps = Object.values(idx.departements || {}).filter(x => zoneDep(x) && x.sources && x.sources.osm);
   const pts = []; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) pts.push([d.w + (d.e - d.w) * i / 4, d.s + (d.n - d.s) * j / 4]);
-  // v1.17 : « couverture » = zone réellement découpée (département élargi d'environ 1 km), « contour » pour les fichiers d'avant
-  const zone = x => x.couverture || x.contour;
-  const utiles = deps.filter(x => pts.some(p => dansContour(p, zone(x))));
-  if (!utiles.length || !pts.every(p => utiles.some(x => dansContour(p, zone(x)))))
-    return non((utiles.length ? 'cadre en partie hors' : 'cadre hors') + ' des départements préparés' + (deps.length ? ' (' + deps.map(x => x.nom).join(', ') + ')' : ''));
-  const cles = o.bus ? ['osm', 'osm_bus'] : ['osm'], fichiers = [];
+  const utiles = deps.filter(x => pts.some(p => dansContour(p, zoneDep(x))));
+  const liste = deps.length > 6 ? deps.length + ' départements' : deps.map(x => x.nom).join(', ');
+  if (!utiles.length || !pts.every(p => utiles.some(x => dansContour(p, zoneDep(x)))))
+    return { raison: (utiles.length ? 'cadre en partie hors' : 'cadre hors') + ' des départements préparés' + (deps.length ? ' (' + liste + ')' : ''), utiles };
+  const cles = bus ? ['osm', 'osm_bus'] : ['osm'], fichiers = [];
   for (const x of utiles) for (const k of cles) {
     const s = x.sources[k];
-    if (!s) return non(`${k === 'osm_bus' ? 'bus' : 'OpenStreetMap'} absent pour ${x.nom}`);
+    if (!s) return { raison: `${k === 'osm_bus' ? 'bus' : 'OpenStreetMap'} absent pour ${x.nom}`, utiles };
     const age = (Date.now() - Date.parse(s.date)) / 864e5;
-    if (!s.date || isNaN(age)) return non(`date de l'extrait inconnue pour ${x.nom}`);
-    if (age > REGLAGES.DONNEES_AGE_MAX_J) return non(`extrait du ${dateExtraitFr(s.date)} pour ${x.nom}, plus de ${REGLAGES.DONNEES_AGE_MAX_J} jours`);
+    if (!s.date || isNaN(age)) return { raison: `date de l'extrait inconnue pour ${x.nom}`, utiles };
+    if (age > REGLAGES.DONNEES_AGE_MAX_J) return { raison: `extrait du ${dateExtraitFr(s.date)} pour ${x.nom}, plus de ${REGLAGES.DONNEES_AGE_MAX_J} jours`, utiles };
     fichiers.push(s);
   }
-  let lus; try { lus = await Promise.all(fichiers.map(s => getJSON(b + s.fichier, {}, REGLAGES.DELAIS.donnees))); }
+  return { b, utiles, fichiers };
+}
+// Réponse au format Overpass pour la zone d et la demande o (mêmes objets que requeteOsmGroupe), ou null (raison dite au journal).
+async function extraitOsm(d, o) {
+  if (!baseDonnees()) return null;
+  const non = raison => { noterService(`Données téléchargées d'avance : ${raison}, serveurs OpenStreetMap interrogés`); return null; };
+  const c = await choisirExtrait(d, o.bus); if (c.raison) return non(c.raison);
+  const { b, utiles, fichiers } = c;
+  let lus; try { lus = await Promise.all(fichiers.map(s => lireJsonAvance(b + s.fichier))); }
   catch (e) { return non('fichier illisible (' + e.message + ')'); }
   const dates = fichiers.map(s => s.date).sort();
   noterService(`OpenStreetMap : extrait Geofabrik du ${dateExtraitFr(dates[0])} téléchargé d'avance (${utiles.map(x => x.nom).join(', ')}), aucun serveur OpenStreetMap interrogé`);
   return { elements: filtrerExtraitOsm(lus.flatMap(j => j.elements || []), d, o), osm3s: { timestamp_osm_base: dates[0] }, extrait: true };
+}
+// v1.18 : ligne « Données téléchargées d'avance » de « Tester les services » : utilisées ou pas pour le cadre d, date, départements, raison sinon.
+// Seul le premier fichier est demandé (en-tête, sans le télécharger) pour vérifier qu'il est accessible.
+async function etatDonneesAvance(d) {
+  const c = await choisirExtrait(d, false), noms = (c.utiles || []).map(x => x.nom).join(', ');
+  // orange : non utilisées pour une raison normale (fichier, cadre hors des départements, extrait trop vieux), serveurs à la place.
+  // rouge : liste des départements illisible ou fichier inaccessible (panne).
+  if (c.raison) return /illisible/.test(c.raison) ? { etat: 'ko', erreur: 'non utilisées : ' + c.raison } : { etat: 'lent', raison: 'non utilisées : ' + c.raison };
+  try { await req(c.b + c.fichiers[0].fichier, { method: 'HEAD' }, REGLAGES.DELAIS.donnees); }
+  catch (e) { return { etat: 'ko', erreur: 'non utilisées : fichier inaccessible (' + e.message + ')' }; }
+  const dates = c.fichiers.map(s => s.date).sort();
+  return { etat: 'ok', raison: `utilisées pour ce cadre, extrait Geofabrik du ${dateExtraitFr(dates[0])}, département${c.utiles.length > 1 ? 's' : ''} du cadre : ${noms}` };
 }
 // Mêmes choix que requeteOsmGroupe. Tracés : points hors de la zone mis à null comme avec « out geom(bbox) » d'Overpass,
 // en gardant le premier point dehors de chaque côté (la ligne va jusqu'au bord). Une ligne présente dans deux départements est fusionnée.
@@ -4888,17 +4941,17 @@ $('testerServices').onclick = async () => {
   const b = $('testerServices'); b.disabled = true; b.textContent = 'Test en cours…';
   $('diag').hidden = false; $('diagResume').textContent = ''; $('diagListe').innerHTML = ''; $('diagHorsLigne').hidden = true;
   const duree = ms => ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1).replace('.', ',') + ' s';
-  const ligne = x => `<li class="${x.etat}"><b>${esc(x.nom)}</b> : ${x.etat === 'ko' ? esc(x.erreur) : duree(x.ms) + (x.raison ? ', ' + esc(x.raison) : x.etat === 'lent' ? ', lent' : '')}`
+  const ligne = x => `<li class="${x.etat}"><b>${esc(x.nom)}</b> : ${x.etat === 'ko' ? esc(x.erreur) : x.avance ? esc(x.raison) : duree(x.ms) + (x.raison ? ', ' + esc(x.raison) : x.etat === 'lent' ? ', lent' : '')}`
     + (x.etat !== 'ok' ? `<small>Solution de rechange : ${esc(x.rechange)}</small>` : '') + '</li>';
   const horsLigne = () => { $('diagListe').innerHTML = ''; $('diagResume').textContent = ''; $('diagHorsLigne').hidden = false; };
   try {
     if (navigator.onLine === false) { horsLigne(); return; }   // v1.16 : wifi coupé, rien n'est demandé
     const S = servicesATester(centre() || [2.3488, 48.8534]);
     // v1.16 : liste affichée au fur et à mesure (OpenStreetMap peut prendre jusqu'à 90 s), « en cours » en gris en attendant
-    $('diagListe').innerHTML = S.map(x => `<li class="attente"><b>${esc(x.nom)}</b> : en cours…</li>`).join('');
+    $('diagListe').innerHTML = S.map(x => `<li class="attente"><b>${esc(x.nom)}</b> : en cours… (résultat dans ${Math.round(delaiDiag(x) / 1000)} s au plus)</li>`).join('');
     const r = await testerServices(centre() || [2.3488, 48.8534], (i, x) => { const li = $('diagListe').children[i]; if (li) li.outerHTML = ligne(x); });
     if (toutEnPanne(r)) { horsLigne(); return; }
-    const n = k => r.filter(x => x.etat === k).length;
+    const n = k => r.filter(x => x.etat === k && !x.avance).length;   // v1.18 : services seulement (la ligne des données d'avance est à part)
     $('diagResume').textContent = `Test du ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} : ${n('ok')} service(s) répondent, ${n('lent')} lent(s), ${n('ko')} en panne ou bloqué(s).`;
     $('diagListe').innerHTML = r.map(ligne).join('');
   } finally { b.disabled = false; b.textContent = 'Tester les services'; }
@@ -4978,7 +5031,12 @@ async function completerOsmVraiment(D, marge, demande, idfm, ajout) {
   } finally { osmCharges--; osmEnCours = osmCharges > 0; majCouvertureSources(D); }
 }
 $('charger').onclick = () => chargerDonnees();
-async function assurerDonnees() { if (besoinRecharge()) return chargerDonnees(complementPossible()); return true; }
+// v1.18 (H4, Amiens) : un chargement en cours (cadre de 800 m) est d'abord attendu, puis le cadre est revérifié. Avant, l'aperçu
+// ou le PowerPoint demandés après le passage à 30 000 m recevaient les données du chargement de 800 m encore en cours.
+async function assurerDonnees() {
+  while (chargementEnCours) await chargementEnCours;
+  if (besoinRecharge()) return chargerDonnees(complementPossible()); return true;
+}
 
 const GROUPES_BUS = [['reg', 'Lignes régulières'], ['noct', 'Noctilien'], ['autre', 'Autres (express, navettes, cars)']];
 function listeLignes() {
