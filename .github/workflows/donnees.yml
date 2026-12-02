@@ -1,0 +1,43 @@
+# Données téléchargées d'avance pour l'outil Cartes (backlog H5). Source : Cartes/Outil_cartes_ADU/cloud/ du dépôt privé adu-outils,
+# copié ici par « bash publier_site.sh workflow » (.github/workflows/donnees.yml et .github/donnees/).
+# Une fois par semaine (lundi vers 4 h, heure de Paris), à la main (Actions → Données → Run workflow), et quand ce workflow change.
+# Écrit donnees/ et le commite avec le GITHUB_TOKEN du dépôt (aucun jeton personnel).
+name: Données
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/donnees.yml', '.github/donnees/**']
+permissions:
+  contents: write
+concurrency:
+  group: donnees
+  cancel-in-progress: false
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Outils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          pip install -q osmium==4.3.2 shapely==2.2.0
+      - name: Extraction
+        run: python .github/donnees/extraire.py --departements .github/donnees/departements.json --sortie donnees
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add donnees
+          if git diff --cached --quiet; then echo 'Rien de nouveau'; exit 0; fi
+          git commit -q -m "Données du $(date -u +%d/%m/%Y)"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin main && exit 0; sleep $((5 * i)); done
+          exit 1
