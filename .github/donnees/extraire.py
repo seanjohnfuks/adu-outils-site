@@ -8,7 +8,8 @@
 # et le workflow « Déployer » le publie dans donnees/ du site.
 # Mêmes objets que la requête Overpass de l'outil (requeteOsmGroupe, js/03_services.js), au même format (JSON Overpass), pour que
 # l'outil les lise sans changer construireLignes ni construirePoints.
-# Chaîne, un seul téléchargement par extrait Geofabrik (europe/france couvre la métropole et les 5 DROM, vérifié par son contour .poly) :
+# Chaîne, un seul téléchargement par extrait Geofabrik (europe/france pour la métropole, ne couvre pas les DROM d'après son contour
+# .poly, constaté le 02/12/2026 : chaque DROM a son extrait, europe/france/guadeloupe, martinique, guyane, reunion, mayotte) :
 #   1. contour de l'extrait (.poly) : chaque département doit y être, sinon arrêt avant le gros téléchargement
 #   2. téléchargement, osmium tags-filter une fois, osmium renumber (identifiants 1, 2, 3… : la mémoire de la découpe dépend du plus
 #      grand identifiant, doc d'osmium extract), table des vrais identifiants gardée et remise à la lecture

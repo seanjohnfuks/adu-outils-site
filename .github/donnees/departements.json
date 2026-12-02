@@ -95,9 +95,9 @@
   "93": {"nom": "Seine-Saint-Denis", "geofabrik": "europe/france"},
   "94": {"nom": "Val-de-Marne", "geofabrik": "europe/france"},
   "95": {"nom": "Val-d'Oise", "geofabrik": "europe/france"},
-  "971": {"nom": "Guadeloupe", "geofabrik": "europe/france"},
-  "972": {"nom": "Martinique", "geofabrik": "europe/france"},
-  "973": {"nom": "Guyane", "geofabrik": "europe/france"},
-  "974": {"nom": "La Réunion", "geofabrik": "europe/france"},
-  "976": {"nom": "Mayotte", "geofabrik": "europe/france"}
+  "971": {"nom": "Guadeloupe", "geofabrik": "europe/france/guadeloupe"},
+  "972": {"nom": "Martinique", "geofabrik": "europe/france/martinique"},
+  "973": {"nom": "Guyane", "geofabrik": "europe/france/guyane"},
+  "974": {"nom": "La Réunion", "geofabrik": "europe/france/reunion"},
+  "976": {"nom": "Mayotte", "geofabrik": "europe/france/mayotte"}
 }

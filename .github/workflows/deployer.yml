@@ -53,3 +53,19 @@ jobs:
           path: _site
       - id: deploiement
         uses: actions/deploy-pages@v4
+      - name: Contrôle en ligne
+        run: |
+          U="${{ steps.deploiement.outputs.page_url }}"
+          for i in 1 2 3 4 5 6; do curl -fsS "${U}cartes/" -o /dev/null && break; sleep 20; done
+          for p in cartes/ test/cartes/; do echo "${U}$p : HTTP $(curl -s -o /dev/null -w '%{http_code}' "${U}$p")" | tee -a "$GITHUB_STEP_SUMMARY"; done
+          if [ -d _site/donnees ]; then
+            curl -fsS "${U}donnees/index.json" -o index_en_ligne.json
+            python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          i = json.load(open('index_en_ligne.json', encoding='utf-8'))
+          dates = sorted({s['date'] for d in i['departements'].values() for s in d['sources'].values()})
+          print(f"En ligne, donnees/index.json : {len(i['departements'])} départements, {i['octets'] / 1e6:.0f} Mo de fichiers, extraits du {dates[0]} au {dates[-1]}, mis à jour le {i['maj']}")
+          PY
+            F=$(python -c "import json;i=json.load(open('index_en_ligne.json'));print(i['departements']['93']['sources']['osm']['fichier'])" 2>/dev/null || true)
+            [ -z "$F" ] || echo "${U}donnees/$F : HTTP $(curl -s -o /dev/null -w '%{http_code}' "${U}donnees/$F")" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,4 +1,4 @@
-# Données téléchargées d'avance pour l'outil Cartes (backlog H5) : OpenStreetMap de toute la France (métropole et 5 DROM), par département.
+# Données téléchargées d'avance pour l'outil Cartes (backlog H5) : OpenStreetMap de toute la France, par département : extrait Geofabrik europe/france (métropole) et un extrait par DROM.
 # Source : Cartes/Outil_cartes_ADU/cloud/ du dépôt privé adu-outils, copié ici par « bash publier_site.sh workflow »
 # (.github/workflows/donnees.yml et .github/donnees/).
 # Le 1er de chaque mois vers 3 h 40 (heure de Paris) et à la main (Actions → Données → Run workflow).
