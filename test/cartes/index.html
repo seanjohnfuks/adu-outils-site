@@ -744,6 +744,12 @@ input.mini{width:30px!important;height:20px;padding:0;flex:0 0 30px;margin-left:
 #listeCartouches .item button{padding:0 6px;border:0}
 #formCartouche{border:1px solid #4B0B61;border-radius:3px;padding:6px;margin:6px 0;background:#f6f2f9}
 #cv{cursor:default}#cv.main{cursor:move}
+/* v1.17 (H1) : poignée de déplacement du cadre (carte de l'étape 1 et aperçu) */
+#cvBoite{position:relative}
+.poignee{width:34px;height:34px;border-radius:50%;background:#4B0B61;color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);font-size:22px;line-height:30px;text-align:center;cursor:move;user-select:none;touch-action:none;box-sizing:border-box}
+#poigneeApercu{position:absolute;transform:translate(-50%,-50%);z-index:5}
+#cadreFantome{position:absolute;border:2px dashed #4B0B61;pointer-events:none;z-index:4}
+.leaflet-marker-icon.poigneeCarte{background:none;border:none}
 
 #lignes h3 label.groupe,#lignes label.groupe,#equipChoix label.groupe{cursor:pointer;display:inline-flex;align-items:center;gap:4px}#lignes h3 .nb{font-weight:400;color:#888;font-size:.85em}
 details.sousSection{border-top:1px solid #e6e0ea;margin-top:6px;padding-top:4px}details.sousSection>summary{cursor:pointer;font-weight:600;color:#4B0B61;font-size:12.5px;padding:4px 0}
@@ -872,6 +878,8 @@ header button.lienGuide:hover{background:#fff2}
  <label>Zoom : largeur de la carte</label>
  <div class="boutons"><button data-largeur="800">Abords 800 m</button><button data-largeur="2000">Quartier 2 km</button><button data-largeur="6000">Localisation 6 km</button></div>
  <div class="ligne"><input id="zoom" type="range" min="0" max="1000" step="1"><input id="largeur" class="court" type="number" min="150" max="30000" step="50"><span>m</span></div>
+ <div class="boutons"><button id="deplacerCadre" title="Décaler le cadre par rapport au site : tirer la poignée ✥, sur la carte ou dans l'aperçu">Déplacer le cadre</button><button id="recentrerCadre" hidden>Recentrer sur le site</button></div>
+ <p class="aide" id="infoCadre" hidden></p>
  <p class="aide">Le cadre violet sur la carte montre ce qui sera dans la diapositive.</p>
  <p class="aide">Un cadre plus grand que celui chargé recharge tout seul les données.</p>
  </details>
@@ -1031,7 +1039,7 @@ header button.lienGuide:hover{background:#fff2}
 </aside>
 <div id="zone">
  <div id="carte"></div>
- <div id="apercu" hidden><p class="aide centre">Glisse les noms, les pastilles de ligne, les cartouches ou la légende pour les déplacer. Ctrl+Z annule le dernier déplacement.</p><canvas id="cv"></canvas></div>
+ <div id="apercu" hidden><p class="aide centre">Glisse les noms, les pastilles de ligne, les cartouches ou la légende pour les déplacer. Ctrl+Z annule le dernier déplacement.</p><div id="cvBoite"><canvas id="cv"></canvas><div id="poigneeApercu" class="poignee" hidden title="Tirer pour déplacer le cadre">✥</div><div id="cadreFantome" hidden></div></div></div>
 </div>
 </main>
 <script>/* @preserve
@@ -1085,7 +1093,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.16',
+  VERSION: '1.17',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -1149,7 +1157,10 @@ const REGLAGES = {
       champs: { cercles: '', isochrones: '' } } },
   ],
   // Délai maximal par service (ms) et nombre d'essais pour les erreurs passagères (429, 502, 503, 504, coupure réseau)
-  DELAIS: { geocodage: 20000, lieux: 30000, wfs: 90000, overpass: 90000, idfm: 120000, qpv: 90000, navigation: 30000, gpu: 60000, georisques: 60000 },
+  DELAIS: { geocodage: 20000, lieux: 30000, wfs: 90000, overpass: 90000, idfm: 120000, qpv: 90000, navigation: 30000, gpu: 60000, georisques: 60000, donnees: 30000 },
+  // v1.17 (H5) : données téléchargées d'avance (dossier donnees/ du site public), lues seulement si l'outil est ouvert depuis le site.
+  // Plus vieilles que ce nombre de jours : l'outil repasse aux serveurs.
+  DONNEES_AGE_MAX_J: 14,
   ESSAIS: 3,
   // v1.15 : temps total donné au complément OpenStreetMap d'un chargement (tous serveurs, attentes et sous-zones). L'export ne l'attend pas.
   // Une requête lourde prend 20 à 60 s : 90 s par requête (DELAIS.overpass), plus une attente annoncée par le serveur.
@@ -1157,7 +1168,10 @@ const REGLAGES = {
   OSM_ATTENTE_MAX_S: 45,   // attente annoncée par /api/status acceptée avant de passer au serveur suivant
   // v1.11 (test du 25/11/2026 au bureau) : overpass.openstreetmap.fr refusé par le réseau, maps.mail.ru en 403 (retiré). Deux serveurs publics ajoutés,
   // pas encore vérifiés depuis le bureau : « Tester les services » le dit. Le serveur bloqué passe en dernier.
-  OVERPASS: ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'],
+  // v1.17 (H3) : overpass-api.de ne répond presque jamais depuis le réseau de Sean (02/12/2026) : en dernier par défaut. Ensuite l'ordre suit
+  // ce que le navigateur a vu (5 derniers essais par serveur, 30 jours, localStorage « cartes_adu_overpass », serveursOverpass dans 03_services).
+  OVERPASS: ['https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter'],
+  OVERPASS_CLASSEMENT: true,   // false : ordre fixe ci-dessus (suites qui testent un serveur précis en tête)
   IDFM: 'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/referentiel-des-lignes/exports/json',
   // Secours vérifiés le 25/11/2026 (v1.10) : même jeu QPV 2024 diffusé par l'ANCT sur data.gouv.fr (archive GeoJSON, lien stable de la ressource)
   QPV_ANCT: 'https://www.data.gouv.fr/api/1/datasets/r/942d4ee8-8142-4556-8ea1-335537ce1119',
@@ -1514,11 +1528,12 @@ async function getJSONrobuste(service, url, opt = {}, ms, essais = REGLAGES.ESSA
       if (!PASSAGERE.test(e.message) || k === essais - 1 || (/délai/.test(e.message) && k >= 1)) break;
       let attente = (/429/.test(e.message) ? 4000 : 1500) * 2 ** k;
       if (sur429 && /HTTP 429/.test(e.message)) { const w = await sur429(); if (w == null) break; attente = w; }
-      noterService(`${service} : ${e.message}${/HTTP 429/.test(e.message) ? ' (trop de requêtes depuis cette adresse)' : ''}, nouvel essai dans ${enSecondes(attente)}`);
+      noterService(estOsm(service) ? messageOsm(service, e.message, `réessaie dans ${enSecondes(attente)}`)
+        : `${service} : ${e.message}${/HTTP 429/.test(e.message) ? ' (trop de requêtes depuis cette adresse)' : ''}, nouvel essai dans ${enSecondes(attente)}`);
       await pause(attente);
     }
   }
-  if (/HTTP (502|503)|Failed to fetch|NetworkError|connexion impossible/i.test(derniere.message)) { EN_PANNE.set(panne, { msg: derniere.message, t: Date.now() }); noterService(`${service} : ${derniere.message}, mis de côté jusqu'à la fin du chargement`); }
+  if (/HTTP (502|503)|Failed to fetch|NetworkError|connexion impossible/i.test(derniere.message)) { EN_PANNE.set(panne, { msg: derniere.message, t: Date.now() }); noterService(estOsm(service) ? messageOsm(service, derniere.message, 'le met de côté jusqu\'à la fin du chargement et passe à la suite') : `${service} : ${derniere.message}, mis de côté jusqu'à la fin du chargement`); }
   const m = memoire && await reprendre(service, cle, derniere.message); if (m) return m;
   throw derniere;
 }
@@ -1561,6 +1576,41 @@ async function geocoder(q, communes, explicite = false) {
 }
 
 let SERVEUR_OSM = '';   // dernier serveur Overpass qui a répondu, nommé au journal
+// v1.17 (H3) : messages OpenStreetMap en français simple, ce qui se passe puis ce que fait l'outil. Tous gardés (demande de Sean).
+function quoiOsm(m) {
+  const c = (/HTTP (\d{3})/.exec(m) || [])[1];
+  if (c === '429') return 'refuse pour l\'instant les demandes de ce réseau (erreur 429, trop de requêtes depuis cette adresse)';
+  if (/^50[234]$/.test(c)) return `est surchargé (erreur ${c})`;
+  if (c) return `a refusé la demande (erreur ${c})`;
+  if (/délai/.test(m)) return 'n\'a pas répondu à temps (' + m + ')';
+  if (/connexion impossible/.test(m)) return 'est injoignable (réseau, serveur arrêté ou refus du navigateur)';
+  if (/trop gros/.test(m)) return 'trouve la demande trop lourde';
+  if (/créneau libre dans/.test(m)) return 'est saturé (' + m.replace(/^serveur saturé, /, '') + ')';
+  if (/mis de côté/.test(m)) return 'a déjà échoué pendant ce chargement';
+  return 'ne répond pas correctement (' + m + ')';
+}
+const messageOsm = (nom, m, action) => `Le serveur ${nom} ${quoiOsm(m)}. L'outil ${action}, rien à faire de votre côté.`;
+const estOsm = service => /^OpenStreetMap\b/.test(service);
+// Ordre des serveurs : le meilleur d'après les 5 derniers essais de ce navigateur (échecs, puis délai moyen des réussites),
+// un serveur sans historique au milieu (45 s), l'ordre de REGLAGES.OVERPASS à égalité.
+const CLE_OVERPASS = 'cartes_adu_overpass';
+function statsOverpass() { try { return JSON.parse(localStorage.getItem(CLE_OVERPASS) || '{}') || {}; } catch (e) { return {}; } }
+function noterOverpass(ep, ok, ms) {
+  const s = statsOverpass(), h = new URL(ep).host;
+  s[h] = (s[h] || []).concat([{ ok, ms: Math.round(ms), t: Date.now() }]).slice(-5);
+  try { localStorage.setItem(CLE_OVERPASS, JSON.stringify(s)); } catch (e) { }
+}
+function noteOverpass(ep, s = statsOverpass()) {
+  const limite = Date.now() - 30 * 864e5, l = (s[new URL(ep).host] || []).filter(x => x.t > limite), max = REGLAGES.DELAIS.overpass;
+  if (!l.length) return max / 2;
+  const oks = l.filter(x => x.ok);
+  return l.filter(x => !x.ok).length * max + (oks.length ? oks.reduce((a, x) => a + x.ms, 0) / oks.length : max);
+}
+function serveursOverpass() {
+  const L = REGLAGES.OVERPASS.slice(); if (REGLAGES.OVERPASS_CLASSEMENT === false) return L;
+  const s = statsOverpass(), n = new Map(L.map(ep => [ep, noteOverpass(ep, s)]));
+  return L.sort((a, b) => n.get(a) - n.get(b) || REGLAGES.OVERPASS.indexOf(a) - REGLAGES.OVERPASS.indexOf(b));
+}
 const pause = ms => new Promise(r => setTimeout(r, ms));
 // Overpass : serveurs souvent chargés (502, 504, 429). Deux essais par serveur pour les erreurs passagères, serveur en panne mis de côté,
 // puis serveur suivant. « Trop gros » (remarque runtime error de l'API, réponse 200) ou délai dépassé : pas d'autre serveur, la zone est découpée.
@@ -1583,8 +1633,9 @@ async function overpass(q, budget = budgetOsm()) {
   let derniere = null;
   const opt = { method: 'POST', body: 'data=' + encodeURIComponent(q) };
   if (MEMOIRE.has('overpass|' + q)) { const j = MEMOIRE.get('overpass|' + q); UTILISEES.set('overpass|' + q, j); return j; }   // paquet de données ouvert
-  for (const ep of REGLAGES.OVERPASS) {
-    const reste = budget.fin - Date.now();
+  const serveurs = serveursOverpass();
+  for (const [i, ep] of serveurs.entries()) {
+    const reste = budget.fin - Date.now(), ensuite = i < serveurs.length - 1 ? 'essaie le serveur suivant' : 'passe aux données de secours (mémoire du navigateur, IGN, IDFM)';
     if (reste < 1000) { derniere = new Error('temps donné à OpenStreetMap écoulé'); break; }
     const nom = 'OpenStreetMap ' + new URL(ep).host;
     if (enPanne(nom)) { derniere = derniere || new Error(nom + ' mis de côté'); continue; }
@@ -1592,25 +1643,27 @@ async function overpass(q, budget = budgetOsm()) {
     const st = await statutOverpass(ep, Math.min(5000, (budget.fin - Date.now()) / 4));
     if (st && st.attente > 0) {
       if (st.attente > REGLAGES.OSM_ATTENTE_MAX_S || st.attente * 1000 + 20000 > budget.fin - Date.now()) {
-        derniere = new Error(`serveur saturé, créneau libre dans ${st.attente} s`); noterService(`${nom} : ${derniere.message}, essai sur le serveur suivant`); continue;
+        derniere = new Error(`serveur saturé, créneau libre dans ${st.attente} s`); noterOverpass(ep, false, 0); noterService(messageOsm(nom, derniere.message, ensuite)); continue;
       }
-      noterService(`${nom} : pas de créneau libre, attente de ${st.attente} s annoncée par le serveur`); await pause(st.attente * 1000 + 500);
+      noterService(`Le serveur ${nom} est occupé (pas de créneau libre). L'outil fait l'attente de ${st.attente} s annoncée par le serveur puis envoie sa demande, rien à faire de votre côté.`); await pause(st.attente * 1000 + 500);
     }
     // après un refus 429 (trop de requêtes depuis cette adresse) : attendre le temps demandé, une fois, sur le même serveur
     const sur429 = async () => { const s = await statutOverpass(ep, Math.min(5000, (budget.fin - Date.now()) / 4)), w = (s && s.attente ? s.attente : 30) * 1000 + 500;
       if (w > REGLAGES.OSM_ATTENTE_MAX_S * 1000 + 500 || w + 20000 > budget.fin - Date.now()) return null;
       return w; };
     if (budget.fin - Date.now() < 1000) { derniere = new Error('temps donné à OpenStreetMap écoulé'); break; }
+    const t0 = Date.now();
     try {
       const j = await getJSONrobuste(nom, ep, opt, Math.min(REGLAGES.DELAIS.overpass, budget.fin - Date.now()), 2, nom, false, sur429);
       if (j.remark && /runtime error|timed out|out of memory/i.test(j.remark)) { MEMOIRE.delete(ep + '|' + opt.body); throw new Error('trop gros pour le serveur (' + j.remark.slice(0, 80) + ')'); }
-      garderReponse('overpass|' + q, 'OpenStreetMap', j); UTILISEES.set('overpass|' + q, j); SERVEUR_OSM = new URL(ep).host;
+      garderReponse('overpass|' + q, 'OpenStreetMap', j); UTILISEES.set('overpass|' + q, j); SERVEUR_OSM = new URL(ep).host; noterOverpass(ep, true, Date.now() - t0);
       return j;
     } catch (e) {
       derniere = e;
+      if (!/trop gros/.test(e.message) && !/HTTP 4(0[0-9]|1[0-9])/.test(e.message)) noterOverpass(ep, false, Date.now() - t0);   // la demande en cause, pas le serveur : rien de noté
       if (/trop gros|délai/.test(e.message)) { const m = await reprendre('OpenStreetMap', 'overpass|' + q, e.message); if (m) return m; throw e; }
       if (/HTTP 4(0[0-9]|1[0-9])/.test(e.message)) break;   // requête refusée : un autre serveur la refuserait aussi
-      if (!enPanne(nom)) noterService(`${nom} : ${e.message}, essai sur le serveur suivant`);
+      if (!enPanne(nom)) noterService(messageOsm(nom, e.message, ensuite));
     }
   }
   const msg = 'serveur OpenStreetMap indisponible ou saturé (' + (derniere ? derniere.message : 'aucun serveur') + ')';
@@ -1624,7 +1677,7 @@ async function overpassZone(requete, d, profondeur = 0, budget = budgetOsm()) {
   catch (e) {
     // v1.15 : découpe seulement si le serveur dit « trop gros » (un délai dépassé : 4 requêtes de plus ne feraient que l'aggraver)
     if (profondeur > 0 || !/trop gros/.test(e.message) || Date.now() >= budget.fin) throw e;
-    noterService(`OpenStreetMap : ${e.message}, zone découpée en 4`);
+    noterService(`Le serveur OpenStreetMap ${quoiOsm(e.message)}. L'outil refait la demande sur la zone découpée en 4, rien à faire de votre côté.`);
     const vus = new Set(), elements = [], dates = [];
     for (const [i, q] of quartiers(d).entries()) {
       const j = await overpassZone(requete, q, 1, budget);
@@ -1719,7 +1772,12 @@ async function mairiesIgn(centre, d) {
 }
 
 // Une seule requête OpenStreetMap pour tout ce qui en dépend encore (moins de refus du serveur)
-async function chargerOsmGroupe(d, o) { return overpassZone(dd => requeteOsmGroupe(dd, o), d); }
+// v1.17 (H5) : d'abord les données téléchargées d'avance (js/03c_donnees_avance.js), sauf si un paquet de données ouvert a déjà la réponse
+async function chargerOsmGroupe(d, o) {
+  const q = 'overpass|' + requeteOsmGroupe(d, o);
+  if (!MEMOIRE.has(q)) { const x = await extraitOsm(d, o); if (x) { UTILISEES.set(q, x); return x; } }
+  return overpassZone(dd => requeteOsmGroupe(dd, o), d);
+}
 function requeteOsmGroupe(d, o) {
   const b = bboxO(d), q = ['[out:json][timeout:80];'];   // v1.15 : le serveur abandonne avant le délai du navigateur (90 s)
   const modes = [o.lignes && 'subway|tram|light_rail|monorail', o.bus && 'bus|trolleybus', o.trains && 'train'].filter(Boolean).join('|');
@@ -2005,7 +2063,7 @@ function servicesATester(centre) {
   const b = [x - 150, y - 150, x + 150, y + 150].map(v => v.toFixed(1));
   const wfs = type => `https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&SRSNAME=EPSG:3857&TYPENAMES=${type}&COUNT=1&BBOX=${b.join(',')},EPSG:3857`;
   const records = u => u.replace(/\/exports\/(geojson|json)$/, '/records?limit=1');
-  const osm = REGLAGES.OVERPASS;
+  const osm = serveursOverpass();   // v1.17 : dans l'ordre où le chargement les essaiera
   return [
     { nom: 'Géocodage IGN (adresses)', url: 'https://data.geopf.fr/geocodage/search?limit=1&q=' + encodeURIComponent('Paris'), rechange: 'aucune : dessiner le site directement sur la carte' },
     { nom: 'Photo aérienne IGN', image: urlTuile('photo', z, tx, ty), rechange: 'image WMS de l\'IGN à la place des tuiles' },
@@ -2056,6 +2114,94 @@ async function pourquoiOsm(r) {
 async function testerServices(centre, chaque) { return Promise.all(servicesATester(centre).map(async (s, i) => { const r = await pourquoiOsm(await testerUnService(s)); if (chaque) chaque(i, r); return r; })); }
 // v1.16 : aucun service ne répond (ou navigateur hors ligne) : un seul message (#diagHorsLigne) au lieu de 16 lignes rouges
 const toutEnPanne = r => r.length > 0 && r.every(x => x.etat === 'ko');
+
+// v1.17 (backlog H5) : données téléchargées d'avance chaque semaine par le workflow « Données » du dépôt public adu-outils-site
+// (cloud/extraire.py), écrites dans donnees/ à la racine du site : index.json, puis osm/<département>.json (sans bus) et osm/<département>_bus.json.
+// Lues seulement quand l'outil est ouvert depuis le site (http ou https, page dans un dossier cartes/). Ouvert en fichier, dossier absent,
+// cadre hors des départements préparés ou extrait de plus de REGLAGES.DONNEES_AGE_MAX_J jours : serveurs OpenStreetMap comme avant.
+// Les fichiers ont le format de la réponse Overpass : construireLignes et construirePoints les lisent sans changement.
+
+// Dossier donnees/ du site : …/cartes/ → …/donnees/, et …/test/cartes/ → …/donnees/ (la version d'essai lit les mêmes données)
+function baseDonnees() {
+  if (!/^https?:$/.test(location.protocol)) return null;
+  const p = location.pathname, i = p.lastIndexOf('/cartes/'); if (i < 0) return null;
+  let r = p.slice(0, i + 1); if (/\/test\/$/.test(r)) r = r.slice(0, -'test/'.length);
+  return location.origin + r + 'donnees/';
+}
+let INDEX_DONNEES = null;
+function lireIndexDonnees(b) {
+  if (!INDEX_DONNEES) INDEX_DONNEES = getJSON(b + 'index.json', {}, REGLAGES.DELAIS.donnees).catch(e => { INDEX_DONNEES = null; throw e; });
+  return INDEX_DONNEES;
+}
+function dansContour(p, g) {
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+  return polys.some(P => dansAnneau(p, P[0]) && !P.slice(1).some(t => dansAnneau(p, t)));
+}
+const dateExtraitFr = t => new Date(t).toLocaleDateString('fr-FR');
+// Réponse au format Overpass pour la zone d et la demande o (mêmes objets que requeteOsmGroupe), ou null (raison dite au journal).
+async function extraitOsm(d, o) {
+  const b = baseDonnees(); if (!b) return null;
+  const non = raison => { noterService(`Données téléchargées d'avance : ${raison}, serveurs OpenStreetMap interrogés`); return null; };
+  let idx; try { idx = await lireIndexDonnees(b); } catch (e) { return non('liste des départements illisible (' + e.message + ')'); }
+  const deps = Object.values(idx.departements || {}).filter(x => x.contour && x.sources && x.sources.osm);
+  const pts = []; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) pts.push([d.w + (d.e - d.w) * i / 4, d.s + (d.n - d.s) * j / 4]);
+  // v1.17 : « couverture » = zone réellement découpée (département élargi d'environ 1 km), « contour » pour les fichiers d'avant
+  const zone = x => x.couverture || x.contour;
+  const utiles = deps.filter(x => pts.some(p => dansContour(p, zone(x))));
+  if (!utiles.length || !pts.every(p => utiles.some(x => dansContour(p, zone(x)))))
+    return non((utiles.length ? 'cadre en partie hors' : 'cadre hors') + ' des départements préparés' + (deps.length ? ' (' + deps.map(x => x.nom).join(', ') + ')' : ''));
+  const cles = o.bus ? ['osm', 'osm_bus'] : ['osm'], fichiers = [];
+  for (const x of utiles) for (const k of cles) {
+    const s = x.sources[k];
+    if (!s) return non(`${k === 'osm_bus' ? 'bus' : 'OpenStreetMap'} absent pour ${x.nom}`);
+    const age = (Date.now() - Date.parse(s.date)) / 864e5;
+    if (!s.date || isNaN(age)) return non(`date de l'extrait inconnue pour ${x.nom}`);
+    if (age > REGLAGES.DONNEES_AGE_MAX_J) return non(`extrait du ${dateExtraitFr(s.date)} pour ${x.nom}, plus de ${REGLAGES.DONNEES_AGE_MAX_J} jours`);
+    fichiers.push(s);
+  }
+  let lus; try { lus = await Promise.all(fichiers.map(s => getJSON(b + s.fichier, {}, REGLAGES.DELAIS.donnees))); }
+  catch (e) { return non('fichier illisible (' + e.message + ')'); }
+  const dates = fichiers.map(s => s.date).sort();
+  noterService(`OpenStreetMap : extrait Geofabrik du ${dateExtraitFr(dates[0])} téléchargé d'avance (${utiles.map(x => x.nom).join(', ')}), aucun serveur OpenStreetMap interrogé`);
+  return { elements: filtrerExtraitOsm(lus.flatMap(j => j.elements || []), d, o), osm3s: { timestamp_osm_base: dates[0] }, extrait: true };
+}
+// Mêmes choix que requeteOsmGroupe. Tracés : points hors de la zone mis à null comme avec « out geom(bbox) » d'Overpass,
+// en gardant le premier point dehors de chaque côté (la ligne va jusqu'au bord). Une ligne présente dans deux départements est fusionnée.
+function filtrerExtraitOsm(els, d, o) {
+  const dedans = q => q.lon >= d.w && q.lon <= d.e && q.lat >= d.s && q.lat <= d.n;
+  const modes = [o.lignes && 'subway|tram|light_rail|monorail', o.bus && 'bus|trolleybus', o.trains && 'train'].filter(Boolean).join('|');
+  const reModes = modes ? new RegExp('^(' + modes + ')$') : null, E = o.equip || {};
+  const routes = new Map(), points = new Map(), maitres = [];
+  for (const el of els) {
+    const t = el.tags || {};
+    if (el.type === 'relation' && t.type === 'route') {
+      if (!reModes || !reModes.test(t.route)) continue;
+      const ms = [];
+      for (const m of el.members || []) {
+        const g = m.geometry || [], dd = g.map(dedans);
+        if (!dd.some(Boolean)) continue;
+        ms.push({ ...m, geometry: g.map((q, i) => dd[i] || dd[i - 1] || dd[i + 1] ? q : null) });
+      }
+      if (!ms.length) continue;
+      const r = routes.get(el.id);
+      if (r) { const vus = new Set(r.members.map(m => m.ref)); r.members.push(...ms.filter(m => !vus.has(m.ref))); }
+      else routes.set(el.id, { ...el, members: ms });
+      continue;
+    }
+    if (el.type === 'relation' && t.type === 'route_master') { maitres.push(el); continue; }
+    const p = el.lat != null ? el : el.center; if (!p || !dedans(p)) continue;
+    const gare = el.type === 'node' && (/^(station|halt|tram_stop)$/.test(t.railway) || /^(subway|light_rail|train|tram)$/.test(t.station)
+      || /^(station|halt|tram_stop)$/.test(t['construction:railway']) || (t.railway === 'construction' && /^(station|halt|tram_stop)$/.test(t.construction))
+      || /^(station|halt)$/.test(t['proposed:railway']));
+    const garder = ((o.stations || o.verifStations) && gare) || (o.mairie && t.amenity === 'townhall') || (E.ecole && t.amenity === 'school')
+      || (E.sport && (/^(sports_centre|sports_hall)$/.test(t.leisure) || t.building === 'sports_hall')) || (E.sante && t.amenity === 'hospital')
+      || (E.parc && t.leisure === 'park' && t.name) || (E.commerce && /^(supermarket|mall)$/.test(t.shop))
+      || (E.univ && (t.amenity === 'university' || (t.amenity === 'college' && t.name)));
+    if (garder) points.set(el.type + el.id, el);
+  }
+  const vusM = new Set(), m2 = maitres.filter(m => !vusM.has(m.id) && vusM.add(m.id) && (m.members || []).some(x => routes.has(x.ref)));
+  return [...routes.values(), ...m2, ...points.values()];
+}
 
 // v1.15 (repris de la 1.16 de ChatGPT) : import manuel d'un GeoJSON de lignes ou d'arrêts, solution de secours quand aucun service ne répond.
 // Pour tout site, aucun producteur ni ville en dur. Rien n'est envoyé à un service. Les fichiers restent dans la session
@@ -3560,7 +3706,7 @@ function sourcesUtilisees(E, lignes, dessine) {
   const imports = new Set(lignes.filter(l => l.origine === 'Import').map(l => l.importId));
   if (o.stations) for (const x of (dessine ? dessine.lieux : D.stations || [])) if (x.importId) imports.add(x.importId);
   for (const im of D.importsTransport || []) if (imports.has(im.id)) s.push(im.source + ' (fichier importé, données du ' + (im.date ? im.date.split('-').reverse().join('/') : 'date non fournie') + ')');
-  if (src.includes('OSM') && parOsm) s.push('© contributeurs OpenStreetMap (ODbL)' + (D.osmDate ? ', base du ' + D.osmDate : ''));   // v1.15 : date de la base
+  if (src.includes('OSM') && parOsm) s.push('© contributeurs OpenStreetMap (ODbL)' + (D.osmDate ? (D.osmExtrait ? ', extrait Geofabrik du ' : ', base du ') + D.osmDate : ''));   // v1.15 : date de la base
   if (src.includes('IGN') && parIgn) s.push('IGN BD TOPO et points d\'intérêt');
   if (E.options.qpv && D.qpv && D.qpv.length && (!dessine || dessine.qpv)) s.push('QPV au 1er janvier 2024 (' + (D.qpvSource === 'ANCT' ? 'ANCT, data.gouv.fr' : 'Caisse des Dépôts') + ')');
   // zonage PLU (v1.12) : les documents des zones vraiment dessinées, avec leur date
@@ -4078,7 +4224,7 @@ function construireKml(E, operation) {
 // Interface : carte Leaflet, périmètre, cadrage, chargement, liste des lignes, aperçu, export. Découpée en 08a à 08i par thème (v1.12), concaténés dans cet ordre par build.py.
 const $ = id => document.getElementById(id);
 const ETAT = {
-  point: null, site: null, largeur: 800, format: 'texte', fond: 'photo', attenuer: 20,
+  point: null, site: null, largeur: 800, decalage: { x: 0, y: 0 }, format: 'texte', fond: 'photo', attenuer: 20,
   donnees: null, charge: null, corrections: {}, cartes: [], bandes: [], cartouches: [], deplacements: { cle: '', map: {} }, parcelles: [], iso: {}, masques: [],
   modele: { nom: 'Modèle Altarea intégré', octets: null }, diapo: { cx: 9144000, cy: 6858000 }, cacheFond: {},
 };
@@ -4126,14 +4272,16 @@ let coucheSite = null, coucheCadre = null, marqueur = null;
 
 function centre() { return ETAT.site ? surfaceEtCentre(ETAT.site).centre : ETAT.point; }
 function rapport() { const z = zoneCarte(ETAT.diapo, ETAT.format); return z.w / z.h; }
-function cadreActuel() { const c = centre(); return c ? calculerCadre(c, ETAT.largeur, rapport()) : null; }
+// v1.17 (H1) : le cadre peut être décalé par rapport au site (08ca). b.site : centre du site (isochrones, temps à pied).
+function cadreActuel() { const c = centre(); if (!c) return null; const b = calculerCadre(centreDecale(c), ETAT.largeur, rapport()); b.site = c; return b; }
 
 function majCadre() {
   const c = cadreActuel();
   if (coucheCadre) { carte.removeLayer(coucheCadre); coucheCadre = null; }
-  if (!c) return;
+  if (!c) { majInfoCadre(); placerPoigneeCarte(); return; }
   coucheCadre = L.rectangle([[c.deg.s, c.deg.w], [c.deg.n, c.deg.e]], { color: '#4B0B61', weight: 2, dashArray: '8 6', fill: false, interactive: false, pmIgnore: true }).addTo(carte);
   enregistrer(); if (!$('apercu').hidden) apercuDiffere();
+  majInfoCadre(); placerPoigneeCarte();
 }
 function afficherSite() {
   if (coucheSite) { carte.removeLayer(coucheSite); coucheSite = null; }
@@ -4315,6 +4463,99 @@ const equipTout = document.querySelector('.equipTout');
 function majEquipTout() { const l = [...document.querySelectorAll('[data-equip]')], n = l.filter(c => c.checked).length; equipTout.checked = n === l.length; equipTout.indeterminate = n > 0 && n < l.length; }
 equipTout.addEventListener('change', () => { const v = equipTout.checked; document.querySelectorAll('[data-equip]').forEach(c => { if (c.checked !== v) { c.checked = v; c.dispatchEvent(new Event('change', { bubbles: true })); } }); majEquipTout(); });
 document.querySelectorAll('[data-equip]').forEach(c => c.addEventListener('change', majEquipTout)); majEquipTout();
+
+// v1.17 (backlog H1, idée de Sean du 02/12/2026) : cadre décalé par rapport au site, pour les cartes où le site n'est pas au centre.
+// ETAT.decalage = { x, y } en mètres au sol (est, nord), du centre du site au centre du cadre. Gardé dans les réglages
+// (brouillon, cartes prédéfinies, paquet de données). Verrouillé par défaut : on ne le change qu'en mode « Déplacer le cadre »,
+// en tirant la poignée ✥ (carte de l'étape 1 ou aperçu). « Terminer » ou Échap ferme le mode. « Recentrer sur le site » remet 0.
+// Le site peut sortir du cadre : c'est dit sous les boutons, sans l'empêcher.
+var modeCadre = false, poigneeCarte = null, glisseCadre = null;   // var : majCadre (08b) peut appeler avant cette ligne
+function sansDecalage() { return { x: 0, y: 0 }; }
+function decale() { return !!(ETAT.decalage && (ETAT.decalage.x || ETAT.decalage.y)); }
+// centre du cadre à partir du centre du site (Web Mercator, comme calculerCadre)
+function centreDecale(c) {
+  if (!decale()) return c;
+  const k = 1 / Math.cos(c[1] * Math.PI / 180), [x, y] = merc(c[0], c[1]);
+  return demerc(x + ETAT.decalage.x * k, y + ETAT.decalage.y * k);
+}
+// décalage qui met le centre du cadre au point p [lon, lat]
+function decalageVers(p) {
+  const s = centre(), k = 1 / Math.cos(s[1] * Math.PI / 180), [x0, y0] = merc(s[0], s[1]), [x1, y1] = merc(p[0], p[1]);
+  return { x: Math.round((x1 - x0) / k), y: Math.round((y1 - y0) / k) };
+}
+function siteHorsCadre(c) {
+  const pts = ETAT.site || (ETAT.point ? [ETAT.point] : []);
+  return pts.some(p => p[0] < c.deg.w || p[0] > c.deg.e || p[1] < c.deg.s || p[1] > c.deg.n);
+}
+function majInfoCadre() {
+  const c = cadreActuel(), d = ETAT.decalage, dec = decale() && c;
+  $('recentrerCadre').hidden = !dec; $('infoCadre').hidden = !dec;
+  $('infoCadre').textContent = dec ? `Cadre décalé de ${fr(Math.hypot(d.x, d.y))} m par rapport au site.` + (siteHorsCadre(c) ? ' Le site sort du cadre, en tout ou en partie.' : '') : '';
+}
+// ---------- poignée sur la carte de l'étape 1 ----------
+function placerPoigneeCarte() {
+  const c = cadreActuel();
+  if (!modeCadre || !c) { if (poigneeCarte) { carte.removeLayer(poigneeCarte); poigneeCarte = null; } return; }
+  const ll = [c.centre[1], c.centre[0]];
+  if (poigneeCarte) { if (!poigneeCarte.dragging || !poigneeCarte._enCours) poigneeCarte.setLatLng(ll); return; }
+  poigneeCarte = L.marker(ll, { draggable: true, pmIgnore: true, zIndexOffset: 1000, title: 'Tirer pour déplacer le cadre', keyboard: false,
+    icon: L.divIcon({ className: 'poigneeCarte', html: '<div class="poignee">✥</div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(carte);
+  poigneeCarte.on('dragstart', () => { poigneeCarte._enCours = true; });
+  poigneeCarte.on('drag', e => {   // pendant le geste : seulement le rectangle, rien n'est rechargé
+    ETAT.decalage = decalageVers([e.latlng.lng, e.latlng.lat]);
+    const c2 = cadreActuel(); if (coucheCadre) coucheCadre.setBounds([[c2.deg.s, c2.deg.w], [c2.deg.n, c2.deg.e]]);
+  });
+  poigneeCarte.on('dragend', () => { poigneeCarte._enCours = false; const q = poigneeCarte.getLatLng(); ETAT.decalage = decalageVers([q.lng, q.lat]); majCadre(); });
+}
+// ---------- poignée dans l'aperçu ----------
+// Le rectangle en tirets suit la poignée par-dessus l'image en cours. Au lâcher, le cadre est décalé d'autant et l'aperçu redessiné.
+function placerPoigneeApercu() {
+  const h = $('poigneeApercu'), d = ETAT.dernier;
+  if (glisseCadre) return;
+  $('cadreFantome').hidden = true;
+  if (!modeCadre || !d || $('apercu').hidden) { h.hidden = true; return; }
+  const Z = d.dessin.zone, r = $('cv').clientWidth / d.E.diapo.cx;
+  const cv = $('cv');   // positions dans #cvBoite, depuis le coin du canevas
+  h.hidden = false; h.style.left = cv.offsetLeft + (Z.x + Z.w / 2) * r + 'px'; h.style.top = cv.offsetTop + (Z.y + Z.h / 2) * r + 'px';
+}
+$('poigneeApercu').addEventListener('pointerdown', ev => {
+  const d = ETAT.dernier; if (!d || !modeCadre) return;
+  const Z = d.dessin.zone, r = $('cv').clientWidth / d.E.diapo.cx, f = $('cadreFantome'), h = $('poigneeApercu');
+  glisseCadre = { x: ev.clientX, y: ev.clientY, dx: 0, dy: 0, r, Z, d, ox: $('cv').offsetLeft, oy: $('cv').offsetTop, h0: [parseFloat(h.style.left), parseFloat(h.style.top)], dec: { ...(ETAT.decalage || sansDecalage()) } };
+  const ox = $('cv').offsetLeft, oy = $('cv').offsetTop;
+  Object.assign(f.style, { left: ox + Z.x * r + 'px', top: oy + Z.y * r + 'px', width: Z.w * r + 'px', height: Z.h * r + 'px' }); f.hidden = false;
+  try { h.setPointerCapture(ev.pointerId); } catch (e) { }
+  ev.preventDefault();
+});
+$('poigneeApercu').addEventListener('pointermove', ev => {
+  const g = glisseCadre; if (!g) return;
+  g.dx = ev.clientX - g.x; g.dy = ev.clientY - g.y;
+  const h = $('poigneeApercu'), f = $('cadreFantome');
+  h.style.left = g.h0[0] + g.dx + 'px'; h.style.top = g.h0[1] + g.dy + 'px';
+  f.style.left = g.ox + g.Z.x * g.r + g.dx + 'px'; f.style.top = g.oy + g.Z.y * g.r + g.dy + 'px';
+});
+function lacherPoigneeApercu() {
+  const g = glisseCadre; if (!g) return; glisseCadre = null;
+  if (!g.dx && !g.dy) { placerPoigneeApercu(); return; }
+  const mParPx = g.d.E.cadre.largeurM / (g.Z.w * g.r);   // mètres au sol par pixel affiché
+  ETAT.decalage = { x: Math.round(g.dec.x + g.dx * mParPx), y: Math.round(g.dec.y - g.dy * mParPx) };
+  majCadre(); placerPoigneeApercu();
+}
+$('poigneeApercu').addEventListener('pointerup', lacherPoigneeApercu);
+$('poigneeApercu').addEventListener('pointercancel', lacherPoigneeApercu);
+// ---------- mode « Déplacer le cadre » ----------
+function modeDeplacement(on) {
+  modeCadre = on;
+  $('deplacerCadre').textContent = on ? 'Terminer' : 'Déplacer le cadre'; $('deplacerCadre').classList.toggle('actif', on);
+  placerPoigneeCarte(); placerPoigneeApercu();
+  const c = cadreActuel(); if (on && c && $('apercu').hidden && !carte.getBounds().contains([c.centre[1], c.centre[0]])) carte.panTo([c.centre[1], c.centre[0]]);   // poignée à l'écran
+}
+$('deplacerCadre').onclick = () => {
+  if (!modeCadre && !cadreActuel()) { alert("Indique d'abord une adresse ou dessine le site."); return; }
+  modeDeplacement(!modeCadre);
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modeCadre && !carte.pm.globalDrawModeEnabled()) modeDeplacement(false); });
+$('recentrerCadre').onclick = () => { ETAT.decalage = sansDecalage(); majCadre(); };
 
 // v1.15 (repris de la 1.16 de ChatGPT) : menu « Couches de la carte », replié en haut du panneau. Il ne fait que refléter les cases
 // existantes : cocher ici coche la vraie case (et déclenche ce qu'elle déclenche), aucun autre état n'est gardé. Les cases du menu
@@ -4551,6 +4792,7 @@ function appliquerComplementOsm(D, osm, demande, idfm) {
   // date de la base OpenStreetMap du serveur (osm3s.timestamp_osm_base), dite dans la ligne de sources
   const t = osm.osm3s && osm.osm3s.timestamp_osm_base;
   D.osmDate = t && !isNaN(Date.parse(t)) ? new Date(t).toLocaleDateString('fr-FR') : null;
+  D.osmExtrait = !!osm.extrait;   // v1.17 : extrait Geofabrik téléchargé d'avance (date de l'extrait)
   D.osmEtat = 'reçu';
   return { l, pts };
 }
@@ -4559,6 +4801,7 @@ function majCouvertureSources(D) {
   if (!D || D !== ETAT.donnees) return;
   const e = D.osmEtat, n = (ETAT.echecs || []).length;
   const osm = !e ? 'non demandé pour ce cadre' : e === 'en cours' ? 'en cours, la carte et l\'export sont déjà utilisables avec les données là'
+    : e === 'reçu' && D.osmExtrait ? 'reçu, extrait Geofabrik du ' + (D.osmDate || 'date non fournie') + ' téléchargé d\'avance'
     : e === 'reçu' ? 'reçu' + (SERVEUR_OSM ? ' (' + SERVEUR_OSM + ')' : '') + ', base du ' + (D.osmDate || 'date non fournie par le serveur')
     : 'indisponible, données de secours IGN et IDFM utilisées là où elles existent';
   $('couvertureSources').textContent = (n ? `Chargement partiel : ${n} service(s) en échec. ` : '') + 'OpenStreetMap : ' + osm + '.';
@@ -4817,7 +5060,7 @@ async function preparer() {
   const E = etatDessin(); if (!E.cadre) { alert("Indique d'abord une adresse ou dessine le site."); return null; }
   if (!(await assurerDonnees())) return null;
   E.donnees = structuredClone(ETAT.donnees);   // v1.15 : figée avant les attentes du fond, un complément OSM tardif ne change pas une carte en cours
-  E.isochrones = await isochronesPour(E.cadre.centre, E.options.isochrones);
+  E.isochrones = await isochronesPour(E.cadre.site || E.cadre.centre, E.options.isochrones);   // v1.17 : autour du site, même cadre décalé
   const image = await imageFond(E.cadre); E.fondVides = ETAT.fondVides;
   return { E, image, dessin: construireDessin(E) };
 }
@@ -4844,7 +5087,7 @@ async function apercu() {
 async function apercuVraiment() {
   const p = await preparer(); if (!p) return;
   if (chargementEnCours) await chargementEnCours;
-  dessinerApercu($('cv'), p.E, p.dessin, p.image); ETAT.dernier = p;
+  dessinerApercu($('cv'), p.E, p.dessin, p.image); ETAT.dernier = p; placerPoigneeApercu();
   majControle(p.E, p.dessin);
 }
 // ---------- Contrôle avant export (v1.10) ----------
@@ -4986,7 +5229,7 @@ function lireReglages() {
   document.querySelectorAll('#panneau input[type=checkbox][id], [data-equip], [data-equip-nom]').forEach(c => cases[cleCase(c)] = c.checked);
   document.querySelectorAll('[data-rayon], [data-rayon-nom]').forEach(c => champs[cleCase(c)] = c.value);
   CHAMPS_REGLAGES.forEach(k => champs[k] = $(k).value);
-  return { largeur: ETAT.largeur, format: ETAT.format, fond: ETAT.fond, attenuer: ETAT.attenuer, coinLegende: ETAT.coinLegende || 'auto', legendeSens: ETAT.legendeSens || 'v', cases, champs };
+  return { largeur: ETAT.largeur, decalage: { ...(ETAT.decalage || sansDecalage()) }, format: ETAT.format, fond: ETAT.fond, attenuer: ETAT.attenuer, coinLegende: ETAT.coinLegende || 'auto', legendeSens: ETAT.legendeSens || 'v', cases, champs };
 }
 function appliquerReglages(r) {
   if (!r) return;
@@ -4996,7 +5239,8 @@ function appliquerReglages(r) {
   $('format').value = ETAT.format; $('fond').value = ETAT.fond; $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %';
   $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes();
   if (coucheSite) coucheSite.setStyle(styleSite());
-  if (r.largeur) fixerLargeur(r.largeur);
+  ETAT.decalage = r.decalage ? { x: +r.decalage.x || 0, y: +r.decalage.y || 0 } : sansDecalage();   // v1.17 (H1) : sans décalage enregistré, cadre centré
+  if (r.largeur) fixerLargeur(r.largeur); else majCadre();
 }
 function brouillonActuel() {
   const textes = {}; CHAMPS_TEXTES.forEach(k => textes[k] = $(k).value);
@@ -5297,7 +5541,7 @@ carte.on('click', async ev => {
 // ---------- export Google Earth ----------
 $('kml').onclick = () => {
   const E = etatDessin(); if (!E.cadre) { alert("Indique d'abord une adresse ou dessine le site."); return; }
-  E.isochrones = {}; for (const m of E.options.isochrones) { const k = E.cadre.centre.map(v => v.toFixed(5)).join(',') + '|' + m; if (ETAT.iso[k]) E.isochrones[m] = ETAT.iso[k]; }
+  E.isochrones = {}; for (const m of E.options.isochrones) { const k = (E.cadre.site || E.cadre.centre).map(v => v.toFixed(5)).join(',') + '|' + m; if (ETAT.iso[k]) E.isochrones[m] = ETAT.iso[k]; }
   telecharger(new Blob([construireKml(E, nomOp())], { type: 'application/vnd.google-earth.kml+xml' }), nomOp() + ' - Carte.kml');
 };
 
