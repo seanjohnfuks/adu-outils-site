@@ -774,6 +774,8 @@ fieldset.mode .lignesMode,fieldset.mode .num{margin-left:22px}fieldset.mode lege
 button.lienAvance{display:block;width:100%;margin:4px 0 6px;border-style:dashed;text-align:left}
 header button.lienGuide{background:transparent;color:#fff;border:1px solid #fff8;padding:5px 10px;border-radius:3px}
 header button.lienGuide:hover{background:#fff2}
+header button.lienGuide.actif{background:#fff;color:#4B0B61}
+body.sansPanneau #panneau{display:none}
 #guide{position:fixed;z-index:1000;width:270px;background:#fff;border:2px solid #4B0B61;border-radius:6px;box-shadow:0 4px 14px #0004;padding:8px 10px;font-size:12px;--fleche:16px}
 #guide::before{content:'';position:absolute;left:-9px;top:var(--fleche);border:8px solid transparent;border-left:0;border-right-color:#4B0B61}
 #guide .gTete{display:flex;justify-content:space-between;color:#4B0B61}#guide .gTete span{color:#888;font-size:11px}
@@ -793,6 +795,7 @@ header button.lienGuide:hover{background:#fff2}
  <img class="logo" src="data:image/png;base64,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" alt="Altarea">
  <div class="marque"><b>Altarea Développement Urbain</b><span>Cartes de site</span></div>
  <div class="credit">Outil développé par Sean John Fuks, à partir de données publiques</div>
+ <button id="basculerPanneau" class="lienGuide" title="Afficher ou cacher le panneau : site, données, affichage, PowerPoint">☰ Réglages</button>
  <button id="revoirGuide" class="lienGuide" title="Les 5 étapes pour faire une carte">Revoir le guide</button>
  <button id="visiteComplete" class="lienGuide" title="Tout ce que fait l'outil au-delà de la première carte">Visite complète</button>
  <div class="vues"><button id="vCarte" class="actif">Carte</button><button id="vApercu">Aperçu de la diapositive</button></div>
@@ -926,7 +929,7 @@ header button.lienGuide:hover{background:#fff2}
   <label><input type="checkbox" id="cFerre" checked> Voies ferrées</label>
   <label><input type="checkbox" id="cRoutes"> Grands axes routiers</label>
   <div class="sous ouvert cases"><label><input type="checkbox" id="cNomsRoutes" checked> Noms des grands axes</label>
-   <div class="ligne av">Trait <select id="routeEp"><option value="" selected>selon l'échelle</option><option value="1.5">1,5 pt</option><option value="2">2 pt</option><option value="2.75">2,75 pt</option><option value="3.5">3,5 pt</option><option value="4.5">4,5 pt</option></select>
+   <div class="ligne av">Trait <input id="routeEp" type="number" min="0.25" max="8" step="0.25" value="" placeholder="auto" title="Épaisseur des grands axes en points (0,25 à 8). Vide : selon l'échelle" style="flex:0 0 64px"><span class="aide" style="flex:0 0 auto">pt</span>
     <input id="routeCouleur" type="color" value="#ffd34d" title="Couleur des grands axes" style="flex:0 0 44px;padding:0;height:30px"></div></div>
  </div>
  </details>
@@ -979,7 +982,7 @@ header button.lienGuide:hover{background:#fff2}
 
  <details class="sousSection" open><summary>Le site</summary>
  <div class="cases"><label><input type="checkbox" id="cTexteSite" checked> Texte LE SITE</label></div>
- <label>Repère du site</label><select id="repereSite" title="Repère qui montre où est le site, sur la carte, l'aperçu, le PowerPoint et la légende"><option value="aucun">Aucun</option><option value="A" selected>Pastille</option><option value="B">Épingle</option><option value="C">Cible</option></select>
+ <label>Repère du site</label><input type="hidden" id="repereChoisi" value=""><select id="repereSite" title="Repère qui montre où est le site, sur la carte, l'aperçu, le PowerPoint et la légende"><option value="aucun">Aucun</option><option value="A" selected>Pastille</option><option value="B">Épingle</option><option value="C">Cible</option></select>
  <label>Taille du repère : <b id="tailleRepereTxt">100 %</b></label><input id="tailleRepere" type="range" min="50" max="200" step="10" value="100" title="Taille du repère du site seulement">
  <label>Opacité du site : <b id="opaTxt"></b></label><input id="opaSite" type="range" min="0" max="100" step="5" value="50">
  <label class="av">Contour du site</label>
@@ -1096,7 +1099,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.19',
+  VERSION: '1.20',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -1122,7 +1125,8 @@ const REGLAGES = {
   SEUIL_DETAIL: 2500,
   MAX_LIGNES_LEGENDE: 16,
   ECLAT_LIGNES: { c: 'FFFFFF', r: 1, a: 0.55 },   // éclat blanc des lignes (option de l'étape 5), discret pour ne pas masquer la carte
-  BANDE_QPV_M: 300,        // bande autour d'un QPV (périmètre de la TVA réduite en accession)
+  BANDE_QPV_M: 300,
+  AXE_ISOLE_M: 300,        // v1.20 (Sean, 03/12/2026) : morceau de grand axe plus court, qui ne touche pas le bord du cadre, retiré (petit tronçon sans suite)        // bande autour d'un QPV (périmètre de la TVA réduite en accession)
   FAISCEAU_M: 40,
   ISOCHRONES: false,       // isochrones retirées de l'interface le 25/11/2026 (Sean : formes trop compliquées). Code gardé, true pour les remettre
   GROUPE_EQUIP_M: 0,       // regroupement des équipements proches retiré le 25/11/2026 (Sean : « 2 » et « (+1) » pas compris) : une icône par équipement          // voies ferrées parallèles à moins de 40 m : une seule ligne dessinée
@@ -1766,10 +1770,15 @@ async function equipIgn(d) { return wfsIgn('BDTOPO_V3:zone_d_activite_ou_d_inter
 async function stationsIgn(d) { return wfsIgn('BDTOPO_V3:equipement_de_transport', d); }
 async function ferreIgn(d) { return wfsIgn('BDTOPO_V3:troncon_de_voie_ferree', d); }
 // importance 1 et 2 (autoroutes, nationales, grands boulevards), 3 en plus sur une carte d'abords
+// v1.20 (Sean, 03/12/2026) : bretelles et ronds-points jusqu'à deux crans d'importance de moins, candidats pour relier deux tronçons de
+// grand axe (construireRoutesIgn ne garde que ceux-là). Valeurs de « nature » vérifiées sur de vraies réponses le 03/12/2026 (Marseille, Bagnolet).
+const NATURES_LIAISON = ['Bretelle', 'Rond-point'];
 async function routesIgn(d, importanceMax) {
-  const liste = Array.from({ length: importanceMax }, (_, i) => `'${i + 1}'`).join(',');
-  try { return await wfsIgn('BDTOPO_V3:troncon_de_route', d, `importance IN (${liste})`); }
-  catch (e) { return (await wfsIgn('BDTOPO_V3:troncon_de_route', d)).filter(f => +((f.properties || {}).importance) <= importanceMax); }
+  const liste = n => Array.from({ length: n }, (_, i) => `'${i + 1}'`).join(','), max2 = Math.min(5, importanceMax + 2);
+  const cql = `importance IN (${liste(importanceMax)}) OR (nature IN (${NATURES_LIAISON.map(n => `'${n}'`).join(',')}) AND importance IN (${liste(max2)}))`;
+  try { return await wfsIgn('BDTOPO_V3:troncon_de_route', d, cql); }
+  catch (e) { return (await wfsIgn('BDTOPO_V3:troncon_de_route', d)).filter(f => { const p = f.properties || {}, i = +p.importance;
+    return i <= importanceMax || (NATURES_LIAISON.includes(p.nature) && i <= max2); }); }
 }
 // IGN : mairies par la recherche de lieux (secours si OpenStreetMap ne répond pas)
 async function mairiesIgn(centre, d) {
@@ -1899,15 +1908,54 @@ function chargerImage(url, ms = 20000) {
 async function fondDeCarte(cadre, fond, largeurPx) {
   const w = cadre.x1 - cadre.x0, h = cadre.y1 - cadre.y0, hauteurPx = Math.round(largeurPx * h / w);
   const cv = document.createElement('canvas'); cv.width = largeurPx; cv.height = hauteurPx;
-  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, largeurPx, hauteurPx);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });   // v1.20 : fond blanc mis à la fin, sous l'image (tuiles ratées : transparentes jusque-là)
   // vides (v1.10) : couches dont aucune tuile n'est arrivée, pour ne pas les nommer dans la ligne de sources
   let rates = 0; const sources = [], vides = [];
   for (const couche of (FONDS[fond] || FONDS.photo).couches) {
     const r = await dessinerCouche(ctx, cadre, couche, largeurPx, hauteurPx); rates += r.rates;
     if (r.vide) vides.push(couche); else sources.push(COUCHES[couche].source);
+    if (couche === 'photo' && !r.vide) remplirMer(ctx, largeurPx, hauteurPx);
   }
+  ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, largeurPx, hauteurPx); ctx.globalCompositeOperation = 'source-over';
   filtrerFond(ctx, largeurPx, hauteurPx, (FONDS[fond] || {}).filtre);
   return { canvas: cv, tuilesRatees: rates, vides, source: sources.join(' et ') };
+}
+// v1.20 (Sean, 03/12/2026) : mer au large. Hors de la couverture de la photo aérienne, l'IGN renvoie des tuiles toutes blanches
+// (255, 255, 255 sur toute la tuile, WMTS comme WMS, vérifié le 03/12/2026 devant Marseille). Les zones blanches pures (tuiles reçues, pas
+// les tuiles ratées, restées transparentes) qui touchent le bord de l'image et couvrent au moins 0,2 % de l'image sont peintes d'une couleur
+// unie : la médiane des pixels lisses de la photo à 3 à 8 pixels de la zone, c'est-à-dire la mer de la photo près de la limite. Le liseré (jusqu'à
+// 6 pixels) où la photo se fond dans le blanc est peint aussi, seulement là où il est nettement plus clair que la mer. Sans assez de pixels de photo autour (cadre tout en mer), rien ne change.
+function remplirMer(ctx, w, h) {
+  const im = ctx.getImageData(0, 0, w, h), d = im.data, n = w * h;
+  const blanc = i => d[4 * i + 3] === 255 && d[4 * i] >= 254 && d[4 * i + 1] >= 254 && d[4 * i + 2] >= 254;
+  const etat = new Uint8Array(n), pile = new Int32Array(n), liste = new Int32Array(n);   // 1 : blanc vu, 2 : mer
+  let nMer = 0;
+  const bord = []; for (let x = 0; x < w; x++) bord.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) bord.push(y * w, y * w + w - 1);
+  for (const s of bord) {
+    if (etat[s] || !blanc(s)) continue;
+    let sp = 0, nl = 0; pile[sp++] = s; etat[s] = 1;
+    while (sp) { const i = pile[--sp]; liste[nl++] = i; const x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !etat[j] && blanc(j)) { etat[j] = 1; pile[sp++] = j; } }
+    if (nl >= 0.002 * n) { for (let k = 0; k < nl; k++) etat[liste[k]] = 2; nMer += nl; }
+  }
+  if (!nMer) return false;
+  // couches de pixels autour de la mer (largeur de 1 à 8 pixels)
+  const dist = new Uint8Array(n); let q = 0, nq = 0;
+  for (let i = 0; i < n; i++) if (etat[i] === 2) pile[nq++] = i;
+  const hist = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)]; let nEch = 0;
+  // seulement les pixels lisses (écart de moins de 24 avec les 4 voisins, toutes couleurs) : la mer est unie, la terre est texturée
+  const lisse = j => { const x = j % w; let e = 0; for (const k of [x > 0 ? j - 1 : j, x < w - 1 ? j + 1 : j, j >= w ? j - w : j, j + w < n ? j + w : j]) for (let c = 0; c < 3; c++) e += Math.abs(d[4 * j + c] - d[4 * k + c]); return e < 24; };
+  while (q < nq) { const i = pile[q++], dd = etat[i] === 2 ? 0 : dist[i]; if (dd >= 8) continue; const x = i % w;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && etat[j] !== 2 && !dist[j]) {
+      dist[j] = dd + 1; pile[nq++] = j;
+      if (dd + 1 >= 3 && d[4 * j + 3] === 255 && !blanc(j) && lisse(j)) { for (let c = 0; c < 3; c++) hist[c][d[4 * j + c]]++; nEch++; } } }
+  if (nEch < 50) return false;
+  const mediane = hh => { let s = 0; for (let v = 0; v < 256; v++) { s += hh[v]; if (s >= nEch / 2) return v; } return 255; };
+  const coul = hist.map(mediane);
+  const clair = coul[0] + coul[1] + coul[2] + 60;   // liseré : jusqu'à 6 pixels, seulement les pixels nettement plus clairs que la mer
+  for (let i = 0; i < n; i++) if (etat[i] === 2 || dist[i] === 1 || (dist[i] && dist[i] <= 6 && d[4 * i] + d[4 * i + 1] + d[4 * i + 2] > clair)) { d[4 * i] = coul[0]; d[4 * i + 1] = coul[1]; d[4 * i + 2] = coul[2]; d[4 * i + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+  return coul;
 }
 // Noir et blanc (luminance), ou gris clair épuré (luminance éclaircie : les lignes de couleur ressortent)
 function filtrerFond(ctx, w, h, filtre) {
@@ -2797,20 +2845,67 @@ function construireFerreIgn(features) {
   return r;
 }
 // Grands axes routiers : regroupés par numéro (A86, N20) ou par nom
-function construireRoutesIgn(features) {
-  const axes = new Map();
+// v1.20 (Sean, 03/12/2026) : bretelles et ronds-points gardés seulement quand ils relient deux tronçons de grand axe affichés (un ensemble
+// de bretelles et ronds-points qui se touchent compte comme une seule liaison), rattachés à l'axe qu'ils relient, puis chaque axe fusionné
+// en tracés continus. Les tronçons se touchent par leurs extrémités (réseau topologique de la BD TOPO, vérifié le 03/12/2026).
+// importanceMax absent (ancien paquet de données) : tout est gardé comme avant.
+function construireRoutesIgn(features, importanceMax) {
+  const axes = new Map(), liaisons = [], principaux = [];
+  const cleP = c => Math.round(c[0] * 2) + ',' + Math.round(c[1] * 2);   // extrémités à 0,5 m près, en Web Mercator
+  const extremites = g => (!g ? [] : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []).filter(l => l.length > 1).flatMap(l => [cleP(l[0]), cleP(l[l.length - 1])]);
+  const axe = (cle, nom, p) => { if (!axes.has(cle)) axes.set(cle, { nom, traces: [], tracesProjet: [], importance: +champ(p, 'importance') || 9, cle }); return axes.get(cle); };
   for (const f of features) {
     const p = f.properties || {}, pos = champ(p, 'position_par_rapport_au_sol');
     if (pos && +pos < 0) continue;   // tunnels
     const pj = projetIgn(p);
     if (!pj && !enServiceIgn(p, champ(p, 'cpx_numero', 'numero', 'nom_collaboratif_gauche') || 'Route')) continue;
     const nom = champ(p, 'cpx_numero', 'numero') || champ(p, 'cpx_toponyme_route_nommee', 'nom_collaboratif_gauche', 'nom_1_gauche', 'toponyme');
-    const cle = nom || '(sans nom)';
-    if (!axes.has(cle)) axes.set(cle, { nom, traces: [], tracesProjet: [], importance: +champ(p, 'importance') || 9 });
-    axes.get(cle).cle = cle;
-    (pj ? axes.get(cle).tracesProjet : axes.get(cle).traces).push(...lignes3857(f.geometry).filter(l => l.length > 1));
+    const cle = nom || '(sans nom)', imp = +champ(p, 'importance') || 9;
+    const liaison = importanceMax && NATURES_LIAISON.includes(champ(p, 'nature'));
+    if (pj) { if (!importanceMax || imp <= importanceMax) axe(cle, nom, p).tracesProjet.push(...lignes3857(f.geometry).filter(l => l.length > 1)); continue; }
+    if (liaison) { liaisons.push({ f, ext: extremites(f.geometry) }); continue; }
+    if (importanceMax && imp > importanceMax) continue;
+    axe(cle, nom, p).traces.push(...lignes3857(f.geometry).filter(l => l.length > 1));
+    principaux.push({ cle, ext: extremites(f.geometry) });
   }
+  if (liaisons.length) {
+    const parExt = new Map();
+    principaux.forEach((x, i) => { for (const k of x.ext) { if (!parExt.has(k)) parExt.set(k, new Set()); parExt.get(k).add(i); } });
+    // ensembles de liaisons qui se touchent
+    const parent = liaisons.map((_, i) => i), racine = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; }, vu = new Map();
+    liaisons.forEach((l, i) => { for (const k of l.ext) { if (vu.has(k)) parent[racine(i)] = racine(vu.get(k)); else vu.set(k, i); } });
+    const ensembles = new Map(); liaisons.forEach((l, i) => { const r = racine(i); if (!ensembles.has(r)) ensembles.set(r, []); ensembles.get(r).push(l); });
+    for (const ens of ensembles.values()) {
+      const touches = new Set(); for (const l of ens) for (const k of l.ext) for (const i of parExt.get(k) || []) touches.add(i);
+      if (touches.size < 2) continue;
+      const n = new Map(); for (const i of touches) n.set(principaux[i].cle, (n.get(principaux[i].cle) || 0) + 1);
+      const cle = [...n].sort((a, b) => b[1] - a[1])[0][0];
+      for (const l of ens) axes.get(cle).traces.push(...lignes3857(l.f.geometry).filter(x => x.length > 1));
+    }
+  }
+  for (const a of axes.values()) a.traces = fusionnerTroncons(a.traces);
   return [...axes.values()].filter(a => a.traces.length || a.tracesProjet.length);
+}
+// v1.20 : tronçons bout à bout fusionnés en un seul tracé (aux nœuds où exactement deux tronçons se touchent), pour un trait continu
+function fusionnerTroncons(lignes) {
+  const k = p => p[0].toFixed(7) + ',' + p[1].toFixed(7), noeuds = new Map();
+  lignes.forEach((l, i) => { for (const b of [0, 1]) { const c = k(b ? l[l.length - 1] : l[0]); if (!noeuds.has(c)) noeuds.set(c, []); noeuds.get(c).push(i); } });
+  const pris = new Array(lignes.length).fill(false), out = [];
+  const suivant = (c, i) => { const v = noeuds.get(c); return v.length === 2 && v[0] !== v[1] ? (v[0] === i ? v[1] : v[0]) : -1; };
+  for (let i = 0; i < lignes.length; i++) {
+    if (pris[i]) continue; pris[i] = true; let t = lignes[i].slice();
+    for (const sens of [1, 0]) {   // prolonger par la fin, puis par le début
+      let cour = i;
+      for (;;) {
+        const bout = sens ? t[t.length - 1] : t[0], j = suivant(k(bout), cour);
+        if (j < 0 || pris[j]) break;
+        let l = lignes[j]; if (k(sens ? l[0] : l[l.length - 1]) !== k(bout)) l = l.slice().reverse();
+        t = sens ? t.concat(l.slice(1)) : l.slice(0, -1).concat(t); pris[j] = true; cour = j;
+      }
+    }
+    out.push(t);
+  }
+  return out;
 }
 
 // Bus IDFM (jeu des tracés de toutes les lignes) : seulement les bus, groupés par ligne
@@ -3158,13 +3253,14 @@ function construireDessin(E) {
   // Grands axes routiers : un groupe par axe (tracé et nom)
   const routesNoms = [];
   // v1.11 (Sean) : couleur et épaisseur des grands axes au choix (bordure et nom dans un ton plus foncé de la même couleur)
-  const RT = { c: o.routeCouleur || REGLAGES.COULEURS.route, w: +o.routeEp || ECH.TRAIT.route };
+  const RT = { c: o.routeCouleur || REGLAGES.COULEURS.route, w: +o.routeEp ? Math.max(0.25, +o.routeEp) : ECH.TRAIT.route };   // v1.20 : au moins 0,25 pt
   RT.bord = o.routeCouleur ? foncer(RT.c, 0.6) : REGLAGES.COULEURS.routeBord; RT.nom = o.routeCouleur ? foncer(RT.c, 0.35) : '5A4300';
   if (o.routes && D.routes && D.routes.length) {
     let n = 0;
+    const isoles = axesIsoles(D.routes, p => dedans(toE(p)));
     D.routes.forEach((a, i) => {
       const an = [];
-      for (const t of a.traces) for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) an.push(x); }
+      for (const t of a.traces) { if (isoles.has(t)) continue; for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) an.push(x); } }
       const anP = [];
       if (projets) for (const t of a.tracesProjet || []) for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) anP.push(x); }
       if (!an.length && !anP.length) return; n++;
@@ -3531,9 +3627,10 @@ function construireDessin(E) {
       if (libreSite(bb)) { occupe.push(bb); pz.g.items.push({ t: 'texte', id: 'nomplu:' + pz.z.cle + ':' + s, nom: 'Nom de la zone ' + s, ...bb, s, pt: ptz, c: foncer(pz.c, 0.55), gras: true, halo: true, align: 'c' }); break; }
     }
   }
-  // Ordre de dessin : grands axes, zonage PLU, zones inondables, bruit, limites, QPV, sites pollués, cercles, isochrones, voies ferrées, site, repère du site (v1.19), lignes (avec leurs stations), gares seules, mairies, équipements, cartouches
+  // Ordre de dessin : grands axes, zonage PLU, zones inondables, bruit, limites, QPV, sites pollués, cercles, isochrones, voies ferrées, site, lignes (avec leurs stations), gares seules, mairies, équipements, cartouches, repère du site (v1.20)
   // v1.11 (Sean) : les grands axes passent sous tout le reste, juste au-dessus du fond (et de son voile)
-  const rangs = ['route', 'plu', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'repere', 'ligne:', 'gares', 'mairies', 'equip', 'cart:'];
+  // v1.20 (Sean, 03/12/2026) : le repère du site et « LE SITE » passent au-dessus de tous les autres symboles (pictogrammes, noms, lignes, cartouches)
+  const rangs = ['route', 'plu', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
   const rang = k => rangs.findIndex(r => k.startsWith(r));
   // groupe d'un lieu sans nom posé : l'icône seule, sans groupe inutile
   for (const g of paquets.values()) g.items = g.items.map(x => { if (!x.__sg) return x; delete x.__sg; return x.items.length === 1 ? x.items[0] : x; });
@@ -3558,6 +3655,24 @@ function construireDessin(E) {
     ferre: poses.includes('ferre'), routes: poses.some(k => /^route/.test(k)), lieux: st.concat(mairies, equip), plu: [...pluDocs], risques: risquesPoses });
   return { zone: Z, nomsOmis, risques: risquesPoses, groupe: { t: 'groupe', nom: 'Carte – ' + (E.titre || 'site'), items: carte },
            source: { t: 'texte', nom: 'Sources', x: Z.x, y: Z.y + Z.h + 2 * PT, w: Z.w, h: 16 * PT, s: sources, pt: REGLAGES.TAILLE.source, c: '595959', italique: true, align: 'l', retour: true } };
+}
+
+// v1.20 (Sean, 03/12/2026) : morceaux de grands axes isolés. Tracés de tous les axes réunis quand ils ont un point commun (à 0,5 m près : un
+// bout d'un tracé peut tomber au milieu d'un tracé fusionné d'un autre axe),
+// puis chaque morceau de moins de REGLAGES.AXE_ISOLE_M qui reste entièrement dans le cadre est retiré (petit tronçon IGN sans suite).
+// Rien n'est ajouté. dansCadre(p) : point [lon, lat] dans le cadre. Renvoie l'ensemble des tracés retirés.
+function axesIsoles(routes, dansCadre) {
+  const traces = routes.flatMap(a => a.traces), parent = traces.map((_, i) => i), vu = new Map();
+  const racine = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  const cle = p => { const m = merc(p[0], p[1]); return Math.round(m[0] * 2) + ',' + Math.round(m[1] * 2); };
+  traces.forEach((t, i) => { for (const p of t) { const k = cle(p); if (vu.has(k)) parent[racine(i)] = racine(vu.get(k)); else vu.set(k, i); } });
+  const morceaux = new Map(); traces.forEach((t, i) => { const r = racine(i); if (!morceaux.has(r)) morceaux.set(r, []); morceaux.get(r).push(t); });
+  const out = new Set();
+  for (const m of morceaux.values()) {
+    let L = 0; for (const t of m) for (let i = 1; i < t.length; i++) L += distanceM(t[i - 1], t[i]);
+    if (L < REGLAGES.AXE_ISOLE_M && m.every(t => t.every(dansCadre))) m.forEach(t => out.add(t));
+  }
+  return out;
 }
 
 // Places essayées pour le nom d'une icône de boîte b : à droite, à gauche, au-dessus, au-dessous, puis les quatre coins
@@ -4382,6 +4497,7 @@ function majCadre() {
 function afficherSite() {
   if (coucheSite) { carte.removeLayer(coucheSite); coucheSite = null; }
   // Sans périmètre, « Assombrir » ne peut rien faire : case grisée (son état reste gardé)
+  repereEffectif();   // v1.20
   const cA = $('cAssombrir'); cA.disabled = !ETAT.site;
   cA.parentNode.style.opacity = ETAT.site ? '' : '0.5';
   cA.parentNode.title = ETAT.site ? '' : 'Dessiner d\'abord le périmètre du site';
@@ -4396,6 +4512,11 @@ function styleSite() {
   return { color: $('contourCouleur').value, weight: epaisseurContour() * 1.33, dashArray: t === 'dash' ? '8 6' : t === 'sysDot' ? '2 4' : null, fillColor: '#562381', fillOpacity: +$('opaSite').value / 100 };
 }
 // v1.16 (F6) : épaisseur libre en points, bornée de 0,25 à 8 pt (vide ou illisible : 2,25 pt, la valeur d'origine)
+// v1.20 (Sean, 03/12/2026) : épaisseur des grands axes libre en points, au moins 0,25 pt comme les autres traits. Vide : selon l'échelle.
+function epaisseurRoute() { const v = parseFloat(String($('routeEp').value).replace(',', '.')); return isFinite(v) && v > 0 ? Math.min(8, Math.max(0.25, Math.round(v * 100) / 100)) : ''; }
+// v1.20 (Sean, 03/12/2026) : repère par défaut comme avant la 1.19, adresse seule = pastille, périmètre dessiné = aucun.
+// Tant que l'utilisateur n'a pas choisi (repereChoisi vide), la liste suit le site. Son choix est gardé (brouillon, réglages, cartes prédéfinies).
+function repereEffectif() { if (!$('repereChoisi').value) $('repereSite').value = ETAT.site ? 'aucun' : 'A'; return $('repereSite').value; }
 function epaisseurContour() { const v = parseFloat(String($('contourEpaisseur').value).replace(',', '.')); return isFinite(v) ? Math.min(8, Math.max(0.25, Math.round(v * 100) / 100)) : 2.25; }
 $('contourEpaisseur').addEventListener('change', () => { const v = epaisseurContour(); if (+$('contourEpaisseur').value !== v) $('contourEpaisseur').value = v; });
 ['contourCouleur', 'contourEpaisseur', 'contourTrait'].forEach(id => $(id).addEventListener('input', () => { if (coucheSite) coucheSite.setStyle(styleSite()); enregistrer(); if (!$('apercu').hidden) apercuDiffere(); }));
@@ -4490,7 +4611,7 @@ try { const s = localStorage.getItem('cartes_adu_style_icones'); if (/^[ABC]$/.t
 $('styleIcones').onchange = () => { try { localStorage.setItem('cartes_adu_style_icones', $('styleIcones').value); } catch (e) { } if (!$('apercu').hidden) apercuDiffere(); };
 // v1.19 (H2 temps 2) : repère du site, sa taille et le texte « LE SITE »
 $('tailleRepere').oninput = () => { $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
-$('repereSite').onchange = () => { enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
+$('repereSite').onchange = () => { $('repereChoisi').value = '1'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 $('tailleIcones').oninput = () => { $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 $('opaSite').oninput = () => { $('opaTxt').textContent = $('opaSite').value + ' %'; if (coucheSite) coucheSite.setStyle({ fillOpacity: +$('opaSite').value / 100 }); enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 // nom d'un type d'équipement : seulement si son pictogramme est coché
@@ -4518,14 +4639,14 @@ function options() {
     // case « Transports en commun » (v1.11) : décochée, aucun mode ni station, les cases de chaque mode gardent leur état
     types: (tc => ({ metro: tc && $('cMetro').checked, rer: tc && $('cRer').checked, transilien: tc && $('cTransilien').checked, ter: tc && $('cTer').checked, gl: tc && $('cGl').checked, tram: tc && $('cTram').checked, train: false, bus: tc && $('cBus').checked }))($('cTransports').checked),
     ferre: $('cFerre').checked, stations: $('cTransports').checked && $('cStations').checked, mairie: $('cMairie').checked, qpv: $('cQpv').checked, plu: $('cPlu').checked, inond: $('cInond').checked, bruit: $('cBruit').checked, pollu: $('cPollu').checked,
-    equipOn: $('cEquip').checked, equip, noms: $('cNoms').checked, nomsEquipCat, coinLegende: ETAT.coinLegende || 'auto', nomsMairies: $('cNomsMairie').checked, nomsRoutes: $('cNomsRoutes').checked, routeEp: $('routeEp').value, routeCouleur: $('routeCouleur').value.toLowerCase() === '#ffd34d' ? '' : $('routeCouleur').value.slice(1).toUpperCase(),
+    equipOn: $('cEquip').checked, equip, noms: $('cNoms').checked, nomsEquipCat, coinLegende: ETAT.coinLegende || 'auto', nomsMairies: $('cNomsMairie').checked, nomsRoutes: $('cNomsRoutes').checked, routeEp: epaisseurRoute(), routeCouleur: $('routeCouleur').value.toLowerCase() === '#ffd34d' ? '' : $('routeCouleur').value.slice(1).toUpperCase(),
     distNomsSt: Math.max(0, +$('distNomsSt').value || 0), equipRayon, nomRayon,
     limCommunes: $('cCommunes').checked, limEpci: $('cEpci').checked, nomsLimites: $('cNomsLimites').checked,
     couleurCommune: $('couleurCommune').value.slice(1).toUpperCase(), couleurEpci: $('couleurEpci').value.slice(1).toUpperCase(),
     isochrones: !REGLAGES.ISOCHRONES ? [] : [...new Set($('isochrones').value.split(/[,\s]+/).map(Number).filter(x => x > 0 && x <= 60))].slice(0, 5), couleurIso: $('couleurIso').value.slice(1).toUpperCase(),
     decalerLignes: $('cDecaler').checked, projets: $('cProjets').checked, cartouches: ETAT.cartouches, masques: ETAT.masques, assombrir: $('cAssombrir').checked,
     deplacements: ETAT.deplacements.cle === cleCadre() ? ETAT.deplacements.map : {}, numeros: Object.fromEntries(['metro', 'rer', 'transilien', 'ter', 'gl', 'tram', 'bus'].map(t => [t, $('cNum_' + t).checked])), legendeSens: ETAT.legendeSens || 'v', legende: $('cLegende').checked,
-    nomsQpv: $('cNomsQpv').checked, opaciteSite: +$('opaSite').value, repere: $('repereSite').value, tailleRepere: +$('tailleRepere').value || 100, texteSite: $('cTexteSite').checked, tailleIcones: +$('tailleIcones').value || 100, styleIcones: $('styleIcones').value, style: $('style').value,
+    nomsQpv: $('cNomsQpv').checked, opaciteSite: +$('opaSite').value, repere: repereEffectif(), tailleRepere: +$('tailleRepere').value || 100, texteSite: $('cTexteSite').checked, tailleIcones: +$('tailleIcones').value || 100, styleIcones: $('styleIcones').value, style: $('style').value,
     contourSite: { c: $('contourCouleur').value.slice(1).toUpperCase(), w: epaisseurContour(), tirets: $('contourTrait').value || null }, couleurCercle: $('couleurCercle').value.slice(1).toUpperCase(), routes: $('cRoutes').checked,
     qpvRayon: $('cQpvRayon').checked ? (+$('qpvRayon').value || 1000) : 0, bandes: ETAT.bandes,
     cercles: [...new Set($('cercles').value.replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1').split(/[,;\s]+/).map(Number).filter(x => x > 0))].slice(0, 4),   // « 1 000 » = 1000 m, doublons retirés
@@ -4796,7 +4917,7 @@ async function chargerDonneesVraiment() {
 async function chargerCouches(D, o, c, marge, etape, voulu) {
   if (o.mairie && voulu('mairie')) await etape('Mairies (IGN)', async () => { D.mairies = await mairiesIgn(c.centre, marge); D.sources.push('IGN'); return D.mairies.length + ' mairies'; });
   if (o.ferre && voulu('ferre')) await etape('Voies ferrées (IGN BD TOPO)', async () => { D.ferre = construireFerreIgn(await ferreIgn(marge)); D.sources.push('IGN'); return D.ferre.length + ' tracés'; });
-  if (o.routes && voulu('routes')) await etape('Grands axes routiers (IGN BD TOPO)', async () => { D.routes = construireRoutesIgn(await routesIgn(marge, c.largeurM > 3000 ? 2 : 3)); D.sources.push('IGN'); return D.routes.length + ' axes'; });
+  if (o.routes && voulu('routes')) await etape('Grands axes routiers (IGN BD TOPO)', async () => { const imax = c.largeurM > 3000 ? 2 : 3; D.routes = construireRoutesIgn(await routesIgn(marge, imax), imax); D.sources.push('IGN'); return D.routes.length + ' axes'; });
   if (o.qpv && voulu('qpv')) await etape('Quartiers prioritaires 2024', async () => { const fq = await chargerQpv(c); D.qpv = construireQpv(fq); D.qpvSource = fq.source || ''; return D.qpv.length + ' QPV' + (fq.source ? ' (ANCT, data.gouv.fr)' : ''); });
   if (o.plu && voulu('plu')) await etape('Zonage PLU (Géoportail de l\'urbanisme)', async () => {
     const Z = D.plu = construirePlu(await chargerPlu(marge));
@@ -5320,7 +5441,7 @@ $('modeleFichier').onchange = async () => {
 // Interface (suite de 08a) : réglages, brouillon, cartes prédéfinies.
 // ---------- réglages : brouillon et plantilles ----------
 // Réglages = tout ce qui décrit l'allure de la carte. Le brouillon y ajoute le site, les textes et les choix faits à la main.
-const CHAMPS_REGLAGES = ['routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'repereSite', 'tailleRepere', 'style', 'couleurCommune', 'couleurEpci'];
+const CHAMPS_REGLAGES = ['routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'repereSite', 'repereChoisi', 'tailleRepere', 'style', 'couleurCommune', 'couleurEpci'];
 const CHAMPS_TEXTES = ['op', 'adr', 'titre', 'pied'];
 function cleCase(c) { return c.id || (c.dataset.equip ? 'e_' + c.dataset.equip : c.dataset.equipNom ? 'n_' + c.dataset.equipNom : c.dataset.rayon ? 'r_' + c.dataset.rayon : 'rn_' + c.dataset.rayonNom); }
 function caseDe(k) {
@@ -5341,6 +5462,8 @@ function appliquerReglages(r) {
   if (!r) return;
   for (const [k, v] of Object.entries(r.champs || {})) { const c = caseDe(k); if (c) c.value = v; }
   for (const [k, v] of Object.entries(r.cases || {})) { const c = caseDe(k); if (c) c.checked = v; }
+  if (r.champs && 'repereSite' in r.champs && !r.champs.repereChoisi) $('repereChoisi').value = '';   // v1.20 : réglages d'avant la 1.20, repère automatique
+  repereEffectif();
   Object.assign(ETAT, { format: r.format || ETAT.format, fond: r.fond || ETAT.fond, attenuer: r.attenuer ?? ETAT.attenuer, coinLegende: r.coinLegende || 'auto', legendeSens: r.legendeSens || ETAT.legendeSens || 'v' }); majSens();
   $('format').value = ETAT.format; $('fond').value = ETAT.fond; $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %';
   $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes();
@@ -5354,6 +5477,7 @@ function brouillonActuel() {
     bandes: ETAT.bandes, cartouches: ETAT.cartouches, deplacements: ETAT.deplacements, masques: ETAT.masques, parcellesSite: ETAT.parcellesSite || null, adresse: ETAT.adresse || '', insee: ETAT.insee || '' };
 }
 function enregistrer() {
+  repereEffectif();   // v1.20 : la liste montre le repère qui sera dessiné
   try { localStorage.setItem('cartes_adu_brouillon', JSON.stringify(brouillonActuel())); } catch (e) { }
   partagerPerimetre();   // v1.12 : dernier périmètre, pour l'outil Axonométries (08q)
 }
@@ -5409,7 +5533,9 @@ function reglagesComplets(c) {
   return { ...D, ...r, format: ETAT.format, cases: { ...D.cases, ...(r.cases || {}) }, champs: { ...D.champs, ...(r.champs || {}) } };
 }
 function appliquerCartePredef(c, fond) {
+  const rep = { choisi: $('repereChoisi').value, v: $('repereSite').value };   // v1.20 : le repère choisi par l'utilisateur est gardé
   appliquerReglages({ ...reglagesComplets(c), ...(fond ? { fond, attenuer: /photo/.test(fond) ? 20 : 0 } : {}) });
+  if (rep.choisi) { $('repereChoisi').value = rep.choisi; $('repereSite').value = rep.v; }
   const auto = Object.values(TITRES).includes($('titre').value) || !$('titre').value;
   if (auto) $('titre').value = c.titre || TITRES[ETAT.largeur < 1300 ? 800 : ETAT.largeur < 4000 ? 2000 : 6000];
 }
@@ -5937,18 +6063,27 @@ function guideSuivre() {
   if (v && v !== guideAvant) guideMontrer(guideEtape + 1); else guidePlacer();
 }
 function guideDemarrer() {
+  montrerPanneau(true);   // v1.20 : les bulles montrent des boutons du panneau
   try { localStorage.setItem('cartes_adu_guide_vu', '1'); } catch (e) { }
   G = GUIDE; clearInterval(guideMinuterie); guideMinuterie = setInterval(guideSuivre, 400);
   guideMontrer(0);
 }
-function visiteDemarrer() { G = VISITE; clearInterval(guideMinuterie); guideMinuterie = setInterval(guideSuivre, 400); guideMontrer(0); }
+function visiteDemarrer() { montrerPanneau(true); G = VISITE; clearInterval(guideMinuterie); guideMinuterie = setInterval(guideSuivre, 400); guideMontrer(0); }
+// v1.20 (Sean, 03/12/2026) : au lancement, la carte en grand, sans le panneau de gauche, ouvert par « ☰ Réglages » dans l'en-tête.
+// Seule exception : la première ouverture (guide), dont les bulles montrent les boutons du panneau. L'aperçu prend aussi toute la largeur.
+function montrerPanneau(v) {
+  if (!v && guideEtape >= 0) guideFin();
+  document.body.classList.toggle('sansPanneau', !v); $('basculerPanneau').classList.toggle('actif', !!v);
+  carte.invalidateSize(); if (!$('apercu').hidden && ETAT.dernier) apercuDiffere(); guidePlacer();
+}
+$('basculerPanneau').onclick = () => montrerPanneau(document.body.classList.contains('sansPanneau'));
 $('revoirGuide').onclick = guideDemarrer;
 $('visiteComplete').onclick = visiteDemarrer;
 $('panneau').addEventListener('scroll', guidePlacer); window.addEventListener('resize', guidePlacer);
 (() => {
   let vu = false, brouillon = null;
   try { vu = !!localStorage.getItem('cartes_adu_guide_vu'); brouillon = localStorage.getItem('cartes_adu_brouillon'); } catch (e) { }
-  if (!vu && !brouillon) guideDemarrer();
+  if (!vu && !brouillon) guideDemarrer(); else montrerPanneau(false);
 })();
 
 // Réglages avancés de l'étape 3 (épaisseurs, couleurs, distances des noms, rayons par type, tracé des lignes, côte à côte) :
@@ -5960,6 +6095,6 @@ function majAvance(ouvert) {
 }
 $('avance').onclick = () => majAvance(!$('panneau').classList.contains('avance'));
 majAvance((() => { try { return !!localStorage.getItem('cartes_adu_avance'); } catch (e) { return false; } })());
-Object.assign(window.ADU, { guideDemarrer, visiteDemarrer, guideEtape: () => guideEtape });
+Object.assign(window.ADU, { montrerPanneau, guideDemarrer, visiteDemarrer, guideEtape: () => guideEtape });
 </script>
 </body></html>
