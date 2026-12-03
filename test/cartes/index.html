@@ -978,6 +978,9 @@ header button.lienGuide:hover{background:#fff2}
  </details>
 
  <details class="sousSection" open><summary>Le site</summary>
+ <div class="cases"><label><input type="checkbox" id="cTexteSite" checked> Texte LE SITE</label></div>
+ <label>Repère du site</label><select id="repereSite" title="Repère qui montre où est le site, sur la carte, l'aperçu, le PowerPoint et la légende"><option value="aucun">Aucun</option><option value="A" selected>Pastille</option><option value="B">Épingle</option><option value="C">Cible</option></select>
+ <label>Taille du repère : <b id="tailleRepereTxt">100 %</b></label><input id="tailleRepere" type="range" min="50" max="200" step="10" value="100" title="Taille du repère du site seulement">
  <label>Opacité du site : <b id="opaTxt"></b></label><input id="opaSite" type="range" min="0" max="100" step="5" value="50">
  <label class="av">Contour du site</label>
  <div class="ligne av"><input id="contourCouleur" type="color" value="#ffffff" style="flex:0 0 44px;padding:0;height:30px">
@@ -1093,7 +1096,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.18',
+  VERSION: '1.19',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -1129,7 +1132,7 @@ const REGLAGES = {
     sport: { emoji: '🏋', nom: 'Gymnases', couleur: 'C55A11' },
     sante: { emoji: '🏥', nom: 'Hôpitaux', couleur: 'C00000' },
     parc: { emoji: '🌳', nom: 'Parcs', couleur: '00B050' },
-    commerce: { emoji: '🛒', nom: 'Commerces', couleur: '00B050' },
+    commerce: { emoji: '🛒', nom: 'Commerces', couleur: 'B08A00' },   // v1.19 (Sean, 03/12/2026) : distinct des parcs en style C, or foncé déjà utilisé pour le bord des grands axes (COULEURS.routeBord)
     univ: { emoji: '🎓', nom: 'Universités, enseignement supérieur', couleur: '1F3864' },
   },
   // Limites administratives (IGN Admin Express) : noms de couches essayés dans l'ordre
@@ -1471,7 +1474,8 @@ const PASSAGERE = /HTTP (429|502|503|504)|Failed to fetch|NetworkError|connexion
 const EN_PANNE = new Map(), PANNE_MS = 120000;
 function oublierPannes() { EN_PANNE.clear(); }
 function enPanne(nom) { const p = EN_PANNE.get(nom); if (p && Date.now() - p.t > PANNE_MS) EN_PANNE.delete(nom); return EN_PANNE.has(nom); }
-// Journal des services : l'interface branche ici son journal (service, erreur, solution utilisée)
+// Journal des services : l'interface branche ici son journal (service, erreur, solution utilisée).
+// v1.19 : signe facultatif, ↻ (incident, par défaut), ✔ (succès) ou ℹ (information)
 let noterService = () => {};
 // ---------- Mémoire des réponses entre deux ouvertures (v1.10) ----------
 // Réponses réussies gardées dans le navigateur (IndexedDB « cartes_adu », 30 jours), clé = requête exacte (adresse et contenu, donc zone et service).
@@ -2146,6 +2150,8 @@ function baseDonnees() {
   let r = p.slice(0, i + 1); if (/\/test\/$/.test(r)) r = r.slice(0, -'test/'.length);
   return location.origin + r + 'donnees/';
 }
+// v1.19 : les 101 départements (96 de métropole avec 2A et 2B, 5 DROM), mêmes codes que cloud/departements.json
+const DEPARTEMENTS_FRANCE = [...Array.from({ length: 95 }, (_, i) => String(i + 1).padStart(2, '0')).filter(c => c !== '20'), '2A', '2B', '971', '972', '973', '974', '976'];
 let INDEX_DONNEES = null;
 function lireIndexDonnees(b) {
   if (!INDEX_DONNEES) INDEX_DONNEES = getJSON(b + 'index.json', {}, REGLAGES.DELAIS.donnees).catch(e => { INDEX_DONNEES = null; throw e; });
@@ -2177,8 +2183,12 @@ const zoneDep = x => x.couverture || x.contour;
 async function choisirExtrait(d, bus) {
   const b = baseDonnees(); if (!b) return { raison: /^https?:$/.test(location.protocol) ? 'outil ouvert hors du site de l\'équipe (pas dans un dossier cartes/)' : 'outil ouvert en fichier, pas depuis le site' };
   let idx; try { idx = await lireIndexDonnees(b); } catch (e) { return { raison: 'liste des départements illisible (' + e.message + ')' }; }
-  const deps = Object.values(idx.departements || {}).filter(x => zoneDep(x) && x.sources && x.sources.osm);
-  const pts = []; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) pts.push([d.w + (d.e - d.w) * i / 4, d.s + (d.n - d.s) * j / 4]);
+  const D = idx.departements || {}, tous = Object.values(D).filter(zoneDep), deps = tous.filter(x => x.sources && x.sources.osm);
+  const grille = []; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) grille.push([d.w + (d.e - d.w) * i / 4, d.s + (d.n - d.s) * j / 4]);
+  // v1.19 (Sean, 03/12/2026) : un point qui n'est dans aucun département français (mer ou pays voisin) est ignoré. Seulement si l'index
+  // liste les 101 départements (sinon un point hors de l'index peut être un département manquant : règle de la 1.18, tout point couvert).
+  const complet = DEPARTEMENTS_FRANCE.every(c => D[c] && zoneDep(D[c]));
+  const pts = complet ? grille.filter(p => tous.some(x => dansContour(p, zoneDep(x)))) : grille;
   const utiles = deps.filter(x => pts.some(p => dansContour(p, zoneDep(x))));
   const liste = deps.length > 6 ? deps.length + ' départements' : deps.map(x => x.nom).join(', ');
   if (!utiles.length || !pts.every(p => utiles.some(x => dansContour(p, zoneDep(x)))))
@@ -2192,19 +2202,21 @@ async function choisirExtrait(d, bus) {
     if (age > REGLAGES.DONNEES_AGE_MAX_J) return { raison: `extrait du ${dateExtraitFr(s.date)} pour ${x.nom}, plus de ${REGLAGES.DONNEES_AGE_MAX_J} jours`, utiles };
     fichiers.push(s);
   }
-  return { b, utiles, fichiers };
+  return { b, utiles, fichiers, horsFrance: pts.length < grille.length };
 }
 // Réponse au format Overpass pour la zone d et la demande o (mêmes objets que requeteOsmGroupe), ou null (raison dite au journal).
 async function extraitOsm(d, o) {
   if (!baseDonnees()) return null;
   const non = raison => { noterService(`Données téléchargées d'avance : ${raison}, serveurs OpenStreetMap interrogés`); return null; };
   const c = await choisirExtrait(d, o.bus); if (c.raison) return non(c.raison);
-  const { b, utiles, fichiers } = c;
+  const { b, utiles, fichiers, horsFrance } = c;
   let lus; try { lus = await Promise.all(fichiers.map(s => lireJsonAvance(b + s.fichier))); }
   catch (e) { return non('fichier illisible (' + e.message + ')'); }
   const dates = fichiers.map(s => s.date).sort();
-  noterService(`OpenStreetMap : extrait Geofabrik du ${dateExtraitFr(dates[0])} téléchargé d'avance (${utiles.map(x => x.nom).join(', ')}), aucun serveur OpenStreetMap interrogé`);
-  return { elements: filtrerExtraitOsm(lus.flatMap(j => j.elements || []), d, o), osm3s: { timestamp_osm_base: dates[0] }, extrait: true };
+  // v1.19 : un succès, en vert (✔), pas une ligne d'incident (↻)
+  noterService(`OpenStreetMap : extrait Geofabrik du ${dateExtraitFr(dates[0])} téléchargé d'avance (${utiles.map(x => x.nom).join(', ')}), aucun serveur OpenStreetMap interrogé`, '✔');
+  if (horsFrance) noterService('Partie du cadre hors de France (mer ou pays voisin) : aucune donnée OpenStreetMap chargée sur cette partie', 'ℹ');
+  return { elements: filtrerExtraitOsm(lus.flatMap(j => j.elements || []), d, o), osm3s: { timestamp_osm_base: dates[0] }, extrait: true, horsFrance };
 }
 // v1.18 : ligne « Données téléchargées d'avance » de « Tester les services » : utilisées ou pas pour le cadre d, date, départements, raison sinon.
 // Seul le premier fichier est demandé (en-tête, sans le télécharger) pour vérifier qu'il est accessible.
@@ -3187,19 +3199,19 @@ function construireDessin(E) {
     P('site', 'Le site').push({ t: 'chemin', nom: 'Le site', anneaux: an, ferme: true, remplissage: a > 0 ? { c: REGLAGES.COULEURS.site, a } : null, trait: { c: (o.contourSite && o.contourSite.c) || REGLAGES.COULEURS.siteContour, w: (o.contourSite && o.contourSite.w) || 2.25, tirets: o.contourSite && o.contourSite.tirets } });
     legende.unshift({ k: 'surface', c: REGLAGES.COULEURS.site, a: Math.max(a, 0.15), bord: o.contourSite && o.contourSite.c && o.contourSite.c !== 'FFFFFF' ? o.contourSite.c : '4B0B61', tirets: o.contourSite && o.contourSite.tirets, txt: 'Le site, ' + fr(s, s < 10 ? 2 : 1) + ' ha' });
     const xs = an.flat(); boiteSite = xs.length ? boiteDe(xs) : null;
-    // site trop petit à cette échelle : pastille violette et « LE SITE »
-    if (boiteSite && Math.max(boiteSite.w, boiteSite.h) < 9 * PT) {
-      const [cx, cy] = toE(surfaceEtCentre(E.site).centre), d = 10 * PT;
-      P('site', 'Le site').push({ t: 'disque', nom: 'Repère du site', cx, cy, d, remplissage: { c: REGLAGES.COULEURS.site }, trait: { c: 'FFFFFF', w: 1.5 } });
-      boiteSite = { x: cx - d / 2, y: cy - d / 2, w: d, h: d };
-      etiquettesSite.push({ b: boiteSite, nom: 'LE SITE', cle: 'site' });
-    }
-  } else if (E.point && dedans(toE(E.point), 6 * PT)) {
-    // sans périmètre (adresse seule, v1.10) : même pastille « LE SITE » sur l'adresse (avant, rien ne montrait où était le site)
-    const [cx, cy] = toE(E.point), d = 10 * PT;
-    P('site', 'Le site').push({ t: 'disque', nom: 'Repère du site', cx, cy, d, remplissage: { c: REGLAGES.COULEURS.site }, trait: { c: 'FFFFFF', w: 1.5 } });
-    boiteSite = { x: cx - d / 2, y: cy - d / 2, w: d, h: d };
-    etiquettesSite.push({ b: boiteSite, nom: 'LE SITE', cle: 'site' });
+  }
+  // v1.19 (H2 temps 2, Sean 03/12/2026) : repère du site choisi dans « Le site » (aucun, A pastille, B épingle, C cible), affiché dès qu'il est
+  // choisi, y compris par-dessus un périmètre visible, au centre du site (sinon sur l'adresse). Taille propre (tailleRepere, 50 à 200 %).
+  // « LE SITE » (case texteSite) est posé au-dessus du repère, sans le toucher, avec le style des autres noms de la carte.
+  const typeRep = o.repere === 'aucun' ? null : /^[ABC]$/.test(o.repere || '') ? o.repere : 'A';
+  const pointSite = E.site ? toE(surfaceEtCentre(E.site).centre) : E.point ? toE(E.point) : null;
+  if (pointSite && dedans(pointSite, 6 * PT) && (typeRep || o.texteSite !== false)) {
+    const [cx, cy] = pointSite, kR = Math.min(200, Math.max(50, +o.tailleRepere || 100)) / 100;
+    let bR = { x: cx, y: cy, w: 0, h: 0 };
+    if (typeRep) { const f = formesRepere(typeRep, cx, cy, kR); P('repere', 'Repère du site').push(...f.items); bR = f.b;   // son propre groupe PowerPoint, avec « LE SITE »
+      legende.unshift({ k: 'repere', type: typeRep, kR, txt: 'Le site' }); }
+    if (!boiteSite || Math.max(boiteSite.w, boiteSite.h) < 9 * PT) boiteSite = bR.w ? bR : boiteSite || { x: cx - 5 * PT, y: cy - 5 * PT, w: 10 * PT, h: 10 * PT };
+    if (o.texteSite !== false) etiquettesSite.push({ b: bR, nom: 'LE SITE', cle: 'site', dessus: true });
   }
 
   // Lignes de transport : tracés
@@ -3248,7 +3260,7 @@ function construireDessin(E) {
   if (unProjet || st.some(s => s.projet) || equip.some(q => q.projet) || mairies.some(m => m.projet)) legende.push({ k: 'tirets', c: '404040', txt: 'En tirets : en projet ou en travaux' });
   for (const k of Object.keys(REGLAGES.EQUIP)) if (equip.some(q => q.cat === k)) legende.push({ k: 'icone', icone: 'equip', cat: k, emoji: REGLAGES.EQUIP[k].emoji, txt: nomEquip(k) });
   // Ordre de la légende (v1.10) : le site, les transports, les équipements (mairie comprise), puis les périmètres (QPV, bandes, cercles, isochrones, limites)
-  const rangLeg = x => x.k === 'surface' && /^Le site/.test(x.txt) ? 0 : x.k === 'ligne' || x.k === 'ferre' || x.k === 'route' || (x.k === 'icone' && /^(metro|tram|rer|gare)$/.test(x.icone)) ? 1 : x.k === 'icone' ? 2 : 3;
+  const rangLeg = x => x.k === 'repere' || (x.k === 'surface' && /^Le site/.test(x.txt)) ? 0 : x.k === 'ligne' || x.k === 'ferre' || x.k === 'route' || (x.k === 'icone' && /^(metro|tram|rer|gare)$/.test(x.icone)) ? 1 : x.k === 'icone' ? 2 : 3;
   legende.sort((a, b) => rangLeg(a) - rangLeg(b));
   const ech = construireEchelle(Z, c.largeurM, eclat); occupe.push(ech.boite);
   let leg = null;
@@ -3341,7 +3353,11 @@ function construireDessin(E) {
   // Noms « LE SITE » et des mairies : place réservée après les stations, avant les équipements (v1.10 : à 6 km, les icônes d'équipements
   // prenaient toute la place autour et ces noms n'étaient pas posés, alors que « Aldi » l'était). Un équipement qui tomberait dessus n'est pas dessiné.
   for (const es of etiquettesSite.concat(etiquettes.filter(x => x.cle === 'mairies'))) {
-    const w = largeurTexte(es.nom, ptNom, true), h = ptNom * 1.35 * PT, e = placesNom(es.b, w, h).find(e => libre({ x: e.x, y: e.y, w, h }));
+    const w = largeurTexte(es.nom, ptNom, true), h = ptNom * 1.35 * PT;
+    // v1.19 : « LE SITE » toujours au-dessus du repère, centré, à 2 pt (en dessous seulement s'il sortirait du cadre). Place gardée d'office.
+    if (es.dessus) { const b = es.b, g = 2 * PT, haut = { x: b.x + b.w / 2 - w / 2, y: b.y - h - g, w, h };
+      es.fixe = dedansBoite(haut, R) ? haut : { ...haut, y: b.y + b.h + g }; occupe.push(es.fixe); continue; }
+    const e = placesNom(es.b, w, h).find(e => libre({ x: e.x, y: e.y, w, h }));
     if (e) { es.reserve = { x: e.x, y: e.y, w, h }; occupe.push(es.reserve); }
   }
   // Équipements du même type à moins de REGLAGES.GROUPE_EQUIP_M : une seule icône à leur position moyenne, avec leur nombre (v1.10)
@@ -3422,7 +3438,8 @@ function construireDessin(E) {
   // Noms : à droite, à gauche, au-dessus ou en dessous de l'icône, sinon omis (comptés pour le contrôle avant export)
   // Hiérarchie (v1.10) : noms des communes (7,5 à 8 pt, capitales) > stations et mairies (ECH.TAILLE.texte) > équipements (½ pt de moins) > QPV (6 pt)
   const nomsOmis = [];
-  for (const { b, nom, cle, couleurNom, important, reserve, sg } of etiquettesSite.concat(etiquettes)) {
+  for (const { b, nom, cle, couleurNom, important, reserve, sg, fixe } of etiquettesSite.concat(etiquettes)) {
+    if (fixe) { P('repere', typeRep ? 'Repère du site' : 'Nom du site').push({ t: 'texte', id: 'nom:site:' + nom, nom: 'Nom du site', ...fixe, s: nom, pt: ptNom, c: REGLAGES.COULEURS.site, gras: true, halo: true, align: 'c', ...nomEclat(REGLAGES.COULEURS.site) }); continue; }   // v1.19
     let place = false; const cible = sg ? sg.items : paquets.get(cle).items;
     if (reserve) occupe.splice(occupe.indexOf(reserve), 1);   // place gardée pour « LE SITE » avant les équipements
     const pt = cle === 'equip' ? ptNom - 0.5 : ptNom;
@@ -3514,9 +3531,9 @@ function construireDessin(E) {
       if (libreSite(bb)) { occupe.push(bb); pz.g.items.push({ t: 'texte', id: 'nomplu:' + pz.z.cle + ':' + s, nom: 'Nom de la zone ' + s, ...bb, s, pt: ptz, c: foncer(pz.c, 0.55), gras: true, halo: true, align: 'c' }); break; }
     }
   }
-  // Ordre de dessin : grands axes, zonage PLU, zones inondables, bruit, limites, QPV, sites pollués, cercles, isochrones, voies ferrées, site, lignes (avec leurs stations), gares seules, mairies, équipements, cartouches
+  // Ordre de dessin : grands axes, zonage PLU, zones inondables, bruit, limites, QPV, sites pollués, cercles, isochrones, voies ferrées, site, repère du site (v1.19), lignes (avec leurs stations), gares seules, mairies, équipements, cartouches
   // v1.11 (Sean) : les grands axes passent sous tout le reste, juste au-dessus du fond (et de son voile)
-  const rangs = ['route', 'plu', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:'];
+  const rangs = ['route', 'plu', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'repere', 'ligne:', 'gares', 'mairies', 'equip', 'cart:'];
   const rang = k => rangs.findIndex(r => k.startsWith(r));
   // groupe d'un lieu sans nom posé : l'icône seule, sans groupe inutile
   for (const g of paquets.values()) g.items = g.items.map(x => { if (!x.__sg) return x; delete x.__sg; return x.items.length === 1 ? x.items[0] : x; });
@@ -3680,8 +3697,29 @@ function taillesLegende(entrees, hMax, largeurMax) {
   }
   return { e, hs, n1, pt, lh, pad, sw, tw, colW, gap, W: pad * 2 + colW + (n1 < e.length ? gap + colW : 0), H: pad * 2 + Math.max(somme(hs.slice(0, n1)), somme(hs.slice(n1))) };
 }
+// v1.19 (H2 temps 2) : repère du site. Formes simples (disques et chemins), modifiables une à une dans le PowerPoint, mêmes dessins que la
+// planche docs/Repere_site_proposition.md. Violet du site, bord blanc. k : taille (1 = 100 %). Renvoie les formes et leur boîte.
+// A : pastille de 10 pt. B : épingle de 17 pt de haut, pointe sur le site. C : cible, anneau de 20 pt et point de 7 pt au centre.
+function formesRepere(type, cx, cy, k) {
+  const c = REGLAGES.COULEURS.site, blanc = 'FFFFFF';
+  if (type === 'B') {
+    const r = 6 * PT * k, h = 17 * PT * k, yc = cy - h + r, a0 = Math.asin(r / (h - r)), pts = [[cx, cy]];
+    for (let i = 0; i <= 40; i++) { const a = Math.PI / 2 + a0 + (2 * Math.PI - 2 * a0) * i / 40; pts.push([cx + r * Math.cos(a), yc + r * Math.sin(a)]); }
+    return { b: { x: cx - r, y: cy - h, w: 2 * r, h }, items: [{ t: 'chemin', nom: 'Repère du site', anneaux: [pts], ferme: true, remplissage: { c }, trait: { c: blanc, w: 1.5 } },
+      { t: 'disque', nom: 'Repère du site, centre', cx, cy: yc, d: 4.5 * PT * k, remplissage: { c: blanc } }] };
+  }
+  if (type === 'C') {
+    const d = 20 * PT * k;
+    return { b: { x: cx - d / 2, y: cy - d / 2, w: d, h: d }, items: [{ t: 'disque', nom: 'Repère du site, anneau', cx, cy, d, remplissage: { c: blanc, a: 0.35 }, trait: { c, w: 2.5 * Math.sqrt(k) } },
+      { t: 'disque', nom: 'Repère du site', cx, cy, d: 7 * PT * k, remplissage: { c }, trait: { c: blanc, w: 1.5 } }] };
+  }
+  const d = 10 * PT * k;
+  return { b: { x: cx - d / 2, y: cy - d / 2, w: d, h: d }, items: [{ t: 'disque', nom: 'Repère du site', cx, cy, d, remplissage: { c }, trait: { c: blanc, w: 1.5 } }] };
+}
+const repereLegendeK = x => { const h = formesRepere(x.type, 0, 0, 1).b.h; return Math.min(x.kR || 1, 16 * PT / h); };
 // taille d'un pictogramme de la légende = sa taille sur la carte
 function iconeLegende(x) {
+  if (x.k === 'repere') return formesRepere(x.type, 0, 0, repereLegendeK(x)).b.h;   // v1.19
   if (x.k !== 'icone') return 0;
   return (x.icone === 'mairie' ? ECH.TAILLE.mairie : x.icone === 'equip' ? ECH.TAILLE.equip : (x.icone === 'rer' ? 1.25 : 1) * ECH.TAILLE.icone) * PT;
 }
@@ -3704,6 +3742,10 @@ function construireLegende(T, x0, y0) {
       else items.push({ t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: x.ligne.couleur, w: ECH.TRAIT[x.ligne.type], tirets: x.tirets || REGLAGES.TIRETS[x.ligne.type] } });
     }
     if (x.k === 'point') items.push({ t: 'disque', nom: 'Légende', cx: sx + sw / 2, cy, d: x.d, remplissage: { c: x.c }, trait: { c: 'FFFFFF', w: 0.6 } });
+    if (x.k === 'repere') {   // v1.19 : le repère de la carte, à sa taille sur la carte (au plus 16 pt de haut), centré sur la ligne
+      const k = repereLegendeK(x), b0 = formesRepere(x.type, 0, 0, k).b, f = formesRepere(x.type, sx + sw / 2 - (b0.x + b0.w / 2), cy - (b0.y + b0.h / 2), k);
+      items.push(...f.items);
+    }
     if (x.k === 'icone') {
       const cx = sx + sw / 2, d = iconeLegende(x);
       items.push(x.icone === 'mairie' ? iconeMairie(cx, cy, d) : x.icone === 'equip' ? iconeEquip(x.cat, cx, cy, d, x.txt, ECH.styleIcones) : iconeStation(x.icone, cx, cy, d));
@@ -3759,7 +3801,8 @@ function sourcesUtilisees(E, lignes, dessine) {
   const imports = new Set(lignes.filter(l => l.origine === 'Import').map(l => l.importId));
   if (o.stations) for (const x of (dessine ? dessine.lieux : D.stations || [])) if (x.importId) imports.add(x.importId);
   for (const im of D.importsTransport || []) if (imports.has(im.id)) s.push(im.source + ' (fichier importé, données du ' + (im.date ? im.date.split('-').reverse().join('/') : 'date non fournie') + ')');
-  if (src.includes('OSM') && parOsm) s.push('© contributeurs OpenStreetMap (ODbL)' + (D.osmDate ? (D.osmExtrait ? ', extrait Geofabrik du ' : ', base du ') + D.osmDate : ''));   // v1.15 : date de la base
+  if (src.includes('OSM') && parOsm) s.push('© contributeurs OpenStreetMap (ODbL)' + (D.osmDate ? (D.osmExtrait ? ', extrait Geofabrik du ' : ', base du ') + D.osmDate : '')   // v1.15 : date de la base
+    + (D.osmHorsFrance ? ', sans la partie du cadre hors de France (mer ou pays voisin)' : ''));   // v1.19
   if (src.includes('IGN') && parIgn) s.push('IGN BD TOPO et points d\'intérêt');
   if (E.options.qpv && D.qpv && D.qpv.length && (!dessine || dessine.qpv)) s.push('QPV au 1er janvier 2024 (' + (D.qpvSource === 'ANCT' ? 'ANCT, data.gouv.fr' : 'Caisse des Dépôts') + ')');
   // zonage PLU (v1.12) : les documents des zones vraiment dessinées, avec leur date
@@ -4445,6 +4488,9 @@ $('attenuer').oninput = () => { ETAT.attenuer = +$('attenuer').value; $('attTxt'
 // v1.16 (F7 temps 2) : style des icônes gardé dans le navigateur (pas dans le brouillon ni dans les cartes prédéfinies), emoji par défaut
 try { const s = localStorage.getItem('cartes_adu_style_icones'); if (/^[ABC]$/.test(s || '')) $('styleIcones').value = s; } catch (e) { }
 $('styleIcones').onchange = () => { try { localStorage.setItem('cartes_adu_style_icones', $('styleIcones').value); } catch (e) { } if (!$('apercu').hidden) apercuDiffere(); };
+// v1.19 (H2 temps 2) : repère du site, sa taille et le texte « LE SITE »
+$('tailleRepere').oninput = () => { $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
+$('repereSite').onchange = () => { enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 $('tailleIcones').oninput = () => { $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 $('opaSite').oninput = () => { $('opaTxt').textContent = $('opaSite').value + ' %'; if (coucheSite) coucheSite.setStyle({ fillOpacity: +$('opaSite').value / 100 }); enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 // nom d'un type d'équipement : seulement si son pictogramme est coché
@@ -4479,7 +4525,7 @@ function options() {
     isochrones: !REGLAGES.ISOCHRONES ? [] : [...new Set($('isochrones').value.split(/[,\s]+/).map(Number).filter(x => x > 0 && x <= 60))].slice(0, 5), couleurIso: $('couleurIso').value.slice(1).toUpperCase(),
     decalerLignes: $('cDecaler').checked, projets: $('cProjets').checked, cartouches: ETAT.cartouches, masques: ETAT.masques, assombrir: $('cAssombrir').checked,
     deplacements: ETAT.deplacements.cle === cleCadre() ? ETAT.deplacements.map : {}, numeros: Object.fromEntries(['metro', 'rer', 'transilien', 'ter', 'gl', 'tram', 'bus'].map(t => [t, $('cNum_' + t).checked])), legendeSens: ETAT.legendeSens || 'v', legende: $('cLegende').checked,
-    nomsQpv: $('cNomsQpv').checked, opaciteSite: +$('opaSite').value, tailleIcones: +$('tailleIcones').value || 100, styleIcones: $('styleIcones').value, style: $('style').value,
+    nomsQpv: $('cNomsQpv').checked, opaciteSite: +$('opaSite').value, repere: $('repereSite').value, tailleRepere: +$('tailleRepere').value || 100, texteSite: $('cTexteSite').checked, tailleIcones: +$('tailleIcones').value || 100, styleIcones: $('styleIcones').value, style: $('style').value,
     contourSite: { c: $('contourCouleur').value.slice(1).toUpperCase(), w: epaisseurContour(), tirets: $('contourTrait').value || null }, couleurCercle: $('couleurCercle').value.slice(1).toUpperCase(), routes: $('cRoutes').checked,
     qpvRayon: $('cQpvRayon').checked ? (+$('qpvRayon').value || 1000) : 0, bandes: ETAT.bandes,
     cercles: [...new Set($('cercles').value.replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1').split(/[,;\s]+/).map(Number).filter(x => x > 0))].slice(0, 4),   // « 1 000 » = 1000 m, doublons retirés
@@ -4814,7 +4860,8 @@ async function reessayerOsm() {
 $('secoursRelancer').onclick = reessayerOsm;
 
 // Erreurs passagères, serveurs mis de côté, zones découpées : une ligne ↻ au journal (dans la petite console du nouvel essai OSM s'il est en cours)
-noterService = t => { if (!$('secoursConsole').hidden && osmEnCours) jSecours('↻ ' + t); else journal('↻ ' + t); };
+// v1.19 : signe ✔ (succès, vert) ou ℹ (information, bleu) donné par l'appelant, ↻ par défaut
+noterService = (t, signe = '↻') => { const l = signe + ' ' + t; if (!$('secoursConsole').hidden && osmEnCours) jSecours(l, signe === '✔' ? 'ok' : signe === 'ℹ' ? 'verif' : ''); else journal(l); };
 
 
 // v1.15 : une réponse OpenStreetMap vide ou partielle n'efface jamais
@@ -4846,6 +4893,7 @@ function appliquerComplementOsm(D, osm, demande, idfm) {
   const t = osm.osm3s && osm.osm3s.timestamp_osm_base;
   D.osmDate = t && !isNaN(Date.parse(t)) ? new Date(t).toLocaleDateString('fr-FR') : null;
   D.osmExtrait = !!osm.extrait;   // v1.17 : extrait Geofabrik téléchargé d'avance (date de l'extrait)
+  D.osmHorsFrance = !!osm.horsFrance;   // v1.19 : partie du cadre hors de France (mer ou pays voisin) sans OpenStreetMap, dit dans la ligne de sources
   D.osmEtat = 'reçu';
   return { l, pts };
 }
@@ -5272,7 +5320,7 @@ $('modeleFichier').onchange = async () => {
 // Interface (suite de 08a) : réglages, brouillon, cartes prédéfinies.
 // ---------- réglages : brouillon et plantilles ----------
 // Réglages = tout ce qui décrit l'allure de la carte. Le brouillon y ajoute le site, les textes et les choix faits à la main.
-const CHAMPS_REGLAGES = ['routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'style', 'couleurCommune', 'couleurEpci'];
+const CHAMPS_REGLAGES = ['routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'repereSite', 'tailleRepere', 'style', 'couleurCommune', 'couleurEpci'];
 const CHAMPS_TEXTES = ['op', 'adr', 'titre', 'pied'];
 function cleCase(c) { return c.id || (c.dataset.equip ? 'e_' + c.dataset.equip : c.dataset.equipNom ? 'n_' + c.dataset.equipNom : c.dataset.rayon ? 'r_' + c.dataset.rayon : 'rn_' + c.dataset.rayonNom); }
 function caseDe(k) {
@@ -5294,7 +5342,7 @@ function appliquerReglages(r) {
   for (const [k, v] of Object.entries(r.champs || {})) { const c = caseDe(k); if (c) c.value = v; }
   for (const [k, v] of Object.entries(r.cases || {})) { const c = caseDe(k); if (c) c.checked = v; }
   Object.assign(ETAT, { format: r.format || ETAT.format, fond: r.fond || ETAT.fond, attenuer: r.attenuer ?? ETAT.attenuer, coinLegende: r.coinLegende || 'auto', legendeSens: r.legendeSens || ETAT.legendeSens || 'v' }); majSens();
-  $('format').value = ETAT.format; $('fond').value = ETAT.fond; $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %';
+  $('format').value = ETAT.format; $('fond').value = ETAT.fond; $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %';
   $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes();
   if (coucheSite) coucheSite.setStyle(styleSite());
   ETAT.decalage = r.decalage ? { x: +r.decalage.x || 0, y: +r.decalage.y || 0 } : sansDecalage();   // v1.17 (H1) : sans décalage enregistré, cadre centré
@@ -5607,7 +5655,7 @@ $('kml').onclick = () => {
 (async () => {
   ETAT.defauts = lireReglages();   // réglages d'origine de l'outil : base complète des cartes prédéfinies de l'outil (v1.11)
   restaurer(); majPlantilles(); listeCartouches();
-  $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %';
+  $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %';
   $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes();
   try { const m = await ouvrirModele(b64VersOctets(MODELE_PPTX)); ETAT.diapo = m.diapo; ETAT.disposition = m.disposition; } catch (e) { console.error(e); }
   afficherSite(); fixerLargeur(ETAT.largeur);
