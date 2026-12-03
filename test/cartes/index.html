@@ -1101,7 +1101,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.20.1',
+  VERSION: '1.20.2',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -1128,6 +1128,7 @@ const REGLAGES = {
   MAX_LIGNES_LEGENDE: 16,
   ECLAT_LIGNES: { c: 'FFFFFF', r: 1, a: 0.55 },   // éclat blanc des lignes (option de l'étape 5), discret pour ne pas masquer la carte
   BANDE_QPV_M: 300,
+  LIAISON_EP: 0.6,         // v1.20.2 (Sean, 03/12/2026) : bretelles et ronds-points des échangeurs à 60 % de l'épaisseur du grand axe
   AXE_ISOLE_M: 300,        // v1.20 (Sean, 03/12/2026) : morceau de grand axe plus court, qui ne touche pas le bord du cadre, retiré (petit tronçon sans suite)        // bande autour d'un QPV (périmètre de la TVA réduite en accession)
   FAISCEAU_M: 40,
   ISOCHRONES: false,       // isochrones retirées de l'interface le 25/11/2026 (Sean : formes trop compliquées). Code gardé, true pour les remettre
@@ -2408,7 +2409,7 @@ function appliquerImportsTransports(D, d) {
     }
     for (const g of groupes.values()) { if (g.couleurs.size === 1 && !g.couleurs.has('')) g.couleurTrace = [...g.couleurs][0]; delete g.couleurs; }
     const lignes = finaliserLignes([...groupes.values()], null);
-    for (const l of lignes) { const k = ETAT.corrections[l.cle]; if (k) Object.assign(l, k); }
+    for (const l of lignes) { const k = correctionLigne(l); if (k) Object.assign(l, k); }
     const stations = contenu.stations.filter(x => pointDansCadre(x.p, d)).map(x => ({ ...x, importId: im.id }));
     // deux réseaux peuvent avoir le même numéro : aucune ligne d'une autre source n'est effacée sur ce seul critère
     D.lignes = D.lignes.filter(x => x.importId !== im.id).concat(lignes);
@@ -2476,10 +2477,14 @@ function construireLignes(osm, idfm) {
     if (!pjR && !enServiceOsm(el.tags, el.tags.name || el.tags.ref)) continue;
     const mt = maitres[el.id] || {};
     const ref = String(el.tags.ref || mt.ref || el.tags.name || '?').trim();
-    const reseau = type === 'bus' || type === 'train' || type === 'ter' || type === 'gl' ? (el.tags.network || el.tags.operator || mt.network || '') : '';
+    // v1.20.2 (Sean, 03/12/2026) : une ligne = son réseau ET son numéro, pour tous les modes (avant, métro, tram et RER n'avaient que le
+    // numéro : le T1 d'Aubagne était fusionné avec celui de Marseille). Réseau de la ligne (route_master) d'abord, commun aux deux sens.
+    const reseau = String(mt.network || el.tags.network || mt.operator || el.tags.operator || '').trim();
     const cle = type + '|' + ref + '|' + reseau;
     let g = groupes.get(cle);
-    if (!g) { g = { cle, type, ref, reseau, tags: [], voies: new Map(), voiesProjet: new Map(), projets: [], visible: true }; groupes.set(cle, g); }
+    // clé d'avant la 1.20.2 : les corrections enregistrées (ligne cachée, nom, couleur) la retrouvent
+    const reseauAvant = type === 'bus' || type === 'ter' || type === 'gl' ? (el.tags.network || el.tags.operator || mt.network || '') : '';
+    if (!g) { g = { cle, cleAvant: type + '|' + ref + '|' + reseauAvant, type, ref, reseau, tags: [], voies: new Map(), voiesProjet: new Map(), projets: [], visible: true }; groupes.set(cle, g); }
     if (pjR) g.projets.push(pjR);
     const voies = pjR ? g.voiesProjet : g.voies;
     g.tags.push(el.tags, mt);
@@ -2493,10 +2498,21 @@ function construireLignes(osm, idfm) {
       voies.set(m.ref, morceaux);
     }
   }
+  // un sens sans réseau ni exploitant rejoint la seule autre ligne de même mode et de même numéro (on ne peut pas les distinguer)
+  for (const [cle, g] of groupes) {
+    if (g.reseau) continue;
+    const autres = [...groupes.values()].filter(x => x !== g && x.type === g.type && x.ref === g.ref);
+    if (autres.length !== 1) continue;
+    const a = autres[0]; a.tags.push(...g.tags); a.projets.push(...g.projets);
+    for (const [k, v] of g.voies) if (!a.voies.has(k)) a.voies.set(k, v);
+    for (const [k, v] of g.voiesProjet) if (!a.voiesProjet.has(k)) a.voiesProjet.set(k, v);
+    groupes.delete(cle);
+  }
   const liste = [...groupes.values()];
   for (const g of liste) { g.traces = [...g.voies.values()].flat(); g.tracesProjet = [...g.voiesProjet.values()].flat(); delete g.voies; delete g.voiesProjet; g.origine = 'OSM'; }
   return finaliserLignes(liste, idfm);
 }
+const correctionLigne = l => ETAT.corrections[l.cle] || (l.cleAvant && l.cleAvant !== l.cle ? ETAT.corrections[l.cleAvant] : undefined);
 function nomLigne(g) {
   const t = REGLAGES.NOM_TYPE[g.type];
   if (g.type === 'tram' && /^t/i.test(g.ref)) return 'Tram ' + g.ref.toUpperCase();
@@ -2769,6 +2785,7 @@ function finaliserLignes(liste, idfm) {
     g.couleur = c; g.source = src; g.couleurTexte = txt || couleurTexte(c);
     g.badge = ['train', 'ter', 'gl'].includes(g.type) && g.ref.length > 6 ? g.ref.slice(0, 6) : g.ref;
     g.nom = nomLigne(g);
+    g.reseauNom = (g.reseau && g.reseau !== 'IDFM' ? g.reseau : '') || (r && r.reseau) || '';   // v1.20.2 : pour distinguer deux lignes de même nom
     if (g.type === 'bus') g.groupeBus = groupeBus(g, r);   // v1.16 : Lignes régulières, Noctilien, Autres
     lignes.push(g);
   }
@@ -2851,14 +2868,16 @@ function construireFerreIgn(features) {
 // de bretelles et ronds-points qui se touchent compte comme une seule liaison), rattachés à l'axe qu'ils relient, puis chaque axe fusionné
 // en tracés continus. Les tronçons se touchent par leurs extrémités (réseau topologique de la BD TOPO, vérifié le 03/12/2026).
 // importanceMax absent (ancien paquet de données) : tout est gardé comme avant.
+// v1.20.2 (Sean, 03/12/2026) : tunnels et tranchées couvertes (position par rapport au sol négative) gardés comme le reste de l'axe. Exclus
+// jusqu'à la 1.20.1, ils coupaient la L2 (A507) en morceaux au nord du boulevard Verd (cause vérifiée sur une vraie réponse IGN, JOURNAL_CODE).
+// Bretelles et ronds-points gardés à part (tracesLiaison), dessinés plus fins que l'axe.
 function construireRoutesIgn(features, importanceMax) {
   const axes = new Map(), liaisons = [], principaux = [];
   const cleP = c => Math.round(c[0] * 2) + ',' + Math.round(c[1] * 2);   // extrémités à 0,5 m près, en Web Mercator
   const extremites = g => (!g ? [] : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []).filter(l => l.length > 1).flatMap(l => [cleP(l[0]), cleP(l[l.length - 1])]);
-  const axe = (cle, nom, p) => { if (!axes.has(cle)) axes.set(cle, { nom, traces: [], tracesProjet: [], importance: +champ(p, 'importance') || 9, cle }); return axes.get(cle); };
+  const axe = (cle, nom, p) => { if (!axes.has(cle)) axes.set(cle, { nom, traces: [], tracesLiaison: [], tracesProjet: [], importance: +champ(p, 'importance') || 9, cle }); return axes.get(cle); };
   for (const f of features) {
-    const p = f.properties || {}, pos = champ(p, 'position_par_rapport_au_sol');
-    if (pos && +pos < 0) continue;   // tunnels
+    const p = f.properties || {};
     const pj = projetIgn(p);
     if (!pj && !enServiceIgn(p, champ(p, 'cpx_numero', 'numero', 'nom_collaboratif_gauche') || 'Route')) continue;
     const nom = champ(p, 'cpx_numero', 'numero') || champ(p, 'cpx_toponyme_route_nommee', 'nom_collaboratif_gauche', 'nom_1_gauche', 'toponyme');
@@ -2882,11 +2901,11 @@ function construireRoutesIgn(features, importanceMax) {
       if (touches.size < 2) continue;
       const n = new Map(); for (const i of touches) n.set(principaux[i].cle, (n.get(principaux[i].cle) || 0) + 1);
       const cle = [...n].sort((a, b) => b[1] - a[1])[0][0];
-      for (const l of ens) axes.get(cle).traces.push(...lignes3857(l.f.geometry).filter(x => x.length > 1));
+      for (const l of ens) axes.get(cle).tracesLiaison.push(...lignes3857(l.f.geometry).filter(x => x.length > 1));
     }
   }
-  for (const a of axes.values()) a.traces = fusionnerTroncons(a.traces);
-  return [...axes.values()].filter(a => a.traces.length || a.tracesProjet.length);
+  for (const a of axes.values()) { a.traces = fusionnerTroncons(a.traces); a.tracesLiaison = fusionnerTroncons(a.tracesLiaison); }
+  return [...axes.values()].filter(a => a.traces.length || a.tracesLiaison.length || a.tracesProjet.length);
 }
 // v1.20 : tronçons bout à bout fusionnés en un seul tracé (aux nœuds où exactement deux tronçons se touchent), pour un trait continu
 function fusionnerTroncons(lignes) {
@@ -3260,18 +3279,22 @@ function construireDessin(E) {
   if (o.routes && D.routes && D.routes.length) {
     let n = 0;
     const isoles = axesIsoles(D.routes, p => dedans(toE(p)));
+    // v1.20.2 (Sean, 03/12/2026) : bretelles et ronds-points des échangeurs à 60 % de l'épaisseur de l'axe, sous l'axe
+    const wL = Math.max(0.25, Math.round(RT.w * REGLAGES.LIAISON_EP * 100) / 100);
     D.routes.forEach((a, i) => {
-      const an = [];
-      for (const t of a.traces) { if (isoles.has(t)) continue; for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) an.push(x); } }
+      const traits = ts => { const out = []; for (const t of ts || []) { if (isoles.has(t)) continue; for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) out.push(x); } } return out; };
+      const an = traits(a.traces), anL = traits(a.tracesLiaison);
       const anP = [];
       if (projets) for (const t of a.tracesProjet || []) for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) anP.push(x); }
-      if (!an.length && !anP.length) return; n++;
+      if (!an.length && !anL.length && !anP.length) return; n++;
       const nomG = a.nom || 'Grands axes routiers';
+      if (anL.length) P('route' + i, nomG).push({ t: 'chemin', nom: 'Bordure bretelles ' + nomG, anneaux: anL, trait: { c: RT.bord, w: wL + 0.75 } },
+                               { t: 'chemin', nom: 'Bretelles ' + nomG, anneaux: anL, trait: { c: RT.c, w: wL } });
       if (an.length) P('route' + i, nomG).push({ t: 'chemin', nom: 'Bordure ' + nomG, anneaux: an, trait: { c: RT.bord, w: RT.w + 1.25 } },
                                { t: 'chemin', nom: 'Axe ' + nomG, anneaux: an, trait: { c: RT.c, w: RT.w } });
       if (anP.length) { unProjet = true; P('route' + i, nomG).push({ t: 'chemin', nom: 'Bordure en projet ' + nomG, anneaux: anP, trait: { c: 'FFFFFF', w: RT.w + 1, a: 0.85 } },
                                { t: 'chemin', nom: 'Axe en projet ' + nomG, anneaux: anP, trait: { c: RT.bord, w: RT.w, tirets: 'sysDash' } }); }
-      if (!an.length) { if (a.nom) routesNoms.push({ cle: 'route' + i, nom: a.nom + ' (projet)', an: anP }); return; }
+      if (!an.length) { if (a.nom && anP.length) routesNoms.push({ cle: 'route' + i, nom: a.nom + ' (projet)', an: anP }); return; }
       if (a.nom) routesNoms.push({ cle: 'route' + i, nom: a.nom, an });
     });
     if (n) legende.push({ k: 'route', txt: 'Grand axe routier', rt: RT });
@@ -3315,6 +3338,7 @@ function construireDessin(E) {
   // Lignes de transport : tracés
   // v1.11 : lignes et prolongements en projet ou en travaux en tirets fins sur un liseré blanc
   const lignes = (D.lignes || []).filter(l => l.visible && o.types[l.type] && (projets || !l.projetSeul));
+  nommerLignesCarte(lignes, p => dedans(toE(p)));
   const morceaux = new Map(), dessinsProjet = new Map();
   for (const type of REGLAGES.ORDRE) for (const l of lignes.filter(x => x.type === type)) {
     const an = [];
@@ -3324,23 +3348,23 @@ function construireDessin(E) {
     if (!an.length && !anP.length) continue;
     if (anP.length) {
       unProjet = true; dessinsProjet.set(l, anP);
-      P('ligne:' + l.cle, l.nom).push({ t: 'chemin', nom: 'Liseré en projet ' + l.nom, anneaux: anP, trait: { c: 'FFFFFF', w: ECH.TRAIT[l.type] + 1, a: 0.85 } },
-        { t: 'chemin', nom: 'Tracé en projet ' + l.nom, anneaux: anP, trait: { c: l.couleur, w: ECH.TRAIT[l.type], tirets: 'sysDash' } });
+      P('ligne:' + l.cle, nomL(l)).push({ t: 'chemin', nom: 'Liseré en projet ' + nomL(l), anneaux: anP, trait: { c: 'FFFFFF', w: ECH.TRAIT[l.type] + 1, a: 0.85 } },
+        { t: 'chemin', nom: 'Tracé en projet ' + nomL(l), anneaux: anP, trait: { c: l.couleur, w: ECH.TRAIT[l.type], tirets: 'sysDash' } });
     }
     if (!an.length) { morceaux.set(l, anP); l.__seulProjet = true; continue; }   // pastille posée sur le tracé en projet
     morceaux.set(l, an);
     // ligne claire (jaune, vert clair) sur photo, en trait simple : bordure sombre fine dessous pour qu'elle se détache (v1.10)
     if (!ECL && /photo/.test(E.fond || 'photo') && l.type !== 'bus' && couleurTexte(l.couleur) === '000000')
-      P('ligne:' + l.cle, l.nom).push({ t: 'chemin', nom: 'Bord ' + l.nom, anneaux: an, trait: { c: '3A3A3A', w: ECH.TRAIT[l.type] + 0.9, a: 0.85 } });
-    P('ligne:' + l.cle, l.nom).push({ t: 'chemin', nom: 'Tracé ' + l.nom, anneaux: an, trait: { c: l.couleur, w: ECH.TRAIT[l.type], tirets: REGLAGES.TIRETS[l.type] }, eclat: ECL });
+      P('ligne:' + l.cle, nomL(l)).push({ t: 'chemin', nom: 'Bord ' + nomL(l), anneaux: an, trait: { c: '3A3A3A', w: ECH.TRAIT[l.type] + 0.9, a: 0.85 } });
+    P('ligne:' + l.cle, nomL(l)).push({ t: 'chemin', nom: 'Tracé ' + nomL(l), anneaux: an, trait: { c: l.couleur, w: ECH.TRAIT[l.type], tirets: REGLAGES.TIRETS[l.type] }, eclat: ECL });
   }
   if (o.decalerLignes !== false) { const enService = new Map([...morceaux].filter(([l]) => !l.__seulProjet)); decalerLignesCommunes(enService, tol); for (const [l, an] of enService) morceaux.set(l, an); }
-  for (const [l, an] of morceaux) for (const t of paquets.get('ligne:' + l.cle).items) if (t.nom === 'Tracé ' + l.nom || t.nom === 'Bord ' + l.nom) t.anneaux = an;
+  for (const [l, an] of morceaux) for (const t of paquets.get('ligne:' + l.cle).items) if (t.nom === 'Tracé ' + nomL(l) || t.nom === 'Bord ' + nomL(l)) t.anneaux = an;
   const ordreLignes = [...ordre].filter(k => k.startsWith('ligne:'));
 
   // Légende (place réservée en premier, dessinée à la fin)
   const texteProjet = pj => pj && pj.date ? 'prévu ' + (pj.date.length >= 7 ? pj.date.slice(5, 7) + '/' : '') + pj.date.slice(0, 4) : 'en projet';
-  for (const l of lignes) if (morceaux.has(l)) legende.push({ k: 'ligne', ligne: l, txt: l.nom + (l.__seulProjet ? ' (' + texteProjet(l.projet) + ')' : ''), tirets: l.__seulProjet ? 'sysDash' : undefined });
+  for (const l of lignes) if (morceaux.has(l)) legende.push({ k: 'ligne', ligne: l, txt: nomL(l) + (l.__seulProjet ? ' (' + texteProjet(l.projet) + ')' : ''), tirets: l.__seulProjet ? 'sysDash' : undefined });
   for (const l of lignes) delete l.__seulProjet;
   const st0 = o.stations ? (D.stations || []).filter(s => projets || !s.projet) : [];
   const st = o.stations ? st0.filter(s => !masque(s, o)).map(s => ({ ...s, e: toE(s.p) })).filter(s => dedans(s.e, 4 * PT)) : [];
@@ -3445,7 +3469,7 @@ function construireDessin(E) {
     // gare en projet : contour en tirets, année de mise en service après le nom quand la source la donne
     if (s.projet) { const f = ic.t === 'groupe' ? ic.items[0] : ic; f.trait = { ...f.trait, tirets: 'sysDash' }; ic.nom += ' (en projet)'; }
     const nomS = s.projet && s.nom ? s.nom + ' (' + (anneeProjet(s.projet) || 'projet') + ')' : s.nom;
-    if (poser(ic, s.e, d, nomS, l ? 'ligne:' + l.cle : 'gares', l ? l.nom : 'Gares et stations', l ? l.couleur : '404040', s.p)) dessines.add(s.type);
+    if (poser(ic, s.e, d, nomS, l ? 'ligne:' + l.cle : 'gares', l ? nomL(l) : 'Gares et stations', l ? l.couleur : '404040', s.p)) dessines.add(s.type);
     poser.important = false;
   }
   // Noms « LE SITE » et des mairies : place réservée après les stations, avant les équipements (v1.10 : à 6 km, les icônes d'équipements
@@ -3530,7 +3554,7 @@ function construireDessin(E) {
       } if (pose) break; }
       if (pose) break;
     }
-    if (pose) P('ligne:' + l.cle, l.nom).push({ ...fabrique(pose.p[0], pose.p[1], pose.rot), id: 'pastille:' + l.cle });
+    if (pose) P('ligne:' + l.cle, nomL(l)).push({ ...fabrique(pose.p[0], pose.p[1], pose.rot), id: 'pastille:' + l.cle });
   }
 
   // Noms : à droite, à gauche, au-dessus ou en dessous de l'icône, sinon omis (comptés pour le contrôle avant export)
@@ -3564,6 +3588,7 @@ function construireDessin(E) {
   if (o.nomsRoutes !== false) for (const r of routesNoms) {   // v1.11 : case à part (avant, liée aux noms des stations)
     const a = r.an.map(x => ({ x, L: longueur(x) })).sort((u, v) => v.L - u.L)[0].x, ptr = 6.5;
     const w = largeurTexte(r.nom, ptr, true), h = ptr * 1.35 * PT;
+    if (longueur(a) < w / 2) continue;   // v1.20.2 : pas de nom sur un tracé de moins de la moitié de sa longueur (ex. passage souterrain gardé, nom posé en travers)
     for (const f of [0.5, 0.35, 0.65, 0.2, 0.8]) {
       // v1.11 : nom couché le long de l'axe à cet endroit
       const p = pointA(a, f), rot = angleA(a, f), bb = { x: p[0] - w / 2, y: p[1] - h / 2, w, h }, occ = boiteTournee(p[0], p[1], w, h, rot);
@@ -3659,12 +3684,28 @@ function construireDessin(E) {
            source: { t: 'texte', nom: 'Sources', x: Z.x, y: Z.y + Z.h + 2 * PT, w: Z.w, h: 16 * PT, s: sources, pt: REGLAGES.TAILLE.source, c: '595959', italique: true, align: 'l', retour: true } };
 }
 
+// v1.20.2 (Sean, 03/12/2026) : deux lignes du cadre de même nom (ex. le tram T1 de Marseille et celui d'Aubagne) : légende et groupe
+// PowerPoint ajoutent le réseau OSM (à défaut l'exploitant, ou le réseau IDFM), ex. « Tram T1 (RTM) » et « Tram T1 (Lignes de l'Agglo) ».
+// La ville n'est dans aucune balise de la relation (vérifié sur l'extrait du 13 du 02/12/2026) : rien n'est déduit.
+const nomL = l => l.nomCarte || l.nom;
+function nommerLignesCarte(lignes, dansCadre) {
+  const dedansL = l => (l.traces || []).concat(l.tracesProjet || []).some(t => t.some(dansCadre));
+  const parNom = new Map();
+  for (const l of lignes) { l.nomCarte = l.nom; if (!dedansL(l)) continue; const k = String(l.nom).toLowerCase(); if (!parNom.has(k)) parNom.set(k, []); parNom.get(k).push(l); }
+  for (const ls of parNom.values()) {
+    if (ls.length < 2) continue;
+    const res = new Set(ls.map(l => l.reseauNom || ''));
+    if (res.size < 2) continue;   // rien qui les distingue
+    for (const l of ls) if (l.reseauNom) l.nomCarte = l.nom + ' (' + l.reseauNom + ')';
+  }
+}
+
 // v1.20 (Sean, 03/12/2026) : morceaux de grands axes isolés. Tracés de tous les axes réunis quand ils ont un point commun (à 0,5 m près : un
 // bout d'un tracé peut tomber au milieu d'un tracé fusionné d'un autre axe),
 // puis chaque morceau de moins de REGLAGES.AXE_ISOLE_M qui reste entièrement dans le cadre est retiré (petit tronçon IGN sans suite).
 // Rien n'est ajouté. dansCadre(p) : point [lon, lat] dans le cadre. Renvoie l'ensemble des tracés retirés.
 function axesIsoles(routes, dansCadre) {
-  const traces = routes.flatMap(a => a.traces), parent = traces.map((_, i) => i), vu = new Map();
+  const traces = routes.flatMap(a => a.traces.concat(a.tracesLiaison || [])), parent = traces.map((_, i) => i), vu = new Map();
   const racine = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
   const cle = p => { const m = merc(p[0], p[1]); return Math.round(m[0] * 2) + ',' + Math.round(m[1] * 2); };
   traces.forEach((t, i) => { for (const p of t) { const k = cle(p); if (vu.has(k)) parent[racine(i)] = racine(vu.get(k)); else vu.set(k, i); } });
@@ -3723,8 +3764,8 @@ function groupePastille(l, cx, cy) {
   const pt = 6.5, s = l.badge, rond = ['metro', 'tram', 'rer', 'transilien'].includes(l.type) && s.length <= 3;
   const h = ECH.TAILLE.pastille * PT, w = rond ? h : Math.max(h, largeurTexte(s, pt, true) + 6 * PT);
   const it = rond
-    ? { t: 'disque', nom: 'Pastille ' + l.nom, cx, cy, d: h, remplissage: { c: l.couleur }, trait: { c: 'FFFFFF', w: 0.75 }, texte: { s, pt, c: l.couleurTexte, gras: true } }
-    : { t: 'rect', nom: 'Pastille ' + l.nom, x: cx - w / 2, y: cy - h / 2, w, h, arrondi: 0.3, remplissage: { c: l.couleur }, trait: { c: 'FFFFFF', w: 0.75 }, texte: { s, pt, c: l.couleurTexte, gras: true } };
+    ? { t: 'disque', nom: 'Pastille ' + nomL(l), cx, cy, d: h, remplissage: { c: l.couleur }, trait: { c: 'FFFFFF', w: 0.75 }, texte: { s, pt, c: l.couleurTexte, gras: true } }
+    : { t: 'rect', nom: 'Pastille ' + nomL(l), x: cx - w / 2, y: cy - h / 2, w, h, arrondi: 0.3, remplissage: { c: l.couleur }, trait: { c: 'FFFFFF', w: 0.75 }, texte: { s, pt, c: l.couleurTexte, gras: true } };
   it.w = w; it.h = h; return it;
 }
 
@@ -3776,7 +3817,7 @@ function iconeRer(cx, cy, d, lignes) {
 function texteLigne(l, cx, cy) {
   const s = { metro: 'M' + l.ref, tram: /^t/i.test(l.ref) ? l.ref.toUpperCase() : 'T' + l.ref, rer: 'RER ' + l.ref, transilien: 'Ligne ' + l.ref, bus: 'Bus ' + l.ref }[l.type] || l.badge;
   const pt = 8, w = largeurTexte(s, pt, true) + 4 * PT, h = pt * 1.4 * PT;
-  return { t: 'texte', nom: 'Numéro ' + l.nom, x: cx - w / 2, y: cy - h / 2, w, h, s, pt, c: 'FFFFFF', gras: true, halo: true, haloC: l.couleur, haloR: 5, haloA: 0.85, police: 'Roboto', align: 'c' };
+  return { t: 'texte', nom: 'Numéro ' + nomL(l), x: cx - w / 2, y: cy - h / 2, w, h, s, pt, c: 'FFFFFF', gras: true, halo: true, haloC: l.couleur, haloR: 5, haloA: 0.85, police: 'Roboto', align: 'c' };
 }
 function iconeEmoji(e, cx, cy, d, nom) {
   return { t: 'disque', nom: nom || 'Équipement', cx, cy, d, remplissage: { c: 'FFFFFF' }, trait: { c: REGLAGES.COULEURS.mairie, w: 0.75 },
@@ -4428,7 +4469,7 @@ function construireKml(E, operation) {
   if (o.limCommunes) parties.push(dossierKml('Limites communales', (D.communes || []).map(l => placemarkPoly(l.nom, l.polys.map(p => [p[0]]), o.couleurCommune, 0, 2)).join('')));
   if (o.limEpci) parties.push(dossierKml('Intercommunalité', (D.epci || []).map(l => placemarkPoly(l.nom, l.polys.map(p => [p[0]]), o.couleurEpci, 0, 3)).join('')));
   if (o.ferre) parties.push(dossierKml('Voies ferrées', (D.ferre || []).length ? placemarkLigne('Voies ferrées', D.ferre, REGLAGES.COULEURS.ferre, 2) : ''));
-  if (o.routes) parties.push(dossierKml('Grands axes routiers', (D.routes || []).map(r => placemarkLigne(r.nom || 'Axe routier', r.traces, REGLAGES.COULEURS.route, 3)).join('')));
+  if (o.routes) parties.push(dossierKml('Grands axes routiers', (D.routes || []).map(r => placemarkLigne(r.nom || 'Axe routier', r.traces.concat(r.tracesLiaison || []), REGLAGES.COULEURS.route, 3)).join('')));
   parties.push(dossierKml('Temps de trajet', (o.cartouches || []).map(c => { const t = texteCartouche(c); return placemarkPoint(t.l1, c.ll, '4B0B61', [t.l2, c.pied ? 'Temps à pied : ' + (c.pied.ign === false ? c.source : 'itinéraire piéton IGN') : '', c.tc && c.source ? 'Temps en transports : ' + c.source : ''].filter(Boolean).join('\n')); }).join('')));
   const look = centre ? `<LookAt><longitude>${centre[0]}</longitude><latitude>${centre[1]}</latitude><altitude>0</altitude><range>${Math.round(E.cadre.largeurM * 1.6)}</range><tilt>0</tilt><heading>0</heading></LookAt>` : '';
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(operation)} – Carte de site</name><description>${xmlEsc(sourcesUtilisees({ ...E, cadre: null }, lignes))}</description>${look}${parties.join('')}</Document></kml>`;
@@ -4903,7 +4944,7 @@ async function chargerDonneesVraiment() {
   const besoinLignes = !D.lignes.length;
   const trains = !!(o.types.ter || o.types.gl);
   const demandeOsm = (besoinLignes || o.types.bus || trains || o.equipOn || o.mairie) ? { lignes: besoinLignes, bus: o.types.bus, trains, stations: false, verifStations: !enIdf, mairie: o.mairie, equip: o.equipOn ? o.equip : {}, enIdf } : null;
-  for (const l of D.lignes) { const k = ETAT.corrections[l.cle]; if (k) Object.assign(l, k); }
+  for (const l of D.lignes) { const k = correctionLigne(l); if (k) Object.assign(l, k); }
   D.typesDemandes = { ...o.types };
   appliquerImportsTransports(D, marge);   // v1.15 : fichiers de transports importés (secours)
   ETAT.donnees = D; ETAT.idfm = idfm;
@@ -5005,7 +5046,7 @@ function fusionEquipPublics(publics, osm) {
 function appliquerComplementOsm(D, osm, demande, idfm) {
   // en Île-de-France, RER et Transilien viennent d'IDFM : ceux d'OpenStreetMap (venus avec les TER) sont écartés
   const l = construireLignes(osm, idfm).filter(x => !(demande.enIdf && (x.type === 'rer' || x.type === 'transilien') && !demande.lignes)), pts = construirePoints(osm);
-  for (const x of l) { const k = ETAT.corrections[x.cle]; if (k) Object.assign(x, k); }
+  for (const x of l) { const k = correctionLigne(x); if (k) Object.assign(x, k); }
   // une ligne de secours (bus IDFM, tracé IGN) n'est remplacée que si OpenStreetMap donne des lignes du même mode
   const modes = new Set(l.map(x => x.type)), deja = new Set(D.lignes.filter(x => !x.secours).map(x => x.cle));
   D.lignes = D.lignes.filter(x => !(x.secours && modes.has(x.type))).concat(l.filter(x => !deja.has(x.cle)));   // v1.16 : une ligne déjà là n'est pas doublée
