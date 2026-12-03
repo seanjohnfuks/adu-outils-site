@@ -1,4 +1,4 @@
-# Diagnostic temporaire (Cartes 1.20) : vraies réponses IGN pour les grands axes (tronçons, bretelles, ronds-points)
+# Diagnostic temporaire (essai 2) (Cartes 1.20) : vraies réponses IGN pour les grands axes (tronçons, bretelles, ronds-points)
 # et les tuiles de la photo aérienne en mer devant Marseille. Retiré après usage.
 name: Diagnostic axes et mer
 on:
@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - run: pip install pillow
       - name: Mesures
         shell: python
         run: |
