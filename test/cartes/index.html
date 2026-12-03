@@ -1101,7 +1101,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.20.2',
+  VERSION: '1.20.3',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -1128,6 +1128,7 @@ const REGLAGES = {
   MAX_LIGNES_LEGENDE: 16,
   ECLAT_LIGNES: { c: 'FFFFFF', r: 1, a: 0.55 },   // éclat blanc des lignes (option de l'étape 5), discret pour ne pas masquer la carte
   BANDE_QPV_M: 300,
+  TUNNEL_OPACITE: 0.4,     // v1.20.3 (Sean, 03/12/2026) : tunnels et tranchées couvertes des grands axes, couleur de l'axe à 40 %
   LIAISON_EP: 0.6,         // v1.20.2 (Sean, 03/12/2026) : bretelles et ronds-points des échangeurs à 60 % de l'épaisseur du grand axe
   AXE_ISOLE_M: 300,        // v1.20 (Sean, 03/12/2026) : morceau de grand axe plus court, qui ne touche pas le bord du cadre, retiré (petit tronçon sans suite)        // bande autour d'un QPV (périmètre de la TVA réduite en accession)
   FAISCEAU_M: 40,
@@ -1782,6 +1783,40 @@ async function routesIgn(d, importanceMax) {
   try { return await wfsIgn('BDTOPO_V3:troncon_de_route', d, cql); }
   catch (e) { return (await wfsIgn('BDTOPO_V3:troncon_de_route', d)).filter(f => { const p = f.properties || {}, i = +p.importance;
     return i <= importanceMax || (NATURES_LIAISON.includes(p.nature) && i <= max2); }); }
+}
+// v1.20.3 (Sean, 03/12/2026) : lignes de même nom (ex. tram T1 de Marseille et d'Aubagne) : commune du point milieu du tracé, par le
+// géocodage inverse IGN (même appel que l'outil Axonométries, index=address, champ city, vérifié le 26/11/2026). Une seule fois par ligne
+// (l.ville : nom de la commune, '' si pas de réponse, alors le réseau OSM reste utilisé). Seulement les lignes dont le nom est partagé
+// par une autre ligne d'un autre réseau parmi les lignes chargées. 4 appels à la fois au plus.
+function pointMilieuLigne(l) {
+  const ts = (l.traces && l.traces.length ? l.traces : l.tracesProjet || []).filter(t => t.length);
+  let L = 0; for (const t of ts) for (let i = 1; i < t.length; i++) L += distanceM(t[i - 1], t[i]);
+  let reste = L / 2;
+  for (const t of ts) for (let i = 1; i < t.length; i++) {
+    const d = distanceM(t[i - 1], t[i]);
+    if (d >= reste && d > 0) { const k = reste / d; return [t[i - 1][0] + k * (t[i][0] - t[i - 1][0]), t[i - 1][1] + k * (t[i][1] - t[i - 1][1])]; }
+    reste -= d;
+  }
+  return ts.length ? ts[0][0] : null;
+}
+async function villesLignes(D) {
+  const parNom = new Map();
+  for (const l of D.lignes || []) { const k = String(l.nom).toLowerCase(); if (!parNom.has(k)) parNom.set(k, []); parNom.get(k).push(l); }
+  const a = [...parNom.values()].filter(ls => ls.length > 1 && new Set(ls.map(l => l.reseauNom || '')).size > 1).flat().filter(l => l.ville === undefined);
+  if (!a.length) return 0;
+  let n = 0;
+  const une = async l => {
+    const p = pointMilieuLigne(l); l.ville = '';
+    if (!p) return;
+    try {
+      const j = await getJSONrobuste('Géocodage inverse IGN', `https://data.geopf.fr/geocodage/reverse?lon=${p[0].toFixed(6)}&lat=${p[1].toFixed(6)}&index=address&limit=1`, {}, REGLAGES.DELAIS.geocodage, 1);
+      const pr = j && j.features && j.features[0] && j.features[0].properties;
+      if (pr && pr.city) { l.ville = String(pr.city); n++; }
+    } catch (e) { }
+  };
+  for (let i = 0; i < a.length; i += 4) await Promise.all(a.slice(i, i + 4).map(une));
+  journal((n ? '✔' : 'ℹ') + ` Géocodage inverse IGN : commune trouvée pour ${n} ligne(s) sur ${a.length} portant le même nom qu'une autre` + (n < a.length ? ' (sinon, le réseau OpenStreetMap est écrit entre parenthèses)' : ''), n ? 'ok' : '');
+  return n;
 }
 // IGN : mairies par la recherche de lieux (secours si OpenStreetMap ne répond pas)
 async function mairiesIgn(centre, d) {
@@ -2871,11 +2906,13 @@ function construireFerreIgn(features) {
 // v1.20.2 (Sean, 03/12/2026) : tunnels et tranchées couvertes (position par rapport au sol négative) gardés comme le reste de l'axe. Exclus
 // jusqu'à la 1.20.1, ils coupaient la L2 (A507) en morceaux au nord du boulevard Verd (cause vérifiée sur une vraie réponse IGN, JOURNAL_CODE).
 // Bretelles et ronds-points gardés à part (tracesLiaison), dessinés plus fins que l'axe.
+// v1.20.3 (Sean, 03/12/2026) : tunnels et tranchées couvertes rangés à part (tracesTunnel), toujours dessinés pour la continuité, dans la
+// couleur de l'axe avec une opacité réduite (REGLAGES.TUNNEL_OPACITE). Ils comptent comme l'axe pour les liaisons et le filtre des 300 m.
 function construireRoutesIgn(features, importanceMax) {
   const axes = new Map(), liaisons = [], principaux = [];
   const cleP = c => Math.round(c[0] * 2) + ',' + Math.round(c[1] * 2);   // extrémités à 0,5 m près, en Web Mercator
   const extremites = g => (!g ? [] : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []).filter(l => l.length > 1).flatMap(l => [cleP(l[0]), cleP(l[l.length - 1])]);
-  const axe = (cle, nom, p) => { if (!axes.has(cle)) axes.set(cle, { nom, traces: [], tracesLiaison: [], tracesProjet: [], importance: +champ(p, 'importance') || 9, cle }); return axes.get(cle); };
+  const axe = (cle, nom, p) => { if (!axes.has(cle)) axes.set(cle, { nom, traces: [], tracesLiaison: [], tracesTunnel: [], tracesProjet: [], importance: +champ(p, 'importance') || 9, cle }); return axes.get(cle); };
   for (const f of features) {
     const p = f.properties || {};
     const pj = projetIgn(p);
@@ -2886,7 +2923,8 @@ function construireRoutesIgn(features, importanceMax) {
     if (pj) { if (!importanceMax || imp <= importanceMax) axe(cle, nom, p).tracesProjet.push(...lignes3857(f.geometry).filter(l => l.length > 1)); continue; }
     if (liaison) { liaisons.push({ f, ext: extremites(f.geometry) }); continue; }
     if (importanceMax && imp > importanceMax) continue;
-    axe(cle, nom, p).traces.push(...lignes3857(f.geometry).filter(l => l.length > 1));
+    const sous = +champ(p, 'position_par_rapport_au_sol') < 0;
+    axe(cle, nom, p)[sous ? 'tracesTunnel' : 'traces'].push(...lignes3857(f.geometry).filter(l => l.length > 1));
     principaux.push({ cle, ext: extremites(f.geometry) });
   }
   if (liaisons.length) {
@@ -2904,8 +2942,8 @@ function construireRoutesIgn(features, importanceMax) {
       for (const l of ens) axes.get(cle).tracesLiaison.push(...lignes3857(l.f.geometry).filter(x => x.length > 1));
     }
   }
-  for (const a of axes.values()) { a.traces = fusionnerTroncons(a.traces); a.tracesLiaison = fusionnerTroncons(a.tracesLiaison); }
-  return [...axes.values()].filter(a => a.traces.length || a.tracesLiaison.length || a.tracesProjet.length);
+  for (const a of axes.values()) { a.traces = fusionnerTroncons(a.traces); a.tracesLiaison = fusionnerTroncons(a.tracesLiaison); a.tracesTunnel = fusionnerTroncons(a.tracesTunnel); }
+  return [...axes.values()].filter(a => a.traces.length || a.tracesLiaison.length || a.tracesTunnel.length || a.tracesProjet.length);
 }
 // v1.20 : tronçons bout à bout fusionnés en un seul tracé (aux nœuds où exactement deux tronçons se touchent), pour un trait continu
 function fusionnerTroncons(lignes) {
@@ -3277,17 +3315,19 @@ function construireDessin(E) {
   const RT = { c: o.routeCouleur || REGLAGES.COULEURS.route, w: +o.routeEp ? Math.max(0.25, +o.routeEp) : ECH.TRAIT.route };   // v1.20 : au moins 0,25 pt
   RT.bord = o.routeCouleur ? foncer(RT.c, 0.6) : REGLAGES.COULEURS.routeBord; RT.nom = o.routeCouleur ? foncer(RT.c, 0.35) : '5A4300';
   if (o.routes && D.routes && D.routes.length) {
-    let n = 0;
+    let n = 0, tunnel = false;
     const isoles = axesIsoles(D.routes, p => dedans(toE(p)));
     // v1.20.2 (Sean, 03/12/2026) : bretelles et ronds-points des échangeurs à 60 % de l'épaisseur de l'axe, sous l'axe
     const wL = Math.max(0.25, Math.round(RT.w * REGLAGES.LIAISON_EP * 100) / 100);
     D.routes.forEach((a, i) => {
       const traits = ts => { const out = []; for (const t of ts || []) { if (isoles.has(t)) continue; for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) out.push(x); } } return out; };
-      const an = traits(a.traces), anL = traits(a.tracesLiaison);
+      const an = traits(a.traces), anL = traits(a.tracesLiaison), anT = traits(a.tracesTunnel);
       const anP = [];
       if (projets) for (const t of a.tracesProjet || []) for (const m of decouperLigne(t.map(toE), R)) { const x = simplifier(m, tol); if (x.length > 1) anP.push(x); }
-      if (!an.length && !anL.length && !anP.length) return; n++;
+      if (!an.length && !anL.length && !anT.length && !anP.length) return; n++;
       const nomG = a.nom || 'Grands axes routiers';
+      // v1.20.3 (Sean, 03/12/2026) : tunnel dans la couleur de l'axe à 40 %, largeur visible de l'axe (bordure comprise), sans tirets, sous l'axe
+      if (anT.length) { tunnel = true; P('route' + i, nomG).push({ t: 'chemin', nom: 'Tunnel ' + nomG, anneaux: anT, trait: { c: RT.c, w: RT.w + 1.25, a: REGLAGES.TUNNEL_OPACITE } }); }
       if (anL.length) P('route' + i, nomG).push({ t: 'chemin', nom: 'Bordure bretelles ' + nomG, anneaux: anL, trait: { c: RT.bord, w: wL + 0.75 } },
                                { t: 'chemin', nom: 'Bretelles ' + nomG, anneaux: anL, trait: { c: RT.c, w: wL } });
       if (an.length) P('route' + i, nomG).push({ t: 'chemin', nom: 'Bordure ' + nomG, anneaux: an, trait: { c: RT.bord, w: RT.w + 1.25 } },
@@ -3298,6 +3338,7 @@ function construireDessin(E) {
       if (a.nom) routesNoms.push({ cle: 'route' + i, nom: a.nom, an });
     });
     if (n) legende.push({ k: 'route', txt: 'Grand axe routier', rt: RT });
+    if (tunnel) legende.push({ k: 'route', txt: 'Grand axe en tunnel', rt: RT, tunnel: true });
   }
 
   // Voies ferrées
@@ -3686,16 +3727,18 @@ function construireDessin(E) {
 
 // v1.20.2 (Sean, 03/12/2026) : deux lignes du cadre de même nom (ex. le tram T1 de Marseille et celui d'Aubagne) : légende et groupe
 // PowerPoint ajoutent le réseau OSM (à défaut l'exploitant, ou le réseau IDFM), ex. « Tram T1 (RTM) » et « Tram T1 (Lignes de l'Agglo) ».
-// La ville n'est dans aucune balise de la relation (vérifié sur l'extrait du 13 du 02/12/2026) : rien n'est déduit.
+// La ville n'est dans aucune balise de la relation (vérifié sur l'extrait du 13 du 02/12/2026). v1.20.3 : la ville vient du géocodage inverse IGN.
 const nomL = l => l.nomCarte || l.nom;
 function nommerLignesCarte(lignes, dansCadre) {
   const dedansL = l => (l.traces || []).concat(l.tracesProjet || []).some(t => t.some(dansCadre));
   const parNom = new Map();
-  for (const l of lignes) { l.nomCarte = l.nom; if (!dedansL(l)) continue; const k = String(l.nom).toLowerCase(); if (!parNom.has(k)) parNom.set(k, []); parNom.get(k).push(l); }
+  for (const l of lignes) { l.nomCarte = l.nom; l.nomVille = false; if (!dedansL(l)) continue; const k = String(l.nom).toLowerCase(); if (!parNom.has(k)) parNom.set(k, []); parNom.get(k).push(l); }
   for (const ls of parNom.values()) {
     if (ls.length < 2) continue;
     const res = new Set(ls.map(l => l.reseauNom || ''));
     if (res.size < 2) continue;   // rien qui les distingue
+    // v1.20.3 (Sean) : la ville (géocodage inverse IGN, villesLignes) quand chaque ligne en a une et qu'elles sont toutes différentes
+    if (ls.every(l => l.ville) && new Set(ls.map(l => l.ville.toLowerCase())).size === ls.length) { for (const l of ls) { l.nomCarte = l.nom + ' (' + l.ville + ')'; l.nomVille = true; } continue; }
     for (const l of ls) if (l.reseauNom) l.nomCarte = l.nom + ' (' + l.reseauNom + ')';
   }
 }
@@ -3705,7 +3748,7 @@ function nommerLignesCarte(lignes, dansCadre) {
 // puis chaque morceau de moins de REGLAGES.AXE_ISOLE_M qui reste entièrement dans le cadre est retiré (petit tronçon IGN sans suite).
 // Rien n'est ajouté. dansCadre(p) : point [lon, lat] dans le cadre. Renvoie l'ensemble des tracés retirés.
 function axesIsoles(routes, dansCadre) {
-  const traces = routes.flatMap(a => a.traces.concat(a.tracesLiaison || [])), parent = traces.map((_, i) => i), vu = new Map();
+  const traces = routes.flatMap(a => a.traces.concat(a.tracesLiaison || [], a.tracesTunnel || [])), parent = traces.map((_, i) => i), vu = new Map();
   const racine = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
   const cle = p => { const m = merc(p[0], p[1]); return Math.round(m[0] * 2) + ',' + Math.round(m[1] * 2); };
   traces.forEach((t, i) => { for (const p of t) { const k = cle(p); if (vu.has(k)) parent[racine(i)] = racine(vu.get(k)); else vu.set(k, i); } });
@@ -3895,6 +3938,7 @@ function construireLegende(T, x0, y0) {
     if (x.k === 'ligne' || x.k === 'tirets' || x.k === 'ferre' || x.k === 'route') {
       const pts = [[[sx, cy], [sx + sw, cy]]];
       if (x.k === 'ferre') items.push({ t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: 'FFFFFF', w: 2 } }, { t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: REGLAGES.COULEURS.ferre, w: 2, tirets: 'dash' } });
+      else if (x.k === 'route' && x.tunnel) items.push({ t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: x.rt.c, w: x.rt.w + 1.25, a: REGLAGES.TUNNEL_OPACITE } });
       else if (x.k === 'route') items.push({ t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: x.rt.bord, w: x.rt.w + 1.25 } }, { t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: x.rt.c, w: x.rt.w } });
       else if (x.k === 'tirets') items.push({ t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: '6E6E6E', w: 2.5 } }, { t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: x.c, w: 1.5, tirets: 'dash' } });
       else items.push({ t: 'chemin', nom: 'Légende', anneaux: pts, trait: { c: x.ligne.couleur, w: ECH.TRAIT[x.ligne.type], tirets: x.tirets || REGLAGES.TIRETS[x.ligne.type] } });
@@ -3962,6 +4006,7 @@ function sourcesUtilisees(E, lignes, dessine) {
   if (src.includes('OSM') && parOsm) s.push('© contributeurs OpenStreetMap (ODbL)' + (D.osmDate ? (D.osmExtrait ? ', extrait Geofabrik du ' : ', base du ') + D.osmDate : '')   // v1.15 : date de la base
     + (D.osmHorsFrance ? ', sans la partie du cadre hors de France (mer ou pays voisin)' : ''));   // v1.19
   if (src.includes('IGN') && parIgn) s.push('IGN BD TOPO et points d\'intérêt');
+  if (lignes.some(l => l.nomVille)) s.push('communes des lignes de même nom : géocodage inverse IGN (Géoplateforme)');   // v1.20.3
   if (E.options.qpv && D.qpv && D.qpv.length && (!dessine || dessine.qpv)) s.push('QPV au 1er janvier 2024 (' + (D.qpvSource === 'ANCT' ? 'ANCT, data.gouv.fr' : 'Caisse des Dépôts') + ')');
   // zonage PLU (v1.12) : les documents des zones vraiment dessinées, avec leur date
   const docsPlu = E.options.plu && D.plu ? (dessine ? dessine.plu || [] : Object.keys(D.plu.documents)) : [];
@@ -4469,7 +4514,7 @@ function construireKml(E, operation) {
   if (o.limCommunes) parties.push(dossierKml('Limites communales', (D.communes || []).map(l => placemarkPoly(l.nom, l.polys.map(p => [p[0]]), o.couleurCommune, 0, 2)).join('')));
   if (o.limEpci) parties.push(dossierKml('Intercommunalité', (D.epci || []).map(l => placemarkPoly(l.nom, l.polys.map(p => [p[0]]), o.couleurEpci, 0, 3)).join('')));
   if (o.ferre) parties.push(dossierKml('Voies ferrées', (D.ferre || []).length ? placemarkLigne('Voies ferrées', D.ferre, REGLAGES.COULEURS.ferre, 2) : ''));
-  if (o.routes) parties.push(dossierKml('Grands axes routiers', (D.routes || []).map(r => placemarkLigne(r.nom || 'Axe routier', r.traces.concat(r.tracesLiaison || []), REGLAGES.COULEURS.route, 3)).join('')));
+  if (o.routes) parties.push(dossierKml('Grands axes routiers', (D.routes || []).map(r => placemarkLigne(r.nom || 'Axe routier', r.traces.concat(r.tracesLiaison || [], r.tracesTunnel || []), REGLAGES.COULEURS.route, 3)).join('')));
   parties.push(dossierKml('Temps de trajet', (o.cartouches || []).map(c => { const t = texteCartouche(c); return placemarkPoint(t.l1, c.ll, '4B0B61', [t.l2, c.pied ? 'Temps à pied : ' + (c.pied.ign === false ? c.source : 'itinéraire piéton IGN') : '', c.tc && c.source ? 'Temps en transports : ' + c.source : ''].filter(Boolean).join('\n')); }).join('')));
   const look = centre ? `<LookAt><longitude>${centre[0]}</longitude><latitude>${centre[1]}</latitude><altitude>0</altitude><range>${Math.round(E.cadre.largeurM * 1.6)}</range><tilt>0</tilt><heading>0</heading></LookAt>` : '';
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(operation)} – Carte de site</name><description>${xmlEsc(sourcesUtilisees({ ...E, cadre: null }, lignes))}</description>${look}${parties.join('')}</Document></kml>`;
@@ -5014,6 +5059,7 @@ async function reessayerOsm() {
     const { l, pts } = appliquerComplementOsm(D, osm, S.demande, S.idfm); majCouvertureSources(D);
     try { const r = croiser(D); jSecours('ℹ ' + resumeCroise(r)); majAVerifier(); } catch (e2) { console.error(e2); }
     jSecours(`✔ OpenStreetMap : ${l.length} lignes, ${pts.equip.length} équipements. Les données de secours sont remplacées là où OpenStreetMap répond, gardées ailleurs.`, 'ok');
+    await villesLignes(D);   // v1.20.3
     ETAT.secours = null;
     listeLignes(); majCouchePoints(); if (!$('apercu').hidden) apercu();
   } catch (e) {
@@ -5229,6 +5275,7 @@ async function completerOsmVraiment(D, marge, demande, idfm, ajout) {
     journal(`✔ OpenStreetMap${SERVEUR_OSM ? ' (' + SERVEUR_OSM + ')' : ''} : ${part.join(', ') || 'rien de demandé'}. Aperçu mis à jour.`, 'ok');
     const ec = resumeEcartes(n0); if (ec) journal('ℹ ' + ec);
     journalCroise(D);
+    if (!perime()) await villesLignes(D);   // v1.20.3 : commune des lignes de même nom
     listeLignes(); majCouchePoints(); if (!$('apercu').hidden) apercu();
   } catch (e) {
     if (perime()) return;
