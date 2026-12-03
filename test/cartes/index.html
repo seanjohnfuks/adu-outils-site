@@ -774,8 +774,10 @@ fieldset.mode .lignesMode,fieldset.mode .num{margin-left:22px}fieldset.mode lege
 button.lienAvance{display:block;width:100%;margin:4px 0 6px;border-style:dashed;text-align:left}
 header button.lienGuide{background:transparent;color:#fff;border:1px solid #fff8;padding:5px 10px;border-radius:3px}
 header button.lienGuide:hover{background:#fff2}
-header button.lienGuide.actif{background:#fff;color:#4B0B61}
 body.sansPanneau #panneau{display:none}
+#ongletZone{position:relative;width:0;flex:none;z-index:1100}
+#ongletPanneau{position:absolute;left:0;top:50%;transform:translateY(-50%);width:22px;height:48px;padding:0;border:1px solid #ccc;border-left:none;border-radius:0 8px 8px 0;background:#fff;color:#4B0B61;font-size:20px;line-height:44px;cursor:pointer;box-shadow:2px 1px 4px rgba(0,0,0,.25)}
+#ongletPanneau:hover{background:#f3eef5}
 #guide{position:fixed;z-index:1000;width:270px;background:#fff;border:2px solid #4B0B61;border-radius:6px;box-shadow:0 4px 14px #0004;padding:8px 10px;font-size:12px;--fleche:16px}
 #guide::before{content:'';position:absolute;left:-9px;top:var(--fleche);border:8px solid transparent;border-left:0;border-right-color:#4B0B61}
 #guide .gTete{display:flex;justify-content:space-between;color:#4B0B61}#guide .gTete span{color:#888;font-size:11px}
@@ -795,7 +797,6 @@ body.sansPanneau #panneau{display:none}
  <img class="logo" src="data:image/png;base64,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" alt="Altarea">
  <div class="marque"><b>Altarea Développement Urbain</b><span>Cartes de site</span></div>
  <div class="credit">Outil développé par Sean John Fuks, à partir de données publiques</div>
- <button id="basculerPanneau" class="lienGuide" title="Afficher ou cacher le panneau : site, données, affichage, PowerPoint">☰ Réglages</button>
  <button id="revoirGuide" class="lienGuide" title="Les 5 étapes pour faire une carte">Revoir le guide</button>
  <button id="visiteComplete" class="lienGuide" title="Tout ce que fait l'outil au-delà de la première carte">Visite complète</button>
  <div class="vues"><button id="vCarte" class="actif">Carte</button><button id="vApercu">Aperçu de la diapositive</button></div>
@@ -981,7 +982,7 @@ body.sansPanneau #panneau{display:none}
  </details>
 
  <details class="sousSection" open><summary>Le site</summary>
- <div class="cases"><label><input type="checkbox" id="cTexteSite" checked> Texte LE SITE</label></div>
+ <div class="cases"><label><input type="checkbox" id="cTexteSite" checked> Texte LE SITE</label><input type="hidden" id="texteChoisi" value=""></div>
  <label>Repère du site</label><input type="hidden" id="repereChoisi" value=""><select id="repereSite" title="Repère qui montre où est le site, sur la carte, l'aperçu, le PowerPoint et la légende"><option value="aucun">Aucun</option><option value="A" selected>Pastille</option><option value="B">Épingle</option><option value="C">Cible</option></select>
  <label>Taille du repère : <b id="tailleRepereTxt">100 %</b></label><input id="tailleRepere" type="range" min="50" max="200" step="10" value="100" title="Taille du repère du site seulement">
  <label>Opacité du site : <b id="opaTxt"></b></label><input id="opaSite" type="range" min="0" max="100" step="5" value="50">
@@ -1043,6 +1044,7 @@ body.sansPanneau #panneau{display:none}
 </section>
 
 </aside>
+<div id="ongletZone"><button id="ongletPanneau" title="Replier le panneau">‹</button></div>
 <div id="zone">
  <div id="carte"></div>
  <div id="apercu" hidden><p class="aide centre">Glisse les noms, les pastilles de ligne, les cartouches ou la légende pour les déplacer. Ctrl+Z annule le dernier déplacement.</p><div id="cvBoite"><canvas id="cv"></canvas><div id="poigneeApercu" class="poignee" hidden title="Tirer pour déplacer le cadre">✥</div><div id="cadreFantome" hidden></div></div></div>
@@ -1099,7 +1101,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.20',
+  VERSION: '1.20.1',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -4516,7 +4518,12 @@ function styleSite() {
 function epaisseurRoute() { const v = parseFloat(String($('routeEp').value).replace(',', '.')); return isFinite(v) && v > 0 ? Math.min(8, Math.max(0.25, Math.round(v * 100) / 100)) : ''; }
 // v1.20 (Sean, 03/12/2026) : repère par défaut comme avant la 1.19, adresse seule = pastille, périmètre dessiné = aucun.
 // Tant que l'utilisateur n'a pas choisi (repereChoisi vide), la liste suit le site. Son choix est gardé (brouillon, réglages, cartes prédéfinies).
-function repereEffectif() { if (!$('repereChoisi').value) $('repereSite').value = ETAT.site ? 'aucun' : 'A'; return $('repereSite').value; }
+// v1.20.1 : la case « Texte LE SITE » suit le repère (décochée avec « Aucun ») tant que l'utilisateur ne l'a pas touchée (texteChoisi vide).
+function repereEffectif() {
+  if (!$('repereChoisi').value) $('repereSite').value = ETAT.site ? 'aucun' : 'A';
+  if (!$('texteChoisi').value) $('cTexteSite').checked = $('repereSite').value !== 'aucun';
+  return $('repereSite').value;
+}
 function epaisseurContour() { const v = parseFloat(String($('contourEpaisseur').value).replace(',', '.')); return isFinite(v) ? Math.min(8, Math.max(0.25, Math.round(v * 100) / 100)) : 2.25; }
 $('contourEpaisseur').addEventListener('change', () => { const v = epaisseurContour(); if (+$('contourEpaisseur').value !== v) $('contourEpaisseur').value = v; });
 ['contourCouleur', 'contourEpaisseur', 'contourTrait'].forEach(id => $(id).addEventListener('input', () => { if (coucheSite) coucheSite.setStyle(styleSite()); enregistrer(); if (!$('apercu').hidden) apercuDiffere(); }));
@@ -4611,6 +4618,7 @@ try { const s = localStorage.getItem('cartes_adu_style_icones'); if (/^[ABC]$/.t
 $('styleIcones').onchange = () => { try { localStorage.setItem('cartes_adu_style_icones', $('styleIcones').value); } catch (e) { } if (!$('apercu').hidden) apercuDiffere(); };
 // v1.19 (H2 temps 2) : repère du site, sa taille et le texte « LE SITE »
 $('tailleRepere').oninput = () => { $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
+$('cTexteSite').addEventListener('change', () => { $('texteChoisi').value = '1'; });   // v1.20.1 : choix à la main gardé
 $('repereSite').onchange = () => { $('repereChoisi').value = '1'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 $('tailleIcones').oninput = () => { $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
 $('opaSite').oninput = () => { $('opaTxt').textContent = $('opaSite').value + ' %'; if (coucheSite) coucheSite.setStyle({ fillOpacity: +$('opaSite').value / 100 }); enregistrer(); if (!$('apercu').hidden) apercuDiffere(); };
@@ -5441,7 +5449,7 @@ $('modeleFichier').onchange = async () => {
 // Interface (suite de 08a) : réglages, brouillon, cartes prédéfinies.
 // ---------- réglages : brouillon et plantilles ----------
 // Réglages = tout ce qui décrit l'allure de la carte. Le brouillon y ajoute le site, les textes et les choix faits à la main.
-const CHAMPS_REGLAGES = ['routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'repereSite', 'repereChoisi', 'tailleRepere', 'style', 'couleurCommune', 'couleurEpci'];
+const CHAMPS_REGLAGES = ['routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'repereSite', 'repereChoisi', 'texteChoisi', 'tailleRepere', 'style', 'couleurCommune', 'couleurEpci'];
 const CHAMPS_TEXTES = ['op', 'adr', 'titre', 'pied'];
 function cleCase(c) { return c.id || (c.dataset.equip ? 'e_' + c.dataset.equip : c.dataset.equipNom ? 'n_' + c.dataset.equipNom : c.dataset.rayon ? 'r_' + c.dataset.rayon : 'rn_' + c.dataset.rayonNom); }
 function caseDe(k) {
@@ -5463,6 +5471,7 @@ function appliquerReglages(r) {
   for (const [k, v] of Object.entries(r.champs || {})) { const c = caseDe(k); if (c) c.value = v; }
   for (const [k, v] of Object.entries(r.cases || {})) { const c = caseDe(k); if (c) c.checked = v; }
   if (r.champs && 'repereSite' in r.champs && !r.champs.repereChoisi) $('repereChoisi').value = '';   // v1.20 : réglages d'avant la 1.20, repère automatique
+  if (r.champs && !r.champs.texteChoisi) $('texteChoisi').value = '';   // v1.20.1 : réglages d'avant la 1.20.1, texte automatique
   repereEffectif();
   Object.assign(ETAT, { format: r.format || ETAT.format, fond: r.fond || ETAT.fond, attenuer: r.attenuer ?? ETAT.attenuer, coinLegende: r.coinLegende || 'auto', legendeSens: r.legendeSens || ETAT.legendeSens || 'v' }); majSens();
   $('format').value = ETAT.format; $('fond').value = ETAT.fond; $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %';
@@ -5533,9 +5542,11 @@ function reglagesComplets(c) {
   return { ...D, ...r, format: ETAT.format, cases: { ...D.cases, ...(r.cases || {}) }, champs: { ...D.champs, ...(r.champs || {}) } };
 }
 function appliquerCartePredef(c, fond) {
-  const rep = { choisi: $('repereChoisi').value, v: $('repereSite').value };   // v1.20 : le repère choisi par l'utilisateur est gardé
+  const rep = { choisi: $('repereChoisi').value, v: $('repereSite').value, tc: $('texteChoisi').value, t: $('cTexteSite').checked };   // v1.20 : le repère choisi par l'utilisateur est gardé
   appliquerReglages({ ...reglagesComplets(c), ...(fond ? { fond, attenuer: /photo/.test(fond) ? 20 : 0 } : {}) });
   if (rep.choisi) { $('repereChoisi').value = rep.choisi; $('repereSite').value = rep.v; }
+  if (rep.tc) { $('texteChoisi').value = rep.tc; $('cTexteSite').checked = rep.t; }
+  repereEffectif();
   const auto = Object.values(TITRES).includes($('titre').value) || !$('titre').value;
   if (auto) $('titre').value = c.titre || TITRES[ETAT.largeur < 1300 ? 800 : ETAT.largeur < 4000 ? 2000 : 6000];
 }
@@ -6069,21 +6080,22 @@ function guideDemarrer() {
   guideMontrer(0);
 }
 function visiteDemarrer() { montrerPanneau(true); G = VISITE; clearInterval(guideMinuterie); guideMinuterie = setInterval(guideSuivre, 400); guideMontrer(0); }
-// v1.20 (Sean, 03/12/2026) : au lancement, la carte en grand, sans le panneau de gauche, ouvert par « ☰ Réglages » dans l'en-tête.
-// Seule exception : la première ouverture (guide), dont les bulles montrent les boutons du panneau. L'aperçu prend aussi toute la largeur.
+// v1.20.1 (Sean, 03/12/2026, remplace la 1.20) : la page démarre panneau ouvert. Un onglet collé au bord droit du panneau, à mi-hauteur,
+// le replie (‹) et le déplie (›), comme dans Google Maps. Panneau replié, l'onglet reste collé au bord gauche de la carte.
 function montrerPanneau(v) {
   if (!v && guideEtape >= 0) guideFin();
-  document.body.classList.toggle('sansPanneau', !v); $('basculerPanneau').classList.toggle('actif', !!v);
+  document.body.classList.toggle('sansPanneau', !v);
+  const o = $('ongletPanneau'); o.textContent = v ? '‹' : '›'; o.title = v ? 'Replier le panneau' : 'Déplier le panneau';
   carte.invalidateSize(); if (!$('apercu').hidden && ETAT.dernier) apercuDiffere(); guidePlacer();
 }
-$('basculerPanneau').onclick = () => montrerPanneau(document.body.classList.contains('sansPanneau'));
+$('ongletPanneau').onclick = () => montrerPanneau(document.body.classList.contains('sansPanneau'));
 $('revoirGuide').onclick = guideDemarrer;
 $('visiteComplete').onclick = visiteDemarrer;
 $('panneau').addEventListener('scroll', guidePlacer); window.addEventListener('resize', guidePlacer);
 (() => {
   let vu = false, brouillon = null;
   try { vu = !!localStorage.getItem('cartes_adu_guide_vu'); brouillon = localStorage.getItem('cartes_adu_brouillon'); } catch (e) { }
-  if (!vu && !brouillon) guideDemarrer(); else montrerPanneau(false);
+  if (!vu && !brouillon) guideDemarrer(); else montrerPanneau(true);
 })();
 
 // Réglages avancés de l'étape 3 (épaisseurs, couleurs, distances des noms, rayons par type, tracé des lignes, côte à côte) :
