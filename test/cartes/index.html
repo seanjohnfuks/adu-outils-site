@@ -1101,7 +1101,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.20.3',
+  VERSION: '1.21',
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
               texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
@@ -3537,10 +3537,11 @@ function construireDessin(E) {
     if (poser(icE, q.e, d, q.nom, 'equip', 'Équipements', REGLAGES.EQUIP[q.cat].couleur, q.p, o.nomsEquipCat ? !!o.nomsEquipCat[q.cat] : undefined,
     Math.min(rayonNom[q.cat] || Infinity, rayonEq[q.cat] || Infinity) === Infinity ? 0 : Math.min(rayonNom[q.cat] || Infinity, rayonEq[q.cat] || Infinity))) {
     dessines.add('eq:' + q.cat);
+    const sgE = paquets.get('equip').items[paquets.get('equip').items.length - 1]; sgE.cat = q.cat;   // v1.21 : groupes par type dans le PowerPoint
     if (q.n > 1) {   // pastille du nombre, en haut à droite de l'icône
       // chiffre d'au moins 5 pt (v1.10 : 4 pt avant, illisible à l'impression)
       const db = d * 0.7, bx = q.e[0] + d * 0.45, by = q.e[1] - d * 0.45;
-      P('equip', 'Équipements').push({ t: 'disque', nom: 'Nombre ' + q.nom, cx: bx, cy: by, d: db, remplissage: { c: REGLAGES.COULEURS.mairie }, trait: { c: 'FFFFFF', w: 0.5 }, texte: { s: String(q.n), pt: Math.max(5, db / PT * 0.72), c: 'FFFFFF', gras: true } });
+      sgE.items.push({ t: 'disque', nom: 'Nombre ' + q.nom, cx: bx, cy: by, d: db, remplissage: { c: REGLAGES.COULEURS.mairie }, trait: { c: 'FFFFFF', w: 0.5 }, texte: { s: String(q.n), pt: Math.max(5, db / PT * 0.72), c: 'FFFFFF', gras: true } });
       occupe.push({ x: bx - db / 2, y: by - db / 2, w: db, h: db });
     }
   } }
@@ -3588,10 +3589,12 @@ function construireDessin(E) {
     const fabrique = (x, y, rot) => { const e = eclat ? texteLigne(l, x, y) : groupePastille(l, x, y); if (rot && e.t !== 'disque') e.rot = rot; return e; };
     const g = fabrique(0, 0), fr_ = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9, 0.05, 0.95];
     let pose = null;
-    for (const exiger of [true, false]) {
+    // v1.21 (Sean, 03/12/2026) : chaque ligne a son groupe « arrêts et nom » avec sa pastille. Sans place libre, pastille posée quand même sur
+    // le tracé, dans le cadre (dernier essai), plutôt qu'une ligne sans numéro.
+    for (const exiger of [true, false, null]) {
       for (const { a } of tries) { for (const f of fr_) {
         const p = pointA(a, f), rot = g.t === 'disque' ? 0 : angleA(a, f), b = boiteTournee(p[0], p[1], g.w, g.h, rot);
-        if (libre(b) && (!exiger || seul(l, p))) { pose = { p, rot }; occupe.push(b); break; }
+        if (exiger === null ? dedansBoite(b, R) : libre(b) && (!exiger || seul(l, p))) { pose = { p, rot }; occupe.push(b); break; }
       } if (pose) break; }
       if (pose) break;
     }
@@ -3698,12 +3701,11 @@ function construireDessin(E) {
   // Ordre de dessin : grands axes, zonage PLU, zones inondables, bruit, limites, QPV, sites pollués, cercles, isochrones, voies ferrées, site, lignes (avec leurs stations), gares seules, mairies, équipements, cartouches, repère du site (v1.20)
   // v1.11 (Sean) : les grands axes passent sous tout le reste, juste au-dessus du fond (et de son voile)
   // v1.20 (Sean, 03/12/2026) : le repère du site et « LE SITE » passent au-dessus de tous les autres symboles (pictogrammes, noms, lignes, cartouches)
-  const rangs = ['route', 'plu', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
-  const rang = k => rangs.findIndex(r => k.startsWith(r));
-  // groupe d'un lieu sans nom posé : l'icône seule, sans groupe inutile
-  for (const g of paquets.values()) g.items = g.items.map(x => { if (!x.__sg) return x; delete x.__sg; return x.items.length === 1 ? x.items[0] : x; });
+  const rang = rangDe;   // v1.21 : liste RANGS_CARTE, partagée avec structurerCarte
+  // groupe d'un lieu sans nom posé : l'icône seule, sans groupe inutile (v1.21 : sauf mairies et équipements, un groupe chacun, demande de Sean)
+  for (const [k, g] of paquets) g.items = g.items.map(x => { if (!x.__sg) return x; delete x.__sg; return x.items.length === 1 && k !== 'equip' && k !== 'mairies' ? x.items[0] : x; });
   const cles = ordre.slice().sort((u, v) => rang(u) - rang(v) || (u.startsWith('ligne:') ? ordreLignes.indexOf(u) - ordreLignes.indexOf(v) : 0));
-  const carte = items.concat(cles.map(k => { const g = paquets.get(k); return g.items.length === 1 && !g.id ? { ...g.items[0], nom: g.nom } : g; }));
+  const carte = structurerCarte(items, cles, paquets, rang('ligne:'), k => nomEquip(k));
   if (leg) carte.push({ ...leg.groupe, id: 'legende' });
   carte.push(ech.groupe);
   // déplacements faits à la souris dans l'aperçu
@@ -3760,6 +3762,42 @@ function axesIsoles(routes, dansCadre) {
   }
   return out;
 }
+
+// v1.21 (Sean, 03/12/2026) : PowerPoint en deux couches, rien d'isolé. Couche du bas : les tracés (un groupe par grand axe « <axe> – tracé »,
+// tunnel compris, un groupe par ligne « <ligne> – tracé », voies ferrées, surfaces). Couche du haut : les noms de ces tracés, puis pour chaque
+// ligne « <ligne> – arrêts et nom » (arrêts, stations, pastille), gares, mairies, équipements (un groupe par équipement, rangés par type),
+// cartouches, repère du site et « LE SITE ». Même ordre dans l'aperçu. Un trait de rappel (nom de station éloigné) reste avec son nom.
+function structurerCarte(items, cles, paquets, rangLigne, nomType) {
+  const estTrait = x => x.t === 'chemin' && !/^Rappel /.test(x.nom || '');
+  const aTexte = x => x.items ? x.items.some(aTexte) : !estTrait(x), aTrait = x => x.items ? x.items.some(aTrait) : estTrait(x);
+  const separer = g => {   // [partie tracés, partie textes et pictogrammes], même arborescence
+    if (!g.items) return estTrait(g) ? [g, null] : [null, g];
+    if (!aTexte(g)) return [g, null]; if (!aTrait(g)) return [null, g];
+    const b = [], h = [];
+    for (const x of g.items) { const [u, v] = separer(x); if (u) b.push(u); if (v) h.push(v); }
+    return [{ ...g, items: b }, { ...g, items: h }];
+  };
+  const nbTextes = x => x.items ? x.items.reduce((n, y) => n + nbTextes(y), 0) : x.t === 'texte' ? 1 : 0;
+  const aPoint = x => x.items ? x.items.some(aPoint) : x.t !== 'texte';   // pictogramme ou point (ex. site pollué en point)
+  const suffixe = h => aPoint(h) ? (nbTextes(h) ? ' – points et noms' : ' – points') : nbTextes(h) > 1 ? ' – noms' : ' – nom';
+  const fond = items.map(x => x.t === 'image' ? x : { t: 'groupe', nom: x.nom, items: [x] });   // voile autour du site : dans son groupe
+  const bas = [], noms = [], lignes = [], lieux = [];
+  for (const k of cles) {
+    const g = paquets.get(k); if (!g.items.length) continue;
+    if (k === 'equip') {   // un groupe par type d'équipement, dans l'ordre des réglages
+      const types = new Map(); for (const x of g.items) { const c = x.cat || ''; if (!types.has(c)) types.set(c, []); types.get(c).push(x); }
+      for (const c of Object.keys(REGLAGES.EQUIP).filter(c => types.has(c)).concat(types.has('') ? [''] : [])) lieux.push({ t: 'groupe', nom: c ? nomType(c) : g.nom, items: types.get(c) });
+      continue;
+    }
+    if (!k.startsWith('ligne:') && rangDe(k) >= rangLigne) { lieux.push(g); continue; }   // gares, mairies, cartouches, repère : en haut tels quels
+    const [b, h] = separer(g), ligne = k.startsWith('ligne:'), axe = /^route/.test(k);
+    if (b) bas.push({ ...b, nom: ligne || axe ? g.nom + ' – tracé' : g.nom });
+    if (h) (ligne ? lignes : noms).push({ ...h, nom: g.nom + (ligne ? ' – arrêts et nom' : suffixe(h)) });
+  }
+  return fond.concat(bas, noms, lignes, lieux);
+}
+const RANGS_CARTE = ['route', 'plu', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
+const rangDe = k => RANGS_CARTE.findIndex(r => k.startsWith(r));
 
 // Places essayées pour le nom d'une icône de boîte b : à droite, à gauche, au-dessus, au-dessous, puis les quatre coins
 function placesNom(b, w, h) {
