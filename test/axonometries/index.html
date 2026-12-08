@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Axonométries de site – ADU</title>
-<!-- Axonométries de site, Altarea Développement Urbain. version 1.18 du 02/12/2026. Outil développé par Sean John Fuks.
+<!-- Axonométries de site, Altarea Développement Urbain. version 1.19 du 08/12/2026. Outil développé par Sean John Fuks.
      Un seul fichier, à ouvrir dans Chrome. Données publiques IGN (Géoplateforme, data.geopf.fr).
      Bibliothèques intégrées : Leaflet 1.9.4, Leaflet-Geoman 2.17.0, proj4 2.12.1, polygon-clipping 0.15.7 (licences libres, voir leurs en-têtes).
      Les réglages modifiables (couleurs, hauteur d'étage, angle…) sont dans le script « APPLICATION », section 1. RÉGLAGES. -->
@@ -908,6 +908,14 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
 .pdfPages .pdfPage{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;height:auto}
 .pdfPages canvas{width:auto;height:auto;max-width:150px;max-height:150px;border:1px solid #ccc;background:#fff;min-width:60px;min-height:60px}
 .listeCandidats{max-height:55vh;overflow:auto;margin-top:6px}.listeCandidats table{width:auto}.groupeCand{margin-bottom:6px}.groupeCand>label{display:flex;align-items:center;gap:5px}.pastille{display:inline-block;width:14px;height:14px;border:1px solid #888;border-radius:2px}.candH{width:46px}.candNom{width:90px}
+/* v1.19 : tableau « Sol et stationnement par phase » */
+#solPhases .defile{overflow-x:auto}
+#solPhases table{border-collapse:collapse;font-size:11px;width:100%}
+#solPhases th,#solPhases td{padding:2px 4px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}
+#solPhases th:first-child,#solPhases td:first-child{text-align:left;white-space:normal}
+#solPhases tr.places td{color:#555;font-style:italic}
+#solPhases tr.tot td{font-weight:bold;border-top:1px solid #ccc}
+#solPhases select{font-size:11px}
 </style>
 </head><body>
 <div id="ruban">
@@ -979,13 +987,15 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="5 Espaces verts" data-types="parc pelouse eau sol" data-aide="Dessine les parcs, pelouses et plans d'eau, souvent à la place de ce qui a été démoli. Donne leur phase dans leur fiche.">
+ <div class="groupe" data-nom="5 Espaces verts" data-types="parc pelouse eau sol parking" data-aide="Dessine les parcs, pelouses, plans d'eau, voiries et parkings, souvent à la place de ce qui a été démoli. Donne leur phase dans leur fiche. Ce qui est dessiné par-dessus gagne : bâtiment, puis eau, parc, voirie en remplissage, parking. Le tableau « Sol et stationnement par phase » est en bas du panneau.">
   <div class="contenu">
    <div class="col"><label class="lib">Dessiner</label><div class="rangee">
      <button class="ic" data-dessin="parc" title="Dessiner un parc (arbres)">♣<span>Parc</span></button>
      <button class="ic" data-dessin="pelouse" title="Dessiner une pelouse">≋<span>Pelouse</span></button>
      <button class="ic" data-dessin="eau" title="Dessiner un plan d'eau">◍<span>Eau</span></button>
      <button class="ic" data-dessin="sol" title="Autre tracé au sol (contour, tirets ou remplissage)">┅<span>Autre</span></button>
+     <button class="ic" data-dessin="parking" title="Dessiner un parking : clic sur chaque angle, clic sur le premier point pour fermer. Places estimées à 25 m² par place, ou comptées dans sa fiche">Ⓟ<span>Parking</span></button>
+     <button class="ic" data-dessin="parking" data-forme="rectangle" title="Dessiner un parking rectangulaire : clic sur un coin, puis sur le coin opposé">▭<span>Parking</span></button>
    </div><label class="petit mainLevee" title="Garde le clic enfoncé et dessine. Bâtiments et îlots sont mis d'équerre, parcs et eau lissés. Maj en lâchant : forme libre."><input type="checkbox">✍ à main levée</label></div>
    <div class="col"><label class="lib">Corriger</label><div class="rangee">
      <button class="ic" data-outil="modifier" title="Déplacer, ajouter (clic au milieu d'un côté) ou supprimer (clic droit) un sommet">✎<span>Sommets</span></button>
@@ -1096,6 +1106,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   <div class="modParc"><h2>Parcelles du site <button class="sec mini" id="btnCopierParc" title="Copier la liste pour Excel">Copier</button></h2><div id="parcellesSite"></div></div>
   <div class="modDvf"><h2>Prix DVF <button class="sec mini" id="btnCopierDvf" title="Copier le tableau pour Excel">Copier</button></h2><div id="prixDvf"></div></div>
   <h2>Surfaces <button class="sec mini" id="btnCopierSurf" title="Copier le tableau pour Excel">Copier</button></h2><div id="surfaces"></div>
+  <h2>Sol et stationnement par phase <button class="sec mini" id="btnCopierSol" title="Copier le tableau pour Excel (une colonne par phase et l'écart)">Copier pour Excel</button></h2><div id="solPhases"></div>
   <h2>Légende</h2><div id="libellesLegende"></div>
   <h2>Journal</h2><div id="journal"></div>
   <div class="credit">Outil développé par Sean John Fuks, à partir de données publiques.<br>Altarea Développement Urbain</div>
@@ -1113,7 +1124,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   <div class="teteManuel"><b>📖 Manuel</b><input id="chercheManuel" placeholder="Chercher (Entrée)"><label class="petit" title="Le manuel suit l'étape ouverte en haut"><input type="checkbox" id="suivreManuel" checked>suivre l'étape</label><button class="sec mini" id="btnManuelFenetre" title="Ouvrir le manuel dans une fenêtre à part (pour un second écran)">Fenêtre</button><button class="sec mini" id="btnManuelFermer" title="Fermer le manuel">✕</button></div>
   <div class="sommaireManuel" id="sommaireManuel"></div>
   <div class="corpsManuel" id="corpsManuel"><h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.18 du 02/12/2026.</p>
+<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.19 du 08/12/2026.</p>
 <h2 id="a-quoi-ca-sert">À quoi ça sert</h2>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Tu dessines les emprises, tu donnes les hauteurs, et il fait les images, phase par phase.</p>
 <p>Il n'y a rien à installer. Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
@@ -1192,6 +1203,19 @@ F1 : ouvrir ou fermer le manuel.
 <p>Reclique sur l'action, ou Échap, pour en sortir.</p>
 <h3 id="etape-5">5. Espaces verts et eau</h3>
 <p>Parc (herbe avec des arbres), pelouse (herbe), plan d'eau (dégradé et reflets), ou autre tracé au sol. Un tracé au sol (« Autre ») a un style au choix : contour, tirets, remplissage, hachures ou hachures croisées, dans la couleur choisie. C'est utile pour montrer une zone à part (une emprise sous contrat, une zone non constructible…). Les îlots ont le même choix de style dans leur fiche. Leur nom sert dans la liste et dans Google Earth, il n'est pas écrit sur l'image. Seuls les îlots ont leur nom au sol. Souvent à la place de ce qui a été démoli : dessine-les après les démolitions et donne-leur la bonne phase dans leur fiche.</p>
+<p><b>Parking.</b> Les deux boutons « Parking » dessinent un parking au sol (polygone ou rectangle, ou à main levée). Dans sa fiche :</p>
+<ul><li>
+« Rattaché à » : à qui sert le parking (« Hypermarché et galerie », « Strip mall », « Logements »…). La liste propose ce que tu as déjà tapé. C'est ce qui regroupe les parkings dans le tableau et dans la légende.
+</li><li>
+« Places » : « Estimées » par défaut (surface visible divisée par 25 m², circulations comprises), ou « Comptées » si tu connais le vrai nombre.
+</li><li>
+« Jusqu'à la phase » : pour un parking qui disparaît sans que rien ne soit construit dessus. Vide, il reste jusqu'à la fin. Ce champ existe aussi pour les parcs, l'eau et les tracés au sol.
+</li><li>
+« Marquage des places » : des traits fins tous les 2,5 m, en rangées.
+</li></ul>
+<p>Pour un parking dans un bâtiment (silo, parking en rez-de-chaussée sous des logements) : mets « Parking » en usage ou en usage du RDC dans la fiche du bâtiment, les champs « Rattaché à » et « Places » apparaissent.</p>
+<p><b>Ce qui est dessiné par-dessus gagne.</b> Une surface au sol n'a qu'un usage par phase. Quand deux formes se chevauchent, celle du dessus garde la partie commune, dans cet ordre : bâtiments (du projet et existants gardés), plan d'eau, parc et pelouse, tracé au sol en remplissage (voirie, place), parking. À égalité, la dernière dessinée gagne. L'îlot, le périmètre, les bâtiments à venir en pointillé et les tracés en contour, tirets ou hachures ne coupent rien.</p>
+<p>Rien n'est effacé : ton contour reste entier, l'outil recalcule la partie visible à chaque image. Si tu enlèves le bâtiment ou que tu changes de scénario, le parking revient tout seul. Quand un parking aux places comptées est en partie recouvert, l'outil garde la part de places qui correspond à la surface restante et l'écrit « estimé (prorata) » : ce n'est plus un comptage.</p>
 <h3 id="etape-6">6. Bâtiments</h3>
 <p>Dessine chaque bâtiment (« Polygone » ou « Rectangle »), ou pose une forme type (voir « Créer les formes »). Un bâtiment dans l'îlot A s'appelle A1, A2… Hors îlot, Bât 1, Bât 2… Tu peux le renommer.</p>
 <p>Sa fiche à gauche :</p>
@@ -1400,6 +1424,9 @@ Les transports : les gares, stations et arrêts de la BD TOPO à moins de la dis
 <p>Les libellés de la légende de l'image, un par bâtiment ou par groupe. Donne le même libellé à plusieurs bâtiments de la même couleur pour qu'ils fassent une seule ligne (par exemple « Logements »). La légende s'affiche dans l'image si la case « Légende » de l'étape 9 est cochée.</p>
 <h3 id="journal">Journal</h3>
 <p>Ce que fait l'outil, dans l'ordre : chargements, imports, exports, avertissements (⚠) et erreurs (✘). Les sources des données téléchargées y sont écrites, avec leur date : c'est la source à reprendre sous une image dans un document.</p>
+<h3 id="sol-et-stationnement-par-phase">Sol et stationnement par phase</h3>
+<p>Une ligne par usage du sol (bâti, plan d'eau, espaces verts, voiries et places, puis un parking par « Rattaché à »), une colonne par phase, en m² visibles dans le périmètre. Sous chaque parking, ses places (un petit « e » quand elles sont estimées). « Non affecté » est ce qui reste du périmètre : avec lui, la colonne fait toujours la surface du périmètre, rien n'est compté deux fois. La dernière colonne est l'écart entre la phase 0 et la phase choisie dans la liste (la dernière par défaut). « Copier pour Excel » met le tableau dans le presse-papier, avec l'origine des places de chaque phase.</p>
+<p>Dans l'image, si la légende est cochée, une ligne par « Rattaché à » donne les places de la phase, par exemple « Parking hypermarché et galerie : 950 places ». « (estimées) » ou « (en partie estimées) » s'ajoute quand tout ou partie vient de l'estimation.</p>
 <h3 id="surfaces">Surfaces</h3>
 <p>Le tableau à gauche donne pour chaque îlot la surface du terrain, l'emprise des bâtiments, le CES (coefficient d'emprise au sol : emprise divisée par le terrain) et une SDP approchée. Dessous, la SDP par usage (logements, bureaux, commerce…), d'après les champs « Usage » et « Usage du RDC » des bâtiments. « Non renseigné » en rouge veut dire qu'il manque l'usage de certains bâtiments. Plus bas, la SDP cumulée phase par phase. « Copier » met tout dans le presse-papier pour Excel, avec la SDP par usage par îlot et cumulée par phase.</p>
 <p>Attention, la SDP est un ordre de grandeur : emprise × nombre de niveaux, sans rien déduire (murs, circulations, locaux techniques). Elle ne remplace pas les surfaces de l'architecte.</p>
@@ -1414,6 +1441,10 @@ Les volumes sont des boîtes à toit plat. Pas de toiture en pente. L'attique se
 Les façades sont des motifs indicatifs (fenêtres tous les 3 m, bandeaux vitrés, balcons réguliers), pas le dessin de l'architecte. Les balcons ne portent pas d'ombre et ne comptent pas dans les surfaces.
 </li><li>
 Le terrain est considéré comme plat. Sur un site en pente, les bâtiments ne suivent pas le relief.
+</li><li>
+Les places estimées sont un ordre de grandeur (25 m² par place, modifiable dans <code>REGLAGES.M2_PAR_PLACE</code>), pas un plan de stationnement. Pour un parking dans un bâtiment, l'estimation prend la surface des niveaux en « Parking ».
+</li><li>
+Dans Google Earth, un parking recouvert en partie est tracé dans son état de la dernière phase où il existe. Les surfaces de chaque phase sont dans sa fiche.
 </li><li>
 Tous les niveaux font 3 m. Un rez-de-chaussée commercial plus haut se fait avec un socle.
 </li><li>
@@ -1534,6 +1565,8 @@ Changer une couleur, la hauteur d'étage ou l'angle par défaut. Ouvre le fichie
 27/11/2026, version 1.17 : si le service IGN est en panne, le message arrive en 15 secondes au lieu de près de 4 minutes. « Google Earth (KML) » sur une scène vide dit qu'il faut d'abord tracer le périmètre (avant, rien ne se passait).
 </li><li>
 02/12/2026, version 1.18 : « Fixer le plan » ferme la barre du plan de faisabilité une fois calé, pour dessiner par-dessus (« Modifier le calage » pour y revenir). Nouvel « Exemple », « Les Ateliers Kléber », un projet inventé à Montreuil sur de vraies données publiques.
+</li><li>
+08/12/2026, version 1.19 : parkings au sol (places comptées ou estimées, « Rattaché à », phase de disparition, marquage des places) et places dans les bâtiments « Parking ». Ce qui est dessiné par-dessus gagne : une surface au sol n'a qu'un usage par phase, partout (image, rotation, PDF, Google Earth, tableaux). Tableau « Sol et stationnement par phase » avec écart et copie pour Excel, places dans la légende de l'image.
 </li><li>
 27/11/2026, version 1.16 : un grand site (2 km) s'exporte aussi en qualité haute et avec une rotation en biais (avant, l'aperçu marchait mais l'export disait « image trop grande »).
 </li></ul></div>
@@ -2803,7 +2836,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  "note": "Projet fictif, pour apprendre l'outil. Périmètre : parcelles du cadastre (PCI Express, IGN). Bâtiments existants : BD TOPO (IGN), Géoplateforme, 26/11/2026."
 };</script>
 <script>// =====================================================================
-// AXONOMÉTRIES DE SITE – ADU – version 1.18 du 02/12/2026
+// AXONOMÉTRIES DE SITE – ADU – version 1.19 du 08/12/2026
 // Fichiers sources (assemblés dans un seul HTML par build.py) :
 // 01 réglages · 02 géométrie · 03 IGN · 04 état et historique · 05 carte et dessin · 06 objets et fiches
 // 07 soleil · 08 rendu · 09 import/export · 10 calage de plan · 11 interface
@@ -2833,7 +2866,8 @@ const REGLAGES = {
     jaune: [255, 205, 0], rouge: [205, 35, 35], orange: [245, 150, 0],
     teal: [0, 140, 140], vert: [60, 150, 70], gris: [150, 150, 160], blanc: [255, 255, 255],
     // charte Altarea, pour donner une couleur à chaque îlot sans reprendre bleu, rouge, vert, jaune
-    prune: [75, 11, 97], mauve: [155, 89, 182], lilas: [196, 160, 220], framboise: [176, 40, 100], ardoise: [85, 95, 120]
+    prune: [75, 11, 97], mauve: [155, 89, 182], lilas: [196, 160, 220], framboise: [176, 40, 100], ardoise: [85, 95, 120],
+    asphalte: [88, 90, 96]     // parkings (v1.19)
   },
   SOL: {                     // tracés au sol
     parc: [60, 150, 70], pelouse: [130, 190, 95], eau: [70, 140, 205], arbre: [45, 105, 50]
@@ -2847,6 +2881,7 @@ const REGLAGES = {
   TEXTE_SOL: { hauteur: 7, marge: 3 },                // m, noms d'îlots et de parcs écrits au sol
   RUES: { hauteur: 6, ecart: 80 },                    // m, noms de rues : hauteur du texte, écart minimal
   TAILLE_TEXTE: 2.6,
+  M2_PAR_PLACE: 25,          // m² par place de parking estimée, circulations comprises (places « estimées » = surface visible ÷ 25)
   RECOUVREMENT: 0.3          // un bâtiment existant recouvert à 30 % par un volume projeté est retiré
 };
 
@@ -3173,7 +3208,7 @@ const ETAT = {
 function appliquerHauteurs() { for (const b of ETAT.existants) { if (b.h0 == null) b.h0 = b.h; b.h = ETAT.hauteurs[b.id] != null ? +ETAT.hauteurs[b.id] : b.h0; } }
 const TYPES = {
   batiment: 'Bâtiment (étages marqués)', volume: 'Volume simple (socle…)', ilot: 'Îlot (contour)',
-  parc: 'Parc (arbres)', pelouse: 'Pelouse', eau: "Plan d'eau", perimetre: 'Périmètre du site', sol: 'Autre tracé au sol'
+  parc: 'Parc (arbres)', pelouse: 'Pelouse', eau: "Plan d'eau", perimetre: 'Périmètre du site', sol: 'Autre tracé au sol', parking: 'Parking (places)'
 };
 const estVolume = o => o.type === 'batiment' || o.type === 'volume';
 const estSol = o => !estVolume(o);
@@ -3299,6 +3334,7 @@ function styleObjet(o) {
     case 'perimetre': return { color: ETAT.periEdition ? '#4B0B61' : '#fff', weight: 3, fill: false, dashArray: ETAT.periEdition ? '6 4' : null };
     case 'ilot': return { color: c, weight: 3, fill: false, dashArray: null };
     case 'parc': case 'pelouse': case 'eau': return { color: c, fillColor: c, weight: 1.5, fillOpacity: 0.5, dashArray: null };
+    case 'parking': return { color: c, fillColor: c, weight: 2, fillOpacity: 0.55, dashArray: null };
     case 'sol': return { color: c, fillColor: c, weight: 3, fillOpacity: o.style === 'remplissage' ? 0.4 : 0.05, dashArray: o.style === 'tirets' ? '8 6' : null };
     default: return { color: hauteurTotale(o) > lireReglages().plu && lireReglages().plu > 0 ? '#c42205' : '#fff', fillColor: c, weight: 1.5, fillOpacity: 0.75, dashArray: null };
   }
@@ -3408,12 +3444,13 @@ function nomBatiment(l93) {
 }
 function cadrerCarte() { const g = L.featureGroup(ETAT.objets.map(o => o._couche).filter(Boolean)); if (g.getLayers().length) carte.fitBounds(g.getBounds(), { padding: [20, 20] }); }
 
-const NOMS_DESSIN = { perimetre: () => 'Site', ilot: nomIlot, parc: () => 'Parc', pelouse: () => 'Pelouse', eau: () => "Plan d'eau", sol: () => 'Tracé', batiment: nomBatiment };
+const NOMS_DESSIN = { perimetre: () => 'Site', ilot: nomIlot, parc: () => 'Parc', pelouse: () => 'Pelouse', eau: () => "Plan d'eau", sol: () => 'Tracé', parking: () => 'Parking', batiment: nomBatiment };
 carte.on('pm:create', e => creerDessin(ETAT.typeDessin || 'batiment', latlngsVersL93(e.layer.getLatLngs()), e.layer));
 function creerDessin(type, l93, couche) {
   if (type === 'patio') return creerPatio(l93, couche);
   const v = { type, l93, nom: NOMS_DESSIN[type](l93) };
   if (type !== 'batiment') { v.phase = 0; v.couleur = type === 'ilot' ? 'jaune' : 'orange'; }
+  if (type === 'parking') Object.assign(v, { couleur: 'asphalte', style: 'remplissage', places_origine: 'estimees', rattache: '' });
   const o = nouvelObjet(v); attacherCouche(o, couche);
   ETAT.objets.push(o); ETAT.selection = o.id; changement(); outil(null);
   if (type === 'perimetre') journal('✔ Périmètre tracé et verrouillé. « Modifier » (étape 1) pour le corriger.', 'ok');
@@ -3442,7 +3479,7 @@ function finirMainLevee(pts, libre) {
   const l93 = harmoniser(type, brut, libre);
   if (l93.length < 3 || surface(l93) < 2) return journal('⚠ Forme non reconnue, recommence le trait.', 'ko');
   creerDessin(type, l93, L.polygon(l93VersLatlngs(l93)).addTo(carte));
-  journal(`✔ Forme ${libre ? 'libre' : ['parc', 'pelouse', 'eau'].includes(type) ? 'lissée' : ['batiment', 'volume', 'ilot', 'perimetre'].includes(type) ? "mise d'équerre" : 'simplifiée'} : ${l93.length} sommets, ${Math.round(surface(l93))} m². Ctrl+Z pour annuler.`, 'ok');
+  journal(`✔ Forme ${libre ? 'libre' : ['parc', 'pelouse', 'eau'].includes(type) ? 'lissée' : ['batiment', 'volume', 'ilot', 'perimetre', 'parking'].includes(type) ? "mise d'équerre" : 'simplifiée'} : ${l93.length} sommets, ${Math.round(surface(l93))} m². Ctrl+Z pour annuler.`, 'ok');
 }
 // Harmonisation d'un trait à main levée (coordonnées Lambert-93)
 function harmoniser(type, brut, libre = false) {
@@ -3884,11 +3921,11 @@ function dupliquer(o) {
   const { _couche, id, ...c } = o, l93 = o.l93.map(p => [p[0] + 15, p[1] - 15]), n = nouvelObjet({ ...JSON.parse(JSON.stringify(c)), id: 0, nom: estVolume(o) ? nomBatiment(l93) : o.nom + ' bis', legende: '', l93, ...(o.trous ? { trous: o.trous.map(r => r.map(p => [p[0] + 15, p[1] - 15])) } : {}) });
   ETAT.objets.push(n); dessinerCouche(n); ETAT.selection = n.id; changement();
 }
-function toutAfficher(objet = null) { if (objet && $('obj' + objet.id)) $('obj' + objet.id).replaceWith(carteObjet(objet)); else afficherListe(); afficherFrise(); afficherSurfaces(); listeCadresPdf(); afficherLegende(); afficherNotes(); afficherNotesCarte(); afficherFiche(); afficherDvf(); afficherParcellesSite(); afficherContexte(); majZonesDemolition(); ETAT.objets.forEach(o => o._couche && o._couche.setStyle(styleAffiche(o))); }
+function toutAfficher(objet = null) { if (objet && $('obj' + objet.id)) $('obj' + objet.id).replaceWith(carteObjet(objet)); else afficherListe(); afficherFrise(); afficherSurfaces(); afficherSol(); listeCadresPdf(); afficherLegende(); afficherNotes(); afficherNotesCarte(); afficherFiche(); afficherDvf(); afficherParcellesSite(); afficherContexte(); majZonesDemolition(); ETAT.objets.forEach(o => o._couche && o._couche.setStyle(styleAffiche(o))); }
 
 // Fiches des objets (panneau de gauche)
 // Panneau de gauche : le scénario dans l'ordre, phase par phase (démolitions puis formes qui apparaissent)
-const ORDRE_TYPES = ['perimetre', 'ilot', 'sol', 'parc', 'pelouse', 'eau', 'volume', 'batiment'];
+const ORDRE_TYPES = ['perimetre', 'ilot', 'parking', 'sol', 'parc', 'pelouse', 'eau', 'volume', 'batiment'];
 function afficherListe() {
   const L_ = $('listeObjets'); L_.innerHTML = '';
   if (!ETAT.objets.length) { L_.innerHTML = '<div class="petit">Rien pour l\'instant. Commence par l\'étape 1 : le périmètre du site.</div>'; return; }
@@ -3942,9 +3979,12 @@ function carteObjet(o) {
         ${o.type === 'batiment' ? `<div><label>Façade</label><select data-k="facade">${Object.entries(FACADES).map(([k, v]) => opt(k, v, o.facade)).join('')}</select></div>` : ''}
         <div><label>Usage</label><select data-k="usage">${opt('', '—', o.usage || '')}${Object.entries(USAGES).map(([k, v]) => opt(k, v, o.usage)).join('')}</select></div>
         <div><label>Usage du RDC</label><select data-k="usage_rdc">${opt('', 'Même usage', o.usage_rdc || '')}${Object.entries(USAGES).map(([k, v]) => opt(k, v, o.usage_rdc)).join('')}</select></div>`;
+      if (estParkingBati(o)) champs += champsPlaces(o, opt);
     } else {
       champs += `<div><label>Apparaît en phase</label><input data-k="phase" type="number" min="0" value="${+o.phase || 0}"></div>`;
       if (o.type === 'ilot') champs += `<div><label>Construit en phase</label><input data-k="construction" type="number" min="1" value="${o.construction ?? ''}" placeholder="—"></div><div><label>Couleur du contour</label><select data-k="couleur">${couleurs(o.couleur || 'jaune')}</select></div><div><label>Style</label><select data-k="style">${Object.entries(STYLES_SOL).map(([k, v]) => opt(k, v, o.style || 'contour')).join('')}</select></div>`;
+      if (!['ilot', 'perimetre'].includes(o.type)) champs += `<div title="Vide : reste jusqu'à la fin. Sert pour un parking supprimé sans que rien ne soit construit dessus"><label>Jusqu'à la phase</label><input data-k="phase_fin" type="number" min="0" value="${o.phase_fin ?? ''}" placeholder="—"></div>`;
+      if (o.type === 'parking') champs += champsPlaces(o, opt) + `<div><label>Couleur</label><select data-k="couleur">${couleurs(o.couleur || 'asphalte')}</select></div><div><label>Style</label><select data-k="style">${Object.entries(STYLES_SOL).map(([k, v]) => opt(k, v, o.style || 'remplissage')).join('')}</select></div><div class="caseFiche" title="Traits fins tous les 2,5 m dans la direction principale du parking"><label><input data-k="marquage" type="checkbox"${o.marquage ? ' checked' : ''}> Marquage des places</label></div>`;
       if (o.type === 'sol') champs += `<div><label>Couleur</label><select data-k="couleur">${couleurs(o.couleur)}</select></div><div><label>Style</label><select data-k="style">${Object.entries(STYLES_SOL).map(([k, v]) => opt(k, v, o.style || 'contour')).join('')}</select></div>`;
     }
     if (o.type !== 'perimetre' && o.l93.length >= 3) { const R = rectangleOriente(o.l93); champs += `<div class="dims"><label>Dimensions (m)</label><span><input class="dim" data-d="L" type="number" min="0.5" step="0.1" value="${R.L.toFixed(1)}" title="Longueur"> × <input class="dim" data-d="l" type="number" min="0.5" step="0.1" value="${R.l.toFixed(1)}" title="Largeur"></span></div><div><label>Orientation (°)</label><input class="dim" data-d="a" type="number" step="1" value="${Math.round(R.a)}" title="Angle du grand côté avec l'axe est-ouest"></div>`; }
@@ -3952,9 +3992,11 @@ function carteObjet(o) {
     if (vol) info = h === null ? '<div class="alerte">⚠ Hauteur à saisir : non dessiné tant qu\'elle manque</div>'
       : `<div class="petit">${texteHauteur(o)}${+o.socle ? ', posé sur ' + o.socle + ' m' : ''} → sommet à ${h.toFixed(1)} m · emprise ${m2(empriseSol(o))} · phase ${phaseDe(o)}${o.trous && o.trous.length ? ` · ${o.trous.length} patio(s) <button class="sec mini sansPatio" title="Retirer le dernier patio dessiné">retirer</button>` : ''}</div>` + (plu > 0 && h > plu ? `<div class="alerte">⚠ Dépasse la hauteur max du PLU (${plu} m)</div>` : '');
     else if (o.type === 'ilot') info = `<div class="petit">${m2(surface(o.l93))} · ${ETAT.objets.filter(b => estVolume(b) && ilotDe(b) === o).length} bâtiment(s)</div>`;
+    else if (occupeSol(o)) info = infoSol(o);
+    if (vol && estParkingBati(o)) { const pl = placesVolume(o); if (pl) info += `<div class="petit">Parking « ${echapper(rattacheDe(o))} » : ${texteplaces(pl)}</div>`; }
     if (estVolume(o)) champs += `<div class="caseFiche" title="Montre son emprise au sol en pointillé dans les phases avant sa construction, dès la phase 0"><label><input data-k="pointille" type="checkbox"${o.pointille ? ' checked' : ''}> Emprise en pointillé avant sa phase</label></div>`;
     champs += `<div><label>Opacité (%)</label><input data-k="opacite" type="number" min="0" max="100" step="10" value="${o.opacite ?? 100}"></div>`;
-    const resume = vol ? `${h === null ? '<b class="ko">sans hauteur</b>' : echapper(texteHauteur(o))} · ${m2(empriseSol(o))}` : `${TYPES[o.type].split(' (')[0]}${o.type !== 'perimetre' ? ' · ' + m2(surface(o.l93)) : ''}`;
+    const resume = vol ? `${h === null ? '<b class="ko">sans hauteur</b>' : echapper(texteHauteur(o))} · ${m2(empriseSol(o))}` : `${TYPES[o.type].split(' (')[0]}${o.type !== 'perimetre' ? ' · ' + m2(surface(o.l93)) : ''}${o.type === 'parking' ? (pl => pl ? ` · ${pl.n} pl.${pl.origine !== 'comptees' ? ' est.' : ''}` : '')(placesParking(o, ETAT.phase)) : ''}`;
     d.innerHTML = `<div class="tete"><span class="glisser" draggable="true" title="Glisser vers une autre phase">⠿</span><button class="ouvrir" title="Ouvrir ou fermer la fiche">▸</button><input data-k="nom" value="${echapper(o.nom)}"><span class="resume">${resume}</span><button class="sec z" title="Zoomer">⌖</button><button class="sec u" title="Dupliquer">⧉</button><button class="sec x" title="Supprimer">✕</button></div><div class="champs">${champs}</div>${info}`;
     d.querySelectorAll('[data-k]').forEach(el => el.onchange = () => {
       const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : el.value;
@@ -3962,10 +4004,14 @@ function carteObjet(o) {
       if (k === 'opacite') v = Math.max(0, Math.min(100, +v || 0));
       if (k === 'phase' && v !== 'ilot') v = Math.max(0, parseInt(v) || 0);
       if (k === 'construction') v = v === '' ? null : Math.max(1, parseInt(v) || 1);
+      if (k === 'phase_fin' || k === 'places') { if (v === '' || isNaN(parseInt(v))) { delete o[k]; changement(true, o); return; } v = Math.max(0, parseInt(v)); }
+      if (k === 'places' && o.places_origine !== 'comptees') o.places_origine = 'comptees';
+      if (k === 'rattache') v = String(v).trim();
       o[k] = v;
       if (k === 'type' && v === 'volume' && o.unite === 'R') o.unite = 'm';
       if (k === 'type' && v === 'ilot') o.couleur = 'jaune';
-      changement(true, ['type', 'ilot', 'nom', 'phase', 'construction', 'unite'].includes(k) ? null : o);
+      if (k === 'type' && v === 'parking') Object.assign(o, { couleur: 'asphalte', style: 'remplissage', places_origine: o.places_origine || 'estimees' });
+      changement(true, ['type', 'ilot', 'nom', 'phase', 'construction', 'unite', 'phase_fin', 'rattache'].includes(k) ? null : o);
     });
     const g = d.querySelector('.glisser');
     g.ondragstart = e => { ETAT.glisse = o.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(o.id)); e.dataTransfer.setDragImage(d, 12, 12); d.classList.add('enGlisse'); };
@@ -3982,6 +4028,21 @@ function carteObjet(o) {
   }
 }
 
+// Places de stationnement (parking au sol, ou bâtiment dont l'usage ou l'usage du RDC est « Parking ») : rattachement et origine du nombre
+const texteplaces = pl => `${pl.n.toLocaleString('fr-FR')} place${pl.n > 1 ? 's' : ''}, ${ORIGINES_PLACES[pl.origine]}`;
+function champsPlaces(o, opt) {
+  const comptees = o.places_origine === 'comptees', liste = libellesRattache();
+  return `<div title="Sert au regroupement dans le tableau « Sol et stationnement par phase » et dans la légende"><label>Rattaché à</label><input data-k="rattache" list="rat${o.id}" value="${echapper(o.rattache || '')}" placeholder="Hypermarché et galerie, Logements…"><datalist id="rat${o.id}">${liste.map(l => `<option value="${echapper(l)}">`).join('')}</datalist></div>
+    <div><label>Places</label><select data-k="places_origine">${opt('estimees', 'Estimées (' + REGLAGES.M2_PAR_PLACE + ' m² par place)', comptees ? 'comptees' : 'estimees')}${opt('comptees', 'Comptées', comptees ? 'comptees' : 'estimees')}</select></div>
+    ${comptees ? `<div><label>Nombre de places</label><input data-k="places" type="number" min="0" step="1" value="${o.places ?? ''}" placeholder="à saisir"></div>` : ''}`;
+}
+function infoSol(o) {
+  const p = ETAT.phase, d = decoupeSol(p).get(o);
+  if (!d) return `<div class="petit">Pas visible en phase ${p}${finDe(o) < p ? ` (jusqu'à la phase ${o.phase_fin})` : ''}</div>`;
+  const pl = o.type === 'parking' ? placesParking(o, p) : null;
+  return `<div class="petit">Phase ${p} : ${m2(d.s)} au sol${d.coupe ? ` sur ${m2(d.entier)}, le reste est recouvert` : ''}${pl ? ' · ' + texteplaces(pl) : ''}${o.type === 'parking' && placesSaisies(o) === false && o.places_origine === 'comptees' ? ' · <b class="ko">nombre de places à saisir</b>' : ''}</div>`;
+}
+
 // Choix « dès la phase » du plan au sol : phases 1 et suivantes, la valeur choisie gardée même si sa phase n'existe pas encore
 function majPhasePlanSol() {
   const s = $('rPlanSolPhase'), v = Math.max(1, +s.dataset.v || 1), ph = [...new Set([...phasesExistantes().filter(p => p > 0), 1, v])].sort((a, b) => a - b);
@@ -3995,7 +4056,7 @@ function afficherFrise() {
   if (actuelles.join() !== ph.join()) {   // on ne reconstruit la frise que si la liste des phases change (sinon un clic peut se perdre)
     f.innerHTML = ph.map(p => `<div class="etape" data-p="${p}" title="Double-clic pour renommer"><span>${p}</span><small></small></div>`).join('<div class="lien"></div>');
     f.querySelectorAll('.etape').forEach(e => {
-      e.onclick = () => { ETAT.phase = +e.dataset.p; afficherFrise(); afficherNotes(); afficherNotesCarte(); rafraichirApercu(); };
+      e.onclick = () => { ETAT.phase = +e.dataset.p; afficherFrise(); if (ETAT.objets.some(occupeSol)) afficherListe(); afficherNotes(); afficherNotesCarte(); rafraichirApercu(); };
       e.ondblclick = () => { ongletRuban('7 Phasage'); $('nomPhase').focus(); $('nomPhase').select(); };
     });
   }
@@ -4086,6 +4147,174 @@ function modeFiches(compact) {
 }
 
 // ---------------------------------------------------------------------
+// 6 bis. SOL PAR PHASE (v1.19) : la couche du dessus gagne, parkings et places de stationnement
+// À chaque phase, une surface au sol n'a qu'un seul usage. Ordre fixe, du plus fort au plus faible :
+// bâtiments visibles (projet, puis existants conservés), plan d'eau, parc et pelouse, tracé au sol en remplissage, parking.
+// À rang égal, le dernier dessiné gagne. L'îlot, le périmètre, les bâtiments à venir et les tracés en contour,
+// tirets ou hachures ne coupent rien. Rien n'est détruit : le contour saisi reste entier dans la scène,
+// la découpe est recalculée à chaque rendu (polygonClipping.difference, en Lambert-93).
+// ---------------------------------------------------------------------
+const RANG_SOL = { eau: 3, parc: 2, pelouse: 2, sol: 1, parking: 0 };
+const occupeSol = o => o.type in RANG_SOL && (o.type !== 'sol' || o.style === 'remplissage');
+// Phase de disparition (« jusqu'à la phase n », objets au sol seulement) : visible jusqu'à n compris
+const finDe = o => estVolume(o) || o.phase_fin == null || o.phase_fin === '' ? Infinity : +o.phase_fin;
+const visibleEn = (o, p) => o.l93.length >= 3 && phaseDe(o) <= p && p <= finDe(o);
+const ORIGINES_PLACES = { comptees: 'comptées', estimees: 'estimées', prorata: 'estimé (prorata)' };
+const fermerAnneau = r => [...r, r[0]];
+// Surface d'un multipolygone de polygon-clipping (anneaux fermés) : extérieurs moins trous
+const aireMulti = mp => mp.reduce((s, pl) => s + surface(pl[0]) - pl.slice(1).reduce((t, r) => t + surface(r), 0), 0);
+// Anneaux ouverts d'un multipolygone (pour un remplissage pair-impair)
+const anneauxMulti = mp => mp.flatMap(pl => pl.map(r => r.slice(0, -1))).filter(r => r.length >= 3);
+function dansMulti(q, mp) { return mp.some(pl => dansPoly(q, pl[0]) && !pl.slice(1).some(r => dansPoly(q, r))); }
+
+// Ce qui occupe le sol au-dessus de tout : bâtiments du projet visibles (avec une hauteur), puis existants conservés
+function batiEnPhase(phase) {
+  const r = [];
+  for (const o of ETAT.objets) if (estVolume(o) && visibleEn(o, phase) && hauteurPrincipale(o) > 0) r.push({ b: boite(o.l93), a: [o.l93, ...(o.trous || []).filter(t => t.length >= 3)] });
+  for (const b of existantsAffiches(phase)) if (b.h > 0 && b.l93.length >= 3) r.push({ b: b._bb || (b._bb = boite(b.l93)), a: [b.l93] });
+  return r;
+}
+
+// Découpe d'une phase : Map objet -> { poly (multipolygone visible, Lambert-93), coupe, couverture (union de ce qui le recouvre), s (m² visibles), entier (m² du contour) }
+const CACHE_SOL = { cle: null, objets: [], phases: new Map() };
+function decoupeSol(phase) {
+  const cle = JSON.stringify([ETAT.objets.map(({ _couche, ...o }) => o), ETAT.surcharges, ETAT.hauteurs, ETAT.existants.length, ETAT.zoneIgn]);
+  // les résultats sont rangés par objet : un Ctrl+Z ou une scène rechargée recrée les objets, même si leur contenu est identique
+  if (CACHE_SOL.cle !== cle || CACHE_SOL.objets.length !== ETAT.objets.length || CACHE_SOL.objets.some((o, i) => o !== ETAT.objets[i])) { CACHE_SOL.cle = cle; CACHE_SOL.objets = ETAT.objets.slice(); CACHE_SOL.phases = new Map(); }
+  if (!CACHE_SOL.phases.has(phase)) CACHE_SOL.phases.set(phase, calculDecoupe(phase));
+  return CACHE_SOL.phases.get(phase);
+}
+function calculDecoupe(phase) {
+  const res = new Map(), sols = ETAT.objets.filter(o => occupeSol(o) && visibleEn(o, phase));
+  if (!sols.length) return res;
+  // calcul en coordonnées locales (Lambert-93 moins une origine) : polygon-clipping est plus sûr avec de petits nombres
+  const O = sols[0].l93[0], loc = r => fermerAnneau(r.map(q => [q[0] - O[0], q[1] - O[1]])), glob = mp => mp.map(pl => pl.map(r => r.map(q => [q[0] + O[0], q[1] + O[1]])));
+  const bati = batiEnPhase(phase).map(c => ({ b: c.b, g: c.a.map(loc) }));
+  sols.forEach((o, i) => {
+    const bo = boite(o.l93), rang = RANG_SOL[o.type], entier = surface(o.l93);
+    const dessus = sols.filter((x, j) => RANG_SOL[x.type] > rang || (RANG_SOL[x.type] === rang && j > i)).map(x => ({ b: boite(x.l93), g: [loc(x.l93)] }));
+    const coupeurs = [...bati, ...dessus].filter(c => seCroisent(c.b, bo)).map(c => c.g);
+    let d = { poly: [[fermerAnneau(o.l93)]], coupe: false, couverture: null, s: entier, entier };
+    if (coupeurs.length) try {
+      const reste = polygonClipping.difference([loc(o.l93)], ...coupeurs), s = aireMulti(reste);
+      if (entier - s > 0.01) d = { poly: glob(reste), coupe: true, couverture: glob(polygonClipping.union(...coupeurs)), s, entier };
+    } catch (e) { console.warn('découpe impossible', o.nom, e); }
+    res.set(o, d);
+  });
+  return res;
+}
+// Anneaux à dessiner pour un objet au sol (PDF, WebGL, KML) : le contour entier ou ce qui reste visible
+function anneauxSol(o, phase) { const d = decoupeSol(phase).get(o); return d && d.coupe ? anneauxMulti(d.poly) : [o.l93]; }
+const polygonesSol = (o, phase) => { const d = decoupeSol(phase).get(o); return d && d.coupe ? d.poly.map(pl => pl.map(r => r.slice(0, -1)).filter(r => r.length >= 3)).filter(pl => pl.length) : [[o.l93]]; };
+
+// Places d'un parking au sol, dans une phase. « estimées » (par défaut) : surface visible ÷ REGLAGES.M2_PAR_PLACE.
+// « comptées » : nombre saisi, ramené au prorata de la surface visible (et marqué comme tel) quand le parking est coupé.
+const placesSaisies = o => o.places_origine === 'comptees' && o.places !== '' && o.places != null && !isNaN(+o.places);
+function placesParking(o, phase) {
+  const d = decoupeSol(phase).get(o); if (!d) return null;
+  if (placesSaisies(o)) return d.coupe ? { n: Math.round(+o.places * d.s / d.entier), origine: 'prorata' } : { n: Math.round(+o.places), origine: 'comptees' };
+  return { n: Math.round(d.s / REGLAGES.M2_PAR_PLACE), origine: 'estimees' };
+}
+// Places dans un bâtiment ou un volume dont l'usage (ou l'usage du RDC) est « Parking »
+const estParkingBati = o => estVolume(o) && (o.usage === 'parking' || o.usage_rdc === 'parking');
+function placesVolume(o) {
+  if (!estParkingBati(o) || hauteurTotale(o) === null) return null;
+  if (placesSaisies(o)) return { n: Math.round(+o.places), origine: 'comptees' };
+  const tot = sdp(o), rdc = o.usage_rdc && niveaux(o) >= 1 ? Math.min(tot, empriseSol(o)) : 0;
+  const s = (o.usage === 'parking' ? tot - rdc : 0) + (o.usage_rdc === 'parking' ? rdc : 0);
+  return { n: Math.round(s / REGLAGES.M2_PAR_PLACE), origine: 'estimees' };
+}
+const titreParking = nom => /^parking/i.test(nom) ? nom : `Parking « ${nom} »`;
+const rattacheDe = o => (o.rattache || '').trim() || o.nom || 'Parking';
+const libellesRattache = () => [...new Set(ETAT.objets.map(o => (o.rattache || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+// Origine d'un groupe de places : toutes comptées, toutes estimées, ou en partie estimées
+const origineGroupe = (comptees, total) => total === 0 || comptees === total ? (total ? 'comptées' : '') : comptees === 0 ? 'estimées' : 'en partie estimées';
+
+// Stationnement d'une phase par « Rattaché à » : places (au sol et en bâtiment), m² au sol, couleur
+function stationnementEnPhase(phase) {
+  const g = new Map(), D = decoupeSol(phase), ajoute = (k, o, pl, m2sol) => {
+    const e = g.get(k) || { nom: k, places: 0, comptees: 0, m2: 0, couleur: null, objets: 0 };
+    e.places += pl.n; if (pl.origine === 'comptees') e.comptees += pl.n; e.m2 += m2sol; e.objets++; e.couleur = e.couleur || (o.type === 'parking' ? REGLAGES.COULEURS[o.couleur] || REGLAGES.COULEURS.asphalte : REGLAGES.COULEURS[o.couleur]); g.set(k, e);
+  };
+  for (const o of ETAT.objets) {
+    if (o.type === 'parking' && D.has(o)) ajoute(rattacheDe(o), o, placesParking(o, phase), D.get(o).s);
+    else if (estParkingBati(o) && visibleEn(o, phase)) { const pl = placesVolume(o); if (pl) ajoute(rattacheDe(o), o, pl, 0); }
+  }
+  for (const e of g.values()) e.origine = origineGroupe(e.comptees, e.places);
+  return [...g.values()];
+}
+
+// Bilan du sol d'une phase, dans le périmètre : une surface n'est comptée qu'une fois (catégories disjointes par la découpe)
+function solParPhase(phase) {
+  const peri = ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3), D = decoupeSol(phase), cats = new Map();
+  const O = peri ? peri.l93[0] : (ETAT.objets.find(o => o.l93.length >= 3) || { l93: [[0, 0]] }).l93[0];
+  const loc = r => fermerAnneau(r.map(q => [q[0] - O[0], q[1] - O[1]])), locMp = mp => mp.map(pl => pl.map(r => r.map(q => [q[0] - O[0], q[1] - O[1]])));
+  const P = peri ? [loc(peri.l93)] : null, bP = peri ? boite(peri.l93) : null;
+  const dansPeri = mp => { if (!P) return aireMulti(mp); try { return aireMulti(polygonClipping.intersection(mp, P)); } catch (e) { return 0; } };
+  const ajoute = (cle, nom, s) => { const c = cats.get(cle) || { cle, nom, m2: 0 }; c.m2 += s; cats.set(cle, c); };
+  // bâti : union des bâtiments visibles (un bâtiment posé sur un socle ne compte pas deux fois)
+  const bati = batiEnPhase(phase).filter(c => !bP || seCroisent(c.b, bP)).map(c => c.a.map(loc));
+  let sBati = 0; if (bati.length) try { sBati = dansPeri(polygonClipping.union(...bati)); } catch (e) { }
+  ajoute('bati', 'Bâti', sBati);
+  const nomCat = o => o.type === 'eau' ? ['eau', "Plan d'eau"] : o.type === 'parc' || o.type === 'pelouse' ? ['verts', 'Espaces verts'] : o.type === 'sol' ? ['voirie', 'Voiries et places'] : ['parking:' + rattacheDe(o), titreParking(rattacheDe(o))];
+  for (const [o, d] of D) { const [k, n] = nomCat(o); ajoute(k, n, dansPeri(locMp(d.poly))); }
+  const sta = stationnementEnPhase(phase);
+  for (const e of sta) { const c = cats.get('parking:' + e.nom) || { cle: 'parking:' + e.nom, nom: titreParking(e.nom), m2: 0 }; Object.assign(c, { places: e.places, origine: e.origine }); cats.set(c.cle, c); }
+  const site = peri ? surface(peri.l93) : null, somme = [...cats.values()].reduce((s, c) => s + c.m2, 0);
+  return { categories: [...cats.values()], site, nonAffecte: site === null ? null : Math.max(0, site - somme), stationnement: sta };
+}
+
+// Tableau « Sol et stationnement par phase » : une colonne par phase, plus l'écart entre la phase 0 et une phase choisie
+const ORDRE_CATS = ['bati', 'eau', 'verts', 'voirie'];
+function tableauSol() {
+  const phases = phasesExistantes(), parPhase = new Map(phases.map(p => [p, solParPhase(p)])), lignes = new Map();
+  for (const p of phases) for (const c of parPhase.get(p).categories) if (!lignes.has(c.cle)) lignes.set(c.cle, c.nom);
+  const cles = [...lignes.keys()].sort((a, b) => { const ia = ORDRE_CATS.indexOf(a), ib = ORDRE_CATS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  const choisie = phases.includes(ETAT.phaseEcart) ? ETAT.phaseEcart : phases[phases.length - 1];
+  const val = (p, k) => (parPhase.get(p).categories.find(c => c.cle === k) || {});
+  return { phases, parPhase, cles, noms: lignes, choisie, val, site: parPhase.get(phases[0]).site };
+}
+const nbFr = v => Math.round(v).toLocaleString('fr-FR');
+const ecartFr = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)).toLocaleString('fr-FR');
+function afficherSol() {
+  const z = $('solPhases'); if (!z) return;
+  const sols = ETAT.objets.filter(o => occupeSol(o) || estParkingBati(o));
+  if (!sols.length) { z.innerHTML = '<div class="petit">Dessine des parkings, parcs, plans d\'eau ou voiries (étape 5) pour suivre le sol phase par phase.</div>'; return; }
+  let T; try { T = tableauSol(); } catch (e) { z.innerHTML = `<div class="alerte">Calcul impossible : ${echapper(e.message)}</div>`; return; }
+  const { phases, cles, noms, choisie, val, site } = T, p0 = phases[0];
+  const tete = `<tr><th>Sol (m² visibles)</th>${phases.map(p => `<th title="${echapper(nomPhase(p))}">Ph. ${p}</th>`).join('')}<th>Écart ${p0}→${choisie}</th></tr>`;
+  const lig = cles.map(k => {
+    const parking = k.startsWith('parking:'), m = phases.map(p => val(p, k).m2 || 0), pl = phases.map(p => val(p, k).places);
+    let h = `<tr><td>${echapper(noms.get(k))}</td>${m.map(v => `<td>${nbFr(v)}</td>`).join('')}<td>${ecartFr((val(choisie, k).m2 || 0) - (val(p0, k).m2 || 0))}</td></tr>`;
+    if (parking) h += `<tr class="places"><td>↳ places</td>${phases.map((p, i) => `<td>${pl[i] == null ? '' : nbFr(pl[i]) + (val(p, k).origine && val(p, k).origine !== 'comptées' ? '<sup title="' + val(p, k).origine + '">e</sup>' : '')}</td>`).join('')}<td>${ecartFr((val(choisie, k).places || 0) - (val(p0, k).places || 0))}</td></tr>`;
+    return h;
+  }).join('');
+  const na = site === null ? '' : `<tr><td>Non affecté</td>${phases.map(p => `<td>${nbFr(T.parPhase.get(p).nonAffecte)}</td>`).join('')}<td>${ecartFr(T.parPhase.get(choisie).nonAffecte - T.parPhase.get(p0).nonAffecte)}</td></tr><tr class="tot"><td>Périmètre</td>${phases.map(() => `<td>${nbFr(site)}</td>`).join('')}<td>0</td></tr>`;
+  z.innerHTML = `<div class="petit">Écart entre la phase ${p0} et <select id="phaseEcart">${phases.filter(p => p !== p0).map(p => `<option value="${p}"${p === choisie ? ' selected' : ''}>${p} – ${echapper(nomPhase(p))}</option>`).join('')}</select></div>
+   <div class="defile"><table class="tabSol">${tete}${lig}${na}</table></div>
+   <div class="petit">Une surface n'appartient qu'à un usage : bâti, puis eau, espaces verts, voiries et places, parking. <sup>e</sup> : places estimées (surface ÷ ${REGLAGES.M2_PAR_PLACE} m²) ou au prorata d'un comptage coupé.${site === null ? ' Sans périmètre, pas de ligne « Non affecté ».' : ''}</div>`;
+  const s = $('phaseEcart'); if (s) s.onchange = () => { ETAT.phaseEcart = +s.value; afficherSol(); };
+}
+function texteSolExcel() {
+  const { phases, cles, noms, choisie, val, site, parPhase } = tableauSol(), p0 = phases[0], r = v => v == null ? '' : Math.round(v);
+  const l = [['Sol et stationnement par phase (m² au sol visibles)', ...phases.map(p => `Phase ${p} – ${nomPhase(p)}`), `Écart phase ${p0} → phase ${choisie}`]];
+  for (const k of cles) {
+    l.push([noms.get(k), ...phases.map(p => r(val(p, k).m2 || 0)), r((val(choisie, k).m2 || 0) - (val(p0, k).m2 || 0))]);
+    if (k.startsWith('parking:')) {
+      l.push([noms.get(k) + ' – places', ...phases.map(p => r(val(p, k).places)), r((val(choisie, k).places || 0) - (val(p0, k).places || 0))]);
+      l.push([noms.get(k) + ' – origine des places', ...phases.map(p => val(p, k).origine || ''), '']);
+    }
+  }
+  if (site !== null) { l.push(['Non affecté', ...phases.map(p => r(parPhase.get(p).nonAffecte)), r(parPhase.get(choisie).nonAffecte - parPhase.get(p0).nonAffecte)]); l.push(['Périmètre', ...phases.map(() => r(site)), 0]); }
+  l.push([], [`Places estimées : surface visible ÷ ${REGLAGES.M2_PAR_PLACE} m² par place, circulations comprises. Comptage coupé par un autre usage : prorata de surface, marqué estimé (prorata).`]);
+  return l.map(x => x.join('\t')).join('\n');
+}
+function copierSol() {
+  let t; try { t = texteSolExcel(); } catch (e) { return journal('✘ ' + e.message, 'ko'); }
+  navigator.clipboard.writeText(t).then(() => journal('✔ Sol et stationnement copiés : colle-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
+}
+
+// ---------------------------------------------------------------------
 // 7. SOLEIL : position (azimut, hauteur) pour une date, une heure et un lieu
 // Formules simplifiées de l'astronomie de position (précision de l'ordre du degré)
 // ---------------------------------------------------------------------
@@ -4162,7 +4391,7 @@ function rendre(phase, K, r, fond = 'photo') {
   const scr = (x, y, z = 0) => [S * (x - cam.xmin), S * sinE * (cam.ymax - y) - S * cosE * z];
   const T = cam.tourne, C = REGLAGES.COULEURS, lum = lumiere(r, cam);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
-  const visibles = ETAT.objets.filter(o => phaseDe(o) <= phase && o.l93.length >= 3);
+  const visibles = ETAT.objets.filter(o => visibleEn(o, phase));
   const peri = ETAT.objets.find(o => o.type === 'perimetre'), periT = peri ? peri.l93.map(T) : null;
   const ctx2 = { ctx, scr, T, K, S, cam, r, fond, sinE };
 
@@ -4203,12 +4432,21 @@ function rendre(phase, K, r, fond = 'photo') {
   const op = o => Math.max(0, Math.min(100, o.opacite ?? 100)) / 100;
   const SOL = REGLAGES.SOL, de = t => visibles.filter(o => o.type === t);
   if (peri && phaseDe(peri) <= phase) trace(peri.l93, { contour: fond === 'plan' ? 'rgb(90,90,90)' : '#fff', epaisseur: 2.5 });
-  de('pelouse').forEach(o => trace(o.l93, { remplir: texture(ctx, SOL.pelouse, K), contour: rgba(teinte(SOL.pelouse, 0.8), 0.7), epaisseur: 1, alpha: op(o) }));
-  de('parc').forEach(o => trace(o.l93, { remplir: texture(ctx, SOL.parc, K), contour: rgba(teinte(SOL.parc, 0.75)), epaisseur: 1, alpha: op(o) }));
-  de('eau').forEach(o => dessinerEau(ctx, o.l93.map(T).map(q => scr(...q)), K, op(o)));
+  // v1.19 : la couche du dessus gagne (06b_sol.js). Un objet recouvert est dessiné tel quel, mais seulement hors de ce qui le recouvre.
+  // Un objet que rien ne recouvre est dessiné exactement comme avant.
+  const D = decoupeSol(phase), dansDecoupe = (o, f) => {
+    const d = D.get(o); if (!d || !d.coupe) return f();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H);
+    for (const r of anneauxMulti(d.couverture)) { r.forEach((q, i) => { const s = scr(...T(q)); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); }
+    ctx.clip('evenodd'); f(); ctx.restore();
+  };
   // style au choix : contour, tirets, remplissage, hachures, hachures croisées
   const styleTrace = (o, c) => ({ remplir: o.style === 'remplissage' ? rgba(c, 0.35) : ['hachures', 'quadrillage'].includes(o.style) ? hachures(ctx, c, K, o.style === 'quadrillage') : null, contour: rgba(c), epaisseur: 2.5, tirets: o.style === 'tirets' ? 9 : null, alpha: op(o) });
-  de('sol').forEach(o => trace(o.l93, styleTrace(o, C[o.couleur] || [128, 128, 128])));
+  de('parking').forEach(o => dansDecoupe(o, () => { const c = C[o.couleur] || C.asphalte; trace(o.l93, (o.style || 'remplissage') === 'remplissage' ? { remplir: rgba(c, 0.85), contour: rgba(teinte(c, 0.7)), epaisseur: 1.5, alpha: op(o) } : styleTrace(o, c)); if (o.marquage) marquagePlaces(ctx2, o, op(o)); }));
+  de('pelouse').forEach(o => dansDecoupe(o, () => trace(o.l93, { remplir: texture(ctx, SOL.pelouse, K), contour: rgba(teinte(SOL.pelouse, 0.8), 0.7), epaisseur: 1, alpha: op(o) })));
+  de('parc').forEach(o => dansDecoupe(o, () => trace(o.l93, { remplir: texture(ctx, SOL.parc, K), contour: rgba(teinte(SOL.parc, 0.75)), epaisseur: 1, alpha: op(o) })));
+  de('eau').forEach(o => dansDecoupe(o, () => dessinerEau(ctx, o.l93.map(T).map(q => scr(...q)), K, op(o))));
+  de('sol').forEach(o => dansDecoupe(o, () => trace(o.l93, styleTrace(o, C[o.couleur] || [128, 128, 128]))));
   de('ilot').forEach(o => trace(o.l93, styleTrace(o, C[o.couleur] || C.jaune)));
   // bâtiments des phases suivantes : emprise au sol en pointillé, dans leur couleur
   enPointille(phase, r).forEach(o => { const c = C[o.couleur] || [128, 128, 128]; trace(o.l93, { contour: 'rgba(255,255,255,0.85)', epaisseur: 4.5, alpha: op(o) }); trace(o.l93, { remplir: rgba(c, 0.28), contour: rgba(c), epaisseur: 2.8, tirets: 7, alpha: op(o) }); });
@@ -4224,7 +4462,11 @@ function rendre(phase, K, r, fond = 'photo') {
     if (soc) v.sk = soc.sk + 1e-3 - 1e-6 * Math.min(...v.p.map(q => q[1]));
   }
   vols.forEach(v => { if (v.attique) v.sk = v.attique.sk + 5e-4; });
-  const arbres = de('parc').flatMap(o => arbresDuParc(o.l93.map(T)));
+  const arbres = de('parc').flatMap(o => {   // v1.19 : pas d'arbre sur ce qui recouvre le parc (eau, bâtiment)
+    const a = arbresDuParc(o.l93.map(T)), d = D.get(o); if (!d || !d.coupe) return a;
+    const cv = d.couverture.map(pl => pl.map(r => r.map(T)));
+    return a.filter(q => !dansMulti(q, cv) && cv.every(pl => pl.every(r => r.every((p, i) => i === 0 || distSegment(q, r[i - 1], p) > 2.5))));
+  });
   arbres.forEach(a => vols.push({ arbre: a, h: 6, sk: -a[1] }));
 
   // 8.4 Ombres portées (floutées)
@@ -4379,6 +4621,20 @@ function fenetres(ctx, w, z0, z1, type, kk, scr, K) {
   }
 }
 
+// Marquage des places d'un parking (v1.19) : rangées de places de 5 m séparées par des allées de 6 m (deux rangées dos à dos),
+// traits fins tous les 2,5 m le long de la direction principale (le grand côté), dans le contour du parking
+function marquagePlaces({ ctx, scr, T, S }, o, alpha) {
+  let t = directionPrincipale(o.l93); const c = centroide(o.l93), etendue = a => { const u = [Math.cos(a), Math.sin(a)], v = o.l93.map(q => (q[0] - c[0]) * u[0] + (q[1] - c[1]) * u[1]); return [Math.min(...v), Math.max(...v)]; };
+  if (etendue(t)[1] - etendue(t)[0] < etendue(t + Math.PI / 2)[1] - etendue(t + Math.PI / 2)[0]) t += Math.PI / 2;
+  const u = [Math.cos(t), Math.sin(t)], n = [-u[1], u[0]], [a0, a1] = etendue(t), [b0, b1] = etendue(t + Math.PI / 2), P = (a, b) => scr(...T([c[0] + u[0] * a + n[0] * b, c[1] + u[1] * a + n[1] * b]));
+  ctx.save(); chemin(ctx, o.l93.map(p => scr(...T(p)))); ctx.clip(); ctx.globalAlpha = alpha * 0.85; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(0.6, 0.15 * S); ctx.beginPath();
+  for (let b = b0; b < b1; b += 16) for (const [r0, r1] of [[b, b + 5], [b + 5, b + 10]]) {
+    if (r0 >= b1) break; const r1b = Math.min(r1, b1);
+    for (let a = a0 + 2.5; a < a1; a += 2.5) { ctx.moveTo(...P(a, r0)); ctx.lineTo(...P(a, r1b)); }
+    if (r1 === b + 5) { ctx.moveTo(...P(a0, r1b)); ctx.lineTo(...P(a1, r1b)); }   // ligne de fond entre les deux rangées
+  }
+  ctx.stroke(); ctx.restore();
+}
 // Arbres d'un parc : grille de 8 m légèrement décalée, à l'intérieur du contour (coordonnées de la vue)
 function arbresDuParc(p) {
   const b = boite(p), sortie = [], pas = 10;
@@ -4447,6 +4703,8 @@ function dessinerLegende(ctx, phase, r, K, fond) {
   ETAT.objets.filter(o => o.type === 'ilot').forEach(o => lignes.push({ trait: rgba(C[o.couleur] || C.jaune), t: o.nom }));
   [['parc', 'Parc'], ['pelouse', 'Pelouse'], ['eau', "Plan d'eau"]].forEach(([t, n]) => { if (ETAT.objets.some(o => o.type === t)) lignes.push({ case: rgba(REGLAGES.SOL[t]), t: n }); });
   ETAT.objets.filter(o => o.type === 'sol').forEach(o => lignes.push({ trait: rgba(C[o.couleur] || [128, 128, 128]), tirets: o.style === 'tirets', t: o.nom }));
+  // v1.19 : une ligne par « Rattaché à » avec le nombre de places de la phase
+  stationnementEnPhase(phase).filter(e => e.places > 0 || e.m2 > 0).forEach(e => lignes.push({ case: rgba(e.couleur || C.asphalte), t: texteLegendeParking(e) }));
   const entrees = [...ETAT.objets.filter(estVolume).map(o => [o.couleur, libelleLegende(o)]), ...Object.values(ETAT.surcharges).filter(s => s.etat === 'couleur').map(s => [s.couleur, s.libelle || ETAT.legende[s.couleur] || 'Bâtiment existant mis en évidence'])];
   entrees.forEach(([c, t]) => { const k = c + '|' + t; if (!vu.has(k)) { vu.add(k); lignes.push({ case: rgba(C[c] || [128, 128, 128]), t }); } });
   if (enPointille(phase, r).length) lignes.push({ trait: '#4B0B61', tirets: true, t: 'Bâtiments à venir' });
@@ -4467,6 +4725,8 @@ function dessinerLegende(ctx, phase, r, K, fond) {
     ctx.fillStyle = '#202020'; ctx.fillText(l.t, x + 36 * K, y);
   });
 }
+
+const texteLegendeParking = e => `${/^parking/i.test(e.nom) ? e.nom : 'Parking ' + (/^.[a-zà-ÿ]/.test(e.nom) ? e.nom[0].toLocaleLowerCase('fr') + e.nom.slice(1) : e.nom)} : ${e.places.toLocaleString('fr-FR')} place${e.places > 1 ? 's' : ''}${e.origine === 'estimées' ? ' (estimées)' : e.origine === 'en partie estimées' ? ' (en partie estimées)' : ''}`;
 
 // Barre d'échelle en bas à gauche. Elle vaut pour les longueurs horizontales au sol, parallèles au bas de l'image.
 function dessinerEchelle(ctx, S, K, H) {
@@ -4572,12 +4832,13 @@ function preparerSceneGL(phase, r) {
   const ligne = (a, b, z, c) => Li.push(a[0], a[1], z, ...c, 0, 0, 0, 0, b[0], b[1], z, ...c, 0, 0, 0, 0);
   const contour = (pts, z, c) => pts.forEach((a, i) => ligne(a, pts[(i + 1) % pts.length], z, c));
   const peri = ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3), periR = peri ? peri.l93.map(R) : null;
-  const visibles = ETAT.objets.filter(o => phaseDe(o) <= phase && o.l93.length >= 3);
-  // tracés au sol : aplats des parcs, pelouses et eau, contours du périmètre, des îlots et des tracés
-  const sols = [];
+  const visibles = ETAT.objets.filter(o => visibleEn(o, phase));
+  // tracés au sol : aplats des parcs, pelouses, eau et parkings (seulement ce qui reste visible, v1.19), contours du périmètre, des îlots et des tracés
+  const sols = [], pleins = [];
   for (const o of visibles) {
-    const pts = o.l93.map(R);
-    if (o.type === 'parc' || o.type === 'pelouse' || o.type === 'eau') sols.push([pts, col(REGLAGES.SOL[o.type])]);
+    const pts = o.l93.map(R), aplat = c => polygonesSol(o, phase).forEach(pl => pleins.push([pl.map(r => r.map(R)), c]));
+    if (o.type === 'parc' || o.type === 'pelouse' || o.type === 'eau') { aplat(col(REGLAGES.SOL[o.type])); sols.push([pts, null, null]); }
+    else if (o.type === 'parking') aplat(col(C[o.couleur] || C.asphalte));
     else if (o.type === 'ilot' || o.type === 'sol') sols.push([pts, null, col(C[o.couleur] || (o.type === 'ilot' ? C.jaune : [128, 128, 128]))]);
   }
   // volumes : même liste que rendre() (existants conservés, projet, attiques). Cadre : le cercle qui contient
@@ -4595,7 +4856,7 @@ function preparerSceneGL(phase, r) {
     tri([v.p, ...(v.t || [])], h, col(v.col, nh ? 1.15 : 1));
     contour(v.p, h, nh || v.k === 'hl' ? [1, 1, 1] : col(v.col, v.k !== 'out' ? 0.5 : 0.8));
   }
-  for (const [pts, rempl, trait] of sols) { if (rempl) tri([pts], 0, rempl); }
+  for (const [anneaux, rempl] of pleins) tri(anneaux, 0, rempl);
   // sol : grille texturée par fond, et le périmètre en pleine couleur par-dessus
   const fonds = {}, d = Math.max(cam.xmax - cam.xmin, cam.ymax - cam.ymin);
   for (const f of fondsChoisis()) {
@@ -4726,6 +4987,11 @@ function exporterKml() {
   const trousKml = (t, h) => (t || []).map(r => `<innerBoundaryIs><LinearRing><coordinates>${coords(r, h)}</coordinates></LinearRing></innerBoundaryIs>`).join('');
   const vol = (r, h, t) => `<Polygon><extrude>1</extrude><altitudeMode>relativeToGround</altitudeMode><outerBoundaryIs><LinearRing><coordinates>${coords(r, h)}</coordinates></LinearRing></outerBoundaryIs>${trousKml(t, h)}</Polygon>`;
   const sol = r => `<Polygon><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><outerBoundaryIs><LinearRing><coordinates>${coords(r, 0)}</coordinates></LinearRing></outerBoundaryIs></Polygon>`;
+  // v1.19 : objet au sol recouvert (la couche du dessus gagne) : sa partie visible dans la dernière phase où il existe (Google Earth montre
+  // tous les dossiers ensemble, donc l'état final). La surface visible de chaque phase est dans sa fiche.
+  const derniere = o => { const ph = phasesExistantes().filter(p => visibleEn(o, p)); return ph.length ? ph[ph.length - 1] : phaseDe(o); };
+  const solVisible = o => { const pl = occupeSol(o) ? polygonesSol(o, derniere(o)) : [[o.l93]]; return pl.length === 1 && pl[0].length === 1 ? sol(pl[0][0]) : `<MultiGeometry>${pl.map(p => `<Polygon><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><outerBoundaryIs><LinearRing><coordinates>${coords(p[0], 0)}</coordinates></LinearRing></outerBoundaryIs>${trousKml(p.slice(1), 0)}</Polygon>`).join('')}</MultiGeometry>`; };
+  const surfacesParPhase = o => occupeSol(o) ? phasesExistantes().filter(p => visibleEn(o, p)).map(p => { const d = decoupeSol(p).get(o), pl = o.type === 'parking' ? placesParking(o, p) : null; return d ? `${p} : ${nb(d.s)} m²${pl ? ', ' + texteplaces(pl) : ''}` : ''; }).filter(Boolean).join(' · ') : '';
   const parPhase = {}; ETAT.objets.forEach(o => (parPhase[phaseDe(o)] = parPhase[phaseDe(o)] || []).push(o));
   let corps = '';
   for (const ph of Object.keys(parPhase).sort((a, b) => a - b)) {
@@ -4735,13 +5001,13 @@ function exporterKml() {
       if (estVolume(o) && hauteurTotale(o) !== null) {
         const hp = hauteurPrincipale(o), ht = hauteurTotale(o), st = style(coul, 0.92, [255, 255, 255], 1.5);
         const desc = table([['Type', TYPES[o.type]], ['Hauteur', texteHauteur(o)], ['Hauteur totale', ht.toFixed(1).replace('.', ',') + ' m'], ['Posé sur', +o.socle ? o.socle + ' m' : ''], ['Niveaux', niveaux(o) + (aAttique(o) ? ' + attique' : '')],
-          ['Emprise au sol', nb(e) + ' m²'], ['SDP approchée [C]', nb(sdp(o)) + ' m²'], ['Façade', FACADES[o.facade] || ''], ['Îlot', i ? i.nom : ''], ['Phase', `${ph} – ${nomPhase(+ph)}`], ['Légende', libelleLegende(o)]]);
+          ['Emprise au sol', nb(e) + ' m²'], ['SDP approchée [C]', nb(sdp(o)) + ' m²'], ['Façade', FACADES[o.facade] || ''], ['Îlot', i ? i.nom : ''], ['Phase', `${ph} – ${nomPhase(+ph)}`], ['Légende', libelleLegende(o)], ['Places', placesVolume(o) ? texteplaces(placesVolume(o)) + ' (' + rattacheDe(o) + ')' : '']]);
         corps += pm(`${o.nom} – ${texteHauteur(o)}`, desc, st, vol(o.l93, hp, o.trous));
         if (aAttique(o)) corps += pm(`${o.nom} – attique`, table([['Attique de', o.nom], ['Retrait', o.retrait + ' m'], ['Hauteur totale', ht.toFixed(1).replace('.', ',') + ' m'], ['Emprise de l\'attique', nb(surface(contourAttique(o))) + ' m²']]), st, vol(contourAttique(o), ht, o.trous));
       } else {
         const bats = o.type === 'ilot' ? ETAT.objets.filter(b => estVolume(b) && ilotDe(b) === o) : [], emp = bats.reduce((s, b) => s + empriseSol(b), 0);
-        const desc = table([['Type', TYPES[o.type]], ['Surface', nb(e) + ' m²'], ['Bâtiments', bats.length || ''], ['Emprise bâtie', bats.length ? nb(emp) + ' m²' : ''], ['CES', bats.length ? Math.round(100 * emp / e) + ' %' : ''], ['SDP approchée [C]', bats.length ? nb(bats.reduce((s, b) => s + sdp(b), 0)) + ' m²' : ''], ['Construit en phase', o.construction ?? ''], ['Phase', `${ph} – ${nomPhase(+ph)}`]]);
-        corps += pm(o.nom, desc, style(coul, ['parc', 'pelouse', 'eau'].includes(o.type) ? 0.55 : 0.08, coul, o.type === 'perimetre' ? 3 : 2.5), sol(o.l93));
+        const desc = table([['Type', TYPES[o.type]], ['Surface', nb(e) + ' m²'], ['Bâtiments', bats.length || ''], ['Emprise bâtie', bats.length ? nb(emp) + ' m²' : ''], ['CES', bats.length ? Math.round(100 * emp / e) + ' %' : ''], ['SDP approchée [C]', bats.length ? nb(bats.reduce((s, b) => s + sdp(b), 0)) + ' m²' : ''], ['Construit en phase', o.construction ?? ''], ['Phase', `${ph} – ${nomPhase(+ph)}`], ['Jusqu\'à la phase', o.phase_fin ?? ''], ['Rattaché à', o.type === 'parking' ? o.rattache || '' : ''], ['Surface visible par phase', surfacesParPhase(o)]]);
+        corps += pm(o.nom, desc, style(coul, ['parc', 'pelouse', 'eau', 'parking'].includes(o.type) ? 0.55 : 0.08, coul, o.type === 'perimetre' ? 3 : 2.5), solVisible(o));
       }
     }
     corps += '</Folder>';
@@ -6126,13 +6392,16 @@ async function exporterPdf() {
     let image = null;
     if (photo) { const cv = fondPlanMasse(F); if (cv) { const url = cv.toDataURL('image/jpeg', 0.85), bin = atob(url.split(',')[1]); image = { w: cv.width, h: cv.height, octets: Uint8Array.from(bin, ch => ch.charCodeAt(0)) }; ops.push('q', `${f2(zl)} 0 0 ${f2(zh)} ${f2(zx)} ${f2(zy)} cm`, '/Im1 Do', 'Q'); } }
     const dansCadre = r => r.some(([x, y]) => x > X0 && x < X1 && y > Y0 && y < Y1);
-    const visibles = ETAT.objets.filter(o => phaseDe(o) <= phase && o.l93.length >= 3 && dansCadre(o.l93));
+    const visibles = ETAT.objets.filter(o => visibleEn(o, phase) && dansCadre(o.l93));
     const de = t => visibles.filter(o => o.type === t), SOL = REGLAGES.SOL;
     existantsAffiches(phase).filter(b => dansCadre(b.l93)).forEach(b => { const s = ETAT.surcharges[b.id] || {}; forme([b.l93], { rempl: s.etat === 'couleur' ? C[s.couleur] : [222, 222, 226], trait: [150, 150, 158], ep: 0.35 }); });
-    de('pelouse').forEach(o => forme([o.l93], { rempl: SOL.pelouse, trait: teinte(SOL.pelouse, 0.8), ep: 0.4 }));
-    de('parc').forEach(o => forme([o.l93], { rempl: SOL.parc, trait: teinte(SOL.parc, 0.75), ep: 0.4 }));
-    de('eau').forEach(o => forme([o.l93], { rempl: SOL.eau || [150, 200, 230], trait: [90, 140, 190], ep: 0.4 }));
-    de('sol').forEach(o => { const c = C[o.couleur] || [128, 128, 128]; forme([o.l93], { rempl: o.style === 'remplissage' ? c.map(v => Math.round(255 - (255 - v) * 0.35)) : null, trait: c, ep: 1, tirets: o.style === 'tirets' ? [4, 3] : null }); });
+    // v1.19 : seulement la partie visible des objets au sol recouverts (la couche du dessus gagne, 06b_sol.js)
+    const A = o => anneauxSol(o, phase);
+    de('parking').forEach(o => { const c = C[o.couleur] || C.asphalte; forme(A(o), { rempl: c.map(v => Math.round(255 - (255 - v) * 0.6)), trait: teinte(c, 0.8), ep: 0.5 }); });
+    de('pelouse').forEach(o => forme(A(o), { rempl: SOL.pelouse, trait: teinte(SOL.pelouse, 0.8), ep: 0.4 }));
+    de('parc').forEach(o => forme(A(o), { rempl: SOL.parc, trait: teinte(SOL.parc, 0.75), ep: 0.4 }));
+    de('eau').forEach(o => forme(A(o), { rempl: SOL.eau || [150, 200, 230], trait: [90, 140, 190], ep: 0.4 }));
+    de('sol').forEach(o => { const c = C[o.couleur] || [128, 128, 128]; forme(A(o), { rempl: o.style === 'remplissage' ? c.map(v => Math.round(255 - (255 - v) * 0.35)) : null, trait: c, ep: 1, tirets: o.style === 'tirets' ? [4, 3] : null }); });
     const vols = visibles.filter(o => estVolume(o) && hauteurTotale(o) !== null).sort((a, b) => hauteurTotale(a) - hauteurTotale(b));
     vols.forEach(o => { forme([o.l93, ...(o.trous || [])], { rempl: C[o.couleur] || [128, 128, 128], trait: [40, 20, 60], ep: 0.7 }); if (aAttique(o)) forme([contourAttique(o)], { trait: [255, 255, 255], ep: 0.6, tirets: [2, 1.5] }); });
     de('ilot').forEach(o => forme([o.l93], { trait: C[o.couleur] || C.jaune, ep: 1.6 }));
@@ -6234,7 +6503,7 @@ function fenetreControles(pb, suite = null) {
 // À la lecture, la géométrie WGS84 fait foi. Le dernier périmètre de cet outil est gardé dans localStorage « adu_perimetre_axonometries »,
 // celui de l'outil Cartes est proposé (Reprendre ou Ignorer, jamais imposé) s'il est plus récent que le dernier proposé.
 // ---------------------------------------------------------------------
-const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 1.18' };
+const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 1.19' };
 const perimetreSite = () => ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3);
 
 function perimetreGeojson() {
@@ -6569,7 +6838,7 @@ async function chargerDonnees_() {
     for (const f of ['photo', 'plan']) { journal('… ' + FONDS[f].nom); ETAT.fonds[f] = await chargerFond(z, FONDS[f], f === 'plan' ? Math.max(res, 0.4) : res); journal('✔ ' + FONDS[f].nom + ' chargé', 'ok'); }
     journal('… Bâtiments existants (BD TOPO)'); ETAT.existants = await chargerBatiments(z); appliquerHauteurs(); journal(`✔ ${ETAT.existants.length} bâtiments existants${ETAT.existants.some(b => !b.h0) ? ` (dont ${ETAT.existants.filter(b => !b.h0).length} sans hauteur dans la BD TOPO : en pointillé sur la carte, clic pour leur en donner une)` : ''}`, 'ok');
     journal('… Noms des rues (BD TOPO)'); try { ETAT.rues = await chargerRues(z); journal(`✔ ${new Set(ETAT.rues.map(x => x.nom)).size} rues`, 'ok'); } catch (e) { journal('⚠ Rues non chargées : ' + e.message, 'ko'); }
-    ETAT.zoneIgn = z; ETAT.qualiteIgn = r.qualite; ETAT.dateIgn = new Date().toLocaleDateString('fr-FR'); afficherExistants(); ok = true;
+    ETAT.zoneIgn = z; ETAT.qualiteIgn = r.qualite; ETAT.dateIgn = new Date().toLocaleDateString('fr-FR'); afficherExistants(); afficherSol(); ok = true;
     journal(`Sources : IGN BD ORTHO (ou Plan IGN) et BD TOPO, Géoplateforme, téléchargées le ${ETAT.dateIgn}`, 'info');
   } catch (e) { journal('✘ Données IGN : ' + e.message + (/^HTTP 5|abort|illisible/i.test(e.message) ? '. Le service IGN est saturé : relance le bouton dans un moment.' : ''), 'ko'); }
   bt.disabled = false; return ok;
@@ -6633,7 +6902,7 @@ $('btnPng').onclick = avantExport(() => exporterImages([ETAT.phase]));
 $('btnPngTout').onclick = avantExport(() => exporterImages(phasesExistantes()));
 $('btnJson').onclick = () => { telecharger(new Blob([JSON.stringify(sceneJson(), null, 1)], { type: 'application/json' }), `${nomOperation()} - Axonométrie - Scène.json`); journal('✔ Scène enregistrée', 'ok'); };
 $('btnKmlOut').onclick = () => { if (!ETAT.objets.length) return journal("⚠ Rien à exporter : trace d'abord le périmètre du site (étape 1).", "ko"); telecharger(new Blob([exporterKml()], { type: 'application/vnd.google-earth.kml+xml' }), `${nomOperation()} - Axonométrie - Google Earth.kml`); journal('✔ KML Google Earth téléchargé', 'ok'); };
-$('btnCopierSurf').onclick = copierSurfaces;
+$('btnCopierSurf').onclick = copierSurfaces; $('btnCopierSol').onclick = copierSol;
 // Étiquettes et flèches, PowerPoint, tableau des bâtiments, Copilot
 $('btnEtiquette').onclick = () => outilNote('etiquette'); $('btnFleche').onclick = () => outilNote('fleche'); $('btnNoteFin').onclick = () => { finirNote(); annulerCalageImport(); };
 $('btnPptx').onclick = avantExport(() => exporterPptx());
