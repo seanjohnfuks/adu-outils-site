@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -59,6 +60,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # 09/12/2026 : deploy-pages échouait une fois sur deux (« No artifacts named github-pages », artefact pas encore visible par l'API)
+      - name: Attendre que l'artefact soit visible
+        run: |
+          for i in $(seq 1 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            [ "$n" -ge 1 ] && { echo "artefact visible après $((i * 5)) s"; break; }; sleep 5
+          done
       - id: deploiement
         uses: actions/deploy-pages@v4
       - name: Contrôle en ligne
