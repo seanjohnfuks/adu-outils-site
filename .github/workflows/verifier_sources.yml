@@ -1,0 +1,12 @@
+# Vérification des sources de Cartes 1.24 sur de vraies réponses (décision de Sean du 09/12/2026, section 12 du lancement).
+# Ne publie rien : interroge les services publics et écrit un résumé dans le journal du workflow. Branche « verifications » seulement.
+name: Vérifier les sources
+on:
+  push:
+    branches: [verifications]
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/verifier_sources.py
