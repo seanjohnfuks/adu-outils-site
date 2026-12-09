@@ -77,6 +77,7 @@ jobs:
           if [ -f _site/test/essais/ecologie.pmtiles ]; then
             # lecture par morceaux comme le ferait l'outil : en-tête (127 octets), puis répertoire racine annoncé par l'en-tête
             E="${U}test/essais/ecologie.pmtiles"
+            for i in $(seq 1 18); do c=$(curl -s -o /dev/null -r 0-0 -w '%{http_code}' "$E"); [ "$c" = 404 ] || break; sleep 10; done   # le temps que Pages le serve
             C=$(curl -s -r 0-126 -o entete.bin -w '%{http_code}' "$E")
             python - "$C" "$E" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import struct, sys, urllib.request
