@@ -1,0 +1,53 @@
+# Essai GDAL, Tippecanoe et PMTiles (plan du 09/12/2026, point 3 ter) sur les couches de la carte « Intérêt écologique » : ZNIEFF I et II
+# de toute la France, lues par GDAL au WFS de la Géoplateforme, rangées par Tippecanoe dans un seul fichier PMTiles découpé en tuiles.
+# Mesure : taille, nombre d'objets, durée. Le fichier va dans la Release « essai-pmtiles » (jamais sur une branche), puis « Déployer »
+# le publie dans test/essais/ (jamais à la racine) et vérifie qu'on peut le lire par morceaux depuis GitHub Pages (requêtes Range).
+# L'outil Cartes n'est pas changé par l'essai : il interroge toujours les services en direct.
+# Source : Cartes/Outil_cartes_ADU/cloud/essai_pmtiles.yml du dépôt privé adu-outils, copié ici par « bash publier_site.sh workflow ».
+# Lancé à la main seulement (Actions → Essai PMTiles → Run workflow).
+name: Essai PMTiles
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: GDAL et Tippecanoe
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q gdal-bin build-essential libsqlite3-dev zlib1g-dev
+          git clone -q --depth 1 https://github.com/felt/tippecanoe.git /tmp/tippecanoe
+          make -C /tmp/tippecanoe -j"$(nproc)" -s && sudo make -C /tmp/tippecanoe install -s
+          { echo "### Outils"; ogr2ogr --version; tippecanoe --version 2>&1; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: ZNIEFF I et II de toute la France (GDAL, WFS de la Géoplateforme)
+        run: |
+          echo "### Couches lues" >> "$GITHUB_STEP_SUMMARY"
+          for c in znieff1 znieff2; do
+            t0=$(date +%s)
+            ogr2ogr --config OGR_WFS_PAGING_ALLOWED ON --config OGR_WFS_PAGE_SIZE 2000 --config GDAL_HTTP_MAX_RETRY 5 --config GDAL_HTTP_RETRY_DELAY 10 \
+              -f GeoJSONSeq "$c.geojsons" "WFS:https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0" "patrinat_$c:$c" -t_srs EPSG:4326 -lco RS=NO
+            n=$(wc -l < "$c.geojsons"); o=$(stat -c %s "$c.geojsons")
+            echo "- $c : $n objets, $((o / 1000000)) Mo en GeoJSON, lu en $(( $(date +%s) - t0 )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$n" -gt 100 ] || { echo "::error::$c : trop peu d'objets ($n)"; exit 1; }
+          done
+      - name: Tippecanoe vers PMTiles
+        run: |
+          t0=$(date +%s)
+          tippecanoe -o ecologie.pmtiles --force -Z5 -z14 --coalesce-densest-as-needed --extend-zooms-if-still-dropping \
+            --detect-shared-borders --simplify-only-low-zooms -n "Intérêt écologique (essai)" \
+            -A "INPN, PatriNat, par la Géoplateforme de l'IGN" -L znieff1:znieff1.geojsons -L znieff2:znieff2.geojsons
+          o=$(stat -c %s ecologie.pmtiles)
+          { echo "### PMTiles"; echo "- ecologie.pmtiles : $((o / 1000000)) Mo, fait en $(( $(date +%s) - t0 )) s (zooms 5 à 14)"; } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$o" -lt 400000000 ] || { echo "::error::PMTiles de plus de 400 Mo, trop gros pour la limite de 1 Go de Pages"; exit 1; }
+      - name: Release « essai-pmtiles » (remplacée à chaque essai)
+        run: |
+          gh release delete essai-pmtiles -R "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create essai-pmtiles ecologie.pmtiles -R "$GITHUB_REPOSITORY" --prerelease --title "Essai PMTiles (carte écologique)" \
+            --notes "Essai du 3 ter : ZNIEFF I et II de toute la France en PMTiles. Publié dans test/essais/ par « Déployer », jamais à la racine."
+      - name: Publier dans test/essais/ (lance « Déployer »)
+        run: gh workflow run deployer.yml -R "$GITHUB_REPOSITORY" --ref main && echo "« Déployer » lancé, mesure de lecture dans son résumé." | tee -a "$GITHUB_STEP_SUMMARY"

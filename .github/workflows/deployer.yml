@@ -44,6 +44,14 @@ jobs:
           else
             echo "::warning::Pas encore de Release « donnees » : site publié sans données (l'outil interroge les serveurs OpenStreetMap)"
           fi
+          # Essai PMTiles (3 ter) : fichier de la Release « essai-pmtiles » dans test/essais/ seulement, jamais à la racine, s'il tient sous 900 Mo en tout
+          if gh release view essai-pmtiles -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ -d _site/test ]; then
+            gh release download essai-pmtiles -R "$GITHUB_REPOSITORY" -p 'ecologie.pmtiles' -D /tmp/essai
+            if [ $(( $(du -sb _site | cut -f1) + $(stat -c %s /tmp/essai/ecologie.pmtiles) )) -lt 900000000 ]; then
+              mkdir -p _site/test/essais && cp /tmp/essai/ecologie.pmtiles _site/test/essais/
+              echo "Essai PMTiles : test/essais/ecologie.pmtiles, $(( $(stat -c %s /tmp/essai/ecologie.pmtiles) / 1000000 )) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
+            else echo "::warning::Essai PMTiles non publié : le site dépasserait 900 Mo" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          fi
           T=$(du -sb _site | cut -f1); D=$(du -sb _site/donnees 2>/dev/null | cut -f1 || echo 0)
           echo "Total publié : $((T / 1000000)) Mo, dont données $((D / 1000000)) Mo (limite de GitHub Pages : 1 Go)" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$T" -lt 1000000000 ] || { echo "::error::Site de plus de 1 Go, refusé par GitHub Pages"; exit 1; }
@@ -58,6 +66,22 @@ jobs:
           U="${{ steps.deploiement.outputs.page_url }}"
           for i in 1 2 3 4 5 6; do curl -fsS "${U}cartes/" -o /dev/null && break; sleep 20; done
           for p in cartes/ test/cartes/; do echo "${U}$p : HTTP $(curl -s -o /dev/null -w '%{http_code}' "${U}$p")" | tee -a "$GITHUB_STEP_SUMMARY"; done
+          if [ -f _site/test/essais/ecologie.pmtiles ]; then
+            # lecture par morceaux comme le ferait l'outil : en-tête (127 octets), puis répertoire racine annoncé par l'en-tête
+            E="${U}test/essais/ecologie.pmtiles"
+            C=$(curl -s -r 0-126 -o entete.bin -w '%{http_code}' "$E")
+            python - "$C" "$E" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import struct, sys, urllib.request
+          code, url = sys.argv[1], sys.argv[2]
+          h = open('entete.bin', 'rb').read()
+          if code != '206' or h[:7] != b'PMTiles':
+              print(f"Essai PMTiles : lecture par morceaux IMPOSSIBLE depuis Pages (HTTP {code}, {len(h)} octets reçus)"); sys.exit(0)
+          off, lon = struct.unpack('<QQ', h[8:24]); nb_tuiles = struct.unpack('<Q', h[72:80])[0]
+          r = urllib.request.urlopen(urllib.request.Request(url, headers={'Range': f'bytes={off}-{off + lon - 1}'}))
+          d = r.read()
+          print(f"Essai PMTiles : lecture par morceaux possible depuis Pages (HTTP 206), version {h[7]}, {nb_tuiles} tuiles, répertoire racine de {lon} octets lu (HTTP {r.status}, {len(d)} octets)")
+          PY
+          fi
           if [ -d _site/donnees ]; then
             curl -fsS "${U}donnees/index.json" -o index_en_ligne.json
             python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"

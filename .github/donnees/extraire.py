@@ -173,10 +173,13 @@ def construire(noeuds, voies, rels):
         if t.get('type') == 'route' and t.get('route') in (MODES_FERRES | MODES_BUS):
             ms = []
             for typ, ref, role in membres:
+                # v1.22 (règle des 150 m) : arrêts de la ligne, nœuds « stop » ou « platform » avec leur position (comme « out geom » d'Overpass)
+                if typ == 'n' and ('platform' in role or 'stop' in role) and ref in noeuds:
+                    ms.append({'type': 'node', 'ref': ref, 'role': role, 'lat': noeuds[ref][1], 'lon': noeuds[ref][0]}); continue
                 if typ != 'w' or 'platform' in role or 'stop' in role: continue   # l'outil ne lit que les voies (construireLignes)
                 g = geometrie(voies, noeuds, ref)
                 if g: ms.append({'type': 'way', 'ref': ref, 'role': role, 'geometry': g})
-            if ms:
+            if any(m['type'] == 'way' for m in ms):
                 el = {'type': 'relation', 'id': rid, 'members': ms, 'tags': t}
                 (bus if t['route'] in MODES_BUS else ferres).append(el); routes[rid] = t['route'] in MODES_BUS
     for rid, membres, t in rels:
