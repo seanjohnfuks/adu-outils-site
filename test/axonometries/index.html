@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Axonométries de site – ADU</title>
-<!-- Axonométries de site, Altarea Développement Urbain. version 1.19 du 08/12/2026. Outil développé par Sean John Fuks.
+<!-- Axonométries de site, Altarea Développement Urbain. version 1.20 du 09/12/2026. Outil développé par Sean John Fuks.
      Un seul fichier, à ouvrir dans Chrome. Données publiques IGN (Géoplateforme, data.geopf.fr).
      Bibliothèques intégrées : Leaflet 1.9.4, Leaflet-Geoman 2.17.0, proj4 2.12.1, polygon-clipping 0.15.7 (licences libres, voir leurs en-têtes).
      Les réglages modifiables (couleurs, hauteur d'étage, angle…) sont dans le script « APPLICATION », section 1. RÉGLAGES. -->
@@ -826,7 +826,7 @@ body.sansParc .modParc{display:none!important}
 
 /* Manuel intégré, à droite, ouvert pendant le travail */
 .ligneOnglets{display:flex;align-items:flex-end;justify-content:space-between;padding-right:8px}
-#btnManuel{margin:3px 0 2px}
+#btnManuel,#btnSignaler{margin:3px 0 2px}
 #manuel{display:none;flex:0 0 400px;width:400px;border-left:2px solid #4B0B61;background:#fff;flex-direction:column;min-height:0}
 body.avecManuel #manuel{display:flex}
 .teteManuel{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#F6F2F9;border-bottom:1px solid #e0d5e8;color:#4B0B61}
@@ -925,7 +925,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   <div class="titreOutil">Axonométries de site</div>
   <div class="auteur">Développé par Sean John Fuks</div>
  </div>
- <div class="cote"><div class="ligneOnglets"><div id="rubanOnglets"></div><button id="btnManuel" title="Ouvrir le manuel à côté de la carte (F1)">📖 Manuel</button></div><div id="rubanContenu">
+ <div class="cote"><div class="ligneOnglets"><div id="rubanOnglets"></div><button id="btnManuel" title="Ouvrir le manuel à côté de la carte (F1)">📖 Manuel</button><button id="btnSignaler" title="Écrire à Sean, avec la version et le journal de l'outil">Signaler un problème</button></div><div id="rubanContenu">
 
  <div class="groupe" data-nom="1 Site" data-aide="Nomme l'opération, cherche la commune et l'adresse, puis trace le périmètre du site. Il fixe le centre de l'image et reste verrouillé ensuite. Pour reprendre : ouvre une scène. Pour partir d'un plan d'architecte ou d'un fichier SIG : « Importer un fichier » (KML, KMZ, DXF, GeoJSON, shapefile). Pour apprendre : « Exemple ».">
   <div class="contenu">
@@ -1124,7 +1124,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   <div class="teteManuel"><b>📖 Manuel</b><input id="chercheManuel" placeholder="Chercher (Entrée)"><label class="petit" title="Le manuel suit l'étape ouverte en haut"><input type="checkbox" id="suivreManuel" checked>suivre l'étape</label><button class="sec mini" id="btnManuelFenetre" title="Ouvrir le manuel dans une fenêtre à part (pour un second écran)">Fenêtre</button><button class="sec mini" id="btnManuelFermer" title="Fermer le manuel">✕</button></div>
   <div class="sommaireManuel" id="sommaireManuel"></div>
   <div class="corpsManuel" id="corpsManuel"><h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.19 du 08/12/2026.</p>
+<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.20 du 09/12/2026. « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
 <h2 id="a-quoi-ca-sert">À quoi ça sert</h2>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Tu dessines les emprises, tu donnes les hauteurs, et il fait les images, phase par phase.</p>
 <p>Il n'y a rien à installer. Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
@@ -2836,7 +2836,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  "note": "Projet fictif, pour apprendre l'outil. Périmètre : parcelles du cadastre (PCI Express, IGN). Bâtiments existants : BD TOPO (IGN), Géoplateforme, 26/11/2026."
 };</script>
 <script>// =====================================================================
-// AXONOMÉTRIES DE SITE – ADU – version 1.19 du 08/12/2026
+// AXONOMÉTRIES DE SITE – ADU – version 1.20 du 09/12/2026
 // Fichiers sources (assemblés dans un seul HTML par build.py) :
 // 01 réglages · 02 géométrie · 03 IGN · 04 état et historique · 05 carte et dessin · 06 objets et fiches
 // 07 soleil · 08 rendu · 09 import/export · 10 calage de plan · 11 interface
@@ -6503,7 +6503,7 @@ function fenetreControles(pb, suite = null) {
 // À la lecture, la géométrie WGS84 fait foi. Le dernier périmètre de cet outil est gardé dans localStorage « adu_perimetre_axonometries »,
 // celui de l'outil Cartes est proposé (Reprendre ou Ignorer, jamais imposé) s'il est plus récent que le dernier proposé.
 // ---------------------------------------------------------------------
-const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 1.19' };
+const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 1.20' };
 const perimetreSite = () => ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3);
 
 function perimetreGeojson() {
@@ -7047,5 +7047,27 @@ $('btnExemple').onclick = () => {
   chargerScene(JSON.parse(JSON.stringify(SCENE_EXEMPLE)));
   journal('✔ Exemple chargé (Les Ateliers Kléber, Montreuil, projet fictif). Étape 2 : « Charger les données IGN » pour voir l\'axonométrie.', 'ok');
 };
+
+// v1.20 (décision de Sean du 09/12/2026, comme dans Cartes 1.23) : « Signaler un problème ». La messagerie s'ouvre vers Sean, objet et corps
+// préremplis. Un lien mailto a une longueur limitée : dernières lignes du journal dans le corps, journal complet copié dans le presse-papiers.
+const VERSION_AXO = '1.20';
+function texteSignalement() {
+  const lignes = [...document.querySelectorAll('#journal > *')].map(x => x.textContent.trim()).filter(Boolean);
+  const op = ($('operation') && $('operation').value) || 'sans opération';
+  const corps = [`Outil : Axonométries de site ADU ${VERSION_AXO}`, `Date et heure : ${new Date().toLocaleString('fr-FR')}`, `Navigateur : ${navigator.userAgent}`,
+    `Commune et adresse : ${[$('commune') && $('commune').value, $('adresse') && $('adresse').value].filter(Boolean).join(', ') || '(aucune)'}`,
+    `Étape ouverte : ${(document.querySelector('.groupe.actif') || { dataset: { nom: '(aucune)' } }).dataset.nom}`,
+    `Adresse de la page : ${location.href.split('#')[0]}`,
+    '', 'Dernières lignes du journal :', ...lignes.slice(-8).map(l => l.slice(0, 160)),
+    '', lignes.length ? 'Journal complet : copié dans le presse-papiers, collez-le ici.' : '', '', "Ce qui s'est passé : ", ''];
+  return { objet: `[Axonométries ADU ${VERSION_AXO}] Problème – ${op}`, corps: corps.join('\n'), tout: lignes.join('\n') };
+}
+function lienSignalement() {
+  const t = texteSignalement(); let corps = t.corps;
+  while (encodeURIComponent(corps).length > 1800 && corps.length > 200) corps = corps.replace(/\nDernières lignes du journal :\n([^\n]*\n)/, '\nDernières lignes du journal :\n');
+  return { href: `mailto:seanjohnfuks@gmail.com?subject=${encodeURIComponent(t.objet)}&body=${encodeURIComponent(corps)}`, tout: t.tout };
+}
+$('btnSignaler').onclick = async () => { const l = lienSignalement(); if (l.tout) try { await navigator.clipboard.writeText(l.tout); } catch (e) { } location.href = l.href; };
+window.signalement = { texteSignalement, lienSignalement };
 </script>
 </body></html>

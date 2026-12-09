@@ -791,6 +791,14 @@ body.sansPanneau #panneau{display:none}
 #menuCouchesListe label{display:flex;align-items:center;margin:0;font-size:12px;gap:4px}
 .guideCible{outline:3px solid #FFC000!important;outline-offset:2px}
 #lignes details.groupeLignes summary{cursor:pointer;font-size:12px;margin:2px 0}#lignes details.groupeLignes summary{font-weight:600}#lignes details.groupeLignes .nb{font-weight:400;color:#888}#lignes label.toutes,#equipChoix label.groupe{font-size:12px}
+
+/* v1.23 : fenêtre « Nouveautés » */
+.fenetre{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:3000}
+.fenetre[hidden]{display:none}
+.fenetreCorps{background:#fff;border-radius:6px;padding:16px 20px;max-width:620px;max-height:80vh;overflow:auto;font-size:13px}
+.fenetreCorps h3{margin:0 0 8px;color:#4B0B61}
+.fenetreCorps ul{margin:0 0 12px;padding-left:18px}
+.fenetreCorps li{margin:3px 0}
 </style>
 </head><body>
 <header>
@@ -799,6 +807,8 @@ body.sansPanneau #panneau{display:none}
  <div class="credit">Outil développé par Sean John Fuks, à partir de données publiques</div>
  <button id="revoirGuide" class="lienGuide" title="Les 5 étapes pour faire une carte">Revoir le guide</button>
  <button id="visiteComplete" class="lienGuide" title="Tout ce que fait l'outil au-delà de la première carte">Visite complète</button>
+ <button id="nouveautes" class="lienGuide" title="Ce qui a changé, version par version">Nouveautés</button>
+ <button id="signaler" class="lienGuide" title="Écrire à Sean, avec la version et le journal de l'outil">Signaler un problème</button>
  <div class="vues"><button id="vCarte" class="actif">Carte</button><button id="vApercu">Aperçu de la diapositive</button></div>
 </header>
 <main>
@@ -918,9 +928,17 @@ body.sansPanneau #panneau{display:none}
    <div class="ligne av">Lignes avec un arrêt à moins de&nbsp;<input id="busRayon" type="number" min="0" step="50" value="150" title="Distance au bord du site (au point de l'adresse sans périmètre). Seuls les arrêts à cette distance sont dessinés." style="flex:0 0 64px">&nbsp;m du site</div>
    <label class="av"><input type="checkbox" id="cBusCadre"> Toutes les lignes du cadre</label></fieldset>
   </div>
+  <div class="ligne av">Arrêts de métro, tram, RER et gares à moins de&nbsp;<input id="arretsRayon" type="number" min="0" step="100" placeholder="tout" title="Distance au bord du site (au point de l'adresse sans périmètre). Vide : tous les arrêts du cadre. Les lignes restent entières." style="flex:0 0 64px">&nbsp;m du site</div>
   <label><input type="checkbox" id="cStations" checked> Stations et gares</label>
-  <div class="sous ouvert cases"><label><input type="checkbox" id="cNoms" checked> Noms des stations<span class="av">, jusqu'à&nbsp;<input id="distNomsSt" type="number" min="0" step="100" placeholder="tout" style="width:64px">&nbsp;m du site</span></label>
-  <p class="aide av">Distance au bord du site. Vide : tous les noms. Les pictogrammes restent affichés au-delà.</p></div>
+  <div class="sous ouvert cases"><label><input type="checkbox" id="cNoms" checked> Noms des arrêts<span class="av">, jusqu'à&nbsp;<input id="distNomsSt" type="number" min="0" step="100" placeholder="tout" style="width:64px">&nbsp;m du site</span></label>
+  <p class="aide av">Distance au bord du site. Vide : tous les noms. Les pictogrammes restent affichés au-delà.</p>
+  <details id="nomsParMode" class="av sousSection"><summary>Régler par mode</summary>
+   <p class="aide">La ligne du dessus remet tous les modes à sa valeur.</p>
+   <div class="ligne"><label><input type="checkbox" id="cNomsM_metro" checked> Métro</label>, jusqu'à&nbsp;<input id="distNoms_metro" type="number" min="0" step="100" placeholder="tout" style="width:64px">&nbsp;m</div>
+   <div class="ligne"><label><input type="checkbox" id="cNomsM_rer" checked> RER</label>, jusqu'à&nbsp;<input id="distNoms_rer" type="number" min="0" step="100" placeholder="tout" style="width:64px">&nbsp;m</div>
+   <div class="ligne"><label><input type="checkbox" id="cNomsM_gare" checked> Train</label>, jusqu'à&nbsp;<input id="distNoms_gare" type="number" min="0" step="100" placeholder="tout" style="width:64px">&nbsp;m</div>
+   <div class="ligne"><label><input type="checkbox" id="cNomsM_tram" checked> Tram</label>, jusqu'à&nbsp;<input id="distNoms_tram" type="number" min="0" step="100" placeholder="tout" style="width:64px">&nbsp;m</div>
+  </details></div>
   <label class="av"><input type="checkbox" id="cDecaler" checked> Lignes sur la même voie dessinées côte à côte</label>
   </div></div>
  <label class="av">Tracé des lignes</label>
@@ -969,10 +987,19 @@ body.sansPanneau #panneau{display:none}
   <div class="sous ouvert cases"><label><input type="checkbox" id="cNomsQpv" checked> Noms des QPV</label>
   <label class="av"><input type="checkbox" id="cQpvRayon"> Seulement à moins de&nbsp;<input id="qpvRayon" type="number" value="1000" step="100" style="width:70px">&nbsp;m du site</label>
   <p class="aide">Après le chargement, clique un QPV sur la carte pour afficher ou retirer sa bande de 300 m.</p></div>
+  <label class="av" title="Partie du site dans un QPV ou dans la bande de 300 m autour, et partie hors bande, surfaces dans la légende (carte « TVA réduite »)"><input type="checkbox" id="cTva"> Partie du site en TVA réduite (QPV et bande de 300 m)</label>
+  <label class="av" title="Parcelles du site (IGN Parcellaire Express), une couleur par parcelle, et le tableau des parcelles (carte « Parcellaire »)"><input type="checkbox" id="cParcellaire"> Parcelles du site et leur tableau</label>
   <label title="Zones du plan local d'urbanisme publiées au Géoportail de l'urbanisme, une couleur par famille (U, AU, A, N)"><input type="checkbox" id="cPlu"> Zonage du PLU (Géoportail de l'urbanisme)</label>
   <label title="Surfaces inondables des territoires à risque important d'inondation (Géorisques) et périmètres des plans de prévention du risque inondation (Géoportail de l'urbanisme)"><input type="checkbox" id="cInond"> Zones inondables (Géorisques, PPR)</label>
   <label title="Secteurs affectés par le bruit des routes et des voies ferrées (classement sonore), annexés aux documents d'urbanisme publiés au Géoportail de l'urbanisme"><input type="checkbox" id="cBruit"> Bruit des routes et voies ferrées</label>
   <label title="Secteurs d'information sur les sols et sites pollués connus (Géorisques), et anciens sites industriels sur une carte de 1 200 m au plus"><input type="checkbox" id="cPollu"> Sites et sols pollués (Géorisques)</label>
+  <label title="ZNIEFF (INPN), bois et forêts (IGN BD TOPO), espaces boisés classés des PLU (Géoportail de l'urbanisme)"><input type="checkbox" id="cEco"> Intérêt écologique (ZNIEFF, bois, EBC)</label>
+  <div class="sous cases" id="ecoChoix">
+   <label><input type="checkbox" id="cEco_znieff1" checked> ZNIEFF de type I<span class="av">&nbsp;<input id="ecoC_znieff1" type="color" value="#2e7d32" class="mini"> <select id="ecoS_znieff1" class="mini"><option value="plein">Plein transparent</option><option value="hachures" selected>Hachures</option><option value="contour">Contour seul</option><option value="pointilles">Pointillés</option><option value="quadrillage">Quadrillage</option></select></span></label>
+   <label><input type="checkbox" id="cEco_znieff2" checked> ZNIEFF de type II<span class="av">&nbsp;<input id="ecoC_znieff2" type="color" value="#66bb6a" class="mini"> <select id="ecoS_znieff2" class="mini"><option value="plein">Plein transparent</option><option value="hachures">Hachures</option><option value="contour" selected>Contour seul</option><option value="pointilles">Pointillés</option><option value="quadrillage">Quadrillage</option></select></span></label>
+   <label><input type="checkbox" id="cEco_bois" checked> Bois et forêts (IGN BD TOPO)<span class="av">&nbsp;<input id="ecoC_bois" type="color" value="#43a047" class="mini"> <select id="ecoS_bois" class="mini"><option value="plein" selected>Plein transparent</option><option value="hachures">Hachures</option><option value="contour">Contour seul</option><option value="pointilles">Pointillés</option><option value="quadrillage">Quadrillage</option></select></span></label>
+   <label><input type="checkbox" id="cEco_ebc" checked> Espaces boisés classés (PLU)<span class="av">&nbsp;<input id="ecoC_ebc" type="color" value="#1b5e20" class="mini"> <select id="ecoS_ebc" class="mini"><option value="plein">Plein transparent</option><option value="hachures">Hachures</option><option value="contour">Contour seul</option><option value="pointilles">Pointillés</option><option value="quadrillage" selected>Quadrillage</option></select></span></label>
+   <p class="aide av">Couleur et graphisme de chaque couche. Trame verte et bleue : aucune source nationale publiée en flux trouvée, pas dessinée.</p></div>
   <label><input type="checkbox" id="cCommunes"> Limites communales&nbsp;<input id="couleurCommune" type="color" value="#ffffff" class="mini av"></label>
   <label><input type="checkbox" id="cEpci"> Limites de la métropole ou de l'intercommunalité&nbsp;<input id="couleurEpci" type="color" value="#00b0f0" class="mini av"></label>
   <div class="sous ouvert cases"><label><input type="checkbox" id="cNomsLimites" checked> Noms des communes et de l'intercommunalité</label></div>
@@ -1052,6 +1079,7 @@ body.sansPanneau #panneau{display:none}
  <div id="apercu" hidden><p class="aide centre">Glisse les noms, les pastilles de ligne, les cartouches ou la légende pour les déplacer. Ctrl+Z annule le dernier déplacement.</p><div id="cvBoite"><canvas id="cv"></canvas><div id="poigneeApercu" class="poignee" hidden title="Tirer pour déplacer le cadre">✥</div><div id="cadreFantome" hidden></div></div></div>
 </div>
 </main>
+<div id="fenNouveautes" class="fenetre" hidden><div class="fenetreCorps"><h3>Nouveautés</h3><ul id="listeNouveautes"></ul><button id="fermerNouveautes" class="petit">Fermer</button></div></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -1103,10 +1131,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.22',
+  VERSION: '1.24',
+  // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
+  NOUVEAUTES: [
+    ['1.24', 'Cartes prédéfinies 1 à 6 (localisation, abords, zones du PLU, TVA réduite, parcellaire, intérêt écologique), partie du site en TVA réduite avec ses surfaces, parcelles du site et leur tableau, carte écologique (ZNIEFF, bois, espaces boisés classés).'],
+    ['1.23', 'Parcelles voisines réunies même avec un très léger écart, référence cadastrale ajoutée à la sélection puis « Terminer », noms des arrêts réglables par mode, « Signaler un problème » et « Nouveautés ».'],
+    ['1.22', 'PowerPoint en calques posés sur la diapositive, légende en un seul bloc, bus limités aux lignes avec un arrêt à 150 m du site, grands axes dès 0,05 pt.'],
+    ['1.21', 'PowerPoint : tous les tracés sous tous les textes et pictogrammes.'],
+    ['1.20', 'Repère du site au-dessus de tout, mer en blanc, axes isolés retirés, échangeurs dessinés, épaisseur des axes libre.'],
+    ['1.19', 'Journal en couleurs, mer et pays voisins sans données inutiles, repères du site au choix, icônes revues.'],
+    ['1.18', 'Données OpenStreetMap de toute la France téléchargées d\'avance chaque mois, serveurs revus.'],
+    ['1.17', 'Cadre déplaçable par rapport au site.'],
+  ],
   // Couleurs (hexadécimal sans #). Le site reprend le violet Altarea des cartes de l'audit SJR.
   COULEURS: { site: '562381', siteContour: 'FFFFFF', qpv: 'E03030', cercle: 'FFFFFF', bande: 'FFC000', route: 'FFD34D', routeBord: 'B08A00', ferre: '333333',
-              texte: '222222', mairie: '4B0B61', defaut: '8C8C8C' },
+              texte: '222222', mairie: '4B0B61', defaut: '8C8C8C',
+              tvaDedans: '00A0B0', tvaHors: '7F7F7F' },   // v1.24 (carte 4) : partie éligible en bleu-vert, hors bande en gris hachuré
+  // v1.24 (carte 5) : une couleur par parcelle, transparentes, distinctes les unes des autres (de la 13e on reprend au début)
+  COULEURS_PARCELLES: ['E6194B', '3CB44B', 'FFE119', '4363D8', 'F58231', '911EB4', '46F0F0', 'F032E6', 'BCF60C', '008080', '9A6324', '800000'],
   // Position de la carte dans la diapositive, en part de la largeur et de la hauteur.
   // « texte » reprend la mise en page d'un audit (carte à gauche, texte à droite).
   FORMATS: {
@@ -1172,7 +1214,50 @@ const REGLAGES = {
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: true, e_ecole: true, n_ecole: true, e_sport: true, n_sport: true, e_sante: true, n_sante: true,
         e_parc: true, n_parc: true, e_commerce: true, n_commerce: true, e_univ: false, n_univ: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true },
       champs: { cercles: '', isochrones: '' } } },
+    // v1.24 : cartes prédéfinies 1 à 6 de docs/Presentation_ADU.md (décisions de Sean des 3, 4 et 9/12/2026), à la suite des trois de la 1.11 (gardées).
+    // Chaque carte dit tout ce qu'elle montre et tout ce qu'elle cache (cases à false), pour ne rien garder de la carte précédente par erreur.
+    ...(() => {
+      const rien = { cTransports: false, cFerre: false, cRoutes: false, cMairie: false, cEquip: false, cQpv: false, cPlu: false, cEco: false, cTva: false, cParcellaire: false,
+        cInond: false, cBruit: false, cPollu: false, cCommunes: false, cEpci: false, cLegende: true };
+      const tc = { cTransports: true, cMetro: true, cRer: true, cTram: true, cTransilien: true, cTer: false, cGl: false, cBus: true, cBusCadre: false, cStations: true, cProjets: true,
+        cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cNum_bus: true };
+      const eq = v => Object.fromEntries(['ecole', 'sport', 'sante', 'parc', 'commerce', 'univ'].flatMap(k => [['e_' + k, true], ['n_' + k, true], ['r_' + k, v], ['rn_' + k, v]]));
+      const sans = { cercles: '', isochrones: '', busRayon: '150', arretsRayon: '' };
+      return [
+        { nom: '1 – Localisation (10 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 10000, fond: 'plan_gris', attenuer: 0,
+          cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: false, cNomsM_rer: false, cNomsM_tram: false, cNomsM_gare: true, cFerre: true, cRoutes: true, cNomsRoutes: false,
+            cMairie: true, cNomsMairie: true, cCommunes: true, cNomsLimites: true },
+          champs: { ...sans, cercles: '2500' } } },
+        { nom: '2 – Le site et ses abords (1 km)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1000, fond: 'photo', attenuer: 20,
+          cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: true, cNomsM_rer: true, cNomsM_tram: true, cNomsM_gare: true, cQpv: true, cNomsQpv: true, cEquip: true, ...Object.fromEntries(Object.entries(eq('')).filter(([k]) => /^[en]_/.test(k))) },
+          champs: { ...sans, arretsRayon: '500', ...Object.fromEntries(Object.entries(eq('500')).filter(([k]) => /^rn?_/.test(k))) } } },
+        { nom: '3 – Ce qui entoure le site (zones du PLU)', titre: 'CE QUI ENTOURE LE SITE', reglages: { largeur: 1000, fond: 'plan_gris', attenuer: 0,
+          cases: { ...rien, cPlu: true }, champs: { ...sans } } },
+        { nom: '4 – TVA réduite', titre: 'L\'ACCESSION À TVA RÉDUITE', reglages: { largeur: 1000, fond: 'photo', attenuer: 20,
+          cases: { ...rien, cQpv: true, cNomsQpv: true, cTva: true }, champs: { ...sans, opaSite: '0' } } },   // site sans remplissage : les deux parties se voient
+        { nom: '5 – Parcellaire', titre: 'LE PARCELLAIRE', reglages: { largeur: 400, fond: 'photo', attenuer: 20,
+          cases: { ...rien, cParcellaire: true }, champs: { ...sans, opaSite: '0' } } },   // site sans remplissage : les couleurs des parcelles se voient
+        { nom: '6 – Intérêt écologique (2 km)', titre: 'INTÉRÊT ÉCOLOGIQUE', reglages: { largeur: 2000, fond: 'plan_gris', attenuer: 0,
+          cases: { ...rien, cEco: true, cEco_znieff1: true, cEco_znieff2: true, cEco_bois: true, cEco_ebc: true }, champs: { ...sans } } },
+      ];
+    })(),
   ],
+  // v1.24 (carte 6 « Intérêt écologique », décisions de Sean du 09/12/2026) : couleurs logiques, peu de couleurs, graphisme réglable par couche.
+  // Couches vérifiées le 09/12/2026 sur de vraies réponses (workflow « Vérifier les sources » du dépôt public, runs 48350398912 et 48350665581,
+  // Montreuil, Gif-sur-Yvette, Fontainebleau) : ZNIEFF de l'INPN par la Géoplateforme (patrinat_znieff1:znieff1, patrinat_znieff2:znieff2,
+  // champs nom_site, id_mnhn, CORS ouvert), EBC = prescriptions surfaciques du Géoportail de l'urbanisme de type « 01 » (libellé « Espace boisé
+  // classé »), boisements réels = BD TOPO zone_de_vegetation, natures « Bois », « Forêt fermée de feuillus », « Forêt fermée mixte »… (haies exclues).
+  // Trame verte et bleue : aucune couche nationale trouvée dans la Géoplateforme (GetCapabilities du 09/12/2026) : couche absente, rien d'inventé.
+  // Graphismes : plein (transparent), hachures, contour (seul), pointilles, quadrillage (motif des EBC des PLU).
+  ECOLOGIE: {
+    znieff1: { nom: 'ZNIEFF de type I', c: '2E7D32', style: 'hachures', couche: 'patrinat_znieff1:znieff1' },
+    znieff2: { nom: 'ZNIEFF de type II', c: '66BB6A', style: 'contour', couche: 'patrinat_znieff2:znieff2' },
+    bois: { nom: 'Bois et forêts', c: '43A047', style: 'plein' },
+    ebc: { nom: 'Espace boisé classé (PLU)', c: '1B5E20', style: 'quadrillage' },
+  },
+  ECO_NATURES_BOIS: /^(bois|for[êe]t)/i,
+  ECO_STYLES: { plein: 'Plein transparent', hachures: 'Hachures', contour: 'Contour seul', pointilles: 'Pointillés', quadrillage: 'Quadrillage' },
+  COLLE_PARCELLES_M: 0.5,   // v1.23 : contours de parcelles voisines collés à moins de 0,5 m avant l'union (décision de Sean du 09/12/2026)
   // Délai maximal par service (ms) et nombre d'essais pour les erreurs passagères (429, 502, 503, 504, coupure réseau)
   DELAIS: { geocodage: 20000, lieux: 30000, wfs: 90000, overpass: 90000, idfm: 120000, qpv: 90000, navigation: 30000, gpu: 60000, georisques: 60000, donnees: 30000 },
   // v1.17 (H5) : données téléchargées d'avance (dossier donnees/ du site public), lues seulement si l'outil est ouvert depuis le site.
@@ -1436,9 +1521,35 @@ function polygones3857(g) {
   return P.map(poly => poly.map(r => r.map(p => Math.abs(p[0]) > 400 ? demerc(p[0], p[1]) : [p[0], p[1]])));
 }
 // Union d'anneaux lon/lat (parcelles) : renvoie les contours extérieurs, du plus grand au plus petit
+// v1.23 (décision de Sean du 09/12/2026) : contours voisins collés avant l'union. Deux parcelles voisines dont les contours du cadastre
+// laissent un très léger écart (ou se chevauchent un peu) donnaient deux morceaux, et seul le plus grand était gardé. Chaque sommet à moins
+// de tol mètres d'un sommet ou d'un côté d'un autre contour est posé dessus. Coordonnées en mètres. Les parcelles vraiment séparées
+// (par une rue) restent séparées : site en plusieurs morceaux non fait sans l'accord de Sean (format « adu-perimetre »).
+function collerAnneaux(anneaux, tol) {
+  if (!(tol > 0) || anneaux.length < 2) return anneaux;
+  const proj = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return [a[0] + t * dx, a[1] + t * dy]; };
+  const out = anneaux.map(r => r.map(p => p.slice()));
+  for (let i = 1; i < out.length; i++) for (const p of out[i]) {
+    let best = null, dmin = tol;
+    for (let j = 0; j < i; j++) {
+      const r = out[j];
+      for (const q of r) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d <= dmin + 1e-9 && (!best || best.c > 0 || d < dmin)) { dmin = d; best = { q, c: 0 }; } }
+      for (let k = 0; k < r.length; k++) { const q = proj(p, r[k], r[(k + 1) % r.length]), d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < dmin - 1e-6) { dmin = d; best = { q, c: 1 }; } }
+    }
+    if (best) { p[0] = best.q[0]; p[1] = best.q[1]; }
+  }
+  // un contour déjà posé peut avoir un sommet tout près d'un côté d'un contour suivant : on l'y pose aussi (sinon l'écart reste d'un seul côté)
+  for (let i = 0; i < out.length - 1; i++) for (const p of out[i]) {
+    let best = null, dmin = tol;
+    for (let j = i + 1; j < out.length; j++) { const r = out[j]; for (let k = 0; k < r.length; k++) { const q = proj(p, r[k], r[(k + 1) % r.length]), d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > 1e-6 && d < dmin) { dmin = d; best = q; } } }
+    if (best) { p[0] = best[0]; p[1] = best[1]; }
+  }
+  return out.map(r => nettoyerAnneau(r)).filter(r => r.length >= 3);
+}
 function unionAnneaux(anneaux) {
   const lat0 = anneaux[0][0][1], kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110574;
-  const m = anneaux.map(r => { const n = nettoyerAnneau(r.map(p => [p[0] * kx, p[1] * ky])); return [n.concat([n[0]])]; }).filter(x => x[0].length > 3);
+  const m = collerAnneaux(anneaux.map(r => nettoyerAnneau(r.map(p => [p[0] * kx, p[1] * ky]))), REGLAGES.COLLE_PARCELLES_M)
+    .map(n => [n.concat([n[0]])]).filter(x => x[0].length > 3);
   let u;
   try { u = polygonClipping.union(...m); }
   catch (e) { u = polygonClipping.union(...m.map(x => x.map(a => a.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10])))); }
@@ -1463,6 +1574,27 @@ function depuisL93(x, y) {
   let p = 2 * Math.atan(Math.exp(Li)) - Math.PI / 2;
   for (let i = 0; i < 20; i++) { const es = L93.e * Math.sin(p), q = 2 * Math.atan(Math.pow((1 + es) / (1 - es), L93.e / 2) * Math.exp(Li)) - Math.PI / 2; if (Math.abs(q - p) < 1e-12) { p = q; break; } p = q; }
   return [(L93.lon0 + g / L93.n) * 180 / Math.PI, p * 180 / Math.PI];
+}
+// v1.24 (carte 4 « TVA réduite ») : partage d'un site [[lon,lat],…] par des zones (anneaux [[lon,lat],…], QPV et bande de 300 m).
+// Calcul plan local en mètres. Renvoie les morceaux dedans et dehors (polygones [[anneau extérieur, trous…]] en lon/lat) et leurs surfaces (m²).
+function partagerSite(site, zones) {
+  const lat0 = site[0][1], kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110574;
+  const m = r => { const n = nettoyerAnneau(r.map(p => [p[0] * kx, p[1] * ky])); return n.concat([n[0]]); };
+  const S = [[m(site)]], Z = zones.filter(r => r.length >= 3).map(r => [m(r)]);
+  const essai = f => { try { return f(x => x); } catch (e) { return f(g => g.map(a => a.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]))); } };
+  const zu = Z.length ? essai(ar => polygonClipping.union(...Z.map(ar))) : [];
+  const dedans = zu.length ? essai(ar => polygonClipping.intersection(ar(S[0]), zu.map(ar))) : [];
+  const dehors = zu.length ? essai(ar => polygonClipping.difference(ar(S[0]), zu.map(ar))) : [S[0]];
+  const aire = poly => poly.reduce((s, a, i) => { let x = 0; for (let k = 1; k < a.length; k++) x += a[k - 1][0] * a[k][1] - a[k][0] * a[k - 1][1]; return s + (i ? -1 : 1) * Math.abs(x / 2); }, 0);
+  const ll = mp => mp.map(poly => poly.map(a => a.slice(0, -1).map(p => [p[0] / kx, p[1] / ky])));
+  return { dedans: ll(dedans), dehors: ll(dehors), sDedans: dedans.reduce((s, p) => s + aire(p), 0), sDehors: dehors.reduce((s, p) => s + aire(p), 0) };
+}
+// Surface (m²) de la partie d'un anneau a dans un anneau b (parcelle dans le site, v1.24)
+function surfaceCommune(a, b) {
+  const lat0 = a[0][1], kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110574;
+  const m = r => { const n = nettoyerAnneau(r.map(p => [p[0] * kx, p[1] * ky])); return [n.concat([n[0]])]; };
+  let u; try { u = polygonClipping.intersection(m(a), m(b)); } catch (e) { return 0; }
+  return u.reduce((s, poly) => s + poly.reduce((t, r, i) => { let x = 0; for (let k = 1; k < r.length; k++) x += r[k - 1][0] * r[k][1] - r[k][0] * r[k - 1][1]; return t + (i ? -1 : 1) * Math.abs(x / 2); }, 0), 0);
 }
 
 // Services publics : Géoplateforme IGN, OpenStreetMap (Overpass), IDFM, Caisse des Dépôts (QPV).
@@ -2084,6 +2216,26 @@ async function parcelleEn(ll) {
   }
   return null;
 }
+// ---------- Parcelles du site (v1.24, carte 5 « Parcellaire ») ----------
+// Parcelles du Parcellaire Express dont au moins la moitié de la surface est dans le site (une parcelle à cheval sur le bord compte si
+// son centre est dedans). Champ contenance (surface cadastrale, m²) vérifié le 09/12/2026 sur une vraie réponse (workflow du dépôt public).
+async function chargerParcellaire(site) {
+  const xs = site.map(p => p[0]), ys = site.map(p => p[1]);
+  const d = { w: Math.min(...xs), e: Math.max(...xs), s: Math.min(...ys), n: Math.max(...ys) };
+  const fs = await wfsIgn('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle', d), vus = new Set(), out = [];
+  for (const f of fs) {
+    const p = f.properties || {}, polys = polygones3857(f.geometry), id = champ(p, 'idu', 'id');
+    if (!polys.length || (id && vus.has(id))) continue;
+    const s = polys.reduce((t, x) => t + surfaceEtCentre(x[0]).surface, 0); if (!s) continue;
+    const c = polys.reduce((t, x) => t + surfaceCommune(x[0], site), 0);
+    if (c < s * 0.5) continue;
+    if (id) vus.add(id);
+    const ct = p.contenance != null && p.contenance !== '' && isFinite(+p.contenance) ? Math.round(+p.contenance) : null;
+    out.push({ idu: id, ref: [String(champ(p, 'section')).replace(/^0/, ''), champ(p, 'numero') ? String(+champ(p, 'numero')) : ''].filter(Boolean).join(' '),
+      contenance: ct, surface: Math.round(s), dansSite: Math.round(c), polys });
+  }
+  return out.sort((a, b) => a.ref.localeCompare(b.ref, 'fr', { numeric: true }));
+}
 // ---------- Parcelles par leur référence (v1.12) ----------
 // Champs vérifiés le 26/11/2026 sur le vrai WFS : code_insee, section (2 caractères, « 0A » pour la section A), numero (4 chiffres), idu, nom_com.
 // À Paris, Lyon et Marseille, code_insee est celui de la commune (75056) et idu commence par l'arrondissement (75117…) : les deux sont acceptés.
@@ -2107,6 +2259,22 @@ async function chargerPlu(d) {
   const autre = n => getJSONrobuste('GPU ' + n, u(n), {}, REGLAGES.DELAIS.gpu, 2).catch(() => ({ features: [] }));
   const [documents, communes] = await Promise.all([autre('document'), autre('municipality')]);
   return { zones: zones.features || [], total: zones.totalFeatures, documents: documents.features || [], communes: communes.features || [] };
+}
+// ---------- Intérêt écologique (v1.24, carte 6) ----------
+// ZNIEFF (INPN par la Géoplateforme), boisements (BD TOPO), EBC (Géoportail de l'urbanisme). Couches vérifiées le 09/12/2026 (REGLAGES.ECOLOGIE).
+// Chaque couche à part : une couche en échec n'empêche pas les autres, elle est dite dans le journal et n'est pas dessinée.
+async function chargerEcologie(d, quoi) {
+  const r = {}, erreurs = {};
+  const essai = async (k, f) => { try { r[k] = await f(); } catch (e) { erreurs[k] = e.message; } };
+  if (quoi.znieff1) await essai('znieff1', () => wfsIgn(REGLAGES.ECOLOGIE.znieff1.couche, d));
+  if (quoi.znieff2) await essai('znieff2', () => wfsIgn(REGLAGES.ECOLOGIE.znieff2.couche, d));
+  if (quoi.bois) await essai('bois', () => wfsIgn('BDTOPO_V3:zone_de_vegetation', d));
+  if (quoi.ebc) await essai('ebc', async () => {
+    const a = [[d.w, d.s], [d.e, d.s], [d.e, d.n], [d.w, d.n], [d.w, d.s]].map(p => p.map(v => +v.toFixed(6)));
+    const j = await getJSONrobuste('GPU prescriptions', REGLAGES.GPU + 'prescription-surf?geom=' + encodeURIComponent(JSON.stringify({ type: 'Polygon', coordinates: [a] })), {}, REGLAGES.DELAIS.gpu, 2);
+    return { features: j.features || [], total: j.totalFeatures };
+  });
+  return { r, erreurs };
 }
 // ---------- Risques (v1.12, tâche D5) ----------
 // Géorisques, WFS (CORS ouvert, vérifié le 27/11/2026) : GeoJSON en lon/lat, boîte en lat/lon (EPSG 4326). Le serveur rend 500 objets au plus
@@ -2238,7 +2406,9 @@ const toutEnPanne = r => { const v = r.filter(x => !x.avance); return v.length >
 // Dossier donnees/ du site : …/cartes/ → …/donnees/, et …/test/cartes/ → …/donnees/ (la version d'essai lit les mêmes données)
 function baseDonnees() {
   if (!/^https?:$/.test(location.protocol)) return null;
-  const p = location.pathname, i = p.lastIndexOf('/cartes/'); if (i < 0) return null;
+  const p = location.pathname, a = p.match(/^(.*\/)archives\/cartes-[^/]+\/[^/]*$/);   // v1.23 : copie archivée (…/archives/cartes-1.23/) → données du site
+  if (a) return location.origin + a[1].replace(/test\/$/, '') + 'donnees/';
+  const i = p.lastIndexOf('/cartes/'); if (i < 0) return null;
   let r = p.slice(0, i + 1); if (/\/test\/$/.test(r)) r = r.slice(0, -'test/'.length);
   return location.origin + r + 'donnees/';
 }
@@ -3040,6 +3210,22 @@ function construireLimites(features) {
   }).filter(l => l.polys.length);
 }
 
+// v1.24 (carte 6) : couches d'intérêt écologique en polygones lon/lat. WFS de la Géoplateforme demandé en EPSG:3857 (polygones3857).
+function construireEcologie(x) {
+  const out = { znieff1: null, znieff2: null, bois: null, ebc: null, erreurs: x.erreurs || {}, ebcDocs: [] };
+  const zn = fs => fs.map(f => ({ nom: String((f.properties || {}).nom_site || '').trim(), id: (f.properties || {}).id_mnhn || '', polys: polygones3857(f.geometry) })).filter(z => z.polys.length);
+  if (x.r.znieff1) out.znieff1 = zn(x.r.znieff1);
+  if (x.r.znieff2) out.znieff2 = zn(x.r.znieff2);
+  if (x.r.bois) out.bois = x.r.bois.filter(f => REGLAGES.ECO_NATURES_BOIS.test(String((f.properties || {}).nature || ''))).map(f => ({ nom: (f.properties || {}).nature, polys: polygones3857(f.geometry) })).filter(z => z.polys.length);
+  if (x.r.ebc) {
+    const fs = x.r.ebc.features.filter(f => String((f.properties || {}).typepsc) === '01' && f.geometry);
+    out.ebc = fs.map(f => ({ nom: 'EBC', polys: f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [] })).filter(z => z.polys.length);
+    out.ebcDocs = [...new Set(fs.map(f => (f.properties || {}).partition).filter(Boolean))];
+    out.ebcPartitions = [...new Set(x.r.ebc.features.map(f => (f.properties || {}).partition).filter(Boolean))];
+  }
+  return out;
+}
+
 // ---------- Contrôle croisé des sources (v1.10) ----------
 // Chaque station, gare, mairie et équipement est cherché dans une deuxième source, à moins de 150 m avec un nom proche.
 // Résultat sur chaque lieu : x.verif = { sources: ['IDFM', 'IGN'] } (confirmé) ou { sources: ['OSM'] } (une seule source).
@@ -3230,6 +3416,42 @@ function construireDessin(E) {
     if (bandes) legende.push({ k: 'tirets', c: REGLAGES.COULEURS.bande, txt: 'Bande de ' + REGLAGES.BANDE_QPV_M + ' m autour du QPV' });
   }
 
+  // v1.24 (carte 4 « TVA réduite », docs/Presentation_ADU.md) : partie du site dans un QPV ou dans la bande de 300 m d'un QPV, et partie hors bande,
+  // surfaces calculées sur le contour du site (plan local) et écrites dans la légende. QPV retenus : ceux dont la bande touche le site.
+  let tva = null;
+  if (o.tva && E.site && E.site.length > 2 && D.qpv && D.qpv.length) {
+    const B = REGLAGES.BANDE_QPV_M, proches = D.qpv.filter(q => distancePolygones([E.site], q.polys.map(p => p[0])) <= B);
+    const zones = proches.length ? bandeUnion(proches, B) : [];
+    const r = partagerSite(E.site, zones), tot = r.sDedans + r.sDehors;
+    const poser = (mp, cle, nom, rem, tr) => {
+      const an = []; for (const poly of mp) for (const m of decouperPolygone(poly.map(a => a.map(toE)), R)) for (const a of m) if (a.length > 2) an.push(simplifier(a, tol));
+      if (an.length) P(cle, nom).push({ t: 'chemin', nom, anneaux: an, ferme: true, remplissage: rem, trait: tr });
+      return an.length > 0;
+    };
+    const ha = m2 => (m2 / 10000).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ha', pc = m2 => tot ? Math.round(m2 / tot * 100) + ' %' : '';
+    const C = REGLAGES.COULEURS;
+    if (zones.length && !(o.bandes || []).some(k => proches.some(q => q.cle === k))) {   // bande des QPV proches, si elle n'est pas déjà dessinée par un clic
+      const an = []; for (const z of zones) for (const m of decouperLigne(z.concat([z[0]]).map(toE), R)) an.push(simplifier(m, tol));
+      if (an.length) { P('qpvbandeTva', 'Bande de ' + B + ' m autour des QPV').push({ t: 'chemin', nom: 'Bande de 300 m', anneaux: an, trait: { c: C.bande, w: 1.5, tirets: 'dash' } });
+        if (!bandes) legende.push({ k: 'tirets', c: C.bande, txt: 'Bande de ' + B + ' m autour du QPV' }); }
+    }
+    const okD = r.sDedans >= 1 && poser(r.dedans, 'tvaDedans', 'Partie du site en TVA réduite', { c: C.tvaDedans, a: 0.6 }, { c: C.tvaDedans, w: 0.75 });
+    const okH = r.sDehors >= 1 && poser(r.dehors, 'tvaHors', 'Partie du site hors bande', { c: C.tvaHors, a: 0.9, motif: 'wdUpDiag' }, { c: C.tvaHors, w: 0.75 });
+    if (okD) legende.push({ k: 'surface', c: C.tvaDedans, a: 0.6, bord: C.tvaDedans, txt: 'Dans un QPV ou la bande de ' + B + ' m : ' + ha(r.sDedans) + ' (' + pc(r.sDedans) + ' du site)' });
+    if (okH) legende.push({ k: 'surface', c: C.tvaHors, a: 0.5, bord: C.tvaHors, txt: 'Hors bande : ' + ha(r.sDehors) + ' (' + pc(r.sDehors) + ' du site)' });
+    tva = { dedans: Math.round(r.sDedans), hors: Math.round(r.sDehors), qpv: proches.map(q => q.nom) };
+  }
+
+  // v1.24 (carte 5 « Parcellaire ») : parcelles du site (Parcellaire Express), une couleur par parcelle, une entrée de légende par parcelle
+  const parcelles = o.parcellaire && E.site && D.parcellaire && D.parcellaire.cle === JSON.stringify(E.site) ? D.parcellaire.liste : [];
+  parcelles.forEach((pa, i) => {
+    const c = REGLAGES.COULEURS_PARCELLES[i % REGLAGES.COULEURS_PARCELLES.length], an = [];
+    for (const poly of pa.polys) for (const mp of decouperPolygone(poly.map(a => a.map(toE)), R)) for (const a of mp) if (a.length > 2) an.push(simplifier(a, tol));
+    if (!an.length) return;
+    P('parcelles', 'Parcelles du site').push({ t: 'chemin', nom: 'Parcelle ' + (pa.ref || pa.idu), anneaux: an, ferme: true, remplissage: { c, a: 0.45 }, trait: { c: 'FFFFFF', w: 0.75 } });
+    legende.push({ k: 'surface', c, a: 0.45, bord: 'FFFFFF', txt: 'Parcelle ' + (pa.ref || pa.idu) });
+  });
+
   // Zonage PLU (v1.12) : une forme par zone, de la couleur de sa famille (typezone), dans un groupe « Zonage PLU », un sous-groupe par zone
   const pluPoses = [], pluFamilles = new Set(), pluDocs = new Set();
   if (o.plu && D.plu && D.plu.zones.length) {
@@ -3243,6 +3465,24 @@ function construireDessin(E) {
       gp.push(g); pluPoses.push({ z, g, anneaux, c: cz }); pluFamilles.add(z.famille); pluDocs.add(z.partition);
     }
     for (const f of ['U', 'AU', 'A', 'N', '']) if (pluFamilles.has(f)) legende.push({ k: 'surface', c: REGLAGES.PLU[f].c, a: 0.18, bord: REGLAGES.PLU[f].c, txt: REGLAGES.PLU[f].nom });
+  }
+
+  // v1.24 (carte 6 « Intérêt écologique », décisions de Sean du 09/12/2026) : une forme par couche, couleur et graphisme réglables, légende courte.
+  // Ordre du bas vers le haut : bois, EBC, ZNIEFF II, ZNIEFF I. EBC absents : « non trouvé dans le Géoportail de l'urbanisme », jamais « aucun EBC ».
+  const ecoPoses = [];
+  if (o.eco && D.eco) for (const k of ['bois', 'ebc', 'znieff2', 'znieff1']) {
+    if (!o.eco[k] || !D.eco[k] || !D.eco[k].length) continue;
+    const st = { ...REGLAGES.ECOLOGIE[k], ...((o.ecoStyles || {})[k] || {}) }, an = [];
+    for (const z of D.eco[k]) for (const poly of z.polys) for (const mp of decouperPolygone(poly.map(a => a.map(toE)), R)) for (const a of mp) if (a.length > 2) an.push(simplifier(a, tol));
+    if (!an.length) continue;
+    const forme = { t: 'chemin', nom: st.nom, anneaux: an, ferme: true };
+    if (st.style === 'plein') Object.assign(forme, { remplissage: { c: st.c, a: 0.35 }, trait: { c: st.c, w: 0.5, a: 0.8 } });
+    else if (st.style === 'hachures') Object.assign(forme, { remplissage: { c: st.c, a: 0.9, motif: 'wdUpDiag' }, trait: { c: st.c, w: 0.75 } });
+    else if (st.style === 'quadrillage') Object.assign(forme, { remplissage: { c: st.c, a: 0.9, motif: 'smGrid' }, trait: { c: st.c, w: 0.75 } });
+    else if (st.style === 'pointilles') Object.assign(forme, { trait: { c: st.c, w: 1.25, tirets: 'sysDot' } });
+    else Object.assign(forme, { trait: { c: st.c, w: 1.5 } });
+    P('eco' + k, st.nom).push(forme); ecoPoses.push(k);
+    legende.push(st.style === 'pointilles' ? { k: 'tirets', c: st.c, txt: st.nom } : st.style === 'contour' ? { k: 'trait', c: st.c, w: 1.5, txt: st.nom } : { k: 'surface', c: st.c, a: st.style === 'plein' ? 0.35 : 0.6, bord: st.c, txt: st.nom });
   }
 
   // Risques (v1.12, tâche D5) : zones inondables, bruit, sites et sols pollués. Une forme par objet (les secteurs de bruit se superposent :
@@ -3428,7 +3668,9 @@ function construireDessin(E) {
   for (const l of lignes) if (morceaux.has(l)) legende.push({ k: 'ligne', ligne: l, txt: nomL(l) + (l.__seulProjet ? ' (' + texteProjet(l.projet) + ')' : ''), tirets: l.__seulProjet ? 'sysDash' : undefined });
   for (const l of lignes) delete l.__seulProjet;
   const st0 = o.stations ? (D.stations || []).filter(s => projets || !s.projet) : [];
-  const st = o.stations ? st0.filter(s => !masque(s, o)).map(s => ({ ...s, e: toE(s.p) })).filter(s => dedans(s.e, 4 * PT)) : [];
+  // v1.24 (carte 2) : stations et arrêts de métro, tram, RER et gares à arretsRayon mètres ou moins du site (vide : tous)
+  const rSt = o.arretsRayon > 0 ? o.arretsRayon : 0;
+  const st = o.stations ? st0.filter(s => !masque(s, o) && (!rSt || dSite(s.p) <= rSt)).map(s => ({ ...s, e: toE(s.p) })).filter(s => dedans(s.e, 4 * PT)) : [];
   const typesSt = { metro: 'Station de métro', tram: 'Arrêt de tram', rer: 'Gare RER', gare: 'Gare' };
   for (const k of Object.keys(typesSt)) if (st.some(s => s.type === k)) legende.push({ k: 'icone', icone: k, txt: typesSt[k] });
   const arretsBusDedans = l => morceaux.has(l) ? (arretsBus.get(l) || []).map(p => toE(p)).filter(e => dedans(e, 2 * PT)) : [];
@@ -3473,6 +3715,26 @@ function construireDessin(E) {
       if (best.sc >= 100 && choix === undefined && !horiz) { const th = taillesLegende(legende, 0, lmax); if (th) for (const c of coins(th)) { const sc = score(th, c); if (sc < best.sc) best = { t: th, c, sc }; } }
       leg = construireLegende(best.t, best.c[0], best.c[1]); occupe.push(leg.boite);
     }
+  }
+
+  // v1.24 (carte 5) : tableau des parcelles, un calque « Tableau des parcelles » (zones de texte natives, modifiables), dans le coin libre
+  // qui cache le moins. Colonnes de docs/Presentation_ADU.md : Parcelle, Propriétaire (vide, à remplir), Surface (contenance cadastrale), Part du site.
+  let tableau = null;
+  if (parcelles.length) {
+    const sSite = surfaceEtCentre(E.site).surface, pt = 6.5, hL = 11 * PT, cols = [{ t: 'Parcelle', w: 46 }, { t: 'Propriétaire', w: 78 }, { t: 'Surface', w: 52 }, { t: 'Part du site', w: 52 }];
+    const nb = n => n == null ? 'non trouvée' : n.toLocaleString('fr-FR') + ' m²', part = pa => sSite ? Math.round(pa.dansSite / sSite * 100) + ' %' : '';
+    const totC = parcelles.every(p => p.contenance != null) ? parcelles.reduce((t, p) => t + p.contenance, 0) : null;
+    const lignesT = [cols.map(c => c.t), ...parcelles.map(p => [p.ref || p.idu, '', nb(p.contenance), part(p)]),
+      ['Total', '', nb(totC), sSite ? Math.round(parcelles.reduce((t, p) => t + p.dansSite, 0) / sSite * 100) + ' %' : '']];
+    const W = cols.reduce((t, c) => t + c.w, 0) * PT, H = lignesT.length * hL + 4 * PT, m = 6 * PT;
+    const coinsT = [[Z.x + m, Z.y + m], [Z.x + Z.w - m - W, Z.y + m], [Z.x + m, Z.y + Z.h - m - H], [Z.x + Z.w - m - W, Z.y + Z.h - m - H]];
+    const sc = ([x, y]) => { const b = { x, y, w: W, h: H }; return occupe.concat(boiteSite ? [boiteSite] : []).filter(o2 => seChevauchent(o2, b)).length; };
+    const [x0, y0] = coinsT.reduce((a, c) => sc(c) < sc(a) ? c : a);
+    const items = [{ t: 'rect', nom: 'Fond du tableau', x: x0, y: y0, w: W, h: H, remplissage: { c: 'FFFFFF', a: 0.95 }, trait: { c: 'BFBFBF', w: 0.5 } }];
+    lignesT.forEach((l, i) => { let x = x0; const y = y0 + 2 * PT + i * hL, gras = i === 0 || i === lignesT.length - 1;
+      l.forEach((v, j) => { items.push({ t: 'texte', nom: (i === 0 ? 'Titre ' : 'Case ') + cols[j].t + (i ? ' ' + l[0] : ''), x: x + 3 * PT, y, w: cols[j].w * PT - 6 * PT, h: hL, s: v, pt, c: '3C3C3C', gras, align: j >= 2 ? 'r' : 'l' }); x += cols[j].w * PT; }); });
+    tableau = { t: 'groupe', nom: 'Tableau des parcelles', items, boite: { x: x0, y: y0, w: W, h: H } };
+    occupe.push(tableau.boite);
   }
 
   // Ligne d'une station : liste IDFM des lignes desservies, sinon la ligne compatible la plus proche (moins de 80 m)
@@ -3531,7 +3793,8 @@ function construireDessin(E) {
     // gare en projet : contour en tirets, année de mise en service après le nom quand la source la donne
     if (s.projet) { const f = ic.t === 'groupe' ? ic.items[0] : ic; f.trait = { ...f.trait, tirets: 'sysDash' }; ic.nom += ' (en projet)'; }
     const nomS = s.projet && s.nom ? s.nom + ' (' + (anneeProjet(s.projet) || 'projet') + ')' : s.nom;
-    if (poser(ic, s.e, d, nomS, l ? 'ligne:' + l.cle : 'gares', l ? nomL(l) : 'Gares et stations', l ? l.couleur : '404040', s.p)) dessines.add(s.type);
+    const nm = o.nomsModes && o.nomsModes[s.type];   // v1.23 : noms des arrêts réglés par mode (sinon la ligne générale)
+    if (poser(ic, s.e, d, nomS, l ? 'ligne:' + l.cle : 'gares', l ? nomL(l) : 'Gares et stations', l ? l.couleur : '404040', s.p, nm ? nm.on : undefined, nm ? nm.d : undefined)) dessines.add(s.type);
     poser.important = false;
   }
   // v1.22 : arrêts de bus retenus (règle des 150 m), un rond par arrêt dans le sous-groupe de sa ligne. Toujours dessinés (donnée réelle).
@@ -3732,6 +3995,7 @@ function construireDessin(E) {
   for (const [k, g] of paquets) g.items = g.items.map(x => { if (!x.__sg) return x; delete x.__sg; return x.items.length === 1 && k !== 'equip' && k !== 'mairies' ? x.items[0] : x; });
   const cles = ordre.slice().sort((u, v) => rang(u) - rang(v) || (u.startsWith('ligne:') ? ordreLignes.indexOf(u) - ordreLignes.indexOf(v) : 0));
   const carte = structurerCarte(items, cles, paquets, rang('ligne:'), k => nomEquip(k), k => (lignes.find(l => 'ligne:' + l.cle === k) || {}).type);
+  if (tableau) carte.push({ t: 'groupe', nom: tableau.nom, id: 'tableau', items: tableau.items });   // v1.24 (carte 5)
   if (leg) carte.push({ ...leg.groupe, id: 'legende' });
   carte.push(ech.groupe);
   // déplacements faits à la souris dans l'aperçu
@@ -3748,8 +4012,8 @@ function construireDessin(E) {
   // ligne de sources d'après ce qui est vraiment dans le cadre (v1.10 : avant, un QPV ou une ligne chargés mais hors cadre étaient nommés)
   const poses = [...paquets.keys()].filter(k => paquets.get(k).items.length);
   const sources = sourcesUtilisees(E, [...morceaux.keys()], { qpv: qpvPoses.length > 0, iso: poses.includes('iso'), limites: poses.some(k => /^lim[ce]:/.test(k)),
-    ferre: poses.includes('ferre'), routes: poses.some(k => /^route/.test(k)), lieux: st.concat(mairies, equip), plu: [...pluDocs], risques: risquesPoses });
-  return { zone: Z, nomsOmis, risques: risquesPoses, groupe: { t: 'groupe', nom: 'Carte – ' + (E.titre || 'site'), plat: true, items: carte },   // v1.22 : plat = calques posés sur la diapositive
+    ferre: poses.includes('ferre'), routes: poses.some(k => /^route/.test(k)), lieux: st.concat(mairies, equip), plu: [...pluDocs], eco: ecoPoses, risques: risquesPoses, parcellaire: parcelles.length > 0, tva: !!tva });
+  return { zone: Z, nomsOmis, risques: risquesPoses, tva, parcelles: parcelles.map(p => ({ ref: p.ref, idu: p.idu, contenance: p.contenance, dansSite: p.dansSite })), groupe: { t: 'groupe', nom: 'Carte – ' + (E.titre || 'site'), plat: true, items: carte },   // v1.22 : plat = calques posés sur la diapositive
            source: { t: 'texte', nom: 'Sources', x: Z.x, y: Z.y + Z.h + 2 * PT, w: Z.w, h: 16 * PT, s: sources, pt: REGLAGES.TAILLE.source, c: '595959', italique: true, align: 'l', retour: true } };
 }
 
@@ -3850,7 +4114,7 @@ function structurerCarte(items, cles, paquets, rangLigne, nomType, typeLigne) {
   if (mairies.length) lieux.ajouter('Mairies', mairies);
   return items.filter(x => x.t === 'image').concat(zones.ordre, axes.ordre, traces.ordre, noms.ordre, arrets.ordre, lieux.ordre, nc, reste);
 }
-const RANGS_CARTE = ['route', 'plu', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
+const RANGS_CARTE = ['route', 'plu', 'eco', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'tva', 'parcelles', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
 const rangDe = k => RANGS_CARTE.findIndex(r => k.startsWith(r));
 
 // Places essayées pour le nom d'une icône de boîte b : à droite, à gauche, au-dessus, au-dessous, puis les quatre coins
@@ -4115,6 +4379,15 @@ function sourcesUtilisees(E, lignes, dessine) {
   // zonage PLU (v1.12) : les documents des zones vraiment dessinées, avec leur date
   const docsPlu = E.options.plu && D.plu ? (dessine ? dessine.plu || [] : Object.keys(D.plu.documents)) : [];
   if (docsPlu.length) s.push('zonage : Géoportail de l\'urbanisme (' + docsPlu.map(p => nomDocPlu(D.plu.documents[p] || {})).join(', ') + ')');
+  // v1.24 (carte 6) : intérêt écologique, seulement les couches dessinées. EBC cochés mais absents : « non trouvé », jamais « aucun ».
+  if (E.options.eco && D.eco) { const ks = dessine ? dessine.eco || [] : Object.keys(E.options.eco).filter(k => E.options.eco[k] && D.eco[k] && D.eco[k].length), l = [];
+    if (ks.includes('znieff1') || ks.includes('znieff2')) l.push('ZNIEFF : INPN, MNHN (Géoplateforme)');
+    if (ks.includes('bois')) l.push('bois et forêts : IGN BD TOPO');
+    if (ks.includes('ebc')) l.push('espaces boisés classés : Géoportail de l\'urbanisme');
+    else if (E.options.eco.ebc && D.eco.ebc && !D.eco.ebc.length) l.push('espaces boisés classés : non trouvés dans le Géoportail de l\'urbanisme');
+    if (l.length) s.push(l.join(', ')); }
+  if (dessine && dessine.parcellaire) s.push('parcelles et contenances : IGN Parcellaire Express (PCI)');   // v1.24 (carte 5)
+  if (dessine && dessine.tva) s.push('surfaces en TVA réduite calculées par l\'outil sur le contour du site et les QPV 2024');   // v1.24 (carte 4)
   // risques (v1.12) : seulement ce qui est vraiment dessiné (sans dessin, KML : ce qui est chargé et coché)
   const RP = dessine ? dessine.risques || {} : null;
   if (E.options.inond && D.inond && (RP ? RP.tri : (D.inond.moy.length + D.inond.fai.length) > 0)) s.push('zones inondables : Géorisques (territoires à risque important d\'inondation, cartographie 2020)');
@@ -4357,8 +4630,16 @@ function dessinerElements(ctx, items, s, image) {
     ctx.restore();
   }
 }
+// v1.24 : remplissage à motif (hachures, quadrillage), même dessin que les motifs prédéfinis de PowerPoint (wdUpDiag, smGrid)
+function motifCanvas(ctx, r, s) {
+  const n = Math.max(4, Math.round(6 * PT * s)), c = document.createElement('canvas'); c.width = c.height = n;
+  const x = c.getContext('2d'); x.strokeStyle = rgba(r.c, r.a ?? 1); x.lineWidth = Math.max(1, n / 6);
+  if (r.motif === 'smGrid') { x.beginPath(); x.moveTo(0, 0.5); x.lineTo(n, 0.5); x.moveTo(0.5, 0); x.lineTo(0.5, n); x.stroke(); }
+  else { x.beginPath(); x.moveTo(0, n); x.lineTo(n, 0); x.moveTo(-n / 2, n / 2); x.lineTo(n / 2, -n / 2); x.moveTo(n / 2, n * 1.5); x.lineTo(n * 1.5, n / 2); x.stroke(); }
+  return ctx.createPattern(c, 'repeat');
+}
 function remplirTracer(ctx, it, s, pairImpair) {
-  if (it.remplissage) { ctx.fillStyle = rgba(it.remplissage.c, it.remplissage.a ?? 1); ctx.fill(pairImpair ? 'evenodd' : 'nonzero'); }
+  if (it.remplissage) { ctx.fillStyle = it.remplissage.motif ? motifCanvas(ctx, it.remplissage, s) : rgba(it.remplissage.c, it.remplissage.a ?? 1); ctx.fill(pairImpair ? 'evenodd' : 'nonzero'); }
   if (it.trait) {
     ctx.shadowBlur = 0;
     ctx.strokeStyle = rgba(it.trait.c, it.trait.a ?? 1); ctx.lineWidth = Math.max(0.5, it.trait.w * PT * s);
@@ -4476,7 +4757,7 @@ function boiteTitreDiapo(disp, zone) {
 
 // ---------- formes ----------
 function clr(c, a) { return `<a:srgbClr val="${c}">${a != null && a < 1 ? `<a:alpha val="${Math.round(a * 100000)}"/>` : ''}</a:srgbClr>`; }
-function remplissageXml(it) { return it.remplissage ? `<a:solidFill>${clr(it.remplissage.c, it.remplissage.a)}</a:solidFill>` : '<a:noFill/>'; }
+function remplissageXml(it) { return !it.remplissage ? '<a:noFill/>' : it.remplissage.motif ? `<a:pattFill prst="${it.remplissage.motif}"><a:fgClr>${clr(it.remplissage.c, it.remplissage.a)}</a:fgClr><a:bgClr><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:bgClr></a:pattFill>` : `<a:solidFill>${clr(it.remplissage.c, it.remplissage.a)}</a:solidFill>`; }   // v1.24 : motif (hachures, quadrillage)
 function traitXml(it) {
   if (!it.trait) return '<a:ln><a:noFill/></a:ln>';
   return `<a:ln w="${E_(it.trait.w * PT)}" cap="rnd"><a:solidFill>${clr(it.trait.c, it.trait.a)}</a:solidFill>${it.trait.tirets ? `<a:prstDash val="${it.trait.tirets}"/>` : ''}<a:round/></a:ln>`;
@@ -4811,7 +5092,7 @@ $('largeur').onchange = () => fixerLargeur(+$('largeur').value || 800, 'champ');
 document.querySelectorAll('[data-largeur]').forEach(b => b.onclick = () => {
   const l = +b.dataset.largeur;
   if (Object.values(TITRES).includes($('titre').value) || !$('titre').value) $('titre').value = TITRES[l];
-  const detail = l <= REGLAGES.SEUIL_DETAIL; $('cNoms').checked = detail; document.querySelectorAll('[data-equip-nom]').forEach(c => c.checked = detail);
+  const detail = l <= REGLAGES.SEUIL_DETAIL; $('cNoms').checked = detail; nomsTousModes(); document.querySelectorAll('[data-equip-nom]').forEach(c => c.checked = detail);
   fixerLargeur(l);
   const c = cadreActuel(); if (c) carte.fitBounds([[c.deg.s, c.deg.w], [c.deg.n, c.deg.e]], { padding: [20, 20] });
 });
@@ -4852,9 +5133,9 @@ function options() {
   return {
     // case « Transports en commun » (v1.11) : décochée, aucun mode ni station, les cases de chaque mode gardent leur état
     types: (tc => ({ metro: tc && $('cMetro').checked, rer: tc && $('cRer').checked, transilien: tc && $('cTransilien').checked, ter: tc && $('cTer').checked, gl: tc && $('cGl').checked, tram: tc && $('cTram').checked, train: false, bus: tc && $('cBus').checked }))($('cTransports').checked),
-    ferre: $('cFerre').checked, stations: $('cTransports').checked && $('cStations').checked, mairie: $('cMairie').checked, qpv: $('cQpv').checked, plu: $('cPlu').checked, inond: $('cInond').checked, bruit: $('cBruit').checked, pollu: $('cPollu').checked,
+    ferre: $('cFerre').checked, stations: $('cTransports').checked && $('cStations').checked, mairie: $('cMairie').checked, qpv: $('cQpv').checked || $('cTva').checked, tva: $('cTva').checked, parcellaire: $('cParcellaire').checked, arretsRayon: Math.max(0, +$('arretsRayon').value || 0), plu: $('cPlu').checked, eco: $('cEco').checked ? Object.fromEntries(Object.keys(REGLAGES.ECOLOGIE).map(k => [k, $('cEco_' + k).checked])) : null, ecoStyles: Object.fromEntries(Object.keys(REGLAGES.ECOLOGIE).map(k => [k, { c: $('ecoC_' + k).value.slice(1).toUpperCase(), style: $('ecoS_' + k).value }])), inond: $('cInond').checked, bruit: $('cBruit').checked, pollu: $('cPollu').checked,
     equipOn: $('cEquip').checked, equip, noms: $('cNoms').checked, nomsEquipCat, coinLegende: ETAT.coinLegende || 'auto', nomsMairies: $('cNomsMairie').checked, nomsRoutes: $('cNomsRoutes').checked, routeEp: epaisseurRoute(), routeCouleur: $('routeCouleur').value.toLowerCase() === '#ffd34d' ? '' : $('routeCouleur').value.slice(1).toUpperCase(),
-    distNomsSt: Math.max(0, +$('distNomsSt').value || 0), equipRayon, nomRayon,
+    distNomsSt: Math.max(0, +$('distNomsSt').value || 0), nomsModes: nomsParMode(), equipRayon, nomRayon,
     limCommunes: $('cCommunes').checked, limEpci: $('cEpci').checked, nomsLimites: $('cNomsLimites').checked,
     couleurCommune: $('couleurCommune').value.slice(1).toUpperCase(), couleurEpci: $('couleurEpci').value.slice(1).toUpperCase(),
     isochrones: !REGLAGES.ISOCHRONES ? [] : [...new Set($('isochrones').value.split(/[,\s]+/).map(Number).filter(x => x > 0 && x <= 60))].slice(0, 5), couleurIso: $('couleurIso').value.slice(1).toUpperCase(),
@@ -4898,6 +5179,18 @@ const equipTout = document.querySelector('.equipTout');
 function majEquipTout() { const l = [...document.querySelectorAll('[data-equip]')], n = l.filter(c => c.checked).length; equipTout.checked = n === l.length; equipTout.indeterminate = n > 0 && n < l.length; }
 equipTout.addEventListener('change', () => { const v = equipTout.checked; document.querySelectorAll('[data-equip]').forEach(c => { if (c.checked !== v) { c.checked = v; c.dispatchEvent(new Event('change', { bubbles: true })); } }); majEquipTout(); });
 document.querySelectorAll('[data-equip]').forEach(c => c.addEventListener('change', majEquipTout)); majEquipTout();
+
+// v1.23 (demande de Sean du 09/12/2026) : noms des arrêts pour tous les modes à la fois (ligne générale « Noms des arrêts, jusqu'à … m »,
+// comme avant) et par mode dans « Régler par mode », replié. Changer la ligne générale remet tous les modes à sa valeur.
+// Bus absent : les données chargées n'ont que la position des arrêts de bus, pas leur nom (rien n'est inventé).
+const MODES_NOMS = ['metro', 'rer', 'gare', 'tram'];
+function nomsTousModes() { for (const m of MODES_NOMS) { $('cNomsM_' + m).checked = $('cNoms').checked; $('distNoms_' + m).value = $('distNomsSt').value; } }
+function nomsParMode() { const r = {}; for (const m of MODES_NOMS) r[m] = { on: $('cNomsM_' + m).checked, d: Math.max(0, +$('distNoms_' + m).value || 0) }; return r; }
+$('cNoms').addEventListener('change', nomsTousModes); $('distNomsSt').addEventListener('change', nomsTousModes);
+
+// v1.24 : sous-cases de la carte écologique ouvertes seulement si « Intérêt écologique » est coché
+function majEco() { $('ecoChoix').classList.toggle('ouvert', $('cEco').checked); }
+$('cEco').addEventListener('change', majEco);
 
 // v1.17 (backlog H1, idée de Sean du 02/12/2026) : cadre décalé par rapport au site, pour les cartes où le site n'est pas au centre.
 // ETAT.decalage = { x, y } en mètres au sol (est, nord), du centre du site au centre du cadre. Gardé dans les réglages
@@ -4998,7 +5291,7 @@ $('recentrerCadre').onclick = () => { ETAT.decalage = sansDecalage(); majCadre()
 const MENU_COUCHES = [
   ['Transports', [['cTransports', 'Transports en commun'], ['cTram', 'Tram'], ['cMetro', 'Métro'], ['cBus', 'Bus'], ['cRer', 'RER'], ['cTransilien', 'Transilien'], ['cTer', 'TER'], ['cGl', 'Grandes lignes'], ['cStations', 'Gares et stations'], ['cFerre', 'Voies ferrées'], ['cRoutes', 'Grands axes routiers']]],
   ['Lieux et limites', [['cEquip', 'Équipements'], ['cMairie', 'Mairies'], ['cCommunes', 'Communes'], ['cEpci', 'Intercommunalités'], ['cQpv', 'Quartiers prioritaires']]],
-  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués']]]
+  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués'], ['cEco', 'Intérêt écologique']]]
 ];
 for (const [titre, cases] of MENU_COUCHES) {
   const groupe = document.createElement('fieldset'), legende = document.createElement('legend');
@@ -5028,7 +5321,7 @@ function besoinRecharge() {
   if ((o.types.ter || o.types.gl) && !ch.trains) return true;
   if (o.equipOn && Object.keys(o.equip).some(k => o.equip[k] && !ch.equip[k])) return true;
   if ((o.routes && !ch.routes) || (o.ferre && !ch.ferre) || (o.qpv && !ch.qpv) || (o.mairie && !ch.mairie)) return true;
-  if ((o.limCommunes && !ch.communes) || (o.limEpci && !ch.epci) || (o.plu && !ch.plu)) return true;
+  if ((o.limCommunes && !ch.communes) || (o.limEpci && !ch.epci) || (o.plu && !ch.plu) || (o.eco && !ch.eco)) return true;
   if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias)))) return true;
   return false;
 }
@@ -5052,7 +5345,7 @@ function complementPossible() {
 async function chargerComplement() {
   const c = cadreActuel(), ch = ETAT.charge, D = ETAT.donnees, o = options(), marge = ch.d, casias = c.largeurM <= REGLAGES.CASIAS_MAX_M;
   const m = { mairie: o.mairie && !ch.mairie, ferre: o.ferre && !ch.ferre, routes: o.routes && !ch.routes, qpv: o.qpv && !ch.qpv, plu: o.plu && !ch.plu,
-    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci };
+    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco };
   const equip = o.equipOn ? Object.fromEntries(Object.keys(o.equip).filter(k => o.equip[k] && !ch.equip[k]).map(k => [k, true])) : {};
   const bus = o.types.bus && !ch.bus, trains = !!(o.types.ter || o.types.gl) && !ch.trains, veq = Object.keys(equip).length > 0;
   $('charger').disabled = true; debutChargement(true);
@@ -5064,7 +5357,7 @@ async function chargerComplement() {
     catch (e) { journal('– Contrôle croisé : équipements IGN sans réponse (' + e.message + '), lieux comptés « une seule source »'); }
   if (ETAT.donnees !== D) { finChargement(); return true; }   // un chargement complet est passé entre-temps
   Object.assign(ch, { mairie: ch.mairie || o.mairie, ferre: ch.ferre || o.ferre, routes: ch.routes || o.routes, qpv: ch.qpv || o.qpv, plu: ch.plu || o.plu, inond: ch.inond || o.inond, bruit: ch.bruit || o.bruit,
-    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
+    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, eco: ch.eco || !!o.eco, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
   for (const k in o.types) if (o.types[k]) D.typesDemandes[k] = true;
   try { listeLignes(); majCoucheQpv(); majCouchePoints(); } catch (e) { journal('✘ affichage : ' + e.message, 'ko'); console.error(e); }
   if (bus || trains || veq || m.mairie) {
@@ -5079,7 +5372,7 @@ async function chargerDonneesVraiment() {
   const c = cadreActuel(); if (!c) { alert("Indique d'abord une adresse ou dessine le site."); return false; }
   $('charger').disabled = true; debutChargement(); ETAT.secours = null; majSecours(); ECARTES.length = 0; $('aVerifier').hidden = true; oublierPannes(); REPRISES = new Map(); UTILISEES = new Map();
   const marge = calculerCadre(c.centre, c.largeurM * 1.1, c.rapport).deg, o = options();
-  const D = { date: PAQUET ? PAQUET.date : new Date().toLocaleDateString('fr-FR'), paquet: PAQUET ? PAQUET.date : null, reprises: REPRISES, lignes: [], stations: [], mairies: [], equip: [], ferre: [], routes: [], qpv: [], communes: [], epci: [], plu: null, inond: null, bruit: null, pollu: null, sources: [] };
+  const D = { date: PAQUET ? PAQUET.date : new Date().toLocaleDateString('fr-FR'), paquet: PAQUET ? PAQUET.date : null, reprises: REPRISES, lignes: [], stations: [], mairies: [], equip: [], ferre: [], routes: [], qpv: [], communes: [], epci: [], plu: null, eco: null, inond: null, bruit: null, pollu: null, sources: [] };
   const echecs = [];
   const etape = async (nom, f) => { journal('… ' + nom); try { const r = await f(); journal('✔ ' + nom + (r != null ? ' : ' + r : ''), 'ok'); return true; } catch (e) { journal('✘ ' + nom + ' : ' + e.message, 'ko'); echecs.push(nom); return false; } };
   let idfm = null, garesOk = false;
@@ -5115,7 +5408,7 @@ async function chargerDonneesVraiment() {
   appliquerImportsTransports(D, marge);   // v1.15 : fichiers de transports importés (secours)
   ETAT.donnees = D; ETAT.idfm = idfm;
   ETAT.echecs = echecs;
-  ETAT.charge = { d: marge, bus: o.types.bus, trains: !!(o.types.ter || o.types.gl), equip: o.equipOn ? { ...o.equip } : {}, routes: o.routes, ferre: o.ferre, qpv: o.qpv, mairie: o.mairie, communes: o.limCommunes, epci: o.limEpci, plu: o.plu,
+  ETAT.charge = { d: marge, bus: o.types.bus, trains: !!(o.types.ter || o.types.gl), equip: o.equipOn ? { ...o.equip } : {}, routes: o.routes, ferre: o.ferre, qpv: o.qpv, mairie: o.mairie, communes: o.limCommunes, epci: o.limEpci, plu: o.plu, eco: !!o.eco,
     inond: o.inond, bruit: o.bruit, pollu: o.pollu, casias: o.pollu && casias };   // comme le PLU : un échec est redemandé au clic sur « Charger »
   const manque = D.lignes.filter(l => l.source === '?').length;
   if (manque) { journal(`${manque} ligne(s) sans couleur trouvée : à corriger à l'étape 3 (signe ?).`, 'ko'); manquant(`Couleur de ${manque} ligne(s) : à corriger à l'étape 3 (signe ?)`); }
@@ -5138,6 +5431,13 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
     const Z = D.plu = construirePlu(await chargerPlu(marge));
     if (!Z.zones.length) return 'aucun zonage publié sur le cadre' + (Z.rnu.length ? ' (règlement national d\'urbanisme : ' + Z.rnu.join(', ') + ')' : '');
     return Z.zones.length + ' zones, ' + Object.values(Z.documents).map(nomDocPlu).join(', ');
+  });
+  // v1.24 (carte 6) : intérêt écologique, toutes les couches chargées d'un coup (les cases ne font que montrer ou cacher)
+  if (o.eco && voulu('eco')) await etape('Intérêt écologique (INPN, IGN, Géoportail de l\'urbanisme)', async () => {
+    const X = D.eco = construireEcologie(await chargerEcologie(marge, { znieff1: true, znieff2: true, bois: true, ebc: true }));
+    for (const [k, m] of Object.entries(X.erreurs)) journal('✘ ' + REGLAGES.ECOLOGIE[k].nom + ' : ' + m + ' (couche non dessinée)', 'ko');
+    const n = (k, mot) => X[k] ? X[k].length + ' ' + mot : null;
+    return [n('znieff1', 'ZNIEFF I'), n('znieff2', 'ZNIEFF II'), n('bois', 'bois'), X.ebc ? (X.ebc.length ? X.ebc.length + ' EBC' : 'EBC : non trouvé dans le Géoportail de l\'urbanisme') : null].filter(Boolean).join(', ');
   });
   // Risques (v1.12, tâche D5) : rien d'inventé, une couche dont le service ne répond pas n'est pas dessinée (contrôle avant export)
   if (voulu('inond') || voulu('bruit') || voulu('pollu')) GEORISQUES_TRONQUES.clear();
@@ -5505,8 +5805,21 @@ async function preparer() {
   if (!(await assurerDonnees())) return null;
   E.donnees = structuredClone(ETAT.donnees);   // v1.15 : figée avant les attentes du fond, un complément OSM tardif ne change pas une carte en cours
   E.isochrones = await isochronesPour(E.cadre.site || E.cadre.centre, E.options.isochrones);   // v1.17 : autour du site, même cadre décalé
+  E.donnees.parcellaire = await parcellairePour(E);   // v1.24 (carte 5)
   const image = await imageFond(E.cadre); E.fondVides = ETAT.fondVides;
   return { E, image, dessin: construireDessin(E) };
+}
+// v1.24 (carte 5) : parcelles du site, demandées une fois par contour et gardées en mémoire (vues dans l'aperçu avant l'export)
+const CACHE_PARCELLAIRE = new Map();
+async function parcellairePour(E) {
+  if (!E.options.parcellaire || !E.site || E.site.length < 3) return null;
+  const cle = JSON.stringify(E.site);
+  if (!CACHE_PARCELLAIRE.has(cle)) {
+    try { const liste = await chargerParcellaire(E.site); CACHE_PARCELLAIRE.set(cle, liste);
+      journal(liste.length ? `✔ Parcelles du site : ${liste.map(p => p.ref).join(', ')} (IGN Parcellaire Express)` : '✘ Aucune parcelle trouvée dans le site (IGN Parcellaire Express)', liste.length ? 'ok' : 'ko'); }
+    catch (e) { journal('✘ Parcelles du site (IGN Parcellaire Express) : ' + e.message + ' (couche non dessinée)', 'ko'); return null; }
+  }
+  return { cle, liste: CACHE_PARCELLAIRE.get(cle) };
 }
 // Fond de l'export plus fin que celui de l'aperçu : si une couche manque dans l'un et pas dans l'autre, la ligne de sources est refaite
 function dessinPourFond(p) {
@@ -5591,7 +5904,7 @@ function vue(v) {
   if (v === 'apercu') apercu(); else carte.invalidateSize();
 }
 $('vCarte').onclick = () => vue('carte'); $('vApercu').onclick = () => vue('apercu');
-document.querySelectorAll('#panneau input[type=checkbox], #distNomsSt, #cercles, #couleurCercle, #isochrones, #couleurIso, #couleurCommune, #couleurEpci, [data-rayon], [data-rayon-nom], #titre, #pied, #style, #contourCouleur, #contourEpaisseur, #contourTrait, #routeEp, #routeCouleur, #busRayon').forEach(x => x.addEventListener('change', () => { enregistrer(); if (!$('apercu').hidden) apercuDiffere(); }));
+document.querySelectorAll('#panneau input[type=checkbox], #distNomsSt, #arretsRayon, #distNoms_metro, #distNoms_rer, #distNoms_gare, #distNoms_tram, #cercles, #couleurCercle, #isochrones, #couleurIso, #couleurCommune, #couleurEpci, [data-rayon], [data-rayon-nom], #titre, #pied, #style, #contourCouleur, #contourEpaisseur, #contourTrait, #routeEp, #routeCouleur, #busRayon, #ecoChoix select, #ecoChoix input[type=color]').forEach(x => x.addEventListener('change', () => { enregistrer(); if (!$('apercu').hidden) apercuDiffere(); }));
 
 const jpeg = (cv, q = 0.9) => new Promise(ok => cv.toBlob(b => b.arrayBuffer().then(ok), 'image/jpeg', q));
 // JPEG de qualité 0,9, baissée par paliers seulement si l'image dépasse REGLAGES.JPEG_MAX
@@ -5658,7 +5971,7 @@ $('modeleFichier').onchange = async () => {
 // Interface (suite de 08a) : réglages, brouillon, cartes prédéfinies.
 // ---------- réglages : brouillon et plantilles ----------
 // Réglages = tout ce qui décrit l'allure de la carte. Le brouillon y ajoute le site, les textes et les choix faits à la main.
-const CHAMPS_REGLAGES = ['busRayon', 'routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'repereSite', 'repereChoisi', 'texteChoisi', 'tailleRepere', 'style', 'couleurCommune', 'couleurEpci'];
+const CHAMPS_REGLAGES = ['busRayon', 'arretsRayon', 'routeEp', 'routeCouleur', 'distNomsSt', 'cercles', 'couleurCercle', 'isochrones', 'couleurIso', 'opaSite', 'qpvRayon', 'contourCouleur', 'contourEpaisseur', 'contourTrait', 'tailleIcones', 'repereSite', 'repereChoisi', 'texteChoisi', 'tailleRepere', 'style', 'couleurCommune', 'couleurEpci', 'distNoms_metro', 'distNoms_rer', 'distNoms_gare', 'distNoms_tram', 'ecoC_znieff1', 'ecoS_znieff1', 'ecoC_znieff2', 'ecoS_znieff2', 'ecoC_bois', 'ecoS_bois', 'ecoC_ebc', 'ecoS_ebc'];
 const CHAMPS_TEXTES = ['op', 'adr', 'titre', 'pied'];
 function cleCase(c) { return c.id || (c.dataset.equip ? 'e_' + c.dataset.equip : c.dataset.equipNom ? 'n_' + c.dataset.equipNom : c.dataset.rayon ? 'r_' + c.dataset.rayon : 'rn_' + c.dataset.rayonNom); }
 function caseDe(k) {
@@ -5681,10 +5994,11 @@ function appliquerReglages(r) {
   for (const [k, v] of Object.entries(r.cases || {})) { const c = caseDe(k); if (c) c.checked = v; }
   if (r.champs && 'repereSite' in r.champs && !r.champs.repereChoisi) $('repereChoisi').value = '';   // v1.20 : réglages d'avant la 1.20, repère automatique
   if (r.champs && !r.champs.texteChoisi) $('texteChoisi').value = '';   // v1.20.1 : réglages d'avant la 1.20.1, texte automatique
+  if (!r.cases || !('cNomsM_metro' in r.cases)) nomsTousModes();   // v1.23 : réglages d'avant la 1.23, tous les modes comme la ligne générale
   repereEffectif();
   Object.assign(ETAT, { format: r.format || ETAT.format, fond: r.fond || ETAT.fond, attenuer: r.attenuer ?? ETAT.attenuer, coinLegende: r.coinLegende || 'auto', legendeSens: r.legendeSens || ETAT.legendeSens || 'v' }); majSens();
   $('format').value = ETAT.format; $('fond').value = ETAT.fond; $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %';
-  $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes();
+  $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes(); majEco();
   if (coucheSite) coucheSite.setStyle(styleSite());
   ETAT.decalage = r.decalage ? { x: +r.decalage.x || 0, y: +r.decalage.y || 0 } : sansDecalage();   // v1.17 (H1) : sans décalage enregistré, cadre centré
   if (r.largeur) fixerLargeur(r.largeur); else majCadre();
@@ -5732,6 +6046,9 @@ function decrireReglages(r) {
   if (oui('cEquip')) out.push('équipements' + (Object.keys(c).some(k => k.startsWith('n_') && c[k]) ? ' et noms' : ''));
   if (oui('cQpv')) out.push('QPV');
   if (oui('cPlu')) out.push('zonage PLU');
+  if (oui('cTva')) out.push('TVA réduite');
+  if (oui('cParcellaire')) out.push('parcellaire');
+  if (oui('cEco')) out.push('intérêt écologique');
   if (oui('cInond')) out.push('zones inondables');
   if (oui('cBruit')) out.push('bruit');
   if (oui('cPollu')) out.push('sites pollués');
@@ -5756,7 +6073,7 @@ function appliquerCartePredef(c, fond) {
   if (rep.choisi) { $('repereChoisi').value = rep.choisi; $('repereSite').value = rep.v; }
   if (rep.tc) { $('texteChoisi').value = rep.tc; $('cTexteSite').checked = rep.t; }
   repereEffectif();
-  const auto = Object.values(TITRES).includes($('titre').value) || !$('titre').value;
+  const auto = Object.values(TITRES).includes($('titre').value) || REGLAGES.CARTES_PREDEFINIES.some(x => x.titre === $('titre').value) || !$('titre').value;   // v1.24 : titre d'une autre carte de l'outil remplacé
   if (auto) $('titre').value = c.titre || TITRES[ETAT.largeur < 1300 ? 800 : ETAT.largeur < 4000 ? 2000 : 6000];
 }
 $('plantilleEnregistrer').onclick = () => {
@@ -5969,12 +6286,19 @@ $('parParcelles').onclick = () => {
   if (ETAT.parcelles.length) {
     try {
       const parts = unionAnneaux(ETAT.parcelles.map(p => p.anneau));
-      ETAT.site = parts[0]; fixerParcellesSite(parts, ETAT.parcelles.map(p => ({ idu: p.id, anneau: p.anneau }))); afficherSite(); majCadre();
-      $('infoParcelles').textContent = `Site = ${ETAT.parcelles.length} parcelle(s) : ${ETAT.parcelles.map(p => p.ref).filter(Boolean).join(', ')}` + (parts.length > 1 ? `. Attention : parcelles non contiguës, seul le plus grand ensemble est gardé.` : '');
+      const refs = [...new Set(ETAT.parcelles.map(p => p.ref).filter(Boolean))], n = new Set(ETAT.parcelles.map(p => p.id)).size;
+      const avert = parts.length > 1 ? `. Attention : parcelles non contiguës, seul le plus grand ensemble est gardé.` : '';
+      fixerParcellesSite(parts, ETAT.parcelles.map(p => ({ idu: p.id, anneau: p.anneau })));
+      if (ETAT.selectionRef) {   // v1.23 : sélection partie d'une référence cadastrale, posée comme avant (adresse lointaine retirée, message)
+        const sel = ETAT.selectionRef; ETAT.selectionRef = null;
+        poserPerimetre(parts[0], `Site = ${n} parcelle(s) : ${refs.join(', ')} (IGN Parcellaire Express)` + (avert || '.') + sel.suite, avert || sel.niveau ? 'attention' : '');
+        fixerParcellesSite(parts, ETAT.parcelles.map(p => ({ idu: p.id, anneau: p.anneau })));
+      } else { ETAT.site = parts[0]; afficherSite(); majCadre(); }
+      $('infoParcelles').textContent = `Site = ${n} parcelle(s) : ${refs.join(', ')}` + avert;
     } catch (e) { $('infoParcelles').textContent = 'Union des parcelles impossible : ' + e.message; }
   }
   if (coucheParcelles) { carte.removeLayer(coucheParcelles); coucheParcelles = null; }
-  ETAT.parcelles = [];
+  ETAT.parcelles = []; ETAT.selectionRef = null;
 };
 carte.on('click', async ev => {
   const ll = [ev.latlng.lng, ev.latlng.lat];
@@ -6002,12 +6326,51 @@ $('kml').onclick = () => {
   ETAT.defauts = lireReglages();   // réglages d'origine de l'outil : base complète des cartes prédéfinies de l'outil (v1.11)
   restaurer(); majPlantilles(); listeCartouches();
   $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %';
-  $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes();
+  $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes(); majEco();
   try { const m = await ouvrirModele(b64VersOctets(MODELE_PPTX)); ETAT.diapo = m.diapo; ETAT.disposition = m.disposition; } catch (e) { console.error(e); }
   afficherSite(); fixerLargeur(ETAT.largeur);
   listeCartes();
 })();
 window.ADU = { largeurPng, pixelsExport, controleExport, ouvrirFormCartouche, validerCartouche: () => $('ctValider').click(), cleCadre, lireReglages, appliquerReglages, ETAT, chargerDonnees, preparer, exporterPptx, carteCourante, construireDessin, etatDessin, fixerLargeur, afficherSite, majCadre, modeleActif };
+
+// v1.23 (décisions de Sean du 09/12/2026, section 5 du lancement) : « Signaler un problème » et « Nouveautés » dans l'en-tête.
+// Signaler : la messagerie de l'utilisateur s'ouvre vers Sean, objet et corps préremplis. Un lien mailto a une longueur limitée : seules
+// les dernières lignes du journal vont dans le corps, le journal complet est copié dans le presse-papiers (« collez-le ici »).
+const ADRESSE_SIGNALEMENT = 'seanjohnfuks@gmail.com';
+function texteSignalement() {
+  const lignes = [...document.querySelectorAll('#journal > *')].map(x => x.textContent.trim()).filter(Boolean);
+  const tout = lignes.join('\n');
+  const corps = [
+    `Outil : Cartes de site ADU ${REGLAGES.VERSION}`,
+    `Date et heure : ${new Date().toLocaleString('fr-FR')}`,
+    `Navigateur : ${navigator.userAgent}`,
+    `Adresse ou commune : ${ETAT.adresse || $('adr').value || $('pied').value || '(aucune)'}`,
+    `Largeur du cadre : ${ETAT.largeur} m`,
+    `Carte : ${$('titre').value || '(sans titre)'}`,
+    `Adresse de la page : ${location.href.split('#')[0]}`,
+    '', 'Dernières lignes du journal :', ...lignes.slice(-8).map(l => l.slice(0, 160)),
+    '', tout ? 'Journal complet : copié dans le presse-papiers, collez-le ici.' : '', '',
+    'Ce qui s\'est passé : ', ''];
+  return { objet: `[Cartes ADU ${REGLAGES.VERSION}] Problème – ${$('op').value || 'sans opération'}`, corps: corps.join('\n'), tout };
+}
+function lienSignalement() {
+  const t = texteSignalement();
+  let corps = t.corps;
+  while (encodeURIComponent(corps).length > 1800 && corps.length > 200) corps = corps.replace(/\nDernières lignes du journal :\n([^\n]*\n)/, '\nDernières lignes du journal :\n');
+  return { href: `mailto:${ADRESSE_SIGNALEMENT}?subject=${encodeURIComponent(t.objet)}&body=${encodeURIComponent(corps)}`, tout: t.tout };
+}
+$('signaler').onclick = async () => {
+  const l = lienSignalement();
+  if (l.tout) try { await navigator.clipboard.writeText(l.tout); } catch (e) { }
+  location.href = l.href;
+};
+$('nouveautes').onclick = () => {
+  $('listeNouveautes').innerHTML = REGLAGES.NOUVEAUTES.map(([v, t]) => `<li><b>${v}</b> : ${t}</li>`).join('');
+  $('fenNouveautes').hidden = false;
+};
+$('fermerNouveautes').onclick = () => { $('fenNouveautes').hidden = true; };
+$('fenNouveautes').onclick = e => { if (e.target === $('fenNouveautes')) $('fenNouveautes').hidden = true; };
+Object.assign(window.ADU, { texteSignalement, lienSignalement, collerAnneaux, unionAnneaux, nomsParMode });
 
 // v1.12 : périmètre importé, par références cadastrales (« 93048 AB 123, AB 124 ») ou depuis un fichier KML, KMZ ou GeoJSON.
 
@@ -6088,14 +6451,19 @@ async function chercherReferences() {
     const nettes = refs.filter(r => !ambigues.some(a => a.r === r)), fs = tout.filter(f => nettes.some(r => refTrouvee(r, f)));
     const absentes = nettes.filter(r => !fs.some(f => refTrouvee(r, f))).map(r => r.texte), anneaux = fs.flatMap(f => f.anneaux);
     if (!anneaux.length) { infoImport(((absentes.length ? `Parcelle introuvable au cadastre : ${absentes.join(', ')}. Vérifiez le code INSEE de la commune, la section et le numéro.` : '') + (erreurs.length ? ' ' + erreurs.join(' ') : '')).trim(), 'erreur'); return; }
-    const parts = unionAnneaux(anneaux);
-    let msg = `Site = ${fs.length} parcelle(s) : ${fs.map(f => f.section.replace(/^0/, '') + ' ' + (+f.numero)).join(', ')} (IGN Parcellaire Express).`;
-    if (parts.length > 1) msg += ' Attention : parcelles non contiguës, seul le plus grand ensemble est gardé.';
-    if (absentes.length) msg += ` Introuvable au cadastre : ${absentes.join(', ')}.`;
-    if (erreurs.length) msg += ' ' + erreurs.join(' ');
+    // v1.23 (décision de Sean du 09/12/2026) : les parcelles trouvées passent dans la sélection, comme un clic, et le mode « Par parcelles »
+    // s'ouvre avec « ✔ Terminer » : on peut en ajouter ou en retirer à la souris avant de terminer. Le périmètre est posé à « Terminer ».
+    let suite = '';
+    if (absentes.length) suite += ` Introuvable au cadastre : ${absentes.join(', ')}.`;
+    if (erreurs.length) suite += ' ' + erreurs.join(' ');
     if (!ETAT.insee && /^\d[\dAB]\d{3}/.test(fs[0].idu)) ETAT.insee = fs[0].idu.slice(0, 5);   // commune (ou arrondissement) des références suivantes
-    fixerParcellesSite(parts, fs.flatMap(f => f.anneaux.map(a => ({ idu: f.idu, anneau: a }))));
-    poserPerimetre(parts[0], msg, parts.length > 1 || absentes.length || erreurs.length ? 'attention' : '');
+    if (!ETAT.modeParcelles) $('parParcelles').click();
+    for (const f of fs) for (const a of f.anneaux) if (!ETAT.parcelles.some(x => x.id === f.idu && JSON.stringify(x.anneau) === JSON.stringify(a)))
+      ETAT.parcelles.push({ id: f.idu, ref: f.section.replace(/^0/, '') + ' ' + (+f.numero), anneau: a });
+    ETAT.selectionRef = { suite, niveau: absentes.length || erreurs.length ? 'attention' : '' };
+    majCoucheParcelles();
+    carte.fitBounds(L.featureGroup(ETAT.parcelles.map(x => L.polygon(x.anneau.map(c => [c[1], c[0]])))).getBounds(), { maxZoom: 18, padding: [40, 40] });
+    infoImport(`${fs.length} parcelle(s) trouvée(s) : ${fs.map(f => f.section.replace(/^0/, '') + ' ' + (+f.numero)).join(', ')} (IGN Parcellaire Express). Ajoutez ou retirez des parcelles en cliquant sur la carte, puis « ✔ Terminer ».` + suite, ETAT.selectionRef.niveau);
     if (fs[0].commune && (!$('pied').value || $('pied').value === ETAT.piedAuto)) { $('pied').value = fs[0].commune.toUpperCase(); ETAT.piedAuto = $('pied').value; enregistrer(); }
   } catch (e) { infoImport('Cadastre indisponible : ' + e.message + '. Réessayez, ou dessinez le périmètre.', 'erreur'); }
   finally { $('chercherRef').disabled = false; }
