@@ -815,6 +815,35 @@ details.depannage .boutons{margin-top:6px}
 .progBarre{height:6px;background:var(--violet-pale);border-radius:3px;overflow:hidden}
 #progValeur{height:100%;width:0;background:var(--violet);transition:width .3s}
 #progression.leger{background:transparent}
+/* v1.26 : parcours en 4 onglets, « Personnaliser cette carte » remet le panneau complet */
+#ongletsParcours{display:flex;gap:2px;margin:6px 0 8px;border-bottom:2px solid var(--violet)}
+#ongletsParcours button{flex:1;border:1px solid var(--violet-trait);border-bottom:none;border-radius:4px 4px 0 0;padding:6px 2px;white-space:nowrap}
+#ongletsParcours button span{font-weight:bold}
+#ongletsParcours button.actif{background:var(--violet);color:var(--blanc);border-color:var(--violet)}
+#ongletsParcours button.fait::after{content:' ✓';color:var(--vert)}
+#ongletsParcours button.actif.fait::after{color:var(--blanc)}
+body:not(.parcours) .seulParcours{display:none!important}
+body.parcours .nonParcours{display:none!important}
+body.parcours #panneau [data-onglet=perso]{display:none!important}
+body.parcours #panneau[data-actif=site] [data-onglet]:not([data-onglet=site]),
+body.parcours #panneau[data-actif=cartes] [data-onglet]:not([data-onglet=cartes]),
+body.parcours #panneau[data-actif=verifier] [data-onglet]:not([data-onglet=verifier]),
+body.parcours #panneau[data-actif=ppt] [data-onglet]:not([data-onglet=ppt]){display:none!important}
+button.principal.suivant{width:100%}
+#reprendre{padding:4px 0 8px;border-bottom:1px solid var(--bord-leger)}
+#reprendreListe,#aCorriger{margin:4px 0;padding-left:16px}
+#reprendreListe .aide{display:inline}
+.vignettes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.vignette{border:1px solid var(--bord-leger);border-radius:4px;background:var(--blanc);padding:4px}
+.vignette.choisie{border-color:var(--violet)}
+.vignette .image{aspect-ratio:4/3;background:var(--fond-apercu);display:flex;align-items:center;justify-content:center;color:var(--texte-3);font-size:var(--t-note);text-align:center;cursor:pointer;overflow:hidden;padding:4px}
+.vignette .image img{width:100%;height:100%;object-fit:cover}
+.vignette label{display:block;margin:4px 0 0;font-weight:normal;font-size:var(--t-petit)}
+#aCorriger li{margin:3px 0}
+#aCorriger li.action{cursor:pointer;color:var(--violet)}
+#aCorriger li.action:hover{text-decoration:underline}
+.flash{outline:2px solid var(--jaune);outline-offset:2px}
+.boiteVignette{position:absolute;left:-10000px;top:0;width:420px}
 </style>
 </head><body>
 <header>
@@ -828,20 +857,26 @@ details.depannage .boutons{margin-top:6px}
  <div class="vues"><button id="vCarte" class="actif">Carte</button><button id="vApercu">Aperçu de la diapositive</button></div>
 </header>
 <main>
-<aside id="panneau">
-<details id="menuCouches" class="menuCouches">
+<aside id="panneau" data-actif="site">
+<!-- v1.26 : parcours en 4 onglets par-dessus le panneau de la 1.25, rien supprimé (« Personnaliser cette carte » remet le panneau complet) -->
+<nav id="ongletsParcours" class="seulParcours"><button data-o="site" class="actif"><span>1</span> Site</button><button data-o="cartes"><span>2</span> Cartes</button><button data-o="verifier"><span>3</span> Vérifier</button><button data-o="ppt"><span>4</span> PowerPoint</button></nav>
+<div class="nonParcours"><button id="parcoursSimple" class="discret">← Revenir au parcours simple (onglets Site, Cartes, Vérifier, PowerPoint)</button></div>
+
+<div id="reprendre" class="seulParcours" data-onglet="site" hidden><label>Reprendre une opération</label><ul id="reprendreListe"></ul></div>
+
+<details id="menuCouches" class="menuCouches" data-onglet="perso">
  <summary>Couches de la carte</summary>
  <div id="menuCouchesListe"></div>
  <button id="menuCouchesDetail" class="petit">Réglages détaillés des couches</button>
 </details>
 
-<div id="barreApercu">
+<div id="barreApercu" data-onglet="perso">
  <button id="voirApercu" class="principal fonce">↻ Actualiser l'aperçu</button>
  <button id="reinitPositions" class="discret">Remettre les noms et pastilles à leur place</button>
  <label class="fichier petit" title="Fichier de cartes prédéfinies (.json) exporté par un collègue">Importer des réglages…<input type="file" id="plantilleImporter" accept=".json"></label>
 </div>
 
-<section data-etape="1"><h2><span>1</span>Site</h2>
+<section data-etape="1" data-onglet="site"><h2><span>1</span>Site</h2>
  <label>Opération</label><input id="op" placeholder="ex. MONTREUIL BERTHOLLET">
  <label>Adresse ou commune</label>
  <div class="ligne"><input id="adr" list="sugg" placeholder="ex. 12 rue Berthollet, Montreuil"><button id="chercher" class="petit">Aller</button></div>
@@ -863,7 +898,7 @@ details.depannage .boutons{margin-top:6px}
  <p id="infoSite" class="info"></p>
 </section>
 
-<section data-etape="3"><h2><span>2</span>Données</h2>
+<section data-etape="3" data-onglet="site"><h2><span>2</span>Données</h2>
  <p class="aide">Les données du cadre se chargent toutes seules, une seconde après que le site ou le cadre a été posé, et seulement ce qui manque (1.25). Le bouton refait tout.</p>
  <button id="charger">Charger les données</button>
  <p id="couvertureSources" class="aide" role="status"></p>
@@ -883,7 +918,26 @@ details.depannage .boutons{margin-top:6px}
  <div id="blocEnCours" hidden><label>En cours</label><div id="enCours" class="console enCours"></div></div>
 </section>
 
-<section data-etape="4"><h2><span>3</span>Affichage de la carte</h2>
+<section class="seulParcours" data-onglet="site"><button class="principal suivant" data-suivant="cartes">Suivant : choisir les cartes</button></section>
+
+<section id="ongletCartes" class="seulParcours" data-onglet="cartes"><h2><span>2</span>Cartes</h2>
+ <p class="aide">Cochez les cartes à mettre dans le PowerPoint. Un clic sur une vignette montre la carte dans l'aperçu.</p>
+ <div id="vignettes" class="vignettes"></div>
+ <div class="boutons"><button id="faireVignettes">Faire les vignettes sur ce site</button><button id="ouvrirPersonnaliser">⚙ Personnaliser cette carte</button></div>
+ <p id="etatVignettes" class="aide" role="status"></p>
+ <button class="principal suivant" data-suivant="verifier">Suivant : vérifier</button>
+</section>
+
+<section id="ongletVerifier" class="seulParcours" data-onglet="verifier"><h2><span>3</span>Vérifier</h2>
+ <p class="aide">L'aperçu montre la carte. Ici, seulement ce qui demande une action. Un clic mène à l'endroit où corriger.</p>
+ <label>Cartes du PowerPoint</label>
+ <div id="cartesAVerifier" class="boutons"></div>
+ <label>À compléter ou corriger</label>
+ <ul id="aCorriger"></ul>
+ <button class="principal suivant" data-suivant="ppt">Suivant : PowerPoint</button>
+</section>
+
+<section data-etape="4" data-onglet="perso"><h2><span>3</span>Affichage de la carte</h2>
  <div id="reglagesImportes" hidden><button id="appliquerImportes" class="principal clair">Appliquer les réglages importés</button><select id="importesChoix"></select></div>
  <button id="avance" class="petit lienAvance"></button>
  <div class="cases"><label title="Lignes, gares, équipements, voies ferrées et grands axes en travaux ou en projet, dessinés en tirets, avec l'année de mise en service quand la source la donne"><input type="checkbox" id="cProjets" checked> Projets et travaux à venir (en tirets)</label></div>
@@ -1036,7 +1090,7 @@ details.depannage .boutons{margin-top:6px}
  </details>
 </section>
 
-<section data-etape="4b"><h2><span>⏱</span>Temps de trajet</h2>
+<section data-etape="4b" data-onglet="perso"><h2><span>⏱</span>Temps de trajet</h2>
  <p class="aide">Clique une station, une mairie ou un équipement sur la carte (ou « Point libre » puis un clic n'importe où) pour ajouter un cartouche. Temps à pied calculé par l'IGN (modifiable), temps en transports à saisir (Google Maps, Citymapper…). Un temps saisi demande sa source.</p>
  <button id="pointLibre">＋ Point libre</button>
  <div id="formCartouche" hidden>
@@ -1049,7 +1103,7 @@ details.depannage .boutons{margin-top:6px}
  <div id="listeCartouches"></div>
 </section>
 
-<section data-etape="5"><h2><span>4</span>PowerPoint</h2>
+<section data-etape="5" data-onglet="ppt"><h2><span>4</span>PowerPoint</h2>
  <label>Titre de la diapositive</label><input id="titre" value="LE SITE ET SES ABORDS">
  <label>Pied de page</label><input id="pied" placeholder="ex. MONTREUIL (93) – Secteur Berthollet">
  <label>Modèle</label>
@@ -1151,9 +1205,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.25',
+  VERSION: '1.26',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.26', 'Parcours en 4 onglets (Site, Cartes, Vérifier, PowerPoint), vignettes des cartes faites sur votre site, liste « À compléter ou corriger », « Reprendre une opération ». Tous les réglages restent derrière « Personnaliser cette carte ».'],
     ['1.25', 'Données chargées toutes seules une seconde après avoir posé le site ou changé le cadre, barre de progression, menu « Dépannage » replié, boutons et couleurs harmonisés.'],
     ['1.24', 'Cartes prédéfinies 1 à 6 (localisation, abords, zones du PLU, TVA réduite, parcellaire, intérêt écologique), partie du site en TVA réduite avec ses surfaces, parcelles du site et leur tableau, carte écologique (ZNIEFF, bois, espaces boisés classés).'],
     ['1.23', 'Parcelles voisines réunies même avec un très léger écart, référence cadastrale ajoutée à la sélection puis « Terminer », noms des arrêts réglables par mode, « Signaler un problème » et « Nouveautés ».'],
@@ -5897,6 +5952,7 @@ async function apercuVraiment() {
   const p = await preparer(); if (!p) return;
   if (chargementEnCours) await chargementEnCours;
   dessinerApercu($('cv'), p.E, p.dessin, p.image); ETAT.dernier = p; placerPoigneeApercu();
+  apercuFait($('cv'));   // v1.26 : vignette de la carte prédéfinie affichée
   majControle(p.E, p.dessin);
 }
 // ---------- Contrôle avant export (v1.10) ----------
@@ -5947,9 +6003,10 @@ function controleExport(E, dessin) {
   return out;
 }
 function majControle(E, dessin) {
-  const l = controleExport(E, dessin);
+  const l = controleExport(E, dessin); ETAT.controle = l;   // v1.26 : même liste dans l'onglet « Vérifier »
   $('controle').hidden = !l.length;
   $('controleListe').innerHTML = l.map(t => `<li>${esc(t)}</li>`).join('');
+  majACorriger();   // v1.26 : onglet « Vérifier »
 }
 function vue(v) {
   $('apercu').hidden = v !== 'apercu'; $('vApercu').classList.toggle('actif', v === 'apercu'); $('vCarte').classList.toggle('actif', v !== 'apercu');
@@ -6064,6 +6121,7 @@ function enregistrer() {
   repereEffectif();   // v1.20 : la liste montre le repère qui sera dessiné
   try { localStorage.setItem('cartes_adu_brouillon', JSON.stringify(brouillonActuel())); } catch (e) { }
   partagerPerimetre();   // v1.12 : dernier périmètre, pour l'outil Axonométries (08q)
+  noterOperation();   // v1.26 : « Reprendre une opération »
 }
 function restaurer(paquet) {
   let b = paquet; if (!b) try { b = JSON.parse(localStorage.getItem('cartes_adu_brouillon') || 'null'); } catch (e) { }
@@ -6136,7 +6194,7 @@ $('plantilleEnregistrer').onclick = () => {
 };
 function supprimerCarte(n) { const P = lirePlantilles(); if (!P[n]) return; delete P[n]; localStorage.setItem('cartes_adu_plantilles', JSON.stringify(P)); majPlantilles(); }
 // « Voir » : avec le premier fond coché pour cette carte à l'étape PowerPoint (sinon son fond par défaut)
-function voirCarte(c) { const s = lireSelection()[c.nom]; appliquerCartePredef(c, s && s.fonds && s.fonds[0]); enregistrer(); majCoucheQpv(); vue('apercu'); }
+function voirCarte(c) { const s = lireSelection()[c.nom]; appliquerCartePredef(c, s && s.fonds && s.fonds[0]); ETAT.carteVue = { nom: c.nom, r: JSON.stringify(lireReglages()) }; enregistrer(); majCoucheQpv(); vue('apercu'); }
 $('plantilleExporter').onclick = () => { if (!Object.keys(lirePlantilles()).length) { alert('Aucune carte enregistrée à exporter.'); return; } telecharger(new Blob([JSON.stringify({ outil: 'Cartes de site ADU', plantilles: lirePlantilles() }, null, 1)], { type: 'application/json' }), 'Cartes prédéfinies ADU.json'); };
 $('plantilleImporter').onchange = async () => {
   const f = $('plantilleImporter').files[0]; if (!f) return;
@@ -6424,6 +6482,161 @@ $('fermerNouveautes').onclick = () => { $('fenNouveautes').hidden = true; };
 $('fenNouveautes').onclick = e => { if (e.target === $('fenNouveautes')) $('fenNouveautes').hidden = true; };
 Object.assign(window.ADU, { texteSignalement, lienSignalement, collerAnneaux, unionAnneaux, nomsParMode });
 
+// v1.26 (plan du 09/12/2026, point 4) : parcours en 4 onglets, Site, Cartes, Vérifier, PowerPoint, posé sur le panneau de la 1.25.
+// Rien n'est supprimé : les réglages restent à leur place, derrière « Personnaliser cette carte », qui remet le panneau complet
+// (le choix est gardé dans le navigateur). Les identifiants des champs ne changent pas.
+const ONGLETS = ['site', 'cartes', 'verifier', 'ppt'];
+const PARCOURS = { vus: new Set(['site']), enCours: false, vignettes: {} };
+try { PARCOURS.vignettes = JSON.parse(localStorage.getItem('cartes_adu_vignettes') || '{}'); } catch (e) { }
+function enParcours() { return document.body.classList.contains('parcours'); }
+
+function personnaliser(v) {
+  document.body.classList.toggle('parcours', !v);
+  try { localStorage.setItem('cartes_adu_personnaliser', v ? '1' : ''); } catch (e) { }
+  if (!v) onglet($('panneau').dataset.actif || 'site');
+  carte.invalidateSize();
+}
+function onglet(o) {
+  if (!ONGLETS.includes(o)) return;
+  $('panneau').dataset.actif = o; PARCOURS.vus.add(o);
+  document.querySelectorAll('#ongletsParcours button').forEach(b => b.classList.toggle('actif', b.dataset.o === o));
+  if (o === 'cartes') majVignettes();
+  if (o === 'verifier') { majCartesAVerifier(); majACorriger(); if (centre()) vue('apercu'); }
+  if (o === 'site') majReprendre();
+  $('panneau').scrollTop = 0; majOnglets();
+}
+// coche d'un onglet fait : site posé, au moins une carte choisie, vérification vue, PowerPoint téléchargé
+function majOnglets() {
+  const fait = { site: !!centre(), cartes: PARCOURS.vus.has('cartes') && (travauxPredef().length > 0 || $('cApercuPpt').checked),
+                 verifier: PARCOURS.vus.has('verifier') && !!ETAT.dernier, ppt: (ETAT.nbExports || 0) > 0 };
+  document.querySelectorAll('#ongletsParcours button').forEach(b => b.classList.toggle('fait', !!fait[b.dataset.o]));
+}
+// Montrer un élément du panneau : son onglet (ou le panneau complet s'il est dans les réglages), ses menus ouverts, mis en évidence
+function zoneDe(el) { const z = el && el.closest('[data-onglet]'); return z ? z.dataset.onglet : null; }
+function montrerCible(el) {
+  if (!el || !enParcours()) return;
+  const z = zoneDe(el);
+  if (z === 'perso') personnaliser(true); else if (z && z !== $('panneau').dataset.actif) onglet(z);
+}
+function montrerElement(el) {
+  if (!el) return;
+  montrerCible(el);
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  const s = el.closest('section'); if (s) s.classList.remove('replie');
+  el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+}
+
+// ---------- onglet 2 : vignettes des cartes prédéfinies, faites sur le site de l'utilisateur ----------
+function cleSiteVignette() { return JSON.stringify([ETAT.site || null, ETAT.point || null]); }
+function vignetteDe(cv) {
+  const w = 320, h = Math.round(cv.height * w / cv.width), t = document.createElement('canvas'); t.width = w; t.height = h;
+  t.getContext('2d').drawImage(cv, 0, 0, w, h); return t.toDataURL('image/jpeg', 0.75);
+}
+function garderVignette(nom, cv) {
+  PARCOURS.vignettes[nom] = { cle: cleSiteVignette(), url: vignetteDe(cv) };
+  try { localStorage.setItem('cartes_adu_vignettes', JSON.stringify(PARCOURS.vignettes)); } catch (e) { }
+}
+// Aperçu d'une carte prédéfinie (« Voir », clic sur une vignette) : sa vignette est refaite, si les réglages n'ont pas été changés depuis
+function apercuFait(cv) {
+  const v = ETAT.carteVue; if (!v) return;
+  if (JSON.stringify(lireReglages()) !== v.r) { ETAT.carteVue = null; return; }
+  garderVignette(v.nom, cv); if ($('panneau').dataset.actif === 'cartes') majVignettes();
+}
+function majVignettes() {
+  const div = $('vignettes'); if (!div) return;
+  const S = lireSelection(), cle = cleSiteVignette(); div.innerHTML = '';
+  for (const c of toutesCartesPredef()) {
+    const v = PARCOURS.vignettes[c.nom], img = v && v.cle === cle ? v.url : '', on = !!(S[c.nom] && S[c.nom].on);
+    const d = document.createElement('div'); d.className = 'vignette' + (on ? ' choisie' : '');
+    d.innerHTML = `<div class="image" title="Voir cette carte dans l'aperçu">${img ? `<img alt="Vignette ${esc(c.nom)}" src="${img}">` : esc(decrireReglages(reglagesComplets(c)).split('.')[0] || c.nom)}</div>`
+      + `<label><input type="checkbox" ${on ? 'checked' : ''}> ${esc(c.nom)}</label>`;
+    d.querySelector('.image').onclick = () => { if (centre()) voirCarte(c); };
+    d.querySelector('input').onchange = e => cocherCarte(c, e.target.checked);
+    div.appendChild(d);
+  }
+  $('faireVignettes').disabled = !centre() || PARCOURS.enCours;
+}
+function cocherCarte(c, on) {
+  const S = lireSelection(); S[c.nom] = { ...(S[c.nom] || { fonds: [c.reglages.fond || 'photo'] }), on };
+  localStorage.setItem('cartes_adu_selection', JSON.stringify(S)); listePredefPpt(); majVignettes(); majOnglets();
+}
+// « Faire les vignettes sur ce site » : chaque carte dessinée hors écran avec ses réglages (données manquantes chargées), puis tout est remis
+async function faireVignettes() {
+  if (PARCOURS.enCours || !centre()) return;
+  PARCOURS.enCours = true; majVignettes();
+  const avant = lireReglages(), titreAvant = $('titre').value, boite = document.createElement('div'), cv = document.createElement('canvas');
+  boite.className = 'boiteVignette'; boite.appendChild(cv); document.body.appendChild(boite);
+  try {
+    const ordre = [...toutesCartesPredef()].sort((a, b) => (b.reglages.largeur || 0) - (a.reglages.largeur || 0));
+    for (const [n, c] of ordre.entries()) {
+      $('etatVignettes').textContent = `Vignette ${n + 1} sur ${ordre.length} : ${c.nom}…`;
+      $('titre').value = titreAvant; appliquerCartePredef(c);
+      if (!(await assurerDonnees())) continue;
+      await attendreOsm();
+      const p = await preparer(); if (!p) continue;
+      dessinerApercu(cv, p.E, p.dessin, p.image); garderVignette(c.nom, cv); majVignettes();
+    }
+  } catch (e) { journal('✘ Vignettes : ' + e.message, 'ko'); console.error(e); }
+  finally {
+    appliquerReglages(avant); $('titre').value = titreAvant; majCadre(); boite.remove();
+    PARCOURS.enCours = false; $('etatVignettes').textContent = ''; majVignettes(); if (!$('apercu').hidden) apercuDiffere();
+  }
+}
+
+// ---------- onglet 3 : vérifier ----------
+// La liste « À regarder avant l'export » de la carte affichée (controleExport), chaque point mène à l'endroit où le corriger
+const CIBLES_CORRIGER = [[/sans couleur trouvée/, 'lignes'], [/Lieux à vérifier|seule source/, 'aVerifier'], [/en échec|n'a pas répondu/, 'manquants'],
+  [/Zonage PLU/, 'cPlu'], [/inondation|inondable/i, 'cInond'], [/^Bruit/, 'cBruit'], [/Fond de carte/, 'fond'], [/non posé/, 'distNomsSt'], [/Cartouche/, 'pointLibre']];
+function majACorriger() {
+  const ul = $('aCorriger'); if (!ul) return;
+  const l = ETAT.dernier ? ETAT.controle || [] : null;   // liste faite par majControle pour la carte affichée
+  if (!l) { ul.innerHTML = `<li>${centre() ? 'L\'aperçu se prépare…' : 'Posez d\'abord le site (onglet 1).'}</li>`; return; }
+  if (!l.length) { ul.innerHTML = '<li>Rien à compléter ou corriger sur cette carte.</li>'; majOnglets(); return; }
+  ul.innerHTML = l.map(t => { const c = CIBLES_CORRIGER.find(([re]) => re.test(t)); const el = c && $(c[1]);
+    return `<li${el ? ` class="action" data-cible="${c[1]}" title="Aller à l'endroit où corriger"` : ''}>${esc(t)}</li>`; }).join('');
+  ul.querySelectorAll('[data-cible]').forEach(li => li.onclick = () => { const el = $(li.dataset.cible); if (el && el.hidden) el.hidden = false; montrerElement(el); });
+  majOnglets();
+}
+function majCartesAVerifier() {
+  const div = $('cartesAVerifier'); if (!div) return;
+  const noms = [...new Set(travauxPredef().map(t => t.c.nom))];
+  div.innerHTML = noms.length ? noms.map((n, i) => `<button data-i="${i}">${esc(n)}</button>`).join('') : '<p class="aide">Aucune carte cochée à l\'onglet 2. Le PowerPoint aura la carte de l\'aperçu.</p>';
+  div.querySelectorAll('button').forEach(b => b.onclick = () => { const c = cartePredef(noms[+b.dataset.i]); if (c) voirCarte(c); });
+}
+
+// ---------- onglet 1 : reprendre une opération ----------
+// Les 6 dernières opérations ouvertes dans ce navigateur (nom, adresse, date), un clic remet le site et les réglages
+// fonctions déclarées (pas de const) : enregistrer() les appelle au démarrage, avant que ce fichier soit lu
+function lireOperations() { try { return JSON.parse(localStorage.getItem('cartes_adu_operations') || '[]'); } catch (e) { return []; } }
+function noterOperation() {
+  const op = $('op').value.trim(); if (!op || !centre()) return;
+  const L = lireOperations().filter(o => o.op !== op);
+  L.unshift({ op, adresse: $('adr').value.trim(), date: new Date().toISOString(), brouillon: brouillonActuel() });
+  try { localStorage.setItem('cartes_adu_operations', JSON.stringify(L.slice(0, 6))); } catch (e) { }
+}
+function majReprendre() {
+  const op = $('op').value.trim(), L = lireOperations().filter(o => o.op !== op);
+  $('reprendre').hidden = !L.length;
+  $('reprendreListe').innerHTML = L.map((o, i) => `<li><button class="discret" data-i="${i}">${esc(o.op)}</button> <span class="aide">${esc(o.adresse || '')}${o.adresse ? ', ' : ''}${new Date(o.date).toLocaleDateString('fr-FR')}</span></li>`).join('');
+  $('reprendreListe').querySelectorAll('button').forEach(b => b.onclick = () => reprendreOperation(L[+b.dataset.i]));
+}
+function reprendreOperation(o) {
+  if (!o || !o.brouillon) return;
+  noterOperation();   // l'opération ouverte reste dans la liste
+  restaurer(o.brouillon); afficherSite(); majCadre(); listeCartouches(); enregistrer();
+  majReprendre(); majVignettes(); majOnglets();
+  journal('ℹ Opération reprise : ' + o.op);
+}
+
+document.querySelectorAll('#ongletsParcours button').forEach(b => b.onclick = () => onglet(b.dataset.o));
+document.querySelectorAll('[data-suivant]').forEach(b => b.onclick = () => onglet(b.dataset.suivant));
+$('ouvrirPersonnaliser').onclick = () => personnaliser(true);
+$('parcoursSimple').onclick = () => personnaliser(false);
+$('faireVignettes').onclick = faireVignettes;
+personnaliser((() => { try { return !!localStorage.getItem('cartes_adu_personnaliser'); } catch (e) { return false; } })());
+majReprendre(); setInterval(majOnglets, 1500);
+Object.assign(window.ADU, { personnaliser, onglet, montrerElement, faireVignettes, reprendreOperation, lireOperations, majACorriger });
+
 // v1.12 : périmètre importé, par références cadastrales (« 93048 AB 123, AB 124 ») ou depuis un fichier KML, KMZ ou GeoJSON.
 
 // Références cadastrales tapées → [{ insee, section (2 caractères), numero (4 chiffres), idu, texte }] et les erreurs de saisie.
@@ -6641,7 +6854,7 @@ const GUIDE = [
   { cible: 'adr', titre: 'Le site', texte: 'Tapez l\'adresse ou la commune, puis « Aller ».', val: () => JSON.stringify(ETAT.point) },
   { cible: 'dessiner', titre: 'Le périmètre', texte: '« Dessiner » : cliquez les angles du site. « Par parcelles » : cliquez les parcelles du cadastre. Facultatif.', val: () => JSON.stringify(ETAT.site) },
   { cible: 'charger', titre: 'Les données', texte: '« Charger les données » récupère les transports, les mairies et les équipements du cadre violet. Les cases de l\'étape 3 se règlent ensuite.', val: () => ETAT.donnees },
-  { cible: 'voirApercu', titre: 'L\'aperçu', texte: '« Actualiser l\'aperçu » montre la diapositive. Glissez les noms pour les déplacer.', val: () => !$('apercu').hidden },
+  { cible: 'voirApercu', repli: 'vApercu', titre: 'L\'aperçu', texte: '« Actualiser l\'aperçu » montre la diapositive. Glissez les noms pour les déplacer.', val: () => !$('apercu').hidden },
   { cible: 'exporter', titre: 'Le PowerPoint', texte: '« Télécharger le PowerPoint » crée le fichier au modèle Altarea.', val: () => ETAT.nbExports || 0 },
 ];
 // v1.16 (F5) : « Visite complète », bouton à côté de « Revoir le guide ». Mêmes bulles, sans avance automatique (Suivant, Précédent).
@@ -6663,7 +6876,8 @@ let G = GUIDE;   // liste en cours : guide de la première carte ou visite compl
 let guideEtape = -1, guideAvant = null, guideMinuterie = null;
 function cibleGuide(g) {
   let c = $(g.cible); if (c && c.type === 'file') c = c.closest('label') || c;
-  if ((!c || c.closest('[hidden]')) && g.repli) c = $(g.repli);
+  const cache = x => !x || x.closest('[hidden]') || (enParcours() && zoneDe(x) === 'perso');   // v1.26 : réglage derrière « Personnaliser »
+  if (cache(c) && g.repli) c = $(g.repli);
   for (let d = c.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;   // sous-menu replié : ouvert pour montrer la cible
   return c;
 }
@@ -6682,6 +6896,7 @@ function guidePlacer() {
 function guideMontrer(i) {
   if (i >= G.length) { guideFin(); return; }
   guideEtape = i; const g = G[i], c = cibleGuide(g);
+  montrerCible(c);   // v1.26 : onglet de la cible, ou panneau complet pour un réglage
   document.querySelectorAll('.guideCible').forEach(e => e.classList.remove('guideCible'));
   const s = c.closest('section'); if (s) s.classList.remove('replie');
   c.classList.add('guideCible');
