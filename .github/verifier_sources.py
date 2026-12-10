@@ -1,67 +1,75 @@
-# Vérification des sources des groupes 4 et 5 de la session du 10/12/2026 (Cartes 1.28 et 1.29), sur des lieux publics.
-# Ne publie rien : journal du workflow seulement.
-import json, re, urllib.request, urllib.parse, datetime
+# Vérification des sources, session du 10/12/2026 à 23h51 (Cartes 1.30 à 1.32) : Cartofriches en production, ZAC BADORA (DRIEAT).
+# Ne publie rien : journal du workflow seulement. Lieux publics seulement.
+import json, re, io, zipfile, urllib.request, urllib.parse, datetime
 UA = {'User-Agent': 'outils-adu-verification', 'Origin': 'https://seanjohnfuks.github.io'}
-def get(u, t=120):
+def get(u, t=180, n=None):
     r = urllib.request.Request(u, headers=UA)
-    with urllib.request.urlopen(r, timeout=t) as f: return f.status, f.headers.get('Content-Type', ''), f.headers.get('Access-Control-Allow-Origin'), f.read()
-def essai(nom, u, n=1200, props=3):
-    print(f'\n===== {nom}\n{u[:400]}')
+    with urllib.request.urlopen(r, timeout=t) as f:
+        return f.status, f.headers.get('Content-Type', ''), f.headers.get('Access-Control-Allow-Origin'), (f.read(n) if n else f.read()), f.headers.get('Last-Modified')
+def court(nom, u, n=600):
+    print(f'\n===== {nom}\n{u[:300]}')
     try:
-        s, ct, cors, b = get(u); print('HTTP', s, ct, 'CORS', cors, len(b), 'octets'); t = b.decode('utf-8', 'replace')
-        try:
-            j = json.loads(t)
-            fs = j.get('features', []) if isinstance(j, dict) else []
-            if isinstance(j, dict):
-                print('CLES', list(j.keys())[:15], 'features', len(fs), 'numberMatched', j.get('numberMatched'), 'count', j.get('count'))
-                for k in ('data', 'results'):
-                    if isinstance(j.get(k), list):
-                        print(k, len(j[k]))
-                        for x in j[k][:props]: print('ITEM', json.dumps(x, ensure_ascii=False)[:900])
-            for f in fs[:props]: print('PROPS', json.dumps(f.get('properties'), ensure_ascii=False)[:900]); print('GEOM', (f.get('geometry') or {}).get('type'))
-            vals = {}
-            for f in fs:
-                for k, v in (f.get('properties') or {}).items():
-                    if isinstance(v, (str, int)) and len(str(v)) < 60: vals.setdefault(k, set()).add(str(v))
-            for k, v in vals.items():
-                if len(v) <= 30: print('VALEURS', k, sorted(v))
-            return j
-        except Exception: print(t[:n])
-    except Exception as e: print('ERREUR', repr(e)[:400])
+        s, ct, cors, b, lm = get(u, 120); print('HTTP', s, ct, 'CORS', cors, 'Last-Modified', lm, len(b), 'octets'); print(b[:n].decode('utf-8', 'replace')); return b
+    except Exception as e: print('ERREUR', repr(e)[:300])
 print('Date', datetime.datetime.now(datetime.UTC).isoformat())
-def bbox(lon, lat, dx, dy): return f'{lat-dy},{lon-dx},{lat+dy},{lon+dx}'
-WFS = 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326'
-# ---- 4b : Admin Express, communes (population ?), EPCI et EPT en Île-de-France, hors Île-de-France
+# ---------- Cartofriches : adresses de production possibles
+lon, lat = 2.3600, 48.9150   # Saint-Denis Plaine
+bb = f'{lon-0.02},{lat-0.015},{lon+0.02},{lat+0.015}'
+for h in ['https://apidf-preprod.cerema.fr', 'https://apidf.cerema.fr', 'https://api.cerema.fr', 'https://api-datafoncier.cerema.fr',
+          'https://datafoncier.cerema.fr/api', 'https://cartofriches.cerema.fr/api', 'https://cartofriches.cerema.fr/cartofriches/api']:
+    court('Cartofriches geofriches ' + h, f'{h}/cartofriches/geofriches/?in_bbox={bb}', 400)
+court('Cartofriches racine apidf', 'https://apidf.cerema.fr/', 800)
+court('Cartofriches doc preprod', 'https://apidf-preprod.cerema.fr/', 800)
 try:
-    s_, ct, c_, b = get('https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities', 240); t = b.decode('utf-8', 'replace')
+    s, ct, c, b, lm = get('https://www.data.gouv.fr/api/1/datasets/?q=cartofriches&page_size=10')
+    for d in json.loads(b)['data']:
+        print('\nJEU', d['title'], '|', (d.get('organization') or {}).get('name'), '| licence', d.get('license'), '| maj', d.get('last_update'))
+        for r in d.get('resources', [])[:12]: print('  RES', r.get('format'), r.get('filesize'), r.get('last_modified'), r.get('url'))
+except Exception as e: print('ERREUR data.gouv cartofriches', e)
+# ---------- ZAC BADORA (DRIEAT) sur data.gouv.fr
+POINTS = {'Clichy-Batignolles (75)': (2.3165, 48.8895), 'Docks de Saint-Ouen (93)': (2.3400, 48.9080), 'Paris Rive Gauche (75)': (2.3775, 48.8310),
+          'Val d\'Europe, Serris (77)': (2.7860, 48.8530), 'Montévrain (77)': (2.7480, 48.8740), 'Massy Atlantis (91)': (2.2950, 48.7290)}
+def dedans(pt, anneau):
+    x, y = pt; c = False
+    for i in range(len(anneau)):
+        x1, y1 = anneau[i][:2]; x2, y2 = anneau[i - 1][:2]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
+    return c
+def anneaux(g):
+    if not g: return []
+    if g['type'] == 'Polygon': return [g['coordinates'][0]]
+    if g['type'] == 'MultiPolygon': return [p[0] for p in g['coordinates']]
+    return []
+vus = set()
+for q in ['zac badora', 'zones d\'aménagement concerté île-de-france', 'périmètres zac drieat', 'zac seine-et-marne', 'zac val-d\'oise', 'zac essonne', 'zac yvelines', 'zac hauts-de-seine', 'zac seine-saint-denis', 'zac val-de-marne', 'zac paris']:
+    try:
+        s, ct, c, b, lm = get('https://www.data.gouv.fr/api/1/datasets/?q=' + urllib.parse.quote(q) + '&page_size=20')
+        for d in json.loads(b)['data']:
+            if d['id'] in vus: continue
+            org = (d.get('organization') or {}).get('name') or ''
+            if not re.search(r'zac|aménagement concert|amenagement concert', d['title'], re.I): continue
+            vus.add(d['id'])
+            print('\nJEU', d['title'], '|', org, '| licence', d.get('license'), '| maj', d.get('last_update'), '| id', d['id'])
+            for r in d.get('resources', [])[:10]:
+                print('  RES', r.get('format'), r.get('filesize'), r.get('last_modified'), r.get('url'))
+                f = (r.get('format') or '').lower(); u = r.get('url') or ''
+                if f in ('geojson', 'json') or u.lower().endswith(('.geojson', '.json')):
+                    try:
+                        s2, ct2, cors2, b2, lm2 = get(u, 240); j = json.loads(b2.decode('utf-8-sig'))
+                        fs = j.get('features', []); print('    GEOJSON', len(fs), 'objets, CORS', cors2, 'crs', j.get('crs'))
+                        if fs: print('    PROPS', json.dumps(fs[0].get('properties'), ensure_ascii=False)[:700])
+                        for nom, pt in POINTS.items():
+                            hit = [f_ for f_ in fs if any(dedans(pt, a) for a in anneaux(f_.get('geometry')))]
+                            if hit: print('    TROUVE', nom, '->', json.dumps(hit[0].get('properties'), ensure_ascii=False)[:300])
+                    except Exception as e: print('    ERREUR lecture', repr(e)[:200])
+                elif f in ('zip', 'shp') or u.lower().endswith('.zip'):
+                    try:
+                        s2, ct2, cors2, b2, lm2 = get(u, 240); z = zipfile.ZipFile(io.BytesIO(b2)); print('    ZIP', len(b2), 'CORS', cors2, z.namelist()[:12])
+                    except Exception as e: print('    ERREUR zip', repr(e)[:200])
+    except Exception as e: print('ERREUR recherche', q, e)
+# Géoplateforme : couches WFS qui parlent de ZAC
+try:
+    s_, ct, c_, b, lm = get('https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities', 240); t = b.decode('utf-8', 'replace')
     for n in re.findall(r'<wfs:Name>([^<]+)</wfs:Name>', t) or re.findall(r'<Name>([^<]+)</Name>', t):
-        if re.search(r'ADMINEXPRESS-COG\.LATEST|wfs_du|wfs_sup|zac|amenag|friche|icpe|ept|territ', n, re.I): print('COUCHE', n)
+        if re.search(r'zac|amenag|badora|drieat', n, re.I): print('COUCHE GEOPF', n)
 except Exception as e: print('ERREUR capacites', e)
-for site, (lon, lat) in {'Montreuil': (2.4420, 48.8585), 'Lyon': (4.8357, 45.7640)}.items():
-    for c in ['ADMINEXPRESS-COG.LATEST:commune', 'ADMINEXPRESS-COG.LATEST:epci', 'ADMINEXPRESS-COG.LATEST:collectivite_territoriale', 'ADMINEXPRESS-COG.LATEST:arrondissement_municipal']:
-        essai(f'4b {site} {c}', f'{WFS}&TYPENAMES={c}&COUNT=400&BBOX={bbox(lon, lat, 0.06, 0.04)},urn:ogc:def:crs:EPSG::4326', props=2)
-# ---- 4e : ZAC dans le Géoportail de l'urbanisme (informations surfaciques), lieux publics connus
-ZAC = {'ZAC Clichy-Batignolles (Paris 17e)': (2.3165, 48.8895), 'ZAC Paris Rive Gauche (Paris 13e)': (2.3775, 48.8310),
-       'ZAC des Docks (Saint-Ouen)': (2.3400, 48.9080), 'ZAC Lyon Confluence': (4.8175, 45.7395), 'ZAC Bastide Niel (Bordeaux)': (-0.5525, 44.8485)}
-for nom, (lon, lat) in ZAC.items():
-    g = urllib.parse.quote(json.dumps({'type': 'Point', 'coordinates': [lon, lat]}))
-    essai(f'4e {nom} apicarto info-surf', f'https://apicarto.ign.fr/api/gpu/info-surf?geom={g}', props=8)
-    essai(f'4e {nom} apicarto prescription-surf', f'https://apicarto.ign.fr/api/gpu/prescription-surf?geom={g}', props=4)
-essai('4e Île-de-France : jeux « ZAC » sur data.iledefrance.fr', 'https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets?where=' + urllib.parse.quote('search("zac")') + '&limit=20&select=dataset_id', props=20)
-essai('4e France : jeux « zones d\'aménagement concerté » sur data.gouv.fr', 'https://www.data.gouv.fr/api/1/datasets/?q=' + urllib.parse.quote('zones d aménagement concerté') + '&page_size=10', 600, props=0)
-# ---- groupe 5 : Géorisques CASIAS et ICPE, Cartofriches
-GEO = 'https://www.georisques.gouv.fr/services'   # adresse utilisée par l'outil (REGLAGES.GEORISQUES)
-try:
-    s_, ct, c_, b = get(GEO + '?service=WFS&version=2.0.0&request=GetCapabilities', 240); t = b.decode('utf-8', 'replace')
-    for n in re.findall(r'<(?:wfs:)?Name>([^<]+)</(?:wfs:)?Name>', t):
-        if re.search(r'ICPE|INSTALL|SSP|CASIAS|BASIAS|SEVESO|FRICHE', n, re.I): print('COUCHE GEORISQUES', n)
-except Exception as e: print('ERREUR capacites Géorisques', e)
-for site, (lon, lat) in {'Gennevilliers (port)': (2.2900, 48.9300), 'Saint-Denis Plaine': (2.3600, 48.9150), 'Lyon Vallée de la chimie (Saint-Fons)': (4.8500, 45.7000)}.items():
-    bb = bbox(lon, lat, 0.008, 0.005)
-    for c in ['SSP_ETS_GE_POINT', 'ICPE', 'INSTALLATIONS_CLASSEES', 'ICPE_GE_POINT']:
-        essai(f'5 {site} Géorisques WFS {c}', f'{GEO}?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:{c}&outputFormat=geojson&count=50&bbox={bb},urn:ogc:def:crs:EPSG::4326', 600, props=2)
-    essai(f'5 {site} API Géorisques installations classées', f'https://georisques.gouv.fr/api/v1/installations_classees?latlon={lon},{lat}&rayon=1000&page_size=5', 800, props=2)
-    essai(f'5 {site} API Géorisques CASIAS (ssp/casias)', f'https://georisques.gouv.fr/api/v1/ssp/casias?latlon={lon},{lat}&rayon=1000&page_size=3', 800, props=2)
-    essai(f'5 {site} Cartofriches API Cerema', f'https://apidf-preprod.cerema.fr/cartofriches/friches/?lon_lat={lon},{lat}&rayon=2000', 800, props=2)
-    essai(f'5 {site} Cartofriches API Cerema (geofriches, boîte)', f'https://apidf-preprod.cerema.fr/cartofriches/geofriches/?in_bbox={lon-0.02},{lat-0.015},{lon+0.02},{lat+0.015}', 800, props=2)
-essai('5 Cartofriches sur data.gouv.fr', 'https://www.data.gouv.fr/api/1/datasets/?q=cartofriches&page_size=5', 1500, props=0)
