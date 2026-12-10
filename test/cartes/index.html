@@ -1205,9 +1205,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.26',
+  VERSION: '1.26.1',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.26.1', 'Parcelles : rouvrir « Par parcelles » après « Terminer » garde les parcelles déjà choisies, pour en ajouter ou en retirer.'],
     ['1.26', 'Parcours en 4 onglets (Site, Cartes, Vérifier, PowerPoint), vignettes des cartes faites sur votre site, liste « À compléter ou corriger », « Reprendre une opération ». Tous les réglages restent derrière « Personnaliser cette carte ».'],
     ['1.25', 'Données chargées toutes seules une seconde après avoir posé le site ou changé le cadre, barre de progression, menu « Dépannage » replié, boutons et couleurs harmonisés.'],
     ['1.24', 'Cartes prédéfinies 1 à 6 (localisation, abords, zones du PLU, TVA réduite, parcellaire, intérêt écologique), partie du site en TVA réduite avec ses surfaces, parcelles du site et leur tableau, carte écologique (ZNIEFF, bois, espaces boisés classés).'],
@@ -6390,8 +6391,15 @@ function majCoucheParcelles() {
   for (const p of ETAT.parcelles) L.polygon(p.anneau.map(c => [c[1], c[0]]), { color: '#FFC000', weight: 2, fillColor: '#562381', fillOpacity: 0.35, pmIgnore: true, interactive: false }).addTo(coucheParcelles);
   $('infoParcelles').textContent = ETAT.modeParcelles ? `${ETAT.parcelles.length} parcelle(s) choisie(s)${ETAT.parcelles.length ? ' : ' + ETAT.parcelles.map(p => p.ref).filter(Boolean).join(', ') : ''}` : '';
 }
+// v1.26.1 (bug, Sean, 10/12/2026) : rouvrir la sélection après « ✔ Terminer » reprend les parcelles du site actuel au lieu de tout
+// désélectionner. Une nouvelle recherche par référence (08p) repart d'une sélection vide, comme en 1.23. Site changé : sélection vide.
+function ouvrirParcelles(reprendre) {
+  const s = ETAT.selectionParcelles;
+  ETAT.modeParcelles = true; ETAT.parcelles = reprendre && s && ETAT.site && s.cle === JSON.stringify(ETAT.site) ? s.liste.slice() : [];
+  $('parParcelles').classList.add('actif'); $('parParcelles').textContent = '✔ Terminer'; majCoucheParcelles(); if (carte.getZoom() < 17) carte.setZoom(17);
+}
 $('parParcelles').onclick = () => {
-  if (!ETAT.modeParcelles) { ETAT.modeParcelles = true; ETAT.parcelles = []; $('parParcelles').classList.add('actif'); $('parParcelles').textContent = '✔ Terminer'; majCoucheParcelles(); if (carte.getZoom() < 17) carte.setZoom(17); return; }
+  if (!ETAT.modeParcelles) { ouvrirParcelles(true); return; }
   ETAT.modeParcelles = false; $('parParcelles').classList.remove('actif'); $('parParcelles').textContent = '▦ Par parcelles';
   if (ETAT.parcelles.length) {
     try {
@@ -6404,6 +6412,7 @@ $('parParcelles').onclick = () => {
         poserPerimetre(parts[0], `Site = ${n} parcelle(s) : ${refs.join(', ')} (IGN Parcellaire Express)` + (avert || '.') + sel.suite, avert || sel.niveau ? 'attention' : '');
         fixerParcellesSite(parts, ETAT.parcelles.map(p => ({ idu: p.id, anneau: p.anneau })));
       } else { ETAT.site = parts[0]; afficherSite(); majCadre(); }
+      ETAT.selectionParcelles = { cle: JSON.stringify(ETAT.site), liste: ETAT.parcelles.filter(p => parts.length === 1 || dansAnneau(surfaceEtCentre(p.anneau).centre, parts[0])) };
       $('infoParcelles').textContent = `Site = ${n} parcelle(s) : ${refs.join(', ')}` + avert;
     } catch (e) { $('infoParcelles').textContent = 'Union des parcelles impossible : ' + e.message; }
   }
@@ -6722,7 +6731,7 @@ async function chercherReferences() {
     if (absentes.length) suite += ` Introuvable au cadastre : ${absentes.join(', ')}.`;
     if (erreurs.length) suite += ' ' + erreurs.join(' ');
     if (!ETAT.insee && /^\d[\dAB]\d{3}/.test(fs[0].idu)) ETAT.insee = fs[0].idu.slice(0, 5);   // commune (ou arrondissement) des références suivantes
-    if (!ETAT.modeParcelles) $('parParcelles').click();
+    if (!ETAT.modeParcelles) ouvrirParcelles(false);   // v1.26.1 : nouvelle recherche, sélection vide
     for (const f of fs) for (const a of f.anneaux) if (!ETAT.parcelles.some(x => x.id === f.idu && JSON.stringify(x.anneau) === JSON.stringify(a)))
       ETAT.parcelles.push({ id: f.idu, ref: f.section.replace(/^0/, '') + ' ' + (+f.numero), anneau: a });
     ETAT.selectionRef = { suite, niveau: absentes.length || erreurs.length ? 'attention' : '' };
