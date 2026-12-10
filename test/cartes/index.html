@@ -1056,6 +1056,7 @@ button.principal.suivant{width:100%}
   <label title="Surfaces inondables des territoires à risque important d'inondation (Géorisques) et périmètres des plans de prévention du risque inondation (Géoportail de l'urbanisme)"><input type="checkbox" id="cInond"> Zones inondables (Géorisques, PPR)</label>
   <label title="Secteurs affectés par le bruit des routes et des voies ferrées (classement sonore), annexés aux documents d'urbanisme publiés au Géoportail de l'urbanisme"><input type="checkbox" id="cBruit"> Bruit des routes et voies ferrées</label>
   <label title="Secteurs d'information sur les sols et sites pollués connus (Géorisques), et anciens sites industriels sur une carte de 1 200 m au plus"><input type="checkbox" id="cPollu"> Sites et sols pollués (Géorisques)</label>
+  <label title="Friches recensées par le Cerema (Cartofriches) et installations classées pour l'environnement (Géorisques), dont l'industrie chimique"><input type="checkbox" id="cAnciens"> Friches et installations classées</label>
   <label title="ZNIEFF (INPN), bois et forêts (IGN BD TOPO), espaces boisés classés des PLU (Géoportail de l'urbanisme)"><input type="checkbox" id="cEco"> Intérêt écologique (ZNIEFF, bois, EBC)</label>
   <div class="sous cases" id="ecoChoix">
    <label><input type="checkbox" id="cEco_znieff1" checked> ZNIEFF de type I<span class="av">&nbsp;<input id="ecoC_znieff1" type="color" value="#2e7d32" class="mini"> <select id="ecoS_znieff1" class="mini"><option value="plein">Plein transparent</option><option value="hachures" selected>Hachures</option><option value="contour">Contour seul</option><option value="pointilles">Pointillés</option><option value="quadrillage">Quadrillage</option></select></span></label>
@@ -1214,9 +1215,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.28',
+  VERSION: '1.29',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.29', 'Carte 9 « Anciens usages » : friches du Cerema, installations classées et industrie chimique de Géorisques, avec les sites pollués et les anciens sites industriels.'],
     ['1.28', 'Distance maximale des équipements réglable sur la carte, cartes 7 (communes et intercommunalités, 30 km) et 8 (QPV et bande de 300 m hachurées), vignettes avec un exemple avant le site.'],
     ['1.27', 'Cliniques privées retirées de la carte, supérettes hors de « Lieux à vérifier », navettes CDGVAL et ORLYVAL tracées comme le métro.'],
     ['1.26.1', 'Parcelles : rouvrir « Par parcelles » après « Terminer » garde les parcelles déjà choisies, pour en ajouter ou en retirer.'],
@@ -1291,22 +1293,22 @@ const REGLAGES = {
   CARTES_PREDEFINIES: [
     { nom: 'Localisation (6 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 6000, fond: 'plan_gris', attenuer: 0,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: false, cBus: false, cStations: true, cNoms: false, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
-        cFerre: true, cRoutes: true, cNomsRoutes: true, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: false, cCommunes: true, cEpci: false, cNomsLimites: true, cLegende: true, cCommuneSite: false, cTvaHach: false },
+        cFerre: true, cRoutes: true, cNomsRoutes: true, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: false, cCommunes: true, cEpci: false, cNomsLimites: true, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '', isochrones: '', popNoms: '' } } },
     { nom: 'Quartier (2 km)', titre: 'LE SITE DANS SON QUARTIER', reglages: { largeur: 2000, fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
-        cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false },
+        cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '500, 1000', isochrones: '', popNoms: '' } } },
     { nom: 'Abords (800 m)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 800, fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: true, e_ecole: true, n_ecole: true, e_sport: true, n_sport: true, e_sante: true, n_sante: true,
-        e_parc: true, n_parc: true, e_commerce: true, n_commerce: true, e_univ: false, n_univ: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false },
+        e_parc: true, n_parc: true, e_commerce: true, n_commerce: true, e_univ: false, n_univ: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '', isochrones: '', popNoms: '' } } },
     // v1.24 : cartes prédéfinies 1 à 6 de docs/Presentation_ADU.md (décisions de Sean des 3, 4 et 9/12/2026), à la suite des trois de la 1.11 (gardées).
     // Chaque carte dit tout ce qu'elle montre et tout ce qu'elle cache (cases à false), pour ne rien garder de la carte précédente par erreur.
     ...(() => {
       const rien = { cTransports: false, cFerre: false, cRoutes: false, cMairie: false, cEquip: false, cQpv: false, cPlu: false, cEco: false, cTva: false, cParcellaire: false,
-        cInond: false, cBruit: false, cPollu: false, cCommunes: false, cEpci: false, cCommuneSite: false, cTvaHach: false, cLegende: true };
+        cInond: false, cBruit: false, cPollu: false, cAnciens: false, cCommunes: false, cEpci: false, cCommuneSite: false, cTvaHach: false, cLegende: true };
       const tc = { cTransports: true, cMetro: true, cRer: true, cTram: true, cTransilien: true, cTer: false, cGl: false, cBus: true, cBusCadre: false, cStations: true, cProjets: true,
         cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cNum_bus: true };
       const eq = v => Object.fromEntries(['ecole', 'sport', 'sante', 'parc', 'commerce', 'univ'].flatMap(k => [['e_' + k, true], ['n_' + k, true], ['r_' + k, v], ['rn_' + k, v]]));
@@ -1334,6 +1336,10 @@ const REGLAGES = {
         // 1.28 (Sean, 10/12/2026, section V) : QPV et bande de 300 m seules, partie du site dans le QPV ou la bande hachurée. La carte 4 reste telle quelle.
         { nom: '8 – QPV et bande de 300 m (1 km)', titre: 'QUARTIERS PRIORITAIRES ET BANDE DE 300 M', reglages: { largeur: 1000, fond: 'photo', attenuer: 20,
           cases: { ...rien, cQpv: true, cNomsQpv: true, cTva: true, cTvaHach: true }, champs: { ...sans, opaSite: '0' } } },
+        // 1.29 (Sean, 10/12/2026, section W) : friches (Cartofriches), anciens sites industriels (CASIAS, 1 200 m au plus), installations classées
+        // et industrie chimique (ICPE, code NAF 20), plus SIS et BASOL. 1 km pour que les anciens sites industriels soient dessinés.
+        { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1000, fond: 'plan_gris', attenuer: 0,
+          cases: { ...rien, cPollu: true, cAnciens: true }, champs: { ...sans } } },
       ];
     })(),
   ],
@@ -1397,7 +1403,14 @@ const REGLAGES = {
     sis: { c: '8B5A2B', a: 0.45, nom: 'Sols pollués (SIS)' },
     basol: { c: '5C2E0E', a: 0.6, nom: 'Site pollué ou suspecté (BASOL)' },
     casias: { c: 'B5651D', nom: 'Ancien site industriel (CASIAS)' },
+    // 1.29 (Sean, 10/12/2026, section W) : carte « Anciens usages »
+    friche: { c: '8D6E00', a: 0.3, nom: 'Friche (Cartofriches, Cerema)' },
+    icpe: { c: '455A64', nom: 'Installation classée (ICPE)' },
+    chimie: { c: 'D84315', nom: 'Industrie chimique (ICPE)' },
   },
+  // 1.29 : vérifiés sur de vraies réponses le 10/12/2026 (JOURNAL_CODE.md). Cartofriches : seule adresse du Cerema qui a répondu, « preprod » [?].
+  ICPE_API: 'https://georisques.gouv.fr/api/v1/installations_classees',
+  CARTOFRICHES: 'https://apidf-preprod.cerema.fr/cartofriches/geofriches/',
   CASIAS_MAX_M: 1200,   // anciens sites industriels : des centaines par km² en proche banlieue, dessinés seulement sur une carte d'abords
   // Île-de-France (boîte large) : on n'interroge IDFM que dedans
   IDF: { w: 1.4, e: 3.6, s: 48.1, n: 49.25 },
@@ -2410,6 +2423,21 @@ async function chargerBruit(d) {
   const documents = await getJSONrobuste('GPU document', u('document'), {}, REGLAGES.DELAIS.gpu, 2).catch(() => ({ features: [] }));
   return { secteurs: (r.features || []).filter(f => String((f.properties || {}).typeinf) === '14'), total: r.totalFeatures, recus: (r.features || []).length, documents: documents.features || [] };
 }
+// 1.29 : installations classées, API Géorisques v1 (vérifiée le 10/12/2026 : latlon « lon,lat », rayon en m, réponse { data, next }, CORS *).
+// [?] Rayon et taille de page au-delà de ce qui a été essayé (1 000 m, 5) non vérifiés : rayon plafonné à 10 km, 10 pages de 100 au plus.
+async function chargerIcpe(d) {
+  const c = [(d.w + d.e) / 2, (d.s + d.n) / 2], kx = 111320 * Math.cos(c[1] * Math.PI / 180);
+  const rayon = Math.min(10000, Math.ceil(Math.hypot((d.e - d.w) * kx, (d.n - d.s) * 110574) / 2));
+  let u = REGLAGES.ICPE_API + `?latlon=${c[0].toFixed(5)},${c[1].toFixed(5)}&rayon=${rayon}&page_size=100`, out = [];
+  for (let i = 0; u && i < 10; i++) { const j = await getJSONrobuste('Géorisques installations classées', u, {}, REGLAGES.DELAIS.georisques, 2, 'Géorisques'); out = out.concat(j.data || []); u = j.next || null; }
+  return out.filter(x => x.longitude >= d.w && x.longitude <= d.e && x.latitude >= d.s && x.latitude <= d.n);
+}
+// 1.29 : friches, Cartofriches du Cerema, « geofriches » par boîte (vérifié le 10/12/2026 : GeoJSON, MultiPolygon, site_nom, site_type, site_statut, next).
+async function chargerFriches(d) {
+  let u = REGLAGES.CARTOFRICHES + `?in_bbox=${[d.w, d.s, d.e, d.n].map(v => v.toFixed(5)).join(',')}`, out = [];
+  for (let i = 0; u && i < 10; i++) { const j = await getJSONrobuste('Cartofriches', u, {}, REGLAGES.DELAIS.georisques, 2); out = out.concat(j.features || []); u = j.next || null; }
+  return out;
+}
 // Sites et sols pollués (Géorisques) : SIS (polygones), BASOL (polygone, sinon point), et CASIAS (points) seulement sur une carte d'abords
 async function chargerPollution(d, casias) {
   const [sis, basolP, basolPt, anciens] = await Promise.all([wfsGeorisques('SSP_CLASSIF_SIS_GE', d), wfsGeorisques('SSP_INSTR_GE_POLYGONE', d),
@@ -2443,6 +2471,9 @@ function servicesATester(centre) {
     { nom: 'QPV (Caisse des Dépôts)', url: records(REGLAGES.QPV), rechange: 'QPV absents' },
     { nom: 'Géoportail de l\'urbanisme (zonage PLU)', url: REGLAGES.GPU + 'municipality?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [+lon.toFixed(5), +lat.toFixed(5)] })), rechange: 'zonage PLU, PPR inondation et bruit absents de la carte' },
     { nom: 'Géorisques (zones inondables, sites pollués)', url: REGLAGES.GEORISQUES + `?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:SSP_CLASSIF_SIS_GE&outputFormat=geojson&count=1&bbox=${(lat - 0.002).toFixed(5)},${(lon - 0.003).toFixed(5)},${(lat + 0.002).toFixed(5)},${(lon + 0.003).toFixed(5)},urn:ogc:def:crs:EPSG::4326`, rechange: 'zones inondables et sites pollués absents de la carte' },
+    // 1.29 : carte « Anciens usages »
+    { nom: 'Géorisques (installations classées)', url: REGLAGES.ICPE_API + `?latlon=${lon.toFixed(5)},${lat.toFixed(5)}&rayon=500&page_size=1`, rechange: 'installations classées absentes' },
+    { nom: 'Cartofriches (Cerema, friches)', url: REGLAGES.CARTOFRICHES + `?in_bbox=${(lon - 0.003).toFixed(5)},${(lat - 0.002).toFixed(5)},${(lon + 0.003).toFixed(5)},${(lat + 0.002).toFixed(5)}`, rechange: 'friches absentes' },
     { nom: 'Données téléchargées d\'avance (OpenStreetMap)', avance: true, zone, rechange: 'serveurs OpenStreetMap ci-dessous' },
     ...osm.map((u, i) => ({ nom: 'OpenStreetMap, serveur ' + new URL(u).host, url: u, osm: true, post: 'data=' + encodeURIComponent('[out:json][timeout:5];node(1);out ids;'),
       rechange: i < osm.length - 1 ? 'serveur OpenStreetMap suivant' : 'si tous les serveurs échouent : bus IDFM, équipements et tracés IGN' })),
@@ -2975,6 +3006,19 @@ function construirePollution(r) {
     .map((f, i) => ({ cle: 'basolpt' + i, nom: nom(f.properties || {}), ll: f.geometry.coordinates }));
   const casias = r.casias === null ? null : (r.casias || []).filter(f => f.geometry && f.geometry.type === 'Point').map((f, i) => ({ cle: 'casias' + i, nom: nom(f.properties || {}), ll: f.geometry.coordinates }));
   return { sis, basol, basolPoints, casias };
+}
+// 1.29 : installations classées. Les fiches « Non ICPE » sont écartées (vraies réponses du 10/12/2026 : position commune à plusieurs
+// établissements, adresse d'un autre département). Industrie chimique = code NAF 20 (division « Industrie chimique »).
+function construireIcpe(l) {
+  return (l || []).filter(x => x.regime && x.regime !== 'Non ICPE' && isFinite(x.longitude) && isFinite(x.latitude))
+    .map((x, i) => ({ cle: 'icpe' + i, nom: String(x.raisonSociale || '').trim(), ll: [+x.longitude, +x.latitude], chimie: String(x.codeNaf || '').slice(0, 2) === '20',
+      seveso: x.statutSeveso && x.statutSeveso !== 'Non Seveso' ? x.statutSeveso : '', regime: x.regime, etat: x.etatActivite || '' }));
+}
+function construireFriches(fs) {
+  const vus = new Set();
+  return (fs || []).map((f, i) => ({ cle: 'friche' + i, p: f.properties || {}, polys: polysGeo(f.geometry) })).filter(z => z.polys.length)
+    .filter(z => { const k = JSON.stringify(z.polys[0][0][0]) + (z.p.site_nom || ''); if (vus.has(k)) return false; vus.add(k); return true; })
+    .map(z => ({ cle: z.cle, nom: String(z.p.site_nom || '').trim(), statut: z.p.site_statut || '', type: z.p.site_type || '', polys: z.polys }));
 }
 
 // ---------- IDFM : tracés officiels et gares ----------
@@ -3631,6 +3675,17 @@ function construireDessin(E) {
     if (risquesPoses.basol) legende.push({ k: 'surface', c: RQ.basol.c, a: RQ.basol.a, bord: RQ.basol.c, txt: RQ.basol.nom });
     if (risquesPoses.casias) legende.push({ k: 'point', c: RQ.casias.c, d: 3.5 * PT, txt: RQ.casias.nom });
   }
+  // 1.29 : anciens usages. Friches en surfaces hachurées, installations classées en points (industrie chimique plus gros, à part).
+  if (o.anciens && D.anciens) {
+    const A = D.anciens, ga = () => P('risqa', 'Anciens usages');
+    for (const z of A.friches || []) { const an = surfaces(z.polys); if (!an.length) continue;
+      ga().push({ t: 'chemin', nom: 'Friche ' + z.nom, anneaux: an, ferme: true, remplissage: { c: RQ.friche.c, a: 0.9, motif: 'wdUpDiag' }, trait: { c: RQ.friche.c, w: 0.75 } }); risquesPoses.friche = true; }
+    for (const x of A.icpe || []) { const k = x.chimie ? 'chimie' : 'icpe', d = (x.chimie ? 6 : 4) * PT * ECH.k, p = toE(x.ll); if (!dedans(p, d / 2)) continue;
+      ga().push({ t: 'disque', nom: 'ICPE ' + x.nom, cx: p[0], cy: p[1], d, remplissage: { c: RQ[k].c }, trait: { c: 'FFFFFF', w: 0.6 } }); risquesPoses[k] = true; }
+    if (risquesPoses.friche) legende.push({ k: 'surface', c: RQ.friche.c, a: RQ.friche.a, bord: RQ.friche.c, txt: RQ.friche.nom });
+    if (risquesPoses.chimie) legende.push({ k: 'point', c: RQ.chimie.c, d: 6 * PT, txt: RQ.chimie.nom });
+    if (risquesPoses.icpe) legende.push({ k: 'point', c: RQ.icpe.c, d: 4 * PT, txt: RQ.icpe.nom });
+  }
 
   // Cercles autour du site, en pointillés blancs
   const centre = E.site ? surfaceEtCentre(E.site).centre : E.point;
@@ -4229,7 +4284,7 @@ function structurerCarte(items, cles, paquets, rangLigne, nomType, typeLigne) {
   if (mairies.length) lieux.ajouter('Mairies', mairies);
   return items.filter(x => x.t === 'image').concat(zones.ordre, axes.ordre, traces.ordre, noms.ordre, arrets.ordre, lieux.ordre, nc, reste);
 }
-const RANGS_CARTE = ['route', 'plu', 'eco', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'tva', 'parcelles', 'risqp', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
+const RANGS_CARTE = ['route', 'plu', 'eco', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'tva', 'parcelles', 'risqp', 'risqa', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
 const rangDe = k => RANGS_CARTE.findIndex(r => k.startsWith(r));
 
 // Places essayées pour le nom d'une icône de boîte b : à droite, à gauche, au-dessus, au-dessous, puis les quatre coins
@@ -4513,6 +4568,9 @@ function sourcesUtilisees(E, lignes, dessine) {
   if (E.options.pollu && D.pollu) { const S = D.pollu, l = [];
     if (RP ? RP.sis : S.sis.length) l.push('SIS'); if (RP ? RP.basol : S.basol.length + S.basolPoints.length) l.push('BASOL'); if (RP ? RP.casias : (S.casias || []).length) l.push('CASIAS');
     if (l.length) s.push('sites et sols pollués : Géorisques (' + l.join(', ') + ')'); }
+  if (E.options.anciens && D.anciens) { const A = D.anciens;   // 1.29
+    if (RP ? RP.icpe || RP.chimie : (A.icpe || []).length) s.push('installations classées : Géorisques');
+    if (RP ? RP.friche : (A.friches || []).length) s.push('friches : Cartofriches (Cerema)'); }
   if (((E.options.limCommunes && D.communes && D.communes.length) || (E.options.limEpci && D.epci && D.epci.length)) && (!dessine || dessine.limites)) s.push('IGN Admin Express (limites administratives)');
   if (dessine ? dessine.iso : E.isochrones && (E.options.isochrones || []).some(m => E.isochrones[m])) s.push('isochrones à pied IGN (Géoplateforme)');
   const ct = cartouchesDessines(E);
@@ -5268,6 +5326,7 @@ function options() {
     distNomsSt: Math.max(0, +$('distNomsSt').value || 0), nomsModes: nomsParMode(), equipRayon, nomRayon,
     limCommunes: $('cCommunes').checked, limEpci: $('cEpci').checked, nomsLimites: $('cNomsLimites').checked,
     equipDistMax: +$('equipDistMax').value || 0, communeSite: $('cCommuneSite').checked, popNoms: +$('popNoms').value || 0, tvaHach: $('cTvaHach').checked,   // 1.28
+    anciens: $('cAnciens').checked,   // 1.29
     couleurCommune: $('couleurCommune').value.slice(1).toUpperCase(), couleurEpci: $('couleurEpci').value.slice(1).toUpperCase(),
     isochrones: !REGLAGES.ISOCHRONES ? [] : [...new Set($('isochrones').value.split(/[,\s]+/).map(Number).filter(x => x > 0 && x <= 60))].slice(0, 5), couleurIso: $('couleurIso').value.slice(1).toUpperCase(),
     busRayon: $('busRayon').value === '' ? '' : Math.max(0, +$('busRayon').value || 0), busTout: $('cBusCadre').checked,   // v1.22 : règle des 150 m
@@ -5422,7 +5481,7 @@ $('recentrerCadre').onclick = () => { ETAT.decalage = sansDecalage(); majCadre()
 const MENU_COUCHES = [
   ['Transports', [['cTransports', 'Transports en commun'], ['cTram', 'Tram'], ['cMetro', 'Métro'], ['cBus', 'Bus'], ['cRer', 'RER'], ['cTransilien', 'Transilien'], ['cTer', 'TER'], ['cGl', 'Grandes lignes'], ['cStations', 'Gares et stations'], ['cFerre', 'Voies ferrées'], ['cRoutes', 'Grands axes routiers']]],
   ['Lieux et limites', [['cEquip', 'Équipements'], ['cMairie', 'Mairies'], ['cCommunes', 'Communes'], ['cEpci', 'Intercommunalités'], ['cQpv', 'Quartiers prioritaires']]],
-  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués'], ['cEco', 'Intérêt écologique']]]
+  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués'], ['cAnciens', 'Friches et installations classées'], ['cEco', 'Intérêt écologique']]]
 ];
 for (const [titre, cases] of MENU_COUCHES) {
   const groupe = document.createElement('fieldset'), legende = document.createElement('legend');
@@ -5453,7 +5512,7 @@ function besoinRecharge() {
   if (o.equipOn && Object.keys(o.equip).some(k => o.equip[k] && !ch.equip[k])) return true;
   if ((o.routes && !ch.routes) || (o.ferre && !ch.ferre) || (o.qpv && !ch.qpv) || (o.mairie && !ch.mairie)) return true;
   if ((o.limCommunes && !ch.communes) || (o.limEpci && !ch.epci) || (o.plu && !ch.plu) || (o.eco && !ch.eco)) return true;
-  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias)))) return true;
+  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias))) || (o.anciens && !ch.anciens)) return true;
   return false;
 }
 // Un seul chargement à la fois : l'aperçu et le bouton attendent le même (avant, deux chargements simultanés
@@ -5492,7 +5551,7 @@ function complementPossible() {
 async function chargerComplement() {
   const c = cadreActuel(), ch = ETAT.charge, D = ETAT.donnees, o = options(), marge = ch.d, casias = c.largeurM <= REGLAGES.CASIAS_MAX_M;
   const m = { mairie: o.mairie && !ch.mairie, ferre: o.ferre && !ch.ferre, routes: o.routes && !ch.routes, qpv: o.qpv && !ch.qpv, plu: o.plu && !ch.plu,
-    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco };
+    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco, anciens: o.anciens && !ch.anciens };
   const equip = o.equipOn ? Object.fromEntries(Object.keys(o.equip).filter(k => o.equip[k] && !ch.equip[k]).map(k => [k, true])) : {};
   const bus = o.types.bus && !ch.bus, trains = !!(o.types.ter || o.types.gl) && !ch.trains, veq = Object.keys(equip).length > 0;
   $('charger').disabled = true; debutChargement(true);
@@ -5504,7 +5563,7 @@ async function chargerComplement() {
     catch (e) { journal('– Contrôle croisé : équipements IGN sans réponse (' + e.message + '), lieux comptés « une seule source »'); }
   if (ETAT.donnees !== D) { finChargement(); return true; }   // un chargement complet est passé entre-temps
   Object.assign(ch, { mairie: ch.mairie || o.mairie, ferre: ch.ferre || o.ferre, routes: ch.routes || o.routes, qpv: ch.qpv || o.qpv, plu: ch.plu || o.plu, inond: ch.inond || o.inond, bruit: ch.bruit || o.bruit,
-    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, eco: ch.eco || !!o.eco, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
+    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, eco: ch.eco || !!o.eco, anciens: ch.anciens || o.anciens, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
   for (const k in o.types) if (o.types[k]) D.typesDemandes[k] = true;
   try { listeLignes(); majCoucheQpv(); majCouchePoints(); } catch (e) { journal('✘ affichage : ' + e.message, 'ko'); console.error(e); }
   if (bus || trains || veq || m.mairie) {
@@ -5556,7 +5615,7 @@ async function chargerDonneesVraiment() {
   ETAT.donnees = D; ETAT.idfm = idfm;
   ETAT.echecs = echecs;
   ETAT.charge = { d: marge, bus: o.types.bus, trains: !!(o.types.ter || o.types.gl), equip: o.equipOn ? { ...o.equip } : {}, routes: o.routes, ferre: o.ferre, qpv: o.qpv, mairie: o.mairie, communes: o.limCommunes, epci: o.limEpci, plu: o.plu, eco: !!o.eco,
-    inond: o.inond, bruit: o.bruit, pollu: o.pollu, casias: o.pollu && casias };   // comme le PLU : un échec est redemandé au clic sur « Charger »
+    inond: o.inond, bruit: o.bruit, pollu: o.pollu, casias: o.pollu && casias, anciens: o.anciens };   // comme le PLU : un échec est redemandé au clic sur « Charger »
   const manque = D.lignes.filter(l => l.source === '?').length;
   if (manque) { journal(`${manque} ligne(s) sans couleur trouvée : à corriger à l'étape 3 (signe ?).`, 'ko'); manquant(`Couleur de ${manque} ligne(s) : à corriger à l'étape 3 (signe ?)`); }
   const ecartes = resumeEcartes(); if (ecartes) journal('ℹ ' + ecartes);
@@ -5602,6 +5661,12 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
     const S = D.pollu = construirePollution(await chargerPollution(marge, casias));
     return `${S.sis.length} SIS, ${S.basol.length + S.basolPoints.length} BASOL` + (S.casias ? `, ${S.casias.length} anciens sites industriels (CASIAS)` : '');
   });
+  // 1.29 : anciens usages, deux services, chacun avec son échec (rien d'inventé, une couche sans réponse n'est pas dessinée)
+  if (o.anciens && voulu('anciens')) {
+    const A = D.anciens = { icpe: null, friches: null };
+    await etape('Installations classées (Géorisques)', async () => { A.icpe = construireIcpe(await chargerIcpe(marge)); return `${A.icpe.length} installations, dont ${A.icpe.filter(x => x.chimie).length} de l'industrie chimique`; });
+    await etape('Friches (Cartofriches, Cerema)', async () => { A.friches = construireFriches(await chargerFriches(marge)); return A.friches.length + ' friches'; });
+  }
   if (o.limCommunes && voulu('communes')) await etape('Limites communales (IGN Admin Express)', async () => { D.communes = construireLimites(await limitesIgn(marge, REGLAGES.COUCHES_COMMUNE)); return D.communes.length + ' communes'; });
   if (o.limEpci && voulu('epci')) await etape('Limites de l\'intercommunalité (IGN Admin Express)', async () => { D.epci = construireLimites(await limitesIgn(marge, REGLAGES.COUCHES_EPCI)); return D.epci.map(x => x.nom).join(', ') || '0'; });
 }
@@ -6203,6 +6268,7 @@ function decrireReglages(r) {
   if (oui('cInond')) out.push('zones inondables');
   if (oui('cBruit')) out.push('bruit');
   if (oui('cPollu')) out.push('sites pollués');
+  if (oui('cAnciens')) out.push('friches et installations classées');
   if (oui('cCommunes') || oui('cEpci')) out.push('limites');
   if (oui('cRoutes')) out.push('grands axes');
   if (ch.cercles) out.push('cercles ' + ch.cercles + ' m');
@@ -6604,6 +6670,7 @@ function exempleVignette(c) {
   if (k.cCommunes) x.push('<path d="M30 10 L36 46 L14 78 M36 46 L84 40 L104 74 M84 40 L90 8" fill="none" stroke="#7f7f7f" stroke-width="1" stroke-dasharray="2 2"/>');
   if (k.cCommuneSite) x.push('<path d="M36 46 L84 40 L104 74 L44 82 Z" fill="#562381" fill-opacity=".15"/>');
   if (k.cEco) x.push('<path d="M10 54 Q30 40 50 56 T92 52 L96 84 L8 86 Z" fill="#2e7d32" fill-opacity=".35"/>');
+  if (k.cAnciens) x.push('<path d="M20 20 L52 16 L58 44 L24 48 Z" fill="#8d6e00" fill-opacity=".3" stroke="#8d6e00"/><circle cx="80" cy="30" r="4" fill="#d84315"/><circle cx="96" cy="62" r="3" fill="#455a64"/><circle cx="30" cy="72" r="3" fill="#455a64"/>');   // 1.29
   if (k.cPlu) x.push('<rect x="4" y="4" width="54" height="40" fill="#e06666" fill-opacity=".35"/><rect x="62" y="48" width="54" height="38" fill="#f6b26b" fill-opacity=".4"/>');
   if (k.cQpv) x.push('<path d="M70 50 L104 46 L110 80 L74 84 Z" fill="#7030a0" fill-opacity=".3" stroke="#7030a0"/>');
   if (k.cTva) x.push('<path d="M58 38 L116 32 L118 90 L62 90 Z" fill="none" stroke="#e08a00" stroke-width="1.2" stroke-dasharray="4 3"/>');
