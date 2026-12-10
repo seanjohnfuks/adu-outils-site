@@ -1205,9 +1205,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.26.1',
+  VERSION: '1.27',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.27', 'Cliniques privées retirées de la carte, supérettes hors de « Lieux à vérifier », navettes CDGVAL et ORLYVAL tracées comme le métro.'],
     ['1.26.1', 'Parcelles : rouvrir « Par parcelles » après « Terminer » garde les parcelles déjà choisies, pour en ajouter ou en retirer.'],
     ['1.26', 'Parcours en 4 onglets (Site, Cartes, Vérifier, PowerPoint), vignettes des cartes faites sur votre site, liste « À compléter ou corriger », « Reprendre une opération ». Tous les réglages restent derrière « Personnaliser cette carte ».'],
     ['1.25', 'Données chargées toutes seules une seconde après avoir posé le site ou changé le cadre, barre de progression, menu « Dépannage » replié, boutons et couleurs harmonisés.'],
@@ -2840,7 +2841,7 @@ function construirePoints(osm) {
     else if (t.shop === 'supermarket' || t.shop === 'mall') cat = 'commerce';
     else if (t.amenity === 'university' || t.amenity === 'college') cat = 'univ';
     if (cat === 'sport' && t.leisure === 'sports_centre' && (/^(pole_dance|dance|fitness|crossfit|yoga|pilates|sailing|rowing|canoe|climbing|equestrian|golf|shooting)$/.test(t.sport || '') || /crossfit|fitness|danse|dance|yoga|pilates/i.test(nom))) continue;
-    if (cat) equip.push({ p, nom, cat, src: 'OSM', ...(pjS ? { projet: pjS } : {}), ...(cat === 'sante' && (/clinique/i.test(nom) || t['operator:type'] === 'private') ? { clinique: true } : {}) });
+    if (cat) equip.push({ p, nom, cat, src: 'OSM', ...(pjS ? { projet: pjS } : {}), ...(cat === 'sante' && (/clinique/i.test(nom) || t['operator:type'] === 'private') ? { clinique: true } : {}), ...(t.shop === 'supermarket' ? { superette: true } : {}) });   // 1.27 : supérette, hors contrôle croisé
   }
   return { stations: dedoublonner(stations, 'type', 250), mairies: dedoublonner(mairies, null, 150), equip: dedoublonner(equip, 'cat', 120) };
 }
@@ -3020,6 +3021,13 @@ function resumeEcartes(depuis = 0) {
   const t = l.slice(0, 8).map(e => `${e.nom} (${e.source}, ${e.raison})`).join(', ') + (l.length > 8 ? ` et ${l.length - 8} autre(s)` : '');
   return `${l.length} lieu(x) ou tracé(s) pas en service, non dessiné(s) : ${t}.`;
 }
+// 1.27 (Sean, 10/12/2026) : navettes CDGVAL et ORLYVAL tracées comme le métro. Dans OpenStreetMap elles sont déjà route=subway
+// (extrait Geofabrik du 01/12/2026, relations 3324677, 6928932, 274173, 9921604). Chez IDFM, notées « NAVETTE » (constat du
+// 25/11/2026, pas revérifié le 10/12/2026 : IDFM bloqué depuis le cloud) : reconnues par leur nom, quel que soit le champ.
+function navetteMetro(p) {
+  const txt = Object.values(p || {}).join(' ');
+  return /NAVETTE/i.test(txt) && /\b(CDG ?VAL|ORLY ?VAL)\b/i.test(txt) ? 'metro' : null;
+}
 function typeIdfm(mode) {
   mode = String(mode).toUpperCase();
   if (/RER/.test(mode)) return 'rer';
@@ -3043,7 +3051,7 @@ function lignesDepuisGeo(geom) {
 function construireLignesIdfm(geo, idfm, d) {
   const groupes = new Map();
   for (const f of geo.features || []) {
-    const p = f.properties || {}, type = typeIdfm(champ(p, 'mode', 'reseau', 'res_com'));
+    const p = f.properties || {}, type = typeIdfm(champ(p, 'mode', 'reseau', 'res_com')) || navetteMetro(p);
     // TER et grandes lignes jamais tracés (v1.2). Le jeu réel contient un tronçon « TER HAUTS-DE-FRANCE » en mode RER (vu le 25/11/2026)
     if (!type || /^TER\b/.test(champ(p, 'res_com')) || /^(TER|GL)$/.test(champ(p, 'indice_lig'))) continue;
     const traces = lignesDepuisGeo(f.geometry).filter(t => t.some(c => c[0] > d.w && c[0] < d.e && c[1] > d.s && c[1] < d.n));
@@ -3397,7 +3405,8 @@ function lieuxAVerifier(D, o, d) {
   return [
     ...(o.stations ? D.stations.filter(seul).map(x => ({ x, quoi: typesSt[x.type] || 'Station' })) : []),
     ...(o.mairie ? D.mairies.filter(seul).map(x => ({ x, quoi: 'Mairie' })) : []),
-    ...(o.equipOn ? D.equip.filter(x => o.equip[x.cat] && seul(x)).map(x => ({ x, quoi: REGLAGES.EQUIP[x.cat].nom })) : []),
+    // 1.27 (Sean, 10/12/2026) : cliniques retirées de la carte, supérettes OpenStreetMap hors contrôle croisé (l'IGN ne les recense pas)
+    ...(o.equipOn ? D.equip.filter(x => o.equip[x.cat] && seul(x) && !x.clinique && !x.superette).map(x => ({ x, quoi: REGLAGES.EQUIP[x.cat].nom })) : []),
   ];
 }
 
@@ -3757,7 +3766,7 @@ function construireDessin(E) {
   const mairies = o.mairie ? (D.mairies || []).filter(m => (projets || !m.projet) && !masque(m, o)).map(m => ({ ...m, e: toE(m.p) })).filter(m => dedans(m.e, 6 * PT)) : [];
   if (mairies.length) legende.push({ k: 'icone', icone: 'mairie', txt: 'Mairie' });
   const rayonEq = o.equipRayon || {}, rayonNom = o.nomRayon || {};
-  const equip = o.equipOn ? (D.equip || []).filter(q => o.equip[q.cat] && (projets || !q.projet) && !masque(q, o) && (!rayonEq[q.cat] || dSite(q.p) <= rayonEq[q.cat])).map(q => ({ ...q, e: toE(q.p) })).filter(q => dedans(q.e, 5 * PT)) : [];
+  const equip = o.equipOn ? (D.equip || []).filter(q => o.equip[q.cat] && !q.clinique && (projets || !q.projet) && !masque(q, o) && (!rayonEq[q.cat] || dSite(q.p) <= rayonEq[q.cat])).map(q => ({ ...q, e: toE(q.p) })).filter(q => dedans(q.e, 5 * PT)) : [];
   // santé : « Hôpitaux et cliniques » (ou « Cliniques ») quand la source dit qu'un établissement est une clinique ou privé
   const nomEquip = k => { if (k !== 'sante') return REGLAGES.EQUIP[k].nom; const s = equip.filter(q => q.cat === k), c = s.filter(q => q.clinique).length;
     return !c ? REGLAGES.EQUIP[k].nom : c === s.length ? 'Cliniques' : 'Hôpitaux et cliniques'; };
