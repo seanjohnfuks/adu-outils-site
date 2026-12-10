@@ -50,7 +50,7 @@ for nom, (lon, lat) in ZAC.items():
 essai('4e Île-de-France : jeux « ZAC » sur data.iledefrance.fr', 'https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets?where=' + urllib.parse.quote('search("zac")') + '&limit=20&select=dataset_id', props=20)
 essai('4e France : jeux « zones d\'aménagement concerté » sur data.gouv.fr', 'https://www.data.gouv.fr/api/1/datasets/?q=' + urllib.parse.quote('zones d aménagement concerté') + '&page_size=10', 600, props=0)
 # ---- groupe 5 : Géorisques CASIAS et ICPE, Cartofriches
-GEO = 'https://mapsref.brgm.fr/wxs/georisques/risques'
+GEO = 'https://www.georisques.gouv.fr/services'   # adresse utilisée par l'outil (REGLAGES.GEORISQUES)
 try:
     s_, ct, c_, b = get(GEO + '?service=WFS&version=2.0.0&request=GetCapabilities', 240); t = b.decode('utf-8', 'replace')
     for n in re.findall(r'<(?:wfs:)?Name>([^<]+)</(?:wfs:)?Name>', t):
