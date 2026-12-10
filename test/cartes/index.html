@@ -736,6 +736,8 @@ label.nomEq{margin-left:26px!important;font-size:var(--t-note);color:var(--texte
 #secours{margin-top:8px;border:1px solid var(--ambre-trait);background:var(--blanc-trait)ec;border-radius:3px;padding:4px 8px}
 #secours summary{cursor:pointer;font-weight:bold;color:var(--ambre);font-size:var(--t-petit)}
 #secours ul{margin:4px 0 6px 16px;padding:0;font-size:var(--t-note)}#secours .console{margin-top:6px}
+input.distMax{width:92px!important;min-width:92px;flex:0 0 92px;margin:0 4px;text-align:right}
+/* 1.30 : la distance maximale des équipements se lit en entier (avant : classe mini, 30 px) */
 input.mini{width:30px!important;height:20px;padding:0;flex:0 0 30px;margin-left:4px}
 .eqL,.nomEq{display:flex!important;align-items:center}
 .rayon{margin-left:auto;font-size:var(--t-note);color:var(--texte-2);white-space:nowrap}.rayon input{width:58px!important;padding:1px 3px;font-size:var(--t-note)}
@@ -852,10 +854,9 @@ button.principal.suivant{width:100%}
 </style>
 </head><body>
 <header>
- <img class="logo" src="data:image/png;base64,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" alt="Altarea">
+ <a id="versPortail" style="display:contents" href="https://seanjohnfuks.github.io/adu-outils-site/" title="Retour au portail des outils ADU"><img class="logo" src="data:image/png;base64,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" alt="Altarea"></a><script>(function(){var a=document.getElementById('versPortail'),p=location.pathname;if(/\/archives\/[^\/]+\/(index\.html)?$/.test(p))a.href='../../index.html';else if(/\/(cartes|axonometries)\/(index\.html)?$/.test(p))a.href='../index.html';})();</script>
  <div class="marque"><b>Altarea Développement Urbain</b><span>Cartes de site</span></div>
  <div class="credit">Outil développé par Sean John Fuks, à partir de données publiques</div>
- <button id="revoirGuide" class="lienGuide" title="Les 5 étapes pour faire une carte">Revoir le guide</button>
  <button id="visiteComplete" class="lienGuide" title="Tout ce que fait l'outil au-delà de la première carte">Visite complète</button>
  <button id="nouveautes" class="lienGuide" title="Ce qui a changé, version par version">Nouveautés</button>
  <button id="signaler" class="lienGuide" title="Écrire à Sean, avec la version et le journal de l'outil">Signaler un problème</button>
@@ -883,8 +884,8 @@ button.principal.suivant{width:100%}
 
 <section data-etape="1" data-onglet="site"><h2><span>1</span>Site</h2>
  <label>Opération</label><input id="op" placeholder="ex. MONTREUIL BERTHOLLET">
- <label>Adresse ou commune</label>
- <div class="ligne"><input id="adr" list="sugg" placeholder="ex. 12 rue Berthollet, Montreuil"><button id="chercher" class="petit">Aller</button></div>
+ <label>Adresse, commune ou référence cadastrale</label>
+ <div class="ligne"><input id="adr" list="sugg" placeholder="ex. 12 rue Berthollet, Montreuil ou 93048 AY 47"><button id="chercher" class="petit">Aller</button></div>
  <p id="adrAvert" class="aide avert" hidden></p>
  <datalist id="sugg"></datalist>
  <label>Périmètre du site</label>
@@ -1023,7 +1024,7 @@ button.principal.suivant{width:100%}
   <label><input type="checkbox" id="cEquip"> Équipements</label>
  </div>
  <div id="equipChoix" class="cases sous">
-  <label title="1.28 : vaut pour tous les équipements, en plus du rayon par type. Réglable aussi sur la carte en faisant glisser la poignée.">Distance maximale autour du site : <input id="equipDistMax" type="number" min="0" step="50" class="mini" style="width:70px"> m</label>
+  <label title="1.28 : vaut pour tous les équipements, en plus du rayon par type. Réglable aussi sur la carte en faisant glisser la poignée.">Distance maximale autour du site : <input id="equipDistMax" type="number" min="0" step="50" class="distMax"> m</label>
   <p class="aide av">Rayon vide : tout le cadre. Le nom ne s'affiche que dans le rayon du pictogramme.</p>
   <label>Taille des icônes : <b id="tailleIconesTxt">100 %</b></label><input id="tailleIcones" type="range" min="60" max="180" step="10" value="100" title="Taille des icônes d'équipements sur la carte, l'aperçu et le PowerPoint">
   <label>Style des icônes</label><select id="styleIcones" title="Dessin des icônes d'équipements dans l'aperçu, le PowerPoint et la légende. Gardé dans ce navigateur."><option value="A">Emoji</option><option value="B">Pictogramme dans un rond blanc</option><option value="C">Pictogramme dans une pastille de couleur</option></select>
@@ -1215,9 +1216,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.29',
+  VERSION: '1.30',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.30', 'Cocher une carte la montre tout de suite, distance des équipements lisible, recherche par adresse ou référence cadastrale dans la même barre, logo qui ramène au portail, plus de guide au démarrage (seulement « Visite complète »), friches ou installations classées sans réponse écrites dans la ligne des sources.'],
     ['1.29', 'Carte 9 « Anciens usages » : friches du Cerema, installations classées et industrie chimique de Géorisques, avec les sites pollués et les anciens sites industriels.'],
     ['1.28', 'Distance maximale des équipements réglable sur la carte, cartes 7 (communes et intercommunalités, 30 km) et 8 (QPV et bande de 300 m hachurées), vignettes avec un exemple avant le site.'],
     ['1.27', 'Cliniques privées retirées de la carte, supérettes hors de « Lieux à vérifier », navettes CDGVAL et ORLYVAL tracées comme le métro.'],
@@ -4526,6 +4528,8 @@ function cartouchesDessines(E) {
   return g ? l.filter(c => c.ll && c.ll[0] > g.w && c.ll[0] < g.e && c.ll[1] > g.s && c.ll[1] < g.n) : l;
 }
 // dessine (facultatif, donné par construireDessin) : ce qui est vraiment posé dans le cadre. Sans lui (KML), ce qui est chargé et coché.
+// 1.30 : raison d'un échec, courte et sans point-virgule, pour la ligne des sources
+function raisonCourte(m) { const t = String(m || 'erreur').replace(/;/g, ',').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim(); return t.length > 70 ? t.slice(0, 67) + '…' : t; }
 function sourcesUtilisees(E, lignes, dessine) {
   const D = E.donnees || {}, d = D.date || new Date().toLocaleDateString('fr-FR'), src = D.sources || [];
   // fond : seulement les couches dont au moins une tuile est arrivée (v1.10)
@@ -4570,7 +4574,10 @@ function sourcesUtilisees(E, lignes, dessine) {
     if (l.length) s.push('sites et sols pollués : Géorisques (' + l.join(', ') + ')'); }
   if (E.options.anciens && D.anciens) { const A = D.anciens;   // 1.29
     if (RP ? RP.icpe || RP.chimie : (A.icpe || []).length) s.push('installations classées : Géorisques');
-    if (RP ? RP.friche : (A.friches || []).length) s.push('friches : Cartofriches (Cerema)'); }
+    if (RP ? RP.friche : (A.friches || []).length) s.push('friches : Cartofriches (Cerema)');
+    // 1.30 : service sans réponse, la couche n'est pas dessinée et la ligne des sources le dit (jamais une carte vide sans explication)
+    if (!A.icpe && A.icpeErreur) s.push('installations classées : couche absente, Géorisques n\'a pas répondu (' + raisonCourte(A.icpeErreur) + ')');
+    if (!A.friches && A.frichesErreur) s.push('friches : couche absente, Cartofriches (Cerema) n\'a pas répondu (' + raisonCourte(A.frichesErreur) + ')'); }
   if (((E.options.limCommunes && D.communes && D.communes.length) || (E.options.limEpci && D.epci && D.epci.length)) && (!dessine || dessine.limites)) s.push('IGN Admin Express (limites administratives)');
   if (dessine ? dessine.iso : E.isochrones && (E.options.isochrones || []).some(m => E.isochrones[m])) s.push('isochrones à pied IGN (Géoplateforme)');
   const ct = cartouchesDessines(E);
@@ -5239,8 +5246,15 @@ function motsAbsents(q, label) {
   const l = ' ' + n(label) + ' ', ls = l.replace(/ /g, '');
   return String(q).split(/[^\p{L}\p{N}]+/u).filter(o => { const m = n(o).trim(); return m.length >= 3 && !vides.test(m) && !/^\d+$/.test(m) && !l.includes(' ' + m) && !ls.includes(m); });
 }
+function estReferenceCadastrale(q) {
+  const t = String(q).toUpperCase().trim();
+  return /^\d[\dAB]\d{3}(\d{3})?[A-Z0-9]{2}\d{4}\b/.test(t.replace(/ /g, '')) && !/[A-Z]{3}/.test(t)
+    || /^\d[\dAB]\d{3}\s+(\d{3}\s+)?\d?[A-Z]{1,2}\s*\d{1,4}\s*([,;]|$|\s+ET\s)/.test(t);
+}
 async function aller() {
   const q = $('adr').value.trim(); if (!q) return;
+  // 1.30 (Sean, 10/12/2026) : la barre de recherche prend aussi une référence cadastrale (code INSEE, section, numéro)
+  if (estReferenceCadastrale(q)) { $('refCad').value = q; $('autresPerimetre').open = true; return chercherReferences(); }
   try {
     const r = await geocoder(q, false, true); if (!r.length) { alert('Adresse introuvable.'); return; }
     const g = r[0]; ETAT.point = [g.lon, g.lat]; ETAT.adresse = g.label; ETAT.insee = g.insee || '';   // code INSEE : commune par défaut des références cadastrales (v1.12)
@@ -5664,8 +5678,9 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
   // 1.29 : anciens usages, deux services, chacun avec son échec (rien d'inventé, une couche sans réponse n'est pas dessinée)
   if (o.anciens && voulu('anciens')) {
     const A = D.anciens = { icpe: null, friches: null };
-    await etape('Installations classées (Géorisques)', async () => { A.icpe = construireIcpe(await chargerIcpe(marge)); return `${A.icpe.length} installations, dont ${A.icpe.filter(x => x.chimie).length} de l'industrie chimique`; });
-    await etape('Friches (Cartofriches, Cerema)', async () => { A.friches = construireFriches(await chargerFriches(marge)); return A.friches.length + ' friches'; });
+    // 1.30 (Sean, 10/12/2026) : la raison d'un échec est gardée, la ligne des sources dit « couche absente » et pourquoi
+    await etape('Installations classées (Géorisques)', async () => { try { A.icpe = construireIcpe(await chargerIcpe(marge)); } catch (e) { A.icpeErreur = e.message; throw e; } return `${A.icpe.length} installations, dont ${A.icpe.filter(x => x.chimie).length} de l'industrie chimique`; });
+    await etape('Friches (Cartofriches, Cerema)', async () => { try { A.friches = construireFriches(await chargerFriches(marge)); } catch (e) { A.frichesErreur = e.message; throw e; } return A.friches.length + ' friches'; });
   }
   if (o.limCommunes && voulu('communes')) await etape('Limites communales (IGN Admin Express)', async () => { D.communes = construireLimites(await limitesIgn(marge, REGLAGES.COUCHES_COMMUNE)); return D.communes.length + ' communes'; });
   if (o.limEpci && voulu('epci')) await etape('Limites de l\'intercommunalité (IGN Admin Express)', async () => { D.epci = construireLimites(await limitesIgn(marge, REGLAGES.COUCHES_EPCI)); return D.epci.map(x => x.nom).join(', ') || '0'; });
@@ -6699,7 +6714,10 @@ function majVignettes() {
 }
 function cocherCarte(c, on) {
   const S = lireSelection(); S[c.nom] = { ...(S[c.nom] || { fonds: [c.reglages.fond || 'photo'] }), on };
-  localStorage.setItem('cartes_adu_selection', JSON.stringify(S)); listePredefPpt(); majVignettes(); majOnglets();
+  localStorage.setItem('cartes_adu_selection', JSON.stringify(S)); listePredefPpt();
+  // 1.30 (Sean, 10/12/2026) : cocher une carte la montre tout de suite (données chargées, aperçu), sans clic sur la vignette
+  if (on && centre()) voirCarte(c);
+  majVignettes(); majOnglets();
 }
 // « Faire les vignettes sur ce site » : chaque carte dessinée hors écran avec ses réglages (données manquantes chargées), puis tout est remis
 async function faireVignettes() {
@@ -7020,13 +7038,8 @@ $('cEquip').addEventListener('change', majRayonEquipCarte);
 // Guide : 5 bulles (adresse, périmètre, données, aperçu, PowerPoint), montré seul à la première ouverture (aucun brouillon),
 // jamais réaffiché ensuite (cartes_adu_guide_vu), « Revoir le guide » dans l'en-tête. La bulle ne bloque rien : elle se pose
 // à droite du panneau, à la hauteur du bouton concerné, et passe d'elle-même à la suivante quand l'utilisateur a fait l'étape.
-const GUIDE = [
-  { cible: 'adr', titre: 'Le site', texte: 'Tapez l\'adresse ou la commune, puis « Aller ».', val: () => JSON.stringify(ETAT.point) },
-  { cible: 'dessiner', titre: 'Le périmètre', texte: '« Dessiner » : cliquez les angles du site. « Par parcelles » : cliquez les parcelles du cadastre. Facultatif.', val: () => JSON.stringify(ETAT.site) },
-  { cible: 'charger', titre: 'Les données', texte: '« Charger les données » récupère les transports, les mairies et les équipements du cadre violet. Les cases de l\'étape 3 se règlent ensuite.', val: () => ETAT.donnees },
-  { cible: 'voirApercu', repli: 'vApercu', titre: 'L\'aperçu', texte: '« Actualiser l\'aperçu » montre la diapositive. Glissez les noms pour les déplacer.', val: () => !$('apercu').hidden },
-  { cible: 'exporter', titre: 'Le PowerPoint', texte: '« Télécharger le PowerPoint » crée le fichier au modèle Altarea.', val: () => ETAT.nbExports || 0 },
-];
+// 1.30 (Sean, 10/12/2026) : le guide de la première carte (5 bulles) est retiré. Seule reste la « Visite complète »,
+// lancée par son bouton, jamais toute seule, même à la première ouverture.
 // v1.16 (F5) : « Visite complète », bouton à côté de « Revoir le guide ». Mêmes bulles, sans avance automatique (Suivant, Précédent).
 // repli : cible montrée si la première est cachée (ex. « Lieux à vérifier » n'apparaît qu'après un chargement).
 const VISITE = [
@@ -7042,7 +7055,7 @@ const VISITE = [
   { cible: 'kml', titre: 'Google Earth', texte: '« Exporter vers Google Earth (KML) » : le site, les lignes, les lieux, les QPV, les cercles et les cartouches de la carte, à ouvrir dans Google Earth.' },
   { cible: 'testerServices', titre: 'Tester les services', texte: 'Si quelque chose manque, « Tester les services » dit en quelques secondes ce qui répond, ce qui est bloqué et ce que l\'outil fait à la place.' },
 ];
-let G = GUIDE;   // liste en cours : guide de la première carte ou visite complète
+let G = VISITE;
 let guideEtape = -1, guideAvant = null, guideMinuterie = null;
 function cibleGuide(g) {
   let c = $(g.cible); if (c && c.type === 'file') c = c.closest('label') || c;
@@ -7087,12 +7100,6 @@ function guideSuivre() {
   const v = G[guideEtape].val();
   if (v && v !== guideAvant) guideMontrer(guideEtape + 1); else guidePlacer();
 }
-function guideDemarrer() {
-  montrerPanneau(true);   // v1.20 : les bulles montrent des boutons du panneau
-  try { localStorage.setItem('cartes_adu_guide_vu', '1'); } catch (e) { }
-  G = GUIDE; clearInterval(guideMinuterie); guideMinuterie = setInterval(guideSuivre, 400);
-  guideMontrer(0);
-}
 function visiteDemarrer() { montrerPanneau(true); G = VISITE; clearInterval(guideMinuterie); guideMinuterie = setInterval(guideSuivre, 400); guideMontrer(0); }
 // v1.20.1 (Sean, 03/12/2026, remplace la 1.20) : la page démarre panneau ouvert. Un onglet collé au bord droit du panneau, à mi-hauteur,
 // le replie (‹) et le déplie (›), comme dans Google Maps. Panneau replié, l'onglet reste collé au bord gauche de la carte.
@@ -7103,14 +7110,9 @@ function montrerPanneau(v) {
   carte.invalidateSize(); if (!$('apercu').hidden && ETAT.dernier) apercuDiffere(); guidePlacer();
 }
 $('ongletPanneau').onclick = () => montrerPanneau(document.body.classList.contains('sansPanneau'));
-$('revoirGuide').onclick = guideDemarrer;
 $('visiteComplete').onclick = visiteDemarrer;
 $('panneau').addEventListener('scroll', guidePlacer); window.addEventListener('resize', guidePlacer);
-(() => {
-  let vu = false, brouillon = null;
-  try { vu = !!localStorage.getItem('cartes_adu_guide_vu'); brouillon = localStorage.getItem('cartes_adu_brouillon'); } catch (e) { }
-  if (!vu && !brouillon) guideDemarrer(); else montrerPanneau(true);
-})();
+montrerPanneau(true);
 
 // Réglages avancés de l'étape 3 (épaisseurs, couleurs, distances des noms, rayons par type, tracé des lignes, côte à côte) :
 // repliés par défaut, les éléments restent à leur place et ne font que s'afficher. Choix gardé dans le navigateur.
@@ -7121,6 +7123,6 @@ function majAvance(ouvert) {
 }
 $('avance').onclick = () => majAvance(!$('panneau').classList.contains('avance'));
 majAvance((() => { try { return !!localStorage.getItem('cartes_adu_avance'); } catch (e) { return false; } })());
-Object.assign(window.ADU, { montrerPanneau, guideDemarrer, visiteDemarrer, guideEtape: () => guideEtape });
+Object.assign(window.ADU, { montrerPanneau, visiteDemarrer, guideEtape: () => guideEtape });
 </script>
 </body></html>
