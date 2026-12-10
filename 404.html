@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page introuvable – Outils ADU</title>
+<meta name="description" content="Cette page n&#x27;existe pas ou plus sur le site des outils ADU.">
+<link rel="icon" type="image/png" href="portail/logo.png">
+<style>:root{--violet:#4b0b61;--violet-fonce:#3b0a4e;--violet-survol:#efe6f4;--violet-pale:#f6f2f9;--violet-trait:#d8cfe0;--fond-panneau:#faf8fb;--fond-apercu:#e9e6ec;--blanc:#ffffff;--texte:#222222;--texte-2:#555555;--texte-3:#888888;--bord:#bbbbbb;--bord-leger:#e6e0ea;--vert:#1a7f37;--bleu:#1f5fbf;--rouge:#c42205;--rouge-pale:#fff5f3;--orange:#e08a00;--ambre:#8a5a00;--ambre-trait:#e0b070;--ambre-pale:#fff8ec;--jaune:#ffc000;--rouge-titre:#c00000;--blanc-trait:#ffffff88;--blanc-survol:#ffffff22;--ombre-1:#00000022;--ombre-2:#00000033;--ombre-3:#00000044;--ombre-4:#00000073;--voile:#00000066;--t-note:11px;--t-petit:12px;--t-texte:13px;--t-sous-titre:14px;--t-titre:20px;--t-mini:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:var(--t-sous-titre);color:var(--texte);background:var(--fond-panneau);line-height:1.45}
+a{color:var(--violet)}
+header{display:flex;align-items:center;gap:14px;padding:16px 24px;background:var(--blanc);border-bottom:3px solid var(--violet)}
+header img{height:44px;width:auto}
+header h1{margin:0;font-size:var(--t-titre);color:var(--violet)}
+header p{margin:2px 0 0;font-size:var(--t-texte);color:var(--texte-2)}
+header .signaler{margin-left:auto}
+.intro{max-width:980px;margin:22px auto 0;padding:0 20px;color:var(--texte-2)}
+main{max-width:980px;margin:18px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+article{background:var(--blanc);border:1px solid var(--bord-leger);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+article img.capture{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:left top;border-bottom:1px solid var(--bord-leger);background:var(--fond-apercu)}
+article .corps{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+article h2{margin:0;font-size:var(--t-titre);color:var(--violet)}
+article p{margin:0}
+.version{font-size:var(--t-petit);color:var(--texte-3)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.bouton{display:inline-block;padding:7px 14px;border-radius:4px;font-size:var(--t-texte);text-decoration:none;cursor:pointer;border:1px solid var(--violet);background:var(--blanc);color:var(--violet);font-family:inherit}
+.bouton:hover{background:var(--violet-survol)}
+.bouton.principal{background:var(--violet);color:var(--blanc)}
+.bouton.principal:hover{background:var(--violet-fonce)}
+details.nouveautes summary{cursor:pointer;color:var(--violet);font-size:var(--t-texte)}
+details.nouveautes ul{margin:6px 0 0;padding-left:18px;font-size:var(--t-petit);color:var(--texte-2);max-height:220px;overflow-y:auto}
+.donnees{max-width:980px;margin:0 auto;padding:0 20px;font-size:var(--t-texte);color:var(--texte-2)}
+p.precedentes{max-width:980px;margin:6px auto 0;padding:0 20px;font-size:var(--t-petit);color:var(--texte-3)}
+p.precedentes a{color:var(--texte-3)}
+footer{max-width:980px;margin:28px auto 30px;padding:14px 20px 0;border-top:1px solid var(--bord-leger);font-size:var(--t-petit);color:var(--texte-3)}
+footer p{margin:0 0 6px}
+.manuel{max-width:820px;margin:0 auto;padding:10px 20px 40px;background:var(--blanc)}
+.manuel h1{color:var(--violet);font-size:var(--t-titre)}
+.manuel h2{color:var(--violet);font-size:var(--t-sous-titre);margin-top:26px;border-bottom:1px solid var(--bord-leger);padding-bottom:3px}
+.manuel h3{font-size:var(--t-sous-titre)}
+.manuel table{border-collapse:collapse;font-size:var(--t-texte)}
+.manuel th,.manuel td{border:1px solid var(--bord-leger);padding:4px 8px;text-align:left;vertical-align:top}
+.manuel code{background:var(--violet-pale);padding:0 3px;border-radius:2px}
+.manuel img{max-width:100%}
+@media (max-width:600px){
+ header{padding:12px 14px;flex-wrap:wrap}
+ header .signaler{margin-left:0}
+ main{grid-template-columns:1fr;padding:0 12px}
+ .intro,.donnees,p.precedentes,footer{padding-left:12px;padding-right:12px}
+ .manuel{padding:6px 12px 30px}
+ .manuel table{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header>
+ <a href="index.html"><img src="portail/logo.png" alt="Outils ADU"></a>
+ <div><h1>Outils ADU</h1><p>Altarea Développement Urbain</p></div>
+ <a class="bouton signaler" href="mailto:seanjohnfuks@gmail.com?subject=%5BOutils%20ADU%5D%20Probl%C3%A8me&amp;body=Outil%20concern%C3%A9%20%3A%20%0AAdresse%20de%20la%20page%20%3A%20%0A%0ACe%20qui%20s%27est%20pass%C3%A9%20%3A%20">Signaler un problème</a>
+</header>
+<p class="intro">Cette page n'existe pas ou plus. Les outils sont sur la page d'accueil.</p>
+<p class="intro"><a class="bouton principal" href="/adu-outils-site/">Page d'accueil des outils</a></p>
+<footer>
+ <p>Outils développés par Sean John Fuks pour l'équipe Altarea Développement Urbain, à partir de données publiques.</p>
+ <p>Sources des données, interrogées par les outils ou téléchargées d&#x27;avance : © les contributeurs d&#x27;OpenStreetMap (licence ODbL), IGN, Géoplateforme (BD TOPO, BD ORTHO, Plan IGN, Parcellaire Express, licence ouverte Etalab 2.0), Base adresse nationale (licence ouverte Etalab 2.0), Géoportail de l&#x27;urbanisme, INPN et PatriNat (ZNIEFF), ANCT (quartiers prioritaires, par la Caisse des Dépôts), Île-de-France Mobilités (lignes, arrêts et couleurs officielles). Les conditions de chaque source s&#x27;appliquent aux cartes et aux PowerPoint produits, la ligne de sources de chaque carte les rappelle.</p>
+</footer>
+</body>
+</html>

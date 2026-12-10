@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuel – Cartes de site – Outils ADU</title>
+<meta name="description" content="Mode d&#x27;emploi de l&#x27;outil Cartes de site de l&#x27;équipe Altarea Développement Urbain.">
+<link rel="icon" type="image/png" href="../portail/logo.png">
+<style>:root{--violet:#4b0b61;--violet-fonce:#3b0a4e;--violet-survol:#efe6f4;--violet-pale:#f6f2f9;--violet-trait:#d8cfe0;--fond-panneau:#faf8fb;--fond-apercu:#e9e6ec;--blanc:#ffffff;--texte:#222222;--texte-2:#555555;--texte-3:#888888;--bord:#bbbbbb;--bord-leger:#e6e0ea;--vert:#1a7f37;--bleu:#1f5fbf;--rouge:#c42205;--rouge-pale:#fff5f3;--orange:#e08a00;--ambre:#8a5a00;--ambre-trait:#e0b070;--ambre-pale:#fff8ec;--jaune:#ffc000;--rouge-titre:#c00000;--blanc-trait:#ffffff88;--blanc-survol:#ffffff22;--ombre-1:#00000022;--ombre-2:#00000033;--ombre-3:#00000044;--ombre-4:#00000073;--voile:#00000066;--t-note:11px;--t-petit:12px;--t-texte:13px;--t-sous-titre:14px;--t-titre:20px;--t-mini:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:var(--t-sous-titre);color:var(--texte);background:var(--fond-panneau);line-height:1.45}
+a{color:var(--violet)}
+header{display:flex;align-items:center;gap:14px;padding:16px 24px;background:var(--blanc);border-bottom:3px solid var(--violet)}
+header img{height:44px;width:auto}
+header h1{margin:0;font-size:var(--t-titre);color:var(--violet)}
+header p{margin:2px 0 0;font-size:var(--t-texte);color:var(--texte-2)}
+header .signaler{margin-left:auto}
+.intro{max-width:980px;margin:22px auto 0;padding:0 20px;color:var(--texte-2)}
+main{max-width:980px;margin:18px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+article{background:var(--blanc);border:1px solid var(--bord-leger);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+article img.capture{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:left top;border-bottom:1px solid var(--bord-leger);background:var(--fond-apercu)}
+article .corps{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+article h2{margin:0;font-size:var(--t-titre);color:var(--violet)}
+article p{margin:0}
+.version{font-size:var(--t-petit);color:var(--texte-3)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.bouton{display:inline-block;padding:7px 14px;border-radius:4px;font-size:var(--t-texte);text-decoration:none;cursor:pointer;border:1px solid var(--violet);background:var(--blanc);color:var(--violet);font-family:inherit}
+.bouton:hover{background:var(--violet-survol)}
+.bouton.principal{background:var(--violet);color:var(--blanc)}
+.bouton.principal:hover{background:var(--violet-fonce)}
+details.nouveautes summary{cursor:pointer;color:var(--violet);font-size:var(--t-texte)}
+details.nouveautes ul{margin:6px 0 0;padding-left:18px;font-size:var(--t-petit);color:var(--texte-2);max-height:220px;overflow-y:auto}
+.donnees{max-width:980px;margin:0 auto;padding:0 20px;font-size:var(--t-texte);color:var(--texte-2)}
+p.precedentes{max-width:980px;margin:6px auto 0;padding:0 20px;font-size:var(--t-petit);color:var(--texte-3)}
+p.precedentes a{color:var(--texte-3)}
+footer{max-width:980px;margin:28px auto 30px;padding:14px 20px 0;border-top:1px solid var(--bord-leger);font-size:var(--t-petit);color:var(--texte-3)}
+footer p{margin:0 0 6px}
+.manuel{max-width:820px;margin:0 auto;padding:10px 20px 40px;background:var(--blanc)}
+.manuel h1{color:var(--violet);font-size:var(--t-titre)}
+.manuel h2{color:var(--violet);font-size:var(--t-sous-titre);margin-top:26px;border-bottom:1px solid var(--bord-leger);padding-bottom:3px}
+.manuel h3{font-size:var(--t-sous-titre)}
+.manuel table{border-collapse:collapse;font-size:var(--t-texte)}
+.manuel th,.manuel td{border:1px solid var(--bord-leger);padding:4px 8px;text-align:left;vertical-align:top}
+.manuel code{background:var(--violet-pale);padding:0 3px;border-radius:2px}
+.manuel img{max-width:100%}
+@media (max-width:600px){
+ header{padding:12px 14px;flex-wrap:wrap}
+ header .signaler{margin-left:0}
+ main{grid-template-columns:1fr;padding:0 12px}
+ .intro,.donnees,p.precedentes,footer{padding-left:12px;padding-right:12px}
+ .manuel{padding:6px 12px 30px}
+ .manuel table{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header>
+ <a href="../index.html"><img src="../portail/logo.png" alt="Outils ADU"></a>
+ <div><h1>Outils ADU</h1><p>Altarea Développement Urbain</p></div>
+ <a class="bouton signaler" href="mailto:seanjohnfuks@gmail.com?subject=%5BOutils%20ADU%5D%20Probl%C3%A8me&amp;body=Outil%20concern%C3%A9%20%3A%20%0AAdresse%20de%20la%20page%20%3A%20%0A%0ACe%20qui%20s%27est%20pass%C3%A9%20%3A%20">Signaler un problème</a>
+</header>
+<p class="intro"><a href="../index.html">← Outils ADU</a> · <a class="bouton principal" href="../cartes/index.html">Ouvrir l'outil</a></p>
+<div class="manuel"><h1 id="cartes-de-site-adu-manuel">Cartes de site ADU – Manuel</h1>
+<p>Version 1.26 du 09/12/2026.</p>
+<p>Un fichier HTML qui fait les cartes de localisation et d'abords d'un site, avec les lignes de transport dans leurs couleurs officielles, et qui sort directement un PowerPoint au modèle Altarea. Rien à installer, pas besoin de Claude. On l'ouvre dans Chrome.</p>
+<h2 id="ouvrir-loutil">Ouvrir l'outil</h2>
+<p>Double-clic sur <code>Cartes_de_site_ADU.html</code> (ou glisser le fichier dans Chrome). Il faut Internet : les données viennent de l'IGN, d'OpenStreetMap, d'IDFM et de la Caisse des Dépôts.</p>
+<p>Le travail en cours est gardé dans le navigateur : en rouvrant le fichier, on retrouve le site, le cadrage et les couleurs corrigées.</p>
+<p><strong>Replier le panneau</strong> (nouveau en 1.20.1) : la page s'ouvre avec le panneau de gauche. Un onglet collé à son bord droit, à mi-hauteur, le replie (‹) pour voir la carte en grand, puis le déplie (›), comme dans Google Maps. Panneau replié, l'onglet reste collé au bord gauche de la carte. La carte et l'aperçu de la diapositive prennent alors toute la largeur. « Revoir le guide » et « Visite complète » déplient le panneau.</p>
+<p><strong>Guide</strong> : à la toute première ouverture, cinq bulles montrent le chemin (adresse, périmètre, données, aperçu, PowerPoint). Chaque bulle passe à la suivante quand l'étape est faite, ou avec <strong>Suivant</strong>. <strong>Passer le guide</strong> le ferme, il ne revient plus. <strong>Revoir le guide</strong>, en haut à droite, le relance. <strong>Visite complète</strong>, à côté, montre en onze bulles le reste de l'outil : cartes prédéfinies, périmètre (parcelles, import, export, partage avec l'outil Axonométries), paquet de données pour travailler sans réseau, lieux à vérifier, PLU et risques, cartouches, PNG, KML et « Tester les services ». Elle avance avec <strong>Suivant</strong> et <strong>Précédent</strong>, <strong>Quitter la visite</strong> la ferme.</p>
+<h2 id="en-haut-de-la-page">En haut de la page</h2>
+<p><strong>Nouveautés</strong> (1.23) : ce qui a changé, une ligne par version. <strong>Signaler un problème</strong> (1.23) : ouvre votre messagerie vers Sean, avec la version, la date, le navigateur, l'adresse, la largeur du cadre et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail, puis décrivez ce qui s'est passé.</p>
+<h2 id="organisation">Organisation</h2>
+<p><strong>Depuis la 1.26, le panneau suit 4 onglets</strong>, de gauche à droite, avec une coche quand l'onglet est fait :
+1. <strong>Site</strong> : le nom de l'opération, l'adresse, le périmètre. Les données se chargent toutes seules. En haut, <strong>Reprendre une opération</strong> liste les dernières opérations ouvertes dans ce navigateur : un clic remet leur site et leurs réglages.
+2. <strong>Cartes</strong> : une vignette par carte prédéfinie. Cochez celles à mettre dans le PowerPoint. Un clic sur une vignette montre la carte dans l'aperçu. <strong>Faire les vignettes sur ce site</strong> dessine toutes les vignettes sur votre site (les données manquantes se chargent, l'aperçu retrouve ensuite ses réglages).
+3. <strong>Vérifier</strong> : l'aperçu en grand et la liste <strong>À compléter ou corriger</strong> de la carte affichée (lignes sans couleur, lieux à vérifier, services en échec, fond incomplet…). Un clic sur un point mène à l'endroit où le corriger.
+4. <strong>PowerPoint</strong> : titre, pied de page, cartes, téléchargement.</p>
+<p><strong>Personnaliser cette carte</strong> (onglet 2) ouvre le panneau complet décrit ci-dessous, avec tous les réglages, dans le même ordre qu'avant. <strong>← Revenir au parcours simple</strong>, en haut du panneau, remet les onglets. L'outil retient votre choix.</p>
+<p>Le panneau complet :</p>
+<p>En haut du panneau, le menu replié <strong>Couches de la carte</strong> : les cases principales (transports, lieux et limites, urbanisme et risques) au même endroit. Il ne fait que cocher les cases de l'étape 3, qui gardent tous les réglages détaillés.</p>
+<p>Ensuite, toujours visible : le gros bouton violet <strong>↻ Actualiser l'aperçu</strong>, puis <strong>Remettre les noms et pastilles à leur place</strong> et <strong>Importer des réglages…</strong>.
+1. <strong>Site</strong> : adresse et périmètre.
+2. <strong>Données</strong> : « Charger les données » pour le cadre choisi.
+3. <strong>Affichage de la carte</strong> : tout le reste, cadrage compris. Si une case ou un cadre plus grand demande des données qui manquent, l'outil recharge tout seul.
+⏱ <strong>Temps de trajet</strong> : les cartouches.
+4. <strong>PowerPoint</strong>.
+Chaque étape se replie en entier en cliquant son titre.</p>
+<h2 id="cartes-predefinies">Cartes prédéfinies</h2>
+<p>Trois cartes de l'outil, à cocher à l'étape 4 (PowerPoint), chacune avec la liste de ses réglages sous son nom :
+- <strong>Localisation (6 km)</strong> : plan IGN gris clair, métro, RER et Transilien sans noms de stations, voies ferrées, grands axes, mairies, limites communales.
+- <strong>Quartier (2 km)</strong> : photo, métro, RER, Transilien et tram avec les noms des stations, QPV avec leurs noms, cercles de 500 et 1 000 m.
+- <strong>Abords (800 m)</strong> : photo, stations avec leurs noms, équipements avec leurs noms, QPV.</p>
+<p>Six cartes de plus depuis la 1.24, celles de la « Présentation du site » (docs/Presentation_ADU.md) :
+- <strong>1 – Localisation (10 km)</strong> : plan gris clair, métro, RER, tram, Transilien et bus (règle des 150 m), un cercle de 2,5 km, voies ferrées, grands axes, mairies et limites communales. Seules les gares ont leur nom.
+- <strong>2 – Le site et ses abords (1 km)</strong> : photo, QPV, bus (règle des 150 m), métro, tram et RER avec seulement leurs arrêts à 500 m ou moins du site, équipements à 500 m ou moins avec leur nom.
+- <strong>3 – Ce qui entoure le site</strong> : zonage du PLU seul, 1 km. Les couleurs suivent le type de zone (U, AU, A, N).
+- <strong>4 – TVA réduite</strong> : le site, les QPV, la bande de 300 m, la partie du site dans un QPV ou la bande (bleu-vert) et la partie hors bande (gris hachuré), leurs surfaces en hectares et en part du site dans la légende.
+- <strong>5 – Parcellaire</strong> : les parcelles du site (au moins la moitié de leur surface dans le site), une couleur par parcelle, une entrée de légende par parcelle et le tableau des parcelles (Parcelle, Propriétaire à remplir, Surface cadastrale, Part du site, Total), en zones de texte modifiables.
+- <strong>6 – Intérêt écologique (2 km)</strong> : ZNIEFF de type I et II, bois et forêts, espaces boisés classés du PLU.</p>
+<p>Les cases correspondantes (« Partie du site en TVA réduite », « Parcelles du site et leur tableau », « Arrêts … à moins de … m du site ») sont dans les réglages avancés. Les surfaces sont calculées par l'outil sur le contour du site : à vérifier avant un engagement.</p>
+<p>Chaque carte prédéfinie part des réglages de base de l'outil et ne change que ce qui est listé. <strong>Voir</strong> met les réglages d'une carte dans l'aperçu, avec le premier fond coché pour elle, pour partir de là. On peut enregistrer les réglages de l'aperçu comme nouvelle carte (étape 4), la supprimer (✕) et <strong>Exporter mes cartes</strong> pour les donner à un collègue, qui les ouvre avec <strong>Importer des réglages…</strong> en haut. Après un import, un bouton <strong>Appliquer les réglages importés</strong> apparaît en tête de l'étape 3.</p>
+<h2 id="1-site">1. Site</h2>
+<ol>
+<li>Nom de l'opération (il sert au nom du fichier PowerPoint).</li>
+<li>Adresse ou commune, puis <strong>Aller</strong>. La carte se centre dessus. Si l'adresse trouvée ne contient pas un mot tapé (par exemple « Montreuil » tapé, « Mions » trouvé), un message rouge le signale : choisir plutôt une des suggestions proposées pendant la frappe.</li>
+<li><strong>✏ Dessiner</strong> : cliquer les angles du site sur la carte, puis cliquer le premier point pour fermer. Un second clic sur le bouton (« ✕ Annuler le dessin ») ou Échap arrête le dessin sans toucher au périmètre déjà fait. <strong>Effacer</strong> pendant un dessin annule seulement ce dessin.
+   Ou <strong>▦ Par parcelles</strong> : cliquer les parcelles du cadastre qui forment le site (un deuxième clic retire une parcelle), puis <strong>✔ Terminer</strong>. Le contour est l'union des parcelles, leurs références s'affichent dessous. Deux parcelles voisines dont les contours du cadastre laissent un très léger écart (moins de 0,5 m) sont réunies (1.23). Des parcelles séparées par une rue restent séparées : seul le plus grand ensemble est gardé, et l'outil le dit.</li>
+<li><strong>Modifier</strong> pour déplacer les sommets (recliquer <strong>Modifier</strong> pour finir), <strong>Effacer</strong> pour recommencer.</li>
+<li>Ou, sous <strong>Référence cadastrale ou fichier</strong> (replié) :
+   - <strong>Références cadastrales</strong>, puis <strong>Chercher</strong> : par exemple « 93048 AY 47, AY 61 » (code INSEE de la commune, section, numéro). Après une adresse, le code INSEE peut être omis. « 61 » seul reprend la section précédente. Les parcelles trouvées s'ajoutent à la sélection, comme un clic, et le mode « Par parcelles » s'ouvre (1.23) : ajoutez ou retirez des parcelles à la souris, puis <strong>✔ Terminer</strong>. Le site est la réunion des parcelles choisies. Une référence absente du cadastre est signalée, les autres sont gardées. À Paris, Lyon et Marseille, tapez le code de l'arrondissement (75114 AB 12) ou cherchez d'abord l'adresse. Avec le code de la ville (75056), la même référence existe dans plusieurs arrondissements : l'outil le dit et demande l'identifiant complet.
+   - <strong>Importer un périmètre (KML, GeoJSON)…</strong> : un fichier KML ou KMZ (Google Earth, outil Axonométries) ou GeoJSON (WGS84 ou Lambert-93). S'il contient plusieurs polygones, le plus grand devient le périmètre et l'outil le dit. Le KML de « Exporter vers Google Earth » redonne le site, pas les QPV ni les isochrones. Un fichier sans polygone, ou illisible, donne un message rouge.
+   - <strong>Exporter le périmètre</strong> : un fichier « <opération> - Périmètre.geojson » (WGS84, avec les coordonnées en Lambert-93), que l'outil Axonométries, Google Earth et QGIS savent lire. Réimporté ici, il redonne aussi le nom de l'opération. Si le site vient de parcelles (choisies sur la carte ou par leur référence), le fichier en donne la liste.</li>
+<li><strong>Périmètre de l'outil Axonométries</strong> : si l'outil Axonométries a enregistré un périmètre plus récent dans le même navigateur (Chrome ou Edge, fichiers ouverts depuis le disque ou depuis le site), l'étape 1 le propose : « Reprendre » le pose comme site, « Ignorer » ferme la proposition, qui ne revient plus. Rien n'est remplacé sans clic. La liste des parcelles de l'outil Axonométries suit le périmètre repris (et repart dans le périmètre exporté). Chrome et Edge ne partagent pas ce qu'ils gardent : ouvrir les deux outils dans le même navigateur.</li>
+</ol>
+<p>Épaisseur des lignes, taille des pictogrammes et des noms s'ajustent seules à l'échelle : un peu plus grands à 800 m, un peu plus fins à 6 km. Sur la photo, les lignes claires (jaune, vert clair) ont un fin liseré sombre.</p>
+<p>La légende ne liste que ce qui est vraiment dessiné, dans l'ordre : le site, les transports, les équipements, puis les périmètres. Ses pictogrammes ont la taille de ceux de la carte. Quand elle est très longue, elle passe sur deux colonnes si cela cache moins de choses.</p>
+<p><strong>Repère du site</strong> (nouveau en 1.19, étape 3, partie « Le site ») : <strong>Repère du site</strong> au choix, Aucun, Pastille, Épingle ou Cible. Par défaut (1.20) : Pastille avec une adresse seule, Aucun quand un périmètre est dessiné. Un repère choisi à la main est gardé (brouillon, cartes prédéfinies). Le repère et « LE SITE » passent au-dessus de tous les autres symboles (pictogrammes, noms, lignes), dans l'aperçu et le PowerPoint (1.20). Il est posé au centre du site (ou sur l'adresse sans périmètre), y compris par-dessus un périmètre bien visible, et la légende commence par « Le site » avec le même repère. <strong>Taille du repère</strong> (50 à 200 %) ne change que le repère. <strong>Texte LE SITE</strong> pose « LE SITE » au-dessus du repère, sans le toucher, dans la police et la taille des noms de la carte. Par défaut (1.20.1), la case suit le repère : décochée avec « Aucun » (périmètre dessiné), cochée sinon. Cochée ou décochée à la main, elle reste comme vous l'avez laissée. Avec « Aucun » et la case cochée, seul le texte reste. Aperçu, PowerPoint (formes simples, modifiables une à une) et légende sont identiques. Choix gardés dans le brouillon et le paquet de données.</p>
+<p>Tout est centré sur ce périmètre. Sans périmètre, la carte est centrée sur l'adresse, marquée par le repère du site et « LE SITE ». Une nouvelle adresse à plus de 1 km du périmètre dessiné (celui de la dernière opération, par exemple) retire ce périmètre, l'outil le dit sous les boutons de dessin.</p>
+<p><strong>Déplacer le cadre</strong> (nouveau en 1.17, dans « Cadrage ») : pour une carte où le site n'est pas au centre. Le cadre est verrouillé : rien ne bouge sans le vouloir. Cliquer <strong>Déplacer le cadre</strong>, puis tirer la poignée ✥ (au centre du cadre, sur la carte ou dans l'aperçu). <strong>Terminer</strong> (ou Échap) referme. <strong>Recentrer sur le site</strong> remet le cadre au centre. Le décalage est gardé dans le brouillon, les cartes prédéfinies et le paquet de données. Les données suivent le nouveau cadre. Le site peut sortir du cadre : c'est dit sous les boutons.</p>
+<h2 id="2-donnees">2. Données</h2>
+<p><strong>Depuis la 1.25, les données se chargent toutes seules</strong> une seconde après que le site est posé, que le cadre est agrandi ou déplacé, ou qu'une case demande une couche qui manque. Seul ce qui manque est demandé. Une barre de progression s'affiche sur la carte pendant le chargement. Le bouton <strong>Charger les données</strong> (puis <strong>Tout recharger</strong>) refait tout, par exemple après une panne. Les outils de secours (« Tester les services », « Enregistrer les données chargées », import de lignes ou d'arrêts) sont rangés dans le menu <strong>Dépannage</strong>, replié, en bas du panneau.</p>
+<p><strong>Charger les données</strong> (de quelques secondes à une minute) charge, pour le cadre choisi, ce qui est coché à l'étape 3, puis <strong>↻ Voir et actualiser l'aperçu</strong>. Après le premier chargement, le bouton devient <strong>Tout recharger</strong>.</p>
+<p>Sous le bouton, une ligne dit où en est OpenStreetMap : en cours, reçu (avec la date de sa base), ou indisponible (secours utilisés). Elle commence par « Chargement partiel » si un service a échoué.</p>
+<p>D'où viennent les données :
+- IGN : mairies, voies ferrées, grands axes routiers (et gares en secours).
+- Île-de-France Mobilités (en Île-de-France) : tracés et couleurs des lignes, gares et stations.
+- OpenStreetMap : seulement les bus, les équipements, et hors Île-de-France les lignes de métro et de tram et les stations. Le tout en une seule demande.
+- Données téléchargées d'avance (toute la France, nouveau en 1.18) : ouvert depuis le site de l'équipe, l'outil prend OpenStreetMap dans un extrait préparé le 1er de chaque mois pour chaque département (métropole et outre-mer), sans attendre les serveurs. Si l'extrait a plus de 45 jours, s'il manque un département français du cadre ou si l'outil est ouvert en fichier, il demande aux serveurs comme avant. La ligne de sources donne la date de l'extrait. « Tester les services » dit si elles sont utilisées pour le cadre, leur date, et pourquoi sinon. Au journal, l'extrait utilisé est une ligne verte ✔ (nouveau en 1.19).
+- Mer et pays voisins (nouveau en 1.19) : la partie du cadre qui n'est dans aucun département français (mer, Belgique, Italie…) n'a pas de données OpenStreetMap, et l'outil utilise quand même l'extrait pour le reste. Le journal le dit (« Partie du cadre hors de France (mer ou pays voisin) : aucune donnée OpenStreetMap chargée sur cette partie ») et la ligne de sources ajoute « sans la partie du cadre hors de France (mer ou pays voisin) ». Une gare ou une ligne de l'autre côté de la frontière n'est donc pas dessinée.</p>
+<p>Chaque station, mairie et équipement est aussi cherché dans une deuxième source (IGN, OpenStreetMap ou IDFM, à moins de 150 m avec un nom proche). Le journal donne le nombre de lieux confirmés et nomme ceux qui ne viennent que d'une seule source : ils restent sur la carte, à vérifier d'un coup d'œil.</p>
+<p>Les noms sont nettoyés (« St-Denis » devient « Saint-Denis », les noms en majuscules passent en casse normale) et une gare écrite de deux façons par la même source n'a qu'une icône. Une clinique reste sur la carte et la légende dit alors « Hôpitaux et cliniques ». Les salles privées (danse, crossfit, fitness) ne sont pas comptées comme gymnases.</p>
+<p>Quand un serveur répond mal, l'outil réessaie seul (quelques secondes), passe au serveur suivant ou découpe la zone en quatre. Chaque fois, une ligne commençant par ↻ dans le journal dit quel service, quelle erreur et ce qui a été fait, en français simple (ex. « Le serveur OpenStreetMap overpass-api.de est surchargé (erreur 502). L'outil essaie le serveur suivant, rien à faire de votre côté. »). Nouveau en 1.17 : l'outil essaie d'abord les serveurs OpenStreetMap qui ont bien répondu ces derniers jours sur ce navigateur.</p>
+<p>Les données chargées sont gardées 30 jours dans le navigateur. Si un service ne répond pas, l'outil reprend la dernière réponse gardée pour la même zone, le dit dans le journal et l'écrit dans la ligne de sources (par exemple « données OSM du 24/11/2026 »).</p>
+<p><strong>Paquet de données</strong> (en bas de l'étape 3) : chez soi, après « Charger les données », <strong>Enregistrer les données chargées</strong> crée un fichier <code>.json</code>. Au bureau, <strong>Ouvrir un paquet de données…</strong> remet le site, les réglages et toutes les données, sans Internet sauf le fond de carte. Utile quand le réseau du bureau bloque OpenStreetMap.</p>
+<p>Autres solutions de rechange, choisies seules : adresse cherchée dans la Base adresse nationale puis dans Nominatim, QPV pris chez l'ANCT (data.gouv.fr), lignes et gares IDFM par une autre adresse du même service, photo aérienne par une autre couche IGN. La ligne de sources nomme toujours ce qui a servi.</p>
+<p><strong>Taille des icônes</strong> (sous « Équipements ») : agrandit ou réduit les icônes d'équipements de 60 à 180 %, sur l'aperçu, dans le PowerPoint et dans la légende. Mairies et stations ne changent pas.</p>
+<p><strong>Style des icônes</strong> (sous « Équipements ») : « Emoji » (par défaut), « Pictogramme dans un rond blanc » ou « Pictogramme dans une pastille de couleur ». Les pictogrammes sont dessinés par l'outil : ils ont la même tête dans l'aperçu, dans PowerPoint sous Windows ou sur Mac, et se modifient dans PowerPoint comme des formes. Le choix est gardé dans le navigateur pour les cartes suivantes. En pastille de couleur, les parcs sont verts et les commerces or foncé (nouveau en 1.19).</p>
+<p><strong>Cases de groupe</strong> : « Toutes les lignes » dans chaque mode, « Toutes les catégories » pour les équipements, cochent ou décochent tout d'un coup. Chaque ligne ou catégorie reste réglable une par une. Les bus sont rangés en trois groupes repliés : lignes régulières, Noctilien (Île-de-France seulement), autres (express, navettes, cars). Cliquer le titre d'un groupe l'ouvre, la case du groupe coche ou décoche ses lignes.</p>
+<p><strong>Cocher une couche après le chargement</strong> (équipements, bus, grands axes, risques…) : seulement cette couche est demandée et ajoutée, le reste n'est ni effacé ni redemandé. Décocher ne recharge rien. « Tout recharger » recharge toujours tout.</p>
+<p><strong>Tester les services</strong> (en bas de l'étape 3) : en quelques secondes, chaque service est marqué vert (répond), orange (lent) ou rouge (en panne ou bloqué par le réseau), avec ce que l'outil fera à la place. Les lignes s'affichent au fur et à mesure. OpenStreetMap a jusqu'à 90 s, comme au chargement, et chaque serveur est dit « disponible », « saturé, attente annoncée de X s » ou « bloqué » (avec la raison). Sans connexion, ou si aucun service ne répond, un seul message le dit : vérifier le wifi puis relancer le test. Utile au bureau pour savoir tout de suite ce qui est bloqué. Nouveau en 1.18 : une ligne « Données téléchargées d'avance » (verte si elles servent au cadre, avec leur date et les départements du cadre, orange sinon avec la raison), chaque ligne avec un délai maximal (jamais « en cours… » sans fin), et les serveurs OpenStreetMap revus : overpass.private.coffee, overpass.openstreetmap.fr, ovp.dresel.systems, puis overpass-api.de en dernier.</p>
+<p>Ces lieux sont aussi dans la liste repliée <strong>Lieux à vérifier</strong>, sous l'historique : pour chacun, un lien <strong>Géoportail</strong> et un lien <strong>Google Maps</strong> qui ouvrent le point dans un nouvel onglet, et une case <strong>Masquer</strong> qui le retire de la carte (le choix est gardé quand on rouvre l'outil).</p>
+<p>OpenStreetMap se charge en arrière-plan : la carte, l'aperçu et le PowerPoint sont utilisables tout de suite avec le reste, les bus et les équipements s'ajoutent quand le serveur répond. L'export n'attend pas OpenStreetMap (le contrôle avant export dit s'il est encore en cours). Une seule demande par carte, jusqu'à 90 s, deux minutes et demie au plus en tout. Avant de demander, l'outil regarde si le serveur a un créneau libre et attend le temps annoncé s'il est court. Après un refus 429 (trop de demandes depuis la même adresse, fréquent au bureau ou à l'université), il attend le temps demandé au lieu de passer tout de suite au serveur suivant. S'il ne répond pas, l'outil passe tout seul aux sources de secours :
+- bus : tracés officiels IDFM (Île-de-France),
+- équipements : IGN BD TOPO,
+- hors Île-de-France, tram et métro : tracés IGN sans numéro ni couleur, à compléter à l'étape 4.</p>
+<p>Ce qui vient des secours apparaît dans la liste dépliable « Importé par les sources de secours », sous le journal. Le bouton « Réessayer OpenStreetMap pour ces éléments » redemande seulement ces éléments, avec sa petite console. Si OpenStreetMap répond, les données de secours sont remplacées seulement là où il donne quelque chose. Une réponse vide ou partielle n'efface rien. Le compte rendu passe ensuite dans l'historique.</p>
+<p><strong>Secours : importer des lignes ou arrêts (GeoJSON)</strong> (replié, en bas de l'étape 2) : si aucun service ne donne les transports du site, importer le fichier d'un producteur (autorité organisatrice, par exemple), en longitude et latitude WGS84. Indiquer le producteur et, si on la connaît, la date des données. Les deux vont dans la ligne de sources. Une ligne sans couleur dans le fichier reste « ? ». Un lieu importé n'est jamais compté comme confirmé par une deuxième source. Les imports vont dans le paquet de données. <strong>Retirer les imports</strong> les enlève.</p>
+<p>Si on agrandit le cadre ou qu'on coche les bus après coup, l'outil recharge tout seul avant l'aperçu ou l'export.</p>
+<p>Le journal est en couleurs : vert pour ce qui est chargé, bleu pour les vérifications, rouge pour ce qui n'a pas pu être chargé (ou un serveur qui n'a pas répondu, avant le suivant). Au-dessus, l'encadré rouge <strong>Données manquantes</strong> liste ce qui manque à la fin du dernier chargement. Il disparaît quand rien ne manque. Le journal garde l'historique de tous les chargements. Pendant un chargement, les étapes s'affichent dans le cadre « En cours » en dessous, puis passent dans l'historique quand tout est fini. Si une ligne est en ✘, le reste est quand même chargé.</p>
+<h2 id="3-affichage-de-la-carte">3. Affichage de la carte</h2>
+<p>Tout ce qui change l'allure de la carte, en sous-parties repliables : Cadrage, Transports en commun, Routes et voies ferrées, Mairies et équipements, Périmètres, Le site, Fond et légende.</p>
+<p><strong>Réglages avancés</strong> : les épaisseurs, les couleurs, les distances des noms, les rayons par type d'équipement, le tracé des lignes et les lignes côte à côte sont cachés par défaut. Le bouton <strong>⚙ Afficher les réglages avancés</strong> en tête de l'étape les montre à leur place habituelle (et <strong>Masquer</strong> les recache). Le choix est gardé dans le navigateur. Un réglage caché s'applique toujours.</p>
+<p>En tête, une case pour toute la carte :</p>
+<p><strong>Projets et travaux à venir (en tirets)</strong>, coché par défaut : les lignes, prolongements et gares en projet ou en travaux (Grand Paris Express par exemple), les équipements, voies ferrées et grands axes en construction ou en projet sont dessinés en tirets fins. L'année de mise en service est écrite après le nom quand la source la donne (IDFM, OpenStreetMap), et dans la légende pour une ligne entièrement en projet (« Métro 18 (prévu 12/2030) »). Décocher la case pour ne montrer que l'existant. Ce qui est fermé, abandonné ou démoli n'est jamais dessiné. Le journal le nomme sur une ligne commençant par ℹ.</p>
+<p><strong>Cadrage</strong> :
+- <strong>Mise en page</strong> : carte à gauche avec la place pour un texte à droite (comme dans un audit), ou carte pleine largeur.
+- <strong>Zoom</strong> : trois boutons (Abords 800 m, Quartier 2 km, Localisation 6 km) ou n'importe quelle largeur avec le curseur ou en tapant les mètres. Le cadre violet en pointillé sur la carte montre exactement ce qui sera dans la diapositive.</p>
+<p>Couches :
+- <strong>Transports en commun</strong> : une case qui éteint d'un coup tous les modes et les stations, comme « Équipements ». Dessous, un cadre par mode (Métro, RER, Transilien, TER, Grandes lignes, Tram, Bus) avec sa case, ses lignes et sa case « Numéros des lignes sur la carte ». Puis stations et gares, avec leurs noms.
+- <strong>Bus</strong> (nouveau en 1.22) : par défaut, seules les lignes qui ont un arrêt à 150 m ou moins du site (bord du périmètre, ou adresse sans périmètre), et seuls ces arrêts sont dessinés (rond blanc cerclé de la couleur de la ligne, « Arrêt de bus » dans la légende). Dans les réglages avancés : la distance (en mètres) et la case « Toutes les lignes du cadre ». Si la source n'a pas les arrêts (secours IDFM), la ligne est gardée si son tracé passe à cette distance.
+- Voies ferrées (une seule ligne par faisceau de voies, pas toutes les voies d'une gare), mairie (et ses noms), quartiers prioritaires (QPV 2024).
+- Équipements : écoles, gymnases, hôpitaux, parcs, supermarchés, universités. Pour chaque type : un rayon « ≤ … m » pour les pictogrammes et, sous la case « son nom », un rayon pour les noms (vide = tout le cadre). Le rayon des noms ne dépasse jamais celui des pictogrammes. Distances mesurées depuis le bord du site.
+- <strong>Zonage du PLU</strong> (décoché par défaut) : les zones du plan local d'urbanisme publiées au Géoportail de l'urbanisme, une couleur par famille (U rouge, AU orange, A jaune, N vert, autre gris), le nom de la zone quand elle est assez grande pour l'écrire. La ligne de sources nomme le document et sa date (« PLUi Est Ensemble du 23/02/2026 »). Une commune sans zonage publié (règlement national d'urbanisme, carte communale) reste vide et le contrôle avant export le dit. Dans le PowerPoint : un groupe « Zonage PLU », un sous-groupe par zone. Le zonage n'apparaît pas sur la carte de travail, seulement dans l'aperçu et le PowerPoint.
+- <strong>Risques</strong> (trois cases décochées par défaut, juste sous le zonage du PLU). Comme le zonage, ils n'apparaissent que dans l'aperçu et le PowerPoint, un groupe par case.
+  - <strong>Zones inondables (Géorisques, PPR)</strong> : surfaces inondables des territoires à risque important d'inondation (TRI), crue moyenne (centennale) en bleu foncé, crue rare (millénale) en bleu clair. En tirets bleu foncé, le périmètre des plans de prévention du risque inondation publiés au Géoportail de l'urbanisme (le périmètre seulement, pas les zones rouges et bleues). Hors des TRI cartographiés, rien n'est dessiné : cela ne prouve pas l'absence de risque, le contrôle avant export le rappelle.
+  - <strong>Bruit des routes et voies ferrées</strong> : secteurs affectés par le bruit (classement sonore), en rose, plus foncés près de la voie. Ils viennent des annexes des PLU publiés au Géoportail de l'urbanisme : une commune qui ne les a pas publiés reste vide (Paris par exemple), le contrôle avant export le dit.
+  - <strong>Sites et sols pollués (Géorisques)</strong> : secteurs d'information sur les sols (SIS) en brun, sites pollués connus (BASOL) en brun foncé, et sur une carte de 1 200 m de large au plus, les anciens sites industriels ou de service (CASIAS) en petits points (des centaines par km² en proche banlieue).
+- Limites communales (tirets blancs par défaut) et limites de la métropole ou de l'intercommunalité (tirets bleus), couleur au choix, avec les noms en petit (case « Noms des communes et de l'intercommunalité »). En Île-de-France, la Métropole du Grand Paris et l'établissement public territorial sont tous les deux tracés.
+- Isochrones à pied : retirées pour l'instant (formes trop compliquées).
+- Équipements : une icône par lieu. Deux lieux presque collés n'en donnent qu'une, l'autre n'est pas posé.
+- Grands axes routiers (IGN) : autoroutes, nationales et grands boulevards, en jaune par défaut, avec leur numéro ou leur nom (case à part « Noms des grands axes »). Trait (vide : selon l'échelle, sinon une valeur libre de 0,05 à 8 pt, la virgule est acceptée, nouveau en 1.22) et couleur au choix : la bordure et le nom prennent un ton plus foncé de la même couleur. Nouveau en 1.20 : les tronçons qui se touchent forment un tracé continu, les bretelles et ronds-points ne sont gardés que s'ils relient deux tronçons de grand axe (pas de bretelle qui part vers une petite rue), et un petit morceau isolé de moins de 300 m qui ne touche pas le bord du cadre est retiré. Rien n'est ajouté : seulement des tronçons IGN. Nouveau en 1.20.2 : les tunnels et tranchées couvertes sont dessinés comme le reste de l'axe (même couleur, même épaisseur), un grand axe n'est donc plus coupé à chaque passage couvert (la L2 à Marseille par exemple). Les bretelles et ronds-points des échangeurs sont dessinés plus fins (60 % de l'épaisseur de l'axe). Un nom d'axe n'est écrit que si le tracé visible fait au moins la moitié de la longueur du nom. Nouveau en 1.20.3 : les tunnels et tranchées couvertes restent dessinés pour la continuité, mais dans la couleur de l'axe en transparence (40 %), même épaisseur, sans tirets (les tirets veulent dire « en projet ou en travaux »). La légende ajoute « Grand axe en tunnel » seulement s'il y a un tunnel dans le cadre. Dans le PowerPoint, c'est la transparence de la forme « Tunnel … » du groupe de l'axe. Un axe dont le tronçon s'arrête là où l'IGN le classe moins important (la D4 au nord-est du boulevard Verd) reste coupé à cet endroit, c'est voulu.
+- Cercles autour du site : par exemple « 500, 1000 » (« 1 000 » est lu 1000 m). Pointillés blancs par défaut, la pastille de couleur à côté du champ change la couleur.
+- QPV : case « Seulement à moins de 1 000 m du site » (distance modifiable). Après le chargement, <strong>cliquer un QPV sur la carte</strong> affiche ou retire sa bande de 300 m (pointillés orange). Plusieurs QPV cliqués donnent une seule bande quand elles se touchent. Le nom de chaque QPV est écrit en petit dessus (case « Noms des QPV »), à un endroit qu'aucune ligne de transport ne traverse si possible. Pareil pour les noms des stations, des mairies, des équipements et des communes.</p>
+<p><strong>Le site</strong> :
+- <strong>Opacité du site</strong> : de 0 % (contour seul) à 100 % (violet plein).
+- <strong>Contour du site</strong> : couleur, épaisseur en points (valeur libre de 0,25 à 8 pt, 2,25 par défaut, gardée dans le brouillon et les cartes prédéfinies) et trait plein, tirets ou pointillés.</p>
+<p><strong>Assombrir autour du site</strong> (case sous le contour) : un voile sombre couvre toute la carte sauf le site, pour le mettre en valeur. Décochée par défaut. Elle reste grisée tant que le périmètre n'est pas dessiné.</p>
+<p><strong>Fond et légende</strong> :
+- <strong>Fond</strong> : photo aérienne, photo en noir et blanc, Plan IGN, Plan IGN gris clair (épuré : les lignes de couleur ressortent le mieux), plan cadastral, ou photo aérienne avec le cadastre par-dessus. Le curseur « Atténuer » éclaircit le fond. Mer au large (nouveau en 1.20) : la photo aérienne IGN ne couvre pas la mer loin des côtes, l'IGN y renvoie du blanc. L'outil peint cette zone d'une couleur unie prise sur la photo, dans la mer près de la limite. La légende garde son fond blanc.
+- Légende (case), son sens (<strong>Verticale</strong> ou <strong>Horizontale</strong>, sur une ou plusieurs rangées dans la largeur de la carte) et sa position : cliquer un coin du petit schéma, qui montre la forme choisie, ou « Automatique » (le coin qui cache le moins de choses).</p>
+<h3 id="lignes-et-couleurs">Lignes et couleurs</h3>
+<p>Chaque ligne trouvée apparaît avec sa pastille. La petite mention à droite dit d'où vient la couleur :</p>
+<ul>
+<li><strong>IDFM</strong> : couleur officielle d'Île-de-France Mobilités (référentiel des lignes).</li>
+<li><strong>OSM</strong> : couleur de la ligne enregistrée dans OpenStreetMap (hors Île-de-France, c'est en général celle de l'exploitant).</li>
+<li><strong>?</strong> : aucune couleur trouvée, la ligne est en gris. À corriger.</li>
+<li><strong>main</strong> : couleur corrigée à la main.</li>
+</ul>
+<p><strong>Lignes de même numéro</strong> (1.20.2) : une ligne est reconnue par son réseau et son numéro. Le tram T1 de Marseille et celui d'Aubagne sont deux lignes, chacune dans sa couleur. Quand deux lignes dessinées dans le cadre portent le même nom, la légende et le groupe PowerPoint ajoutent le réseau entre parenthèses, par exemple « Tram T1 (RTM) » et « Tram T1 (Lignes de l'Agglo) ». Avec un seul T1 dans le cadre, le nom reste « Tram T1 ». Nouveau en 1.20.3 : à la place du réseau, la ville de la ligne (commune du milieu de son tracé, trouvée par l'IGN), par exemple « Tram T1 (Marseille) » et « Tram T1 (Aubagne) ». Si l'IGN ne répond pas, ou si les deux lignes tombent dans la même ville, le réseau reste écrit comme avant. La ligne de sources le mentionne.</p>
+<p>La case d'un mode affiche ou masque toutes ses lignes d'un coup (son cadre est grisé quand elle est décochée). Cliquer la pastille pour changer la couleur. On peut aussi décocher une ligne ou changer son nom dans la légende. Les corrections sont gardées.</p>
+<p>Noms des arrêts (appelés « Noms des stations » avant la 1.23) : on peut les limiter à une distance du bord du site (ex. 500 m, les pictogrammes restent, seuls les noms au-delà sont retirés). Cette ligne vaut pour tous les modes. Dans les réglages avancés, <strong>Régler par mode</strong> (replié, 1.23) donne une ligne par mode (métro, RER, train, tram) : afficher ou non les noms, et jusqu'à quelle distance. Changer la ligne générale remet tous les modes à sa valeur. Les arrêts de bus n'ont pas de nom dans les données chargées : pas de ligne Bus.</p>
+<p><strong>Tracé des lignes</strong> : trait simple, ou trait avec un léger éclat blanc.</p>
+<p><strong>Lignes sur la même voie dessinées côte à côte</strong> (coché par défaut) : là où deux lignes empruntent la même voie, elles sont tracées l'une à côté de l'autre, comme sur Google Maps, au lieu de se cacher.</p>
+<h2 id="temps-de-trajet">Temps de trajet</h2>
+<p>Pour ajouter un cartouche « 8 min à pied · 12 min en transports » relié à un point :
+1. Cliquer une station, une mairie ou un équipement sur la carte (petits ronds cliquables après le chargement), ou <strong>＋ Point libre</strong> puis un clic n'importe où.
+2. Le temps à pied depuis le centre du site est calculé par l'IGN. On peut le corriger.
+3. Taper le temps en transports relevé sur Google Maps ou Citymapper et sa <strong>source</strong> (ex. « Google Maps, relevé le 24/11/2026 »). Un temps saisi sans source n'est pas accepté.
+4. <strong>Valider</strong>. Le cartouche apparaît dans la liste, avec ✎ pour le modifier et ✕ pour le supprimer.</p>
+<p>Les sources des temps vont dans la ligne de sources de la diapositive. Dans PowerPoint, chaque cartouche est un groupe (trait, cadre, textes) et ses textes se modifient directement.</p>
+<h2 id="4-powerpoint">4. PowerPoint</h2>
+<ol>
+<li>Titre de la diapositive et pied de page.</li>
+<li><strong>Cartes du PowerPoint</strong> : cocher ce qui doit y être.
+   - <strong>La carte de l'aperçu</strong> (cochée par défaut) : celle qu'on vient de régler.
+   - les cartes ajoutées avec <strong>➕ Ajouter la carte de l'aperçu telle quelle</strong> (pour garder plusieurs versions de l'aperçu),
+   - chaque carte prédéfinie cochée, avec un ou plusieurs fonds (Photo, Photo N&amp;B, Plan, Plan gris clair, Cadastre, Photo et cadastre) : une diapositive par fond.
+   Les données manquantes sont chargées toutes seules (cela peut prendre une à deux minutes par carte), puis l'aperçu retrouve ses réglages. Les choix sont gardés.</li>
+<li><strong>↻ Actualiser l'aperçu</strong> (le gros bouton en haut du panneau) pour voir le résultat après chaque changement.
+   Dans l'aperçu, on peut <strong>déplacer à la souris</strong> les noms, les pastilles de ligne, les noms de QPV et de communes, les rayons des cercles, les cartouches et la légende. Un cartouche déplacé garde son trait vers le point. Les positions restent tant qu'on ne change pas le cadrage. <strong>Ctrl+Z</strong> annule le dernier déplacement (plusieurs fois pour remonter). <strong>Remettre les noms et pastilles à leur place</strong> annule tout.</li>
+<li><strong>⬇ Télécharger le PowerPoint</strong> : une diapositive par carte cochée, dans l'ordre : l'aperçu, les cartes ajoutées, puis les cartes prédéfinies. Juste au-dessus, un encadré orange <strong>À regarder avant l'export</strong> apparaît s'il y a quelque chose à vérifier (ligne sans couleur, service en panne, données reprises de la mémoire, lieux d'une seule source, noms qui n'ont pas trouvé de place, temps saisi sans source). Rien n'apparaît si tout va bien.</li>
+</ol>
+<p>Le fichier s'appelle <code>&lt;OPÉRATION&gt; - Cartes.pptx</code>. Il est fait sur le modèle Altarea intégré à l'outil. <strong>Autre modèle…</strong> permet de choisir un autre fichier .potx ou .pptx Altarea.</p>
+<p><strong>Ce que contient le PowerPoint (règle de Sean révisée le 04/12/2026, qui prime sur tout).</strong> La carte n'est plus un seul groupe. Elle est faite de <strong>calques</strong> posés directement sur la diapositive : un clic sélectionne tout un calque (on le déplace, on le masque dans le volet de sélection), un deuxième clic va à la forme. Du bas vers le haut :
+- « Fond de carte » (la seule image), puis les zones (QPV, PLU, risques, limites, cercles),
+- « Grands axes – tracés », « Voies ferrées – tracés », « Périmètre du site »,
+- un calque de tracés par mode : « Bus – tracés », « Tram – tracés », « Métro – tracés », « RER – tracés », « Train – tracés ». Chaque ligne y est une seule forme (deux sens et branches compris, tunnel compris pour un axe), avec juste dessous sa deuxième forme de bordure s'il y en a une (grands axes, lignes claires sur photo). Pour recolorer une ligne : une seule forme,
+- les noms des axes et des zones, puis un calque « <mode> – arrêts et noms » par mode, avec dedans un sous-groupe par ligne (arrêts, noms, pastille du numéro),
+- « Gares et stations », un calque par type d'équipement (« Écoles, collèges, lycées », « Parcs »…), « Mairies », « Noms des communes », les cartouches,
+- « Le site » (repère et « LE SITE »), tout en haut.</p>
+<p><strong>La légende</strong> est un seul calque « Légende » avec son fond blanc : un clic la déplace en entier. Chaque entrée de ligne ou de zone est une seule zone de texte, symbole et nom ensemble (▬ pour un trait, ■ pour une zone, ● pour un point, dans la couleur de la ligne ou de la zone) : le symbole ne se sépare plus de son nom. Pour changer la couleur du symbole, sélectionner le premier caractère. Une entrée à pictogramme (gare, équipement, arrêt de bus) reste un petit groupe pictogramme et nom. Titre, sources, échelle et nord sont à part.</p>
+<p>Tout reste modifiable dans PowerPoint : formes et textes, jamais une image (sauf le fond de carte). Aucun tracé ne passe sur un texte ou un pictogramme. Chaque ligne a toujours sa pastille de numéro, sauf si « Numéros des lignes » est décoché pour son mode. La ligne de sources est sous la carte, en taille 6 italique. Elle ne nomme que ce qui est vraiment sur la carte.</p>
+<p><strong>🌍 Exporter vers Google Earth (KML)</strong> : le site, les lignes, les stations, les mairies, les équipements, les QPV et leurs bandes, les cercles, les limites et les cartouches, en dossiers séparés. S'ouvre dans Google Earth (glisser le fichier) ou Google My Maps.</p>
+<p><strong>Image PNG haute définition (Word, mails)</strong> : la carte en grand (au moins 2 400 pixels de large), avec la ligne de sources dessous, pour un mail ou Word.</p>
+<h2 id="ce-que-montre-la-carte">Ce que montre la carte</h2>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Dessin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Site</td>
+<td>Violet, contour blanc, surface dans la légende</td>
+</tr>
+<tr>
+<td>Station de métro</td>
+<td>M noir dans un rond blanc cerclé de noir</td>
+</tr>
+<tr>
+<td>Arrêt de tram</td>
+<td>T noir dans un rond blanc cerclé de noir</td>
+</tr>
+<tr>
+<td>Gare RER</td>
+<td>« RER » dans un cartouche blanc cerclé de noir, suivi de la lettre de chaque ligne RER affichée qui la dessert, dans un rond de la couleur de la ligne, couché dans le sens de la ligne</td>
+</tr>
+<tr>
+<td>Gare</td>
+<td>🚆 dans un rond blanc cerclé de noir</td>
+</tr>
+<tr>
+<td>Cercle autour du site</td>
+<td>Pointillés, blancs par défaut</td>
+</tr>
+<tr>
+<td>Bande de 300 m d'un QPV</td>
+<td>Pointillés orange</td>
+</tr>
+<tr>
+<td>Mairie</td>
+<td>Fronton à colonnes violet dans un rond blanc</td>
+</tr>
+<tr>
+<td>Lignes</td>
+<td>Couleur de la ligne, numéro dans une pastille posée là où la ligne est seule (pas sur un tronc commun), une étiquette en long (bus, éclat « RER A ») couchée dans le sens de la ligne, bus en tirets</td>
+</tr>
+<tr>
+<td>Grand axe routier</td>
+<td>Jaune bordé de brun, sous tout le reste (juste au-dessus du fond), nom écrit dans le sens de l'axe</td>
+</tr>
+<tr>
+<td>Grand axe en tunnel</td>
+<td>Même jaune en transparence (40 %), sans bordure ni tirets</td>
+</tr>
+<tr>
+<td>Voie ferrée</td>
+<td>Tirets noirs et blancs</td>
+</tr>
+<tr>
+<td>QPV</td>
+<td>Rouge transparent</td>
+</tr>
+<tr>
+<td>Zone inondable</td>
+<td>Bleu foncé (crue moyenne), bleu clair (crue rare), tirets bleu foncé (périmètre d'un PPR inondation)</td>
+</tr>
+<tr>
+<td>Secteur affecté par le bruit</td>
+<td>Rose transparent, plus foncé près de la voie</td>
+</tr>
+<tr>
+<td>Site pollué</td>
+<td>Brun (SIS), brun foncé (BASOL, forme ou point), petits points bruns (anciens sites industriels CASIAS)</td>
+</tr>
+<tr>
+<td>Limite communale</td>
+<td>Tirets, blancs par défaut, nom en majuscules</td>
+</tr>
+<tr>
+<td>Limite de l'intercommunalité</td>
+<td>Tirets longs, bleus par défaut</td>
+</tr>
+<tr>
+<td>Cartouche de temps</td>
+<td>Cadre blanc bordé de violet, relié au point par un trait</td>
+</tr>
+<tr>
+<td>Ligne, gare, équipement ou axe en projet ou en travaux</td>
+<td>Tirets fins (contour en tirets pour les pictogrammes), année de mise en service entre parenthèses si la source la donne</td>
+</tr>
+</tbody>
+</table>
+<p>Les noms qui se chevauchent ne sont pas écrits. Un nom que la légende couvre, même en partie (légende déplacée à la main), n'est pas écrit non plus. Cliquer un coin du schéma remet la légende déplacée à la main dans ce coin. La légende se met dans le coin qui cache le moins de choses.</p>
+<h2 id="si-ca-ne-marche-pas">Si ça ne marche pas</h2>
+<ul>
+<li><strong>La carte reste blanche</strong> : pas d'accès à data.geopf.fr. Vérifier Internet.</li>
+<li><strong>Carrés blancs dans la photo</strong> : l'IGN a refusé quelques images. L'outil réessaie trois fois puis passe par un autre service de l'IGN. S'il en reste, actualiser l'aperçu.</li>
+<li><strong>OpenStreetMap surchargé (erreur 502) ou refusé (429)</strong> : l'outil attend et réessaie seul, deux minutes et demie au plus. « Tester les services » dit pourquoi. Si ça échoue encore, relancer plus tard ou importer un GeoJSON du producteur.</li>
+<li><strong>Couleurs IDFM non chargées</strong> : les couleurs OSM prennent le relais. Vérifier les pastilles.</li>
+<li><strong>Des gares ou des arrêts manquent</strong> : ils ne sont pas dans OpenStreetMap à cet endroit. On peut les ajouter dans PowerPoint.</li>
+</ul>
+<p>Sources des données : IGN (Géoplateforme : photo, plans, BD TOPO, cadastre, Admin Express, itinéraires), © contributeurs OpenStreetMap (licence ODbL), Île-de-France Mobilités, Caisse des Dépôts (QPV au 1er janvier 2024).</p>
+<hr />
+<p><em>Propriété intellectuelle de Sean John Fuks</em></p></div>
+<footer>
+ <p>Outils développés par Sean John Fuks pour l'équipe Altarea Développement Urbain, à partir de données publiques.</p>
+ <p>Sources des données, interrogées par les outils ou téléchargées d&#x27;avance : © les contributeurs d&#x27;OpenStreetMap (licence ODbL), IGN, Géoplateforme (BD TOPO, BD ORTHO, Plan IGN, Parcellaire Express, licence ouverte Etalab 2.0), Base adresse nationale (licence ouverte Etalab 2.0), Géoportail de l&#x27;urbanisme, INPN et PatriNat (ZNIEFF), ANCT (quartiers prioritaires, par la Caisse des Dépôts), Île-de-France Mobilités (lignes, arrêts et couleurs officielles). Les conditions de chaque source s&#x27;appliquent aux cartes et aux PowerPoint produits, la ligne de sources de chaque carte les rappelle.</p>
+</footer>
+</body>
+</html>
