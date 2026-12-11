@@ -75,45 +75,48 @@ def wfs2(nom, base, couche):
                     feats.append({'properties': props, 'geometry': {'type': 'MultiPolygon', 'coordinates': [[p] for p in polys]}})
                 if feats: analyser(couche + ' (GML)', feats, cors2); return
         except Exception as e: print('  essai', v, of, 'ERREUR', repr(e)[:160])
-DDT = {'77': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38094/b6dae7f6-ba2e-478e-846a-948f05fa9d5d.internet.map', 'ms:L_ZAC_BADORA_S_77'),
-       '91': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/fbe265e4-150f-42f9-95d4-66029e18e8a9.internet.map', 'ms:L_ZAC_S_091'),
-       '95': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38124/d5880d09-9bc1-4003-a31e-36cd3a691c7c.internet.map', 'ms:L_ZAC_S_095')}
-for d, (b, c) in DDT.items():
+DDT = {'77': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38094/b6dae7f6-ba2e-478e-846a-948f05fa9d5d.internet.map', 'ms:L_ZAC_BADORA_S_77', (2.7860, 48.8530)),
+       '91': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/fbe265e4-150f-42f9-95d4-66029e18e8a9.internet.map', 'ms:L_ZAC_S_091', (2.2950, 48.7290)),
+       '95': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38124/d5880d09-9bc1-4003-a31e-36cd3a691c7c.internet.map', 'ms:L_ZAC_S_095', (2.0650, 49.0380))}
+def getO(u, origine, t=120):
+    h = {'User-Agent': 'outils-adu-verification'}
+    if origine: h['Origin'] = origine
+    with urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=t) as f:
+        return f.status, f.headers.get('Content-Type', ''), f.headers.get('Access-Control-Allow-Origin'), f.read()
+for d, (b, c, (x, y)) in DDT.items():
+    # BBOX de 2 km autour d'un point, WFS 1.1.0 en EPSG:4326 : ordre lat,lon (vérifier les deux ordres)
+    for ordre, bb in [('lat,lon', f'{y-0.01},{x-0.014},{y+0.01},{x+0.014},urn:ogc:def:crs:EPSG::4326'), ('lon,lat EPSG:4326', f'{x-0.014},{y-0.01},{x+0.014},{y+0.01},EPSG:4326')]:
+        u = f'{b}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME={c}&SRSNAME=EPSG:4326&BBOX={bb}'
+        try:
+            st, ct, cors, bd = getO(u, 'null'); t = bd.decode('utf-8', 'replace')
+            noms = re.findall(r'<ms:nom_zac>([^<]*)</ms:nom_zac>', t); stat = re.findall(r'<ms:statut>([^<]*)</ms:statut>', t)
+            print(f'\nBBOX {d} {ordre} : HTTP {st} CORS(Origin null)={cors} {len(bd)} octets {len(noms)} ZAC {list(zip(noms, stat))[:12]}')
+        except Exception as e: print('BBOX', d, ordre, 'ERREUR', repr(e)[:200])
+    for o in [None, 'null', 'https://seanjohnfuks.github.io']:
+        try: st, ct, cors, bd = getO(b + '&SERVICE=WFS&REQUEST=GetCapabilities&VERSION=1.1.0', o); print('  CORS capacités', d, 'Origin', o, '->', cors)
+        except Exception as e: print('  CORS', d, o, 'ERREUR', repr(e)[:120])
+# statuts présents dans chaque couche (toute la couche)
+for d, (b, c, _) in DDT.items():
     try:
-        s_, ct, cors, bb, lm = get(b + '&SERVICE=WFS&REQUEST=GetCapabilities&VERSION=1.1.0', 120); t = bb.decode('utf-8', 'replace')
-        print('\nCAPACITÉS', d, re.sub(r'\s+', ' ', ' '.join(re.findall(r'<(?:ows:)?Title>([^<]+)</', t)[:4])), '| formats', re.findall(r'<(?:ows:)?Value>([^<]+)</', t)[:30])
-        print('  résumé', re.sub(r'\s+', ' ', ' '.join(re.findall(r'<(?:ows:)?Abstract>([^<]+)</', t)))[:900])
-    except Exception as e: print('CAPACITÉS', d, 'ERREUR', e)
-    wfs2(d, b, c)
-# fichiers ZIP (shapefile) de geo-ide : taille, date, CORS, contenu
-for d, i in {'77': 'b6dae7f6-ba2e-478e-846a-948f05fa9d5d', '91': 'fbe265e4-150f-42f9-95d4-66029e18e8a9', '95': 'd5880d09-9bc1-4003-a31e-36cd3a691c7c'}.items():
-    u = f'https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id={i}&dataType=dataset'
+        st, ct, cors, bd = getO(f'{b}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME={c}&SRSNAME=EPSG:4326', None, 240); t = bd.decode('utf-8', 'replace')
+        from collections import Counter
+        print('STATUTS', d, Counter(re.findall(r'<ms:statut>([^<]*)</ms:statut>', t)).most_common(), '| champs', sorted(set(re.findall(r'<ms:([a-z_0-9]+)>', t)))[:60])
+        print('  dates de mise à jour ?', sorted(set(re.findall(r'<ms:(?:date_maj|maj|date_modif)[^>]*>([^<]*)<', t)))[:10])
+    except Exception as e: print('STATUTS', d, 'ERREUR', repr(e)[:200])
+# Paris
+for u in ['https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plu-annexes-zones-damenagement-concerte/exports/geojson',
+          'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plu-annexes-zones-damenagement-concerte/records?limit=1&where=' + urllib.parse.quote("intersects(geo_shape, geom'POINT(2.3165 48.8895)')")]:
     try:
-        s2, ct2, cors2, b2, lm2 = get(u, 300); print(f'\nZIP {d} HTTP {s2} {ct2} CORS {cors2} Last-Modified {lm2} {len(b2)} octets')
-        z = zipfile.ZipFile(io.BytesIO(b2)); print('  ', [(x.filename, x.file_size, x.date_time) for x in z.infolist()][:12])
-    except Exception as e: print('ZIP', d, 'ERREUR', repr(e)[:200])
-# Paris : les 11 ZAC de l'annexe du PLU
+        st, ct, cors, bd = getO(u, 'null'); j = json.loads(bd)
+        if 'features' in j: print('\nPARIS', len(j['features']), 'CORS(null)', cors, sorted(f_['properties'].get('nom_zac') for f_ in j['features']))
+        else: print('PARIS requête point Clichy-Batignolles', cors, json.dumps(j, ensure_ascii=False)[:300])
+    except Exception as e: print('PARIS ERREUR', repr(e)[:200])
 try:
-    s2, ct2, cors2, b2, lm2 = get('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plu-annexes-zones-d-amenagement-concertes/exports/geojson', 120)
-    j = json.loads(b2); print('\nPARIS', len(j['features']), 'CORS', cors2, [f_['properties'].get('nom_zac') for f_ in j['features']])
-except Exception as e: print('PARIS ERREUR', repr(e)[:200])
+    st, ct, cors, bd = getO('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plu-annexes-zones-damenagement-concerte', None); j = json.loads(bd)
+    print('PARIS métadonnées', json.dumps({k: j.get('metas', {}).get('default', {}).get(k) for k in ('title', 'modified', 'data_processed', 'license', 'publisher')}, ensure_ascii=False))
+except Exception as e: print('PARIS méta ERREUR', repr(e)[:200])
+# Géoplateforme GOSB : CORS Origin null, requête par BBOX
 try:
-    s2, ct2, cors2, b2, lm2 = get('https://www.data.gouv.fr/api/1/datasets/60da9b457fe2a01266f9ae1b/', 60); d_ = json.loads(b2)
-    print('PARIS jeu', d_['title'], '| maj', d_.get('last_update'), '| licence', d_.get('license'))
-    for r in d_['resources'][:8]: print('  RES', r.get('format'), r.get('url'))
-except Exception as e: print('PARIS jeu ERREUR', e)
-# DRIEAT et départements sans résultat (78, 92, 93) sur data.gouv.fr
-for q in ['drieat', 'direction régionale et interdépartementale environnement aménagement transports', 'ddt yvelines', 'ddt 78']:
-    try:
-        s2, ct2, c2, b2, lm2 = get('https://www.data.gouv.fr/api/1/organizations/?q=' + urllib.parse.quote(q) + '&page_size=5'); 
-        for o in json.loads(b2)['data']:
-            print('\nORGA', o['name'], o['id'], o.get('metrics', {}).get('datasets'))
-            s3, ct3, c3, b3, lm3 = get(f'https://www.data.gouv.fr/api/1/organizations/{o["id"]}/datasets/?page_size=100')
-            for d_ in json.loads(b3)['data']:
-                if re.search(r'zac|aménag|amenag|badora|opération', d_['title'], re.I): print('  JEU', d_['title'], '| maj', d_.get('last_update'), '| id', d_['id'], [(r.get('format'), (r.get('url') or '')[:160]) for r in d_['resources'][:4]])
-    except Exception as e: print('ORGA ERREUR', q, e)
-for q in ['zac 78', 'zac 92', 'zac 93', 'zones d\'aménagement concerté yvelines', 'zones d\'aménagement concerté hauts-de-seine', 'zones d\'aménagement concerté seine-saint-denis', 'plaine commune zac', 'est ensemble zac', 'opérations d\'aménagement badora']:
-    try:
-        s2, ct2, c2, b2, lm2 = get('https://www.data.gouv.fr/api/1/datasets/?q=' + urllib.parse.quote(q) + '&page_size=10')
-        print('\nRECHERCHE', q, [(d_['title'][:70], ((d_.get('organization') or {}).get('name') or '')[:40]) for d_ in json.loads(b2)['data']])
-    except Exception as e: print('RECHERCHE ERREUR', q, e)
+    st, ct, cors, bd = getO('https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=badora_2025_gosb__gpkg_18-08-2026_wfs:Base_projets_amenagement_GOSB_2025&SRSNAME=EPSG:4326&OUTPUTFORMAT=application/json&BBOX=48.807,2.378,48.827,2.406,urn:ogc:def:crs:EPSG::4326', 'null')
+    j = json.loads(bd); print('\nGOSB BBOX Ivry', 'CORS(null)', cors, [(f_['properties']['nom'], f_['properties'].get('etat_avancement')) for f_ in j['features']])
+except Exception as e: print('GOSB ERREUR', repr(e)[:200])
