@@ -1,36 +1,49 @@
-# Vérification des sources, 11/12/2026 (Cartes 1.36, groupe E2), passe 5 : requêtes exactes de l'outil (Paris par polygone, valeurs des zones 27, 44, 86, 78).
-import json, re, urllib.request, urllib.parse, datetime, html
-UA = {'User-Agent': 'outils-adu-verification', 'Origin': 'null'}
-def get(u, t=90):
-    r = urllib.request.Request(u, headers=UA)
+# Vérification des sources, 11/12/2026 (Cartes 1.37, groupe E3, Fiche du site) : geo.api, INSEE Mélodi (commune, EPT, EPCI), SRU, DVF.
+import json, re, urllib.request, urllib.parse, datetime, gzip
+UA = {'User-Agent': 'outils-adu-verification', 'Origin': 'null', 'Accept': 'application/json'}
+def get(u, t=90, ua=UA):
+    r = urllib.request.Request(u, headers=ua)
     with urllib.request.urlopen(r, timeout=t) as f:
-        return f.status, f.headers.get('Content-Type', ''), f.headers.get('Access-Control-Allow-Origin'), f.read()
+        b = f.read()
+        if f.headers.get('Content-Encoding') == 'gzip': b = gzip.decompress(b)
+        return f.status, f.headers.get('Content-Type', ''), f.headers.get('Access-Control-Allow-Origin'), b
+def essai(nom, u, n=1500, t=90):
+    try:
+        s, ct, cors, b = get(u, t); print(f'  {nom} : HTTP {s} {ct[:40]} CORS {cors} {len(b)} o'); print('    ', b[:n].decode('utf-8', 'replace').replace('\n', ' ')); return b
+    except Exception as e:
+        body = ''
+        try: body = e.read()[:300].decode('utf-8', 'replace')
+        except Exception: pass
+        print(f'  {nom} ERREUR {e!r}'[:200], body)
 print('Date', datetime.datetime.now(datetime.UTC).isoformat())
-for nom, (x, y) in (('Rapée', (2.3700, 48.8440)), ('Javel', (2.2790, 48.8440)), ('Montreuil hors PPRI', (2.4400, 48.8600))):
-    d = 0.006; w, s, e, n = x - d, y - d, x + d, y + d
-    q = f"intersects(geo_shape, geom'POLYGON(({w} {s}, {e} {s}, {e} {n}, {w} {n}, {w} {s}))')"
+print('\n===== 1. geo.api.gouv.fr')
+for nom, (x, y) in (('Montreuil', (2.4440, 48.8600)), ('Blois', (1.3350, 47.5850)), ('Aubagne', (5.5700, 43.2930))):
+    essai(nom, f'https://geo.api.gouv.fr/communes?lat={y}&lon={x}&fields=nom,code,population,surface,codeEpci,epci,departement,codesPostaux&format=json', 800)
+essai('epci 200054781 (MGP)', 'https://geo.api.gouv.fr/epcis/200054781?fields=nom,code,population', 500)
+print('\n===== 2. INSEE Mélodi')
+M = 'https://api.insee.fr/melodi'
+essai('catalogue', M + '/catalog/all', 600, 120)
+for ds in ('DS_POPULATIONS_REFERENCE', 'DS_POPULATIONS_HISTORIQUES', 'DS_RP_LOGEMENT_PRINC', 'DS_FILOSOFI_CC'):
+    for geo in ('COM-93048', 'EPT-200057875', 'EPCI-200057875', 'EPT-T8', 'EPCI-200054781', 'COM-41018', 'EPCI-244100798'):
+        essai(f'{ds} {geo}', f'{M}/data/{ds}?GEO={geo}&maxResult=5', 900)
+for ds, q in (('DS_POPULATIONS_REFERENCE', 'GEO=COM-93048&POPREF_MEASURE=PMUN'), ('DS_POPULATIONS_HISTORIQUES', 'GEO=COM-93048&POPREF_MEASURE=PMUN'),
+              ('DS_RP_LOGEMENT_PRINC', 'GEO=COM-93048&OCS=DW_MAIN&RP_MEASURE=DWELLINGS'), ('DS_RP_LOGEMENT_PRINC', 'GEO=COM-93048&OCS=DW_MAIN&RP_MEASURE=DWELLINGS_POPSIZE'),
+              ('DS_FILOSOFI_CC', 'GEO=COM-93048&FILOSOFI_MEASURE=MED_SL'), ('DS_FILOSOFI_CC', 'GEO=COM-93048&FILOSOFI_MEASURE=PR_MD60')):
+    essai(f'{ds} {q}', f'{M}/data/{ds}?{q}&maxResult=40', 4000)
+essai('nomenclature TSH', M + '/catalog/codes/CL_TSH', 2000)
+essai('catalogue DS_RP_LOGEMENT_PRINC', M + '/catalog/DS_RP_LOGEMENT_PRINC', 4000)
+essai('niveaux géographiques DS_POPULATIONS_REFERENCE', M + '/range/DS_POPULATIONS_REFERENCE', 3000)
+print('\n===== 3. SRU sur data.gouv.fr')
+for q in ('inventaire SRU logements sociaux', 'loi SRU taux logements sociaux communes', 'SRU article 55 bilan triennal', 'inventaire des logements locatifs sociaux SRU'):
     try:
-        st, ct, cors, b = get('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plub_pprizone/exports/geojson?select=zonage&where=' + urllib.parse.quote(q), 90)
-        j = json.loads(b); fs = j['features']
-        print(f'  Paris {nom} : {len(fs)} objets, CORS (Origin null) {cors}, zonage', sorted({f["properties"].get("zonage") for f in fs}), 'types', sorted({f["geometry"]["type"] for f in fs}))
-    except Exception as ex: print('  Paris ERREUR', repr(ex)[:200])
-B = 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/'
-L = [('27', 'org_37992/7fe61ddd-b3e0-4443-8095-42c0b61306fa.internet.map', 'ms:N_ZONE_REG_PPRN_S_027', (1.15, 49.02)),
-     ('44', 'org_38030/7df2d45f-40fc-450a-b561-489608059e23.internet.map', 'ms:N_ZONE_REG_PPRN_20080006_S_044', (-1.55, 47.21)),
-     ('86', 'org_38112/42d8f73d-452d-4df3-b7df-6a44534feb9d.internet.map', 'ms:PPRN_86DDT20220011_ZONEREGLEMENTAIREURBA_S', (0.34, 46.58)),
-     ('78', 'org_38096/61f8213e-d027-4ffb-9a46-c44e89d3928b.internet.map', 'ms:N_ZONE_REG_PPRN_20100014_S_078', (1.72, 48.99)),
-     ('77', 'org_38094/157afd92-f4a1-4442-b19f-5b00341fdb97.internet.map', 'ms:L_ZONE_REG_PPRI_077', (2.656, 48.54)),
-     ('45', 'org_38032/0cabe2a8-726c-4735-ac87-3c280b39d5a6.internet.map', 'ms:N_ZONE_REG_PPRN_20120002_S_045', (1.91, 47.895))]
-for dep, m, c, (x, y) in L:
-    d = 0.01; bb = f'{y - d},{x - d},{y + d},{x + d},urn:ogc:def:crs:EPSG::4326'
-    u = f'{B}{m}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME={c}&SRSNAME=EPSG:4326&BBOX={bb}'
-    try:
-        st, ct, cors, b = get(u, 150); t = b.decode('utf-8', 'replace')
-        mem = re.findall(r'<gml:featureMember>(.*?)</gml:featureMember>', t, re.S)
-        props = [{k.lower(): html.unescape(v) for k, v in re.findall(r'<ms:([A-Za-z0-9_]+)>([^<]{0,160})</ms:\1>', x)} for x in mem]
-        print(f'  {dep} {c} : {len(mem)} objets, CORS (Origin null) {cors}, géométries', sorted(set(re.findall(r'<gml:(Polygon|MultiSurface|MultiPolygon|Surface)\b', t)))[:4])
-        for k in ('nom', 'codezone', 'libellezon', 'codezonere', 'typereg', 'typereglem', 'ppri_zone'):
-            v = sorted({p.get(k, '') for p in props})
-            if v != ['']: print(f'     {k} = {v[:20]}'[:500])
-    except Exception as ex: print(f'  {dep} ERREUR', repr(ex)[:200])
+        s, ct, cors, b = get('https://www.data.gouv.fr/api/1/datasets/?page_size=8&q=' + urllib.parse.quote(q)); j = json.loads(b)
+        for d in j['data']:
+            print(f"  [{q}] {d['title'][:110]} | {(d.get('organization') or {}).get('name','')[:50]} | maj {str(d.get('last_modified'))[:10]} | id {d['id']}")
+            for r in d.get('resources', [])[:4]: print('      ', r.get('format'), r.get('title', '')[:60], (r.get('url') or '')[:150])
+    except Exception as e: print('  ERREUR', repr(e)[:150])
+print('\n===== 4. DVF')
+for an in (2024, 2025):
+    b = essai(f'geo-dvf {an} 93048', f'https://files.data.gouv.fr/geo-dvf/latest/csv/{an}/communes/93/93048.csv', 400, 120)
+    if b: print('    lignes', b.count(b'\n'))
+essai('geo-dvf liste', 'https://files.data.gouv.fr/geo-dvf/latest/csv/', 800)
 print('\nFIN')
