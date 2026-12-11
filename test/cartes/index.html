@@ -1043,7 +1043,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
 
  <details class="sousSection" open><summary>Cadrage</summary>
  <label>Mise en page</label>
- <select id="format"><option value="texte">Carte à gauche, texte à droite</option><option value="large">Carte pleine largeur</option><option value="foncier">Carte à gauche, tableau des parcelles à droite</option></select>
+ <select id="format"><option value="centre">Carte centrée</option><option value="texte">Carte à gauche, texte à droite</option><option value="large">Carte pleine largeur</option><option value="foncier">Carte à gauche, tableau des parcelles à droite</option></select>
  <label>Zoom : largeur de la carte</label>
  <div class="boutons"><button data-largeur="800">Abords 800 m</button><button data-largeur="2000">Quartier 2 km</button><button data-largeur="6000">Localisation 6 km</button></div>
  <div class="ligne"><input id="zoom" type="range" min="0" max="1000" step="1"><input id="largeur" class="court" type="number" min="150" max="30000" step="50"><span>m</span></div>
@@ -1279,9 +1279,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.36',
+  VERSION: '1.36.1',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.36.1', 'Toutes les cartes prédéfinies, sauf la 5 Parcellaire, sont centrées sur la diapositive, à la taille d\'avant la 1.31 (62 % de la largeur), sans colonne vide. Nouveau format « Carte centrée » dans « Mise en page ».'],
     ['1.36', 'Carte des risques : zones rouges et bleues des PPR inondation, là où l\'État ou la Ville les publient (Paris, Seine-et-Marne, Yvelines, Essonne, sept départements hors Île-de-France), avec la source et sa date. Ailleurs, la ligne des sources dit « zonage non disponible pour ce département ».'],
     ['1.35', 'L\'outil vous vouvoie partout. Une référence cadastrale qui existe dans plusieurs arrondissements (ex. 75056 AB 12) affiche la liste des parcelles trouvées avec leur arrondissement, vous choisissez (la plus proche de l\'adresse cherchée est déjà cochée). Couche ZAC décochée par défaut sur toutes les cartes.'],
     ['1.34.1', 'Chaque carte prédéfinie retrouve la mise en page de son usage dans le dossier d\'ouverture : pleine largeur pour les cartes 7 (30 km), 1, 6 et 9, carte à gauche et texte à droite pour les cartes 2, 3, 4 et les trois cartes de la 1.11, carte et tableau pour la carte 5. Toujours modifiable dans « Mise en page ».'],
@@ -1317,6 +1318,8 @@ const REGLAGES = {
   FORMATS: {
     texte: { x: 0.042, y: 0.12, w: 0.62, h: 0.66 },
     large: { x: 0.042, y: 0.12, w: 0.916, h: 0.66 },
+    // 1.34.2 (Sean, 11/12/2026) : carte des cartes prédéfinies (sauf la 5), même taille que « texte » (62 % de la largeur), centrée, sans colonne vide
+    centre: { x: 0.19, y: 0.12, w: 0.62, h: 0.66 },
     // 1.31 (carte 5, diapositive de référence de Sean « La maîtrise foncière », 4:3, 25,4 x 19,05 cm) : carte à x 1,07 y 2,29 cm, 12,95 x 12,57 cm,
     // tableau des parcelles à droite (TABLEAU_FONCIER), hors de la carte
     foncier: { x: 1.07 / 25.4, y: 2.29 / 19.05, w: 12.95 / 25.4, h: 12.57 / 19.05 },
@@ -1395,39 +1398,39 @@ const REGLAGES = {
       return [
         // 1.28 (Sean, 10/12/2026, section V) : communes et intercommunalités, Admin Express de l'IGN (vérifié le 10/12/2026 : MGP et EPT dans la couche EPCI).
         // [?] cadre de 30 km de côté (largeur de la carte), noms des communes de plus de 20 000 habitants, la commune du site toujours nommée.
-        { nom: '7 – Communes et intercommunalités (30 km)', titre: 'COMMUNES ET INTERCOMMUNALITÉS', reglages: { largeur: 30000, format: 'large', fond: 'plan_gris', attenuer: 0,
+        { nom: '7 – Communes et intercommunalités (30 km)', titre: 'COMMUNES ET INTERCOMMUNALITÉS', reglages: { largeur: 30000, format: 'centre', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cCommunes: true, cEpci: true, cNomsLimites: true, cCommuneSite: true }, champs: { ...sans, popNoms: '20000' } } },
-        { nom: '1 – Localisation (10 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 10000, format: 'large', fond: 'plan_gris', attenuer: 0,
+        { nom: '1 – Localisation (10 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 10000, format: 'centre', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: false, cNomsM_rer: false, cNomsM_tram: false, cNomsM_gare: true, cFerre: true, cRoutes: true, cNomsRoutes: false,
             cMairie: true, cNomsMairie: true, cCommunes: true, cNomsLimites: true },
           champs: { ...sans, cercles: '2500' } } },
-        { nom: '2 – Le site et ses abords (1 km)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1000, format: 'texte', fond: 'photo', attenuer: 20,
+        { nom: '2 – Le site et ses abords (1 km)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1000, format: 'centre', fond: 'photo', attenuer: 20,
           cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: true, cNomsM_rer: true, cNomsM_tram: true, cNomsM_gare: true, cQpv: true, cNomsQpv: true, cEquip: true, ...Object.fromEntries(Object.entries(eq('')).filter(([k]) => /^[en]_/.test(k))) },
           champs: { ...sans, arretsRayon: '500', ...Object.fromEntries(Object.entries(eq('500')).filter(([k]) => /^rn?_/.test(k))) } } },
-        { nom: '3 – Ce qui entoure le site (zones du PLU)', titre: 'CE QUI ENTOURE LE SITE', reglages: { largeur: 1000, format: 'texte', fond: 'plan_gris', attenuer: 0,
+        { nom: '3 – Ce qui entoure le site (zones du PLU)', titre: 'CE QUI ENTOURE LE SITE', reglages: { largeur: 1000, format: 'centre', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cPlu: true }, champs: { ...sans } } },
-        { nom: '4 – TVA réduite', titre: 'L\'ACCESSION À TVA RÉDUITE', reglages: { largeur: 1000, format: 'texte', fond: 'photo', attenuer: 20,
+        { nom: '4 – TVA réduite', titre: 'L\'ACCESSION À TVA RÉDUITE', reglages: { largeur: 1000, format: 'centre', fond: 'photo', attenuer: 20,
           cases: { ...rien, cQpv: true, cNomsQpv: true, cTva: true, cTvaHach: true }, champs: { ...sans, opaSite: '0' } } },   // 1.31 : partie dans le QPV ou la bande hachurée (ancienne carte 8), surfaces en légende
         { nom: '5 – Parcellaire', titre: 'LE PARCELLAIRE', reglages: { largeur: 400, format: 'foncier', fond: 'photo', attenuer: 20,
           cases: { ...rien, cParcellaire: true }, champs: { ...sans, opaSite: '0' } } },   // site sans remplissage : les couleurs des parcelles se voient
-        { nom: '6 – Intérêt écologique (2 km)', titre: 'INTÉRÊT ÉCOLOGIQUE', reglages: { largeur: 2000, format: 'large', fond: 'plan_gris', attenuer: 0,
+        { nom: '6 – Intérêt écologique (2 km)', titre: 'INTÉRÊT ÉCOLOGIQUE', reglages: { largeur: 2000, format: 'centre', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cEco: true, cEco_znieff1: true, cEco_znieff2: true, cEco_bois: true, cEco_ebc: true }, champs: { ...sans } } },
         // 1.29 (Sean, 10/12/2026, section W) : friches (Cartofriches), anciens sites industriels (CASIAS, 1 200 m au plus), installations classées
         // et industrie chimique (ICPE, code NAF 20), plus SIS et BASOL. 1 km pour que les anciens sites industriels soient dessinés.
-        { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1000, format: 'large', fond: 'plan_gris', attenuer: 0,
+        { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1000, format: 'centre', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cPollu: true, cAnciens: true }, champs: { ...sans } } },
       ];
     })(),
     // v1.11 : les trois cartes validées par Sean le 25/11/2026, après celles du dossier d'ouverture depuis la 1.31
-    { nom: 'Localisation (6 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 6000, format: 'texte', fond: 'plan_gris', attenuer: 0,
+    { nom: 'Localisation (6 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 6000, format: 'centre', fond: 'plan_gris', attenuer: 0,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: false, cBus: false, cStations: true, cNoms: false, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: true, cNomsRoutes: true, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: false, cCommunes: true, cEpci: false, cNomsLimites: true, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '', isochrones: '', popNoms: '' } } },
-    { nom: 'Quartier (2 km)', titre: 'LE SITE DANS SON QUARTIER', reglages: { largeur: 2000, format: 'texte', fond: 'photo', attenuer: 20,
+    { nom: 'Quartier (2 km)', titre: 'LE SITE DANS SON QUARTIER', reglages: { largeur: 2000, format: 'centre', fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '500, 1000', isochrones: '', popNoms: '' } } },
-    { nom: 'Abords (800 m)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 800, format: 'texte', fond: 'photo', attenuer: 20,
+    { nom: 'Abords (800 m)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 800, format: 'centre', fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: true, e_ecole: true, n_ecole: true, e_sport: true, n_sport: true, e_sante: true, n_sante: true,
         e_parc: true, n_parc: true, e_commerce: true, n_commerce: true, e_univ: false, n_univ: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
