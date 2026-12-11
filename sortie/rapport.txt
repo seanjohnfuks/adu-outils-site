@@ -1,5 +1,5 @@
---- journal de Cartes ---
-Chargement du 07:42
+--- journal de Cartes (vignettes) ---
+Chargement du 07:50
 … Couleurs officielles IDFM
 ✔ Couleurs officielles IDFM : 2133 lignes
 … Tracés IDFM : métro, RER, Transilien, tram
@@ -13,7 +13,7 @@ Chargement du 07:42
 ✔ Contrôle croisé : gares et stations IGN : 782 lieux
 ℹ Contrôle croisé : 622 lieu(x) sur 639 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), La Végétale (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM) et 9 autre(s).
 Tout est chargé.
-Chargement du 07:42
+Chargement du 07:51
 … Ajout au chargement, sans rien recharger d'autre
 … Mairies (IGN)
 ✔ Mairies (IGN) : 37 mairies
@@ -29,31 +29,30 @@ Chargement du 07:42
 ✔ OpenStreetMap (ovp.dresel.systems) : 632 lignes de bus, 220 mairies pour le contrôle. Aperçu mis à jour.
 ℹ Contrôle croisé : 655 lieu(x) sur 676 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), La Végétale (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM) et 13 autre(s).
 ✔ Géocodage inverse IGN : commune trouvée pour 23 ligne(s) sur 26 portant le même nom qu'une autre (sinon, le réseau OpenStreetMap est écrit entre parenthèses)
-Chargement du 07:44
+Chargement du 07:53
 … Ajout au chargement, sans rien recharger d'autre
 … Intérêt écologique (INPN, IGN, Géoportail de l'urbanisme)
 ✔ Intérêt écologique (INPN, IGN, Géoportail de l'urbanisme) : 62 ZNIEFF I, 13 ZNIEFF II, 13184 bois, 87 EBC
 ℹ Contrôle croisé : 655 lieu(x) sur 676 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), La Végétale (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM) et 13 autre(s).
-Chargement du 07:45
+Chargement du 07:53
 … Ajout au chargement, sans rien recharger d'autre
 … Quartiers prioritaires 2024
 ✔ Quartiers prioritaires 2024 : 11 QPV
 ℹ Contrôle croisé : 655 lieu(x) sur 676 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), La Végétale (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM) et 13 autre(s).
-Chargement du 07:45
+Chargement du 07:53
 … Ajout au chargement, sans rien recharger d'autre
 ✔ Contrôle croisé : équipements IGN : 9128 lieux
 … OpenStreetMap en arrière-plan : équipements (l'aperçu est déjà utilisable)
 ↻ Données téléchargées d'avance : liste des départements illisible (HTTP 404), serveurs OpenStreetMap interrogés
-↻ Le serveur OpenStreetMap overpass-api.de est surchargé (erreur 502). L'outil réessaie dans 1,5 s, rien à faire de votre côté.
 ✔ OpenStreetMap (overpass-api.de) : 10571 équipements. Aperçu mis à jour.
 ℹ 8 lieu(x) ou tracé(s) pas en service, non dessiné(s) : École Supérieure d'Études Cinématographiques (OSM, désaffecté), Albert School (OSM, désaffecté), Goa (OSM, désaffecté), Chen Market (OSM, désaffecté), Patinoire (OSM, désaffecté), TEP Ménilmontant (OSM, désaffecté), G20 (OSM, désaffecté), Climbing District Saint-Lazare (OSM, désaffecté).
 ℹ Contrôle croisé : 8005 lieu(x) sur 11247 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), La Végétale (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM) et 3234 autre(s).
-Chargement du 07:47
+Chargement du 07:55
 … Ajout au chargement, sans rien recharger d'autre
 … Zonage PLU (Géoportail de l'urbanisme)
 ✔ Zonage PLU (Géoportail de l'urbanisme) : 5000 zones, PLU Ferolles-Attilly du 29/05/2021, PLU Claye-Souilly du 25/09/2023, PLU Villeparisis du 05/03/2024, PLU Chelles du 26/03/2024, PLU Courtry du 03/10/2022, PLUi Paris Terres d'Envol du 07/07/2025, PLU Vaires-sur-Marne du 24/10/2025, PLU Suresnes du 26/06/2024, PLU La Garenne-Colombes du 09/12/2025, PLU Lognes du 12/06/2026, PLU Sarcelles du 18/02/2026, PLU Mitry-Mory du 01/07/2025, PLU Deuil-la-Barre du 15/12/2025, PLU Franconville du 03/10/2024, PLU Gonesse du 23/10/2026, PLU Le Pin du 19/09/2025, PLUi Est Ensemble du 23/02/2026, PLU Bonneuil-en-France du 26/03/2025, PLU Champs-sur-Marne du 30/09/2019, PLU Brou-sur-Chantereine du 06/11/2023, PLU Bezons du 31/08/2022, PLU Bussy-Saint-Martin du 14/04/2023, PLU Pontault-Combault du 27/03/2023, PLU Puteaux du 07/12/2023, PLU Saint-Cloud du 05/07/2012, PLU Saint-Gratien du 02/06/2023, PSMV Paris, PSMV Paris, PLU Enghien-les-Bains du 18/12/2025, PLU Villevaude du 23/02/2026, PLU Velizy-Villacoublay du 28/06/2023, PLU Nanterre du 09/12/2025, PLU Montmorency du 30/01/2025, PLU Collegien du 22/08/2024, PLU Igny du 05/10/2023, PLU Montmagny du 04/02/2026, PLU Wissous du 11/02/2026, PLU Ozoir-la-Ferriere du 10/03/2025, PLU Verrieres-le-Buisson du 16/12/2024, PLUi Grand-Orly Seine Bievre du 16/12/2025, PLU Croissy-Beaubourg du 26/05/2025, PLU Cormeilles-en-Parisis du 10/04/2025, PLU Vauhallan du 02/10/2025, PLU Lesigny du 17/11/2022, PLU Garges-les-Gonesse du 06/10/2025, PLU Pomponne du 06/02/2026, PLU Levallois-Perret du 23/09/2025, PLU Arnouville du 29/06/2026, PLU Bievres du 24/12/2025, PLU Sannois du 02/10/2025, PLUi Boucle Nord de Seine du 17/02/2026
 ℹ Contrôle croisé : 8005 lieu(x) sur 11247 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), La Végétale (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM) et 3234 autre(s).
-Chargement du 07:47
+Chargement du 07:56
 … Ajout au chargement, sans rien recharger d'autre
 … Sites et sols pollués (Géorisques)
 ↻ Géorisques SSP_ETS_GE_POINT : 500 objets (le maximum du serveur), zone découpée en 4
@@ -70,10 +69,30 @@ Chargement du 07:47
 ✘ Installations classées (Géorisques) : connexion impossible à api-georisques.bike-prod.brgm.fr (réseau, serveur saturé ou refus du navigateur)
 … Friches (Cartofriches, Cerema)
 ↻ Cartofriches : connexion impossible à apidf-preprod.cerema.fr (réseau, serveur saturé ou refus du navigateur), nouvel essai dans 1,5 s
+↻ Cartofriches : connexion impossible à apidf-preprod.cerema.fr (réseau, serveur saturé ou refus du navigateur), nouvel essai dans 1,5 s
 ↻ Cartofriches : connexion impossible à apidf-preprod.cerema.fr (réseau, serveur saturé ou refus du navigateur), mis de côté jusqu'à la fin du chargement
 ✘ Friches (Cartofriches, Cerema) : connexion impossible à apidf-preprod.cerema.fr (réseau, serveur saturé ou refus du navigateur)
 ℹ Contrôle croisé : 8005 lieu(x) sur 11247 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), La Végétale (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM) et 3234 autre(s).
 ✔ Parcelles du site : BL 101, BL 102, BL 105, BL 106, BL 107, BL 110, BL 111, BL 157 (IGN Parcellaire Express)
+--- journal de Cartes (capture du portail) ---
+Chargement du 07:57
+… Couleurs officielles IDFM
+✔ Couleurs officielles IDFM : 2133 lignes
+… Tracés IDFM : métro, RER, Transilien, tram
+✔ Tracés IDFM : métro, RER, Transilien, tram : 1 lignes
+… Gares et stations IDFM
+✔ Gares et stations IDFM : 1 gares et stations
+… Quartiers prioritaires 2024
+✔ Quartiers prioritaires 2024 : 5 QPV
+✔ Contrôle croisé : gares et stations IGN : 1 lieux
+✔ Contrôle croisé : équipements IGN : 19 lieux
+… OpenStreetMap en arrière-plan : bus, équipements (l'aperçu est déjà utilisable)
+↻ Données téléchargées d'avance : liste des départements illisible (HTTP 404), serveurs OpenStreetMap interrogés
+↻ Le serveur OpenStreetMap overpass.private.coffee ne répond pas correctement (réponse illisible du service). L'outil essaie le serveur suivant, rien à faire de votre côté.
+↻ Le serveur OpenStreetMap overpass.openstreetmap.fr est injoignable (réseau, serveur arrêté ou refus du navigateur). L'outil réessaie dans 1,5 s, rien à faire de votre côté.
+↻ Le serveur OpenStreetMap overpass.openstreetmap.fr est injoignable (réseau, serveur arrêté ou refus du navigateur). L'outil le met de côté jusqu'à la fin du chargement et passe à la suite, rien à faire de votre côté.
+✔ OpenStreetMap (ovp.dresel.systems) : 8 lignes de bus, 29 équipements. Aperçu mis à jour.
+ℹ Contrôle croisé : 19 lieu(x) sur 30 confirmé(s) par deux sources. Une seule source : Monoprix (OSM), École maternelle Louis Aragon (OSM), G20 (OSM), G20 (OSM), Bio C' Bon (OSM), Marché Azdal Oriental (OSM), Square des moineaux (OSM), Piscine Maurice Thorez (OSM) et 3 autre(s).
 --- erreurs JavaScript de Cartes ---
 
 --- erreurs JavaScript d'Axonométries ---
