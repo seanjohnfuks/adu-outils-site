@@ -47,14 +47,25 @@ with sync_playwright() as p:
         f = f'{i + 1:02d}.jpg'; open(os.path.join(OUT, 'vignettes', f), 'wb').write(base64.b64decode(url.split(',', 1)[1])); index[nom] = f
     json.dump(index, open(os.path.join(OUT, 'vignettes', 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # portail : la carte « Le site et ses abords » dans l'aperçu, panneau ouvert
+    rapport.append('--- journal de Cartes (vignettes) ---\n' + pg.inner_text('#journal'))
+    # portail : une page neuve (sans les échecs des vignettes), la carte « Le site et ses abords » dans l'aperçu, panneau ouvert
+    ctx = b.new_context(viewport={'width': 1600, 'height': 900}, device_scale_factor=1.2)
+    ctx.add_init_script("localStorage.setItem('cartes_adu_guide_vu', '1')")
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append(str(e)))
+    pg.goto(BASE + '/cartes/index.html'); pg.wait_for_timeout(2500)
+    pg.fill('#op', 'Les Ateliers Kléber (projet fictif)')
+    pg.evaluate("l93 => { ADU.ETAT.insee = '93048'; poserPerimetre(l93.map(p => depuisL93(p[0], p[1])), 'Les Ateliers Kléber, Montreuil (projet fictif)', ''); }", KLEBER)
+    attendre(pg)
     try:
         pg.evaluate("() => { const c = toutesCartesPredef().find(x => x.nom.startsWith('2 –')) || toutesCartesPredef()[0]; voirCarte(c); }")
         attendre(pg); pg.evaluate('apercu()'); attendre(pg, 60)
         capture(pg.screenshot(), 'cartes')
     except Exception as e: rapport.append(f'capture de Cartes non faite : {e}')
-    rapport.append('--- journal de Cartes ---\n' + pg.inner_text('#journal'))
+    rapport.append('--- journal de Cartes (capture du portail) ---\n' + pg.inner_text('#journal'))
     rapport.append('--- erreurs JavaScript de Cartes ---\n' + '\n'.join(err))
-    # Axonométries : son exemple
+    # Axonométries : son exemple, dans un navigateur neuf (sans le périmètre partagé par Cartes à reprendre)
+    ctx = b.new_context(viewport={'width': 1600, 'height': 900}, device_scale_factor=1.2)
+    ctx.add_init_script("localStorage.setItem('axo_guide_vu', '1')")
     pg = ctx.new_page(); err = []; pg.on('pageerror', lambda e: err.append(str(e)))
     pg.goto(BASE + '/axonometries/index.html'); pg.wait_for_timeout(2500); pg.keyboard.press('Escape')
     try:
