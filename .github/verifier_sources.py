@@ -1,6 +1,6 @@
-# Vérification des sources, 11/12/2026 (Cartes 1.36, groupe E2), passe 3 : zonage réglementaire PPRI, WFS geo-ide en GML 1.1.0, Paris, départements de petite couronne.
+# Vérification des sources, 11/12/2026 (Cartes 1.36, groupe E2), passe 4 : zonage réglementaire PPRI, couches départementales et Paris.
 # Ne publie rien : journal du workflow seulement. Lieux publics seulement.
-import json, re, urllib.request, urllib.parse, datetime
+import json, re, urllib.request, urllib.parse, datetime, html
 UA = {'User-Agent': 'outils-adu-verification', 'Origin': 'https://seanjohnfuks.github.io'}
 def get(u, t=90):
     r = urllib.request.Request(u, headers=UA)
@@ -9,7 +9,6 @@ def get(u, t=90):
 def jget(u, t=90):
     s, ct, cors, b = get(u, t); return json.loads(b.decode('utf-8-sig')), cors
 print('Date', datetime.datetime.now(datetime.UTC).isoformat())
-GI = 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/'
 def jeux(q, n=40):
     try:
         j, _ = jget(f'https://www.data.gouv.fr/api/1/datasets/?page_size={n}&q=' + urllib.parse.quote(q), 60); return j.get('data', [])
@@ -18,85 +17,80 @@ def wfs_de(d):
     for r in d.get('resources', []):
         u = r.get('url') or ''
         if (r.get('format') or '').lower() == 'wfs' and 'internet' in u: return u.split('&')[0]
-def lire_gml(base, couche, p, dd=0.01):
-    x, y = p; bb = f'{y - dd},{x - dd},{y + dd},{x + dd},urn:ogc:def:crs:EPSG::4326'
-    u = f'{base}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME={urllib.parse.quote(couche)}&SRSNAME=EPSG:4326&MAXFEATURES=40&BBOX={bb}'
-    s, ct, cors, b = get(u, 120); t = b.decode('utf-8', 'replace')
+def lire(base, couche, p=None, dd=0.01, n=60):
+    u = f'{base}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME={urllib.parse.quote(couche)}&SRSNAME=EPSG:4326&MAXFEATURES={n}'
+    if p: x, y = p; u += f'&BBOX={y - dd},{x - dd},{y + dd},{x + dd},urn:ogc:def:crs:EPSG::4326'
+    s, ct, cors, b = get(u, 150); t = b.decode('utf-8', 'replace')
     membres = re.findall(r'<gml:featureMember>(.*?)</gml:featureMember>', t, re.S)
-    props = []
-    for m in membres:
-        props.append({k: v for k, v in re.findall(r'<ms:([A-Za-z0-9_]+)>([^<]{0,120})</ms:\1>', m)})
-    return cors, props, t[:300] if not membres else ''
-POINTS = {'45': [(1.9100, 47.8950), (1.9050, 47.8930)], '37': [(0.7230, 47.3910), (0.7600, 47.4100)], '77': [(2.6560, 48.5400), (2.7000, 48.4100)],
-          '91': [(2.4200, 48.7000), (2.4400, 48.6300)], '78': [(2.0900, 48.9300), (1.7200, 48.9900)], '95': [(2.2480, 48.9450)],
-          '31': [(1.4290, 43.5980)], '69': [(4.8350, 45.7300)], '84': [(4.8000, 43.9600), (4.8100, 43.9500)], '75': [(2.3700, 48.8440), (2.2790, 48.8440)]}
-print('\n===== A. Zones réglementées PPRI des DDT (geo-ide), GML 1.1.0, au point')
-cibles = [('45', 'Zones réglementées du PPRi de la Loire val d\'Orléans'), ('37', 'zonage réglementaire PPRi Loire Val de Tours Luynes'), ('37', 'Zonages réglementaires du PPRi Val de Cisse'),
-          ('77', 'Zones réglementées des Plans de Prévention des Risques Inondation (PPRI) du département de Seine-et-Marne'), ('91', 'DDT 91 Zones réglementées PPRI de la Seine'),
-          ('78', 'Zones réglementées PPRI vallée de la Seine et de l\'Oise Yvelines'), ('95', 'PPRI Seine (Zone réglementée) Val-d\'Oise'),
-          ('31', 'zonage réglementaire PPRN Toulouse'), ('31', 'PPRI Garonne Toulouse zonage'), ('69', 'zonage réglementaire PPRNi Lyon'), ('69', 'PPRNi Rhône Saône Grand Lyon zonage'),
-          ('84', 'zonage réglementaire PPRI Rhône Avignon'), ('84', 'PPRI Vaucluse zonage réglementaire')]
-for dep, q in cibles:
-    ds = [d for d in jeux(q) if re.search(r'r[ée]gl', d['title'], re.I) and wfs_de(d)]
-    print(f'  [{dep}] « {q} » : {len(ds)} jeux avec WFS', [d['title'][:70] for d in ds[:6]])
-    for d in ds[:3]:
-        base = wfs_de(d)
-        try:
-            s, ct, cors, b = get(base + '&SERVICE=WFS&REQUEST=GetCapabilities&VERSION=1.1.0', 90)
-            noms = re.findall(r'<Name>([^<]+)</Name>', b.decode('utf-8', 'replace'))
-            print(f'    -- {d["title"][:90]} | {(d.get("organization") or {}).get("name","")[:50]} | maj {str(d.get("last_modified"))[:10]} | couches {noms[:3]}')
-            print(f'       wfs {base}')
-            for p in POINTS.get(dep, []):
-                cors2, props, brut = lire_gml(base, noms[0], p)
-                print(f'       @ {p} : {len(props)} objets, CORS {cors2} {brut}')
-                if props:
-                    print('       champs', list(props[0].keys())[:25])
-                    for c in props[0]:
-                        v = sorted({pp.get(c, '') for pp in props})
-                        if len(v) <= 15: print(f'       {c} = {v}'[:400])
-        except Exception as e: print('    ERREUR', d['title'][:60], repr(e)[:200])
-
-print('\n===== B. Paris Data plub_pprizone')
-try:
-    j, cors = jget('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plub_pprizone/records?limit=3', 60)
-    print('  total', j.get('total_count'), 'CORS', cors)
-    for r in j.get('results', []): print('    ', json.dumps({k: (v if k not in ('geo_shape',) else '…') for k, v in r.items()}, ensure_ascii=False)[:600])
-    j, cors = jget('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plub_pprizone', 60)
-    print('  CHAMPS', [(f.get('name'), f.get('type')) for f in j.get('fields', [])])
-    print('  META', json.dumps(j.get('metas', {}).get('default', {}), ensure_ascii=False)[:2500])
-except Exception as e: print('  ERREUR', repr(e)[:300])
-for ds in ('plub_pprizone',):
-    for p in POINTS['75']:
-        for champ in ('geo_shape', 'geom', 'shape'):
+    return cors, [{k: html.unescape(v) for k, v in re.findall(r'<ms:([A-Za-z0-9_]+)>([^<]{0,160})</ms:\1>', m)} for m in membres], ('' if membres else t[:200])
+def montrer(props):
+    if not props: return
+    print('       champs', list(props[0].keys())[:20])
+    for c in ('NOM', 'CODEZONE', 'TYPEREG', 'LIBELLE', 'ZONE', 'ID_GASPAR', 'NOMFIC'):
+        if c in props[0]: print(f'       {c} = {sorted({pp.get(c, "") for pp in props})[:25]}'[:600])
+CIBLES = [
+  ('41', 'Risque - Zonages réglementaires des PPRI en Loir-et-Cher', [(1.3350, 47.5850), (1.0600, 47.7900)]),
+  ('2B', 'Zonage réglementaire du Plan de Prévention des Risques d\'Inondations (PPRI) de la Haute-Corse', [(9.4400, 42.6600)]),
+  ('73', 'PPRI zonage réglementaire (PPR Inondation de Savoie)', [(5.9200, 45.5700), (5.9100, 45.5900)]),
+  ('37', 'Zonages réglementaires du PPRi Val de Cisse approuvé le 16/05/2023', [(0.8600, 47.4200), (0.9300, 47.4300)]),
+  ('45', 'Zones réglementées du PPRi de la Loire val d\'Orléans (agglomération orléanaise)', [(1.9100, 47.8950)]),
+  ('27', 'Zones réglementées des PPRI de l\'Eure', [(1.1500, 49.0200)]),
+  ('86', 'Zones réglementées du PPRI Vallée du Clain', [(0.3400, 46.5800)]),
+  ('44', 'PPRI Loire aval dans l’agglomération nantaise : Zones réglementées en Loire-Atlantique', [(-1.5500, 47.2100)]),
+  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Yerres.', [(2.5000, 48.7000)]),
+  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Essonne', [(2.4500, 48.5300)]),
+  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Orge-Sallemouille', [(2.3700, 48.6800)]),
+  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Yvette.', [(2.2500, 48.7000)]),
+  ('78', 'Zones réglementées du Plan de Prévention des Risques inondation (PPRI) dans le département des Yvelines - Réglementation', [(2.0900, 48.9300)]),
+]
+print('\n===== A. Couches de zonage réglementaire, au point et sans filtre')
+for dep, titre, pts in CIBLES:
+    ds = [d for d in jeux(titre) if d['title'].strip() == titre.strip() and wfs_de(d)] or [d for d in jeux(titre) if wfs_de(d) and re.search(r'r[ée]gl', d['title'], re.I)][:1]
+    if not ds: print(f'  [{dep}] {titre[:80]} : jeu non trouvé'); continue
+    d = ds[0]; base = wfs_de(d)
+    try:
+        s, ct, cors, b = get(base + '&SERVICE=WFS&REQUEST=GetCapabilities&VERSION=1.1.0', 90)
+        noms = re.findall(r'<Name>([^<]+)</Name>', b.decode('utf-8', 'replace'))
+        print(f'  [{dep}] {d["title"][:100]} | {(d.get("organization") or {}).get("name","")[:50]} | maj {str(d.get("last_modified"))[:10]} | id {d["id"]}')
+        print(f'       wfs {base} | couches {noms[:3]} | CORS {cors}')
+        for p in pts + [None]:
             try:
-                w = f"intersects({champ}, geom'POINT({p[0]} {p[1]})')"
-                j, cors = jget(f'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/{ds}/records?limit=5&where=' + urllib.parse.quote(w), 60)
-                print('  ', p, champ, 'total', j.get('total_count'), [json.dumps({k: v for k, v in r.items() if 'geo' not in k}, ensure_ascii=False)[:300] for r in j.get('results', [])])
-                break
-            except Exception as e: print('  ', p, champ, 'ERREUR', repr(e)[:120])
-try:
-    j, cors = jget('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets?limit=40&where=' + urllib.parse.quote('search("PPRI") or search("inondation") or search("risque")'), 60)
-    for d in j.get('results', []): print('  jeu', d.get('dataset_id'), '|', (d.get('metas', {}).get('default', {}).get('title') or '')[:100])
-except Exception as e: print('  ERREUR', repr(e)[:200])
+                c2, props, brut = lire(base, noms[0], p)
+                print(f'     @ {p or "sans filtre"} : {len(props)} objets {brut[:120]!r}')
+                montrer(props)
+            except Exception as e: print(f'     @ {p} ERREUR', repr(e)[:150])
+    except Exception as e: print(f'  [{dep}] ERREUR', repr(e)[:200])
 
-print('\n===== C. Portails des départements de petite couronne et DRIEAT')
-for nom, u in (('92 Hauts-de-Seine', 'https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets?limit=20&where=' + urllib.parse.quote('search("inondation") or search("PPRI")')),
-               ('93 Seine-Saint-Denis', 'https://data.seine-saint-denis.fr/api/explore/v2.1/catalog/datasets?limit=20&where=' + urllib.parse.quote('search("inondation") or search("PPRI")')),
-               ('94 Val-de-Marne', 'https://data.valdemarne.fr/api/explore/v2.1/catalog/datasets?limit=20&where=' + urllib.parse.quote('search("inondation") or search("PPRI")')),
-               ('IDF Région', 'https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets?limit=30&where=' + urllib.parse.quote('search("PPRI") or search("inondation")')),
-               ('Métropole du Grand Paris', 'https://data.metropolegrandparis.fr/api/explore/v2.1/catalog/datasets?limit=20&where=' + urllib.parse.quote('search("inondation")'))):
-    try:
-        j, cors = jget(u, 60)
-        print(f'  {nom} CORS {cors} total {j.get("total_count")}')
-        for d in j.get('results', []): print('    ', d.get('dataset_id'), '|', (d.get('metas', {}).get('default', {}).get('title') or '')[:110], '|', (d.get('metas', {}).get('default', {}).get('publisher') or '')[:50])
-    except Exception as e: print(f'  {nom} ERREUR', repr(e)[:200])
-for q in ('Direction régionale et interdépartementale de l\'environnement', 'DRIEAT', 'DRIEE Ile-de-France', 'Préfecture de la région Île-de-France'):
-    try:
-        j, _ = jget('https://www.data.gouv.fr/api/1/organizations/?page_size=5&q=' + urllib.parse.quote(q), 60)
-        for o in j.get('data', []):
-            print(f"  org « {q} » {o['name'][:90]} | {o['id']}")
-            j2, _ = jget(f"https://www.data.gouv.fr/api/1/organizations/{o['id']}/datasets/?page_size=100", 60)
-            for d in j2.get('data', []):
-                if re.search(r'PPR|inond', d['title'], re.I): print('      ', d['title'][:120], '| maj', str(d.get('last_modified'))[:10], '| wfs', wfs_de(d))
-    except Exception as e: print('  ERREUR', q, repr(e)[:150])
+print('\n===== B. Paris, PLU bioclimatique, secteurs de risque inondation (plub_pprizone)')
+B = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plub_pprizone'
+try:
+    j, cors = jget(B + '/records?limit=0&group_by=zonage', 60); print('  valeurs de zonage', json.dumps(j, ensure_ascii=False)[:800])
+except Exception as e: print('  group_by ERREUR', repr(e)[:150])
+try:
+    j, cors = jget(B, 60); m = j.get('metas', {}).get('default', {})
+    print('  DESCRIPTION', re.sub(r'<[^>]+>', ' ', m.get('description') or '')[:3000])
+    print('  MAJ', m.get('modified'), m.get('data_processed'), '| licence', m.get('license'), '| éditeur', m.get('publisher'))
+except Exception as e: print('  ERREUR', repr(e)[:150])
+for nom, p in (('Rapée', (2.3700, 48.8440)), ('Javel', (2.2790, 48.8440)), ('Bercy quai', (2.3800, 48.8370)), ('Grenelle quai', (2.2860, 48.8500))):
+    for w in (f"intersects(geo_shape, geom'POINT({p[0]} {p[1]})')", f"in_bbox(geo_point_2d, {p[1]-0.004}, {p[0]-0.006}, {p[1]+0.004}, {p[0]+0.006})"):
+        try:
+            j, cors = jget(B + '/records?limit=20&select=zonage,objectid&where=' + urllib.parse.quote(w), 60)
+            print(f'  {nom} {w[:30]} total {j.get("total_count")}', sorted({r.get('zonage') for r in j.get('results', [])}))
+        except Exception as e: print(f'  {nom} ERREUR', repr(e)[:150])
+try:
+    s, ct, cors, b = get(B + '/exports/geojson?limit=3', 60); print('  export geojson CORS', cors, b[:400])
+except Exception as e: print('  export ERREUR', repr(e)[:150])
+
+print('\n===== C. DRIEAT Île-de-France : jeux PPR sur data.gouv (organisation DRIEE Île-de-France et recherches)')
+try:
+    for page in (1, 2, 3):
+        j, _ = jget(f'https://www.data.gouv.fr/api/1/organizations/5891a9ee88ee384c909b81a4/datasets/?page_size=100&page={page}', 60)
+        for d in j.get('data', []):
+            if re.search(r'PPR|inond|risque|crue', d['title'], re.I): print('    ', d['title'][:120], '| maj', str(d.get('last_modified'))[:10], '| wfs', wfs_de(d))
+        if not j.get('next_page'): break
+except Exception as e: print('  ERREUR', repr(e)[:150])
+for q in ('PPRI 92', 'PPRI 93', 'PPRI 94', 'PPRI Seine Hauts-de-Seine zonage', 'PPRI Marne Seine Val-de-Marne', 'PPRI Seine Seine-Saint-Denis', 'plan de prévention du risque inondation Seine Paris'):
+    for d in jeux(q, 20):
+        o = (d.get('organization') or {}).get('name', '')
+        if re.search(r'Seine|Marne|Paris|DRIE|Île-de-France|Ile-de-France', d['title'] + o): print(f'  [{q}] {d["title"][:100]} | {o[:50]} | wfs {bool(wfs_de(d))}')
 print('\nFIN')
