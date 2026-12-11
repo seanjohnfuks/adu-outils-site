@@ -1279,9 +1279,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.35',
+  VERSION: '1.36',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.36', 'Carte des risques : zones rouges et bleues des PPR inondation, là où l\'État ou la Ville les publient (Paris, Seine-et-Marne, Yvelines, Essonne, sept départements hors Île-de-France), avec la source et sa date. Ailleurs, la ligne des sources dit « zonage non disponible pour ce département ».'],
     ['1.35', 'L\'outil vous vouvoie partout. Une référence cadastrale qui existe dans plusieurs arrondissements (ex. 75056 AB 12) affiche la liste des parcelles trouvées avec leur arrondissement, vous choisissez (la plus proche de l\'adresse cherchée est déjà cochée). Couche ZAC décochée par défaut sur toutes les cartes.'],
     ['1.34.1', 'Chaque carte prédéfinie retrouve la mise en page de son usage dans le dossier d\'ouverture : pleine largeur pour les cartes 7 (30 km), 1, 6 et 9, carte à gauche et texte à droite pour les cartes 2, 3, 4 et les trois cartes de la 1.11, carte et tableau pour la carte 5. Toujours modifiable dans « Mise en page ».'],
     ['1.34', 'Nouvelle disposition : les étapes en haut de l\'écran, le panneau à gauche et les réglages de la carte dans un volet à droite, chacun repliable par un bouton sur son bord, chaque partie dans un bloc blanc. Les cartes reprennent toute la diapositive, le format avec tableau à droite reste pour la carte 5 et se choisit dans les réglages. Pastille « Exemple » plus discrète.'],
@@ -1503,6 +1504,30 @@ const REGLAGES = {
   CASIAS_MAX_M: 1200,   // anciens sites industriels : des centaines par km² en proche banlieue, dessinés seulement sur une carte d'abords
   // Île-de-France (boîte large) : on n'interroge IDFM que dedans
   IDF: { w: 1.4, e: 3.6, s: 48.1, n: 49.25 },
+  // 1.36 (groupe E2, Sean 11/12/2026) : zonage réglementaire des PPR inondation. Aucun service national (le Géoportail de l'urbanisme ne donne
+  // que l'enveloppe, Géorisques que la liste par commune). Couches des DDT (geo-ide, MapServer, GML 3.1.1, BBOX en lat,lon, CORS qui renvoie
+  // l'origine, « null » compris) et du PLU de Paris (opendata.paris.fr, GeoJSON, CORS *), vérifiées sur de vraies réponses le 11/12/2026
+  // (workflow « Vérifier les sources », JOURNAL_CODE.md). maj : date du jeu sur data.gouv.fr (Paris : opendata.paris.fr).
+  // Couleur : seulement si la source l'écrit (« zone rouge », « Bleue », « bleu clair »…). Paris : codes du PLU (R, BS, BC…), montrés tels quels.
+  PPR_ZONAGE: [
+    { dep: '75', nom: 'Ville de Paris, PLU bioclimatique, secteurs de risque inondation (sans valeur réglementaire)', maj: '05/06/2025', type: 'paris', codes: true },
+    { dep: '77', nom: 'DDT de Seine-et-Marne, zones réglementées des PPRI', maj: '22/07/2025', couche: 'ms:L_ZONE_REG_PPRI_077', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38094/157afd92-f4a1-4442-b19f-5b00341fdb97.internet.map' },
+    { dep: '78', nom: 'DDT des Yvelines, PPRI de la Seine et de l\'Oise', maj: '30/09/2022', couche: 'ms:N_ZONE_REG_PPRN_20100014_S_078', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38096/61f8213e-d027-4ffb-9a46-c44e89d3928b.internet.map' },
+    { dep: '91', nom: 'DDT de l\'Essonne, PPRI de la Seine', maj: '30/12/2013', couche: 'ms:N_ZONE_REG_PPRN_19960002_S_091', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/3da2f5f3-701b-410a-887c-d75ef7fdca12.internet.map' },
+    { dep: '91', nom: 'DDT de l\'Essonne, PPRI de l\'Yerres', maj: '30/12/2013', couche: 'ms:N_ZONE_REG_PPRN_20080002_S_091', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/a32a8938-e49e-4a6d-930e-325f6bbe4fe9.internet.map' },
+    { dep: '91', nom: 'DDT de l\'Essonne, PPRI de l\'Essonne', maj: '30/12/2013', couche: 'ms:N_ZONE_REG_PPRN_20080003_S_091', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/1deaa609-dcc5-4285-b3a0-df7a311dc07d.internet.map' },
+    { dep: '91', nom: 'DDT de l\'Essonne, PPRI de l\'Orge et de la Sallemouille', maj: '20/12/2017', couche: 'ms:N_ZONE_REG_PPRN_20130001_S_091', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/5841da9e-78f5-4036-a45d-ca6a0b5898b8.internet.map' },
+    { dep: '91', nom: 'DDT de l\'Essonne, PPRI de l\'Yvette', maj: '30/12/2013', couche: 'ms:N_ZONE_REG_PPRN_20110001_S_091', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/50d62643-e367-4b35-bebd-596b38d2d87d.internet.map' },
+    { dep: '27', nom: 'DDTM de l\'Eure, zones réglementées des PPRI', maj: '10/02/2026', couche: 'ms:N_ZONE_REG_PPRN_S_027', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_37992/7fe61ddd-b3e0-4443-8095-42c0b61306fa.internet.map' },
+    { dep: '37', nom: 'DDT d\'Indre-et-Loire, PPRI du Val de Cisse', maj: '06/01/2025', couche: 'ms:N_ZONE_REG_PPRN_20200001_S_037', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38016/2fce24d4-9344-4ada-9190-f444b382515b.internet.map' },
+    { dep: '41', nom: 'DDT de Loir-et-Cher, zonages réglementaires des PPRI', maj: '04/09/2026', couche: 'ms:N_ZONE_REG_PPRI_S_041', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38024/42f7142f-4e24-4d04-bb4b-fbb36eff15a7.internet.map' },
+    { dep: '44', nom: 'DDTM de Loire-Atlantique, PPRI de la Loire aval (agglomération nantaise)', maj: '17/10/2017', couche: 'ms:N_ZONE_REG_PPRN_20080006_S_044', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38030/7df2d45f-40fc-450a-b561-489608059e23.internet.map' },
+    { dep: '73', nom: 'DDT de Savoie, zonage réglementaire des PPRI', maj: '08/06/2026', couche: 'ms:N_ZONE_REG_PPRI_S_073', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38088/2e7ff3ad-9141-4d28-a297-3540f90c71fb.internet.map' },
+    { dep: '86', nom: 'DDT de la Vienne, PPRI de la vallée du Clain', maj: '20/10/2026', couche: 'ms:PPRN_86DDT20220011_ZONEREGLEMENTAIREURBA_S', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38112/42d8f73d-452d-4df3-b7df-6a44534feb9d.internet.map' },
+    { dep: '2B', nom: 'DDT de Haute-Corse, zonage réglementaire des PPRI', maj: '03/09/2026', couche: 'ms:N_ZONE_REG_PPRI_S_02B', url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38000/e64746c7-33c9-4eb5-ac53-c5fad8105ffe.internet.map' },
+  ],
+  PPR_ZONAGE_PARIS: 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plub_pprizone/exports/geojson',
+  PPR_ZONAGE_STYLE: { rouge: { c: 'D7301F', a: 0.38 }, bleue: { c: '2E5BBA', a: 0.38 }, autre: { c: '8C8C8C', a: 0.3 } },
   // 1.32 : ZAC en Île-de-France, sources vérifiées sur de vraies réponses le 11/12/2026 (workflow « Vérifier les sources », JOURNAL_CODE.md).
   // DDT : couches à la structure BADORA (base régionale de l'aménagement de la DRIEAT), MapServer de geo-ide, GML 3.1.1 seulement (GeoJSON
   // refusé), BBOX en lat,lon, CORS qui renvoie l'origine (« null » pour un fichier ouvert depuis le disque). Licence ouverte 2.0 (data.gouv.fr).
@@ -2537,9 +2562,10 @@ async function chargerBruit(d) {
 // Ailleurs : Géoportail de l'urbanisme, information surfacique de type « 02 » (Zone d'Aménagement Concerté), incomplet (Paris Rive Gauche
 // et Ivry-Confluences trouvées, rien à Clichy-Batignolles ni aux Docks de Saint-Ouen le 11/12/2026).
 async function getTexte(service, url, ms) {
-  if (MEMOIRE.has(url)) return MEMOIRE.get(url);
+  // 1.36 : réponse gardée aussi dans le paquet de données (UTILISEES), relue sans Internet à l'ouverture du paquet
+  if (MEMOIRE.has(url)) { UTILISEES.set(url, MEMOIRE.get(url)); return MEMOIRE.get(url); }
   for (let k = 0; ; k++) {
-    try { const t = await req(url, {}, ms, r => r.text()); if (/ExceptionReport/.test(t.slice(0, 400))) throw new Error('requête refusée par ' + service); MEMOIRE.set(url, t); return t; }
+    try { const t = await req(url, {}, ms, r => r.text()); if (/ExceptionReport/.test(t.slice(0, 400))) throw new Error('requête refusée par ' + service); MEMOIRE.set(url, t); UTILISEES.set(url, t); return t; }
     catch (e) { if (k >= 1 || !PASSAGERE.test(e.message)) throw e; await pause(1500); }
   }
 }
@@ -2566,6 +2592,19 @@ async function chargerZacIdf(d) {
       if (s.type === 'gml') fs = gmlEnGeojson(await getTexte(s.nom, `${s.url}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=${s.couche}&SRSNAME=EPSG:4326&BBOX=${bb}`, ms));
       else if (s.type === 'geopf') fs = (await getJSONrobuste(s.nom, `https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=${s.couche}&SRSNAME=EPSG:4326&OUTPUTFORMAT=application/json&BBOX=${bb}`, {}, ms, 2)).features || [];
       else fs = (await getJSONrobuste(s.nom, s.url, {}, ms, 2)).features || [];
+      return { source: s, features: fs };
+    } catch (e) { return { source: s, erreur: e.message }; }
+  }));
+}
+// 1.36 : zonage réglementaire des PPR inondation (REGLAGES.PPR_ZONAGE), sources des départements demandés, chacune avec son échec.
+async function chargerZonagePpr(d, deps) {
+  const bb = [d.s, d.w, d.n, d.e].map(v => v.toFixed(6)).join(',') + ',urn:ogc:def:crs:EPSG::4326', ms = REGLAGES.DELAIS.gpu;
+  const poly = `POLYGON((${d.w} ${d.s}, ${d.e} ${d.s}, ${d.e} ${d.n}, ${d.w} ${d.n}, ${d.w} ${d.s}))`.replace(/(\d\.\d{6})\d+/g, '$1');
+  return Promise.all(REGLAGES.PPR_ZONAGE.filter(s => deps.includes(s.dep)).map(async s => {
+    try {
+      const fs = s.type === 'paris'
+        ? (await getJSONrobuste(s.nom, REGLAGES.PPR_ZONAGE_PARIS + '?select=zonage&where=' + encodeURIComponent(`intersects(geo_shape, geom'${poly}')`), {}, ms, 2)).features || []
+        : gmlEnGeojson(await getTexte(s.nom, `${s.url}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=${s.couche}&SRSNAME=EPSG:4326&BBOX=${bb}`, ms));
       return { source: s, features: fs };
     } catch (e) { return { source: s, erreur: e.message }; }
   }));
@@ -3141,6 +3180,26 @@ function construireInondation(r) {
     return { cle: 'ppri' + i, nom: String(p.nomsuplitt || p.nomass || '').trim(), polys: polysGeo(f.geometry), texte: [p.nomsuplitt, p.nomass].join(' ') }; })
     .filter(z => z.polys.length && PPR_INONDATION.test(z.texte));
   return { moy: zones(r.moy, 'moy'), fai: zones(r.fai, 'fai'), ppr, erreurPpr: r.erreurPpr || '' };
+}
+// 1.36 : zonage réglementaire des PPR inondation. Couleur seulement si la source l'écrit (champs nom, codezone, libellezon, codezonere,
+// noms de champs en majuscules ou minuscules selon la DDT) : « rouge » (rouge clair, foncé, hachurée compris), « bleu » ou « ciel ».
+// Paris : codes du PLU montrés tels quels (R en rouge, B… en bleu). Le reste : « autres zones », le règlement du PPR fait foi.
+function classerZonePpr(p, src) {
+  const q = {}; for (const [k, v] of Object.entries(p || {})) q[k.toLowerCase()] = String(v == null ? '' : v).trim();
+  if (src.codes) { const c = q.zonage || ''; return { cat: /^R/i.test(c) ? 'rouge' : /^B/i.test(c) ? 'bleue' : 'autre', lib: c ? 'zone ' + c : 'autres zones' }; }
+  const t = [q.nom, q.codezone, q.libellezon, q.codezonere].filter(Boolean).join(' ');
+  return /rouge/i.test(t) ? { cat: 'rouge', lib: 'zone rouge' } : /bleu|ciel/i.test(t) ? { cat: 'bleue', lib: 'zone bleue' } : { cat: 'autre', lib: 'autres zones' };
+}
+function construireZonagePpr(res, dep) {
+  const zones = [], erreurs = [], sources = [];
+  for (const r of res || []) {
+    if (r.erreur) { erreurs.push({ source: r.source.nom, erreur: r.erreur }); continue; }
+    r.features.forEach((f, i) => { const polys = polysGeo(f.geometry); if (!polys.length) return;
+      zones.push({ cle: 'pprz' + zones.length, polys, source: r.source.nom, ...classerZonePpr(f.properties, r.source) }); });
+    sources.push(r.source);
+  }
+  const avecSource = REGLAGES.PPR_ZONAGE.some(s => s.dep === dep);
+  return { zones, erreurs, sources, dep, sansSource: !dep ? '?' : avecSource ? '' : dep };
 }
 function construireBruit(r) {
   const docs = new Map();
@@ -3849,6 +3908,22 @@ function construireDessin(E) {
       const st = RQ[niv], g = { t: 'groupe', nom: st.nom, items: [] };
       for (const z of D.inond[niv]) { const an = surfaces(z.polys); if (an.length) g.items.push({ t: 'chemin', nom: st.nom, anneaux: an, ferme: true, remplissage: { c: st.c, a: st.a } }); }
       if (g.items.length) { P('risqi', 'Zones inondables').push(g); legende.push({ k: 'surface', c: st.c, a: st.a, bord: st.c, txt: st.nom }); risquesPoses.tri = true; }
+    }
+    // 1.36 : zonage réglementaire des PPR inondation, sous les périmètres. Une entrée de légende par zone (rouge, bleue, codes de Paris, autres).
+    const ZP = D.inond.zonage, SZ = REGLAGES.PPR_ZONAGE_STYLE; risquesPoses.zonage = [];
+    if (ZP && ZP.zones.length) {
+      const libs = [];
+      for (const cat of ['autre', 'bleue', 'rouge']) for (const z of ZP.zones.filter(z => z.cat === cat)) {
+        const an = surfaces(z.polys); if (!an.length) continue;
+        const nom = 'PPRI ' + z.lib;
+        let gz = libs.find(l => l.nom === nom); if (!gz) { gz = { nom, cat, g: { t: 'groupe', nom: 'Zonage des PPR inondation, ' + z.lib, items: [] } }; libs.push(gz); }
+        gz.g.items.push({ t: 'chemin', nom, anneaux: an, ferme: true, remplissage: { c: SZ[cat].c, a: SZ[cat].a }, trait: { c: SZ[cat].c, w: 0.4 } });
+        if (!risquesPoses.zonage.includes(z.source)) risquesPoses.zonage.push(z.source);
+      }
+      for (const l of libs) P('risqi', 'Zones inondables').push(l.g);
+      const ordre = { rouge: 0, bleue: 1, autre: 2 };
+      for (const l of libs.slice().sort((a, b) => ordre[a.cat] - ordre[b.cat] || a.nom.localeCompare(b.nom)))
+        legende.push({ k: 'surface', c: SZ[l.cat].c, a: SZ[l.cat].a, bord: SZ[l.cat].c, txt: l.cat === 'autre' && l.nom === 'PPRI autres zones' ? 'PPRI autres zones (voir le règlement)' : l.nom });
     }
     const g = { t: 'groupe', nom: 'Périmètres des PPR inondation', items: [] };
     for (const z of D.inond.ppr || []) { const an = contours(z.polys); if (an.length) { g.items.push({ t: 'chemin', nom: 'PPR ' + z.nom, anneaux: an, trait: { c: RQ.ppri.c, w: 1, tirets: 'dash' } }); if (!risquesPoses.ppr.includes(z.nom)) risquesPoses.ppr.push(z.nom); } }
@@ -4787,6 +4862,13 @@ function sourcesUtilisees(E, lignes, dessine) {
   if (E.options.inond && D.inond && (RP ? RP.tri : (D.inond.moy.length + D.inond.fai.length) > 0)) s.push('zones inondables : Géorisques (territoires à risque important d\'inondation, cartographie 2020)');
   const pprs = E.options.inond && D.inond ? (RP ? RP.ppr || [] : (D.inond.ppr || []).map(z => z.nom)) : [];
   if (pprs.length) s.push('PPR inondation : Géoportail de l\'urbanisme (' + [...new Set(pprs)].join(', ') + ')');
+  // 1.36 : zonage des PPR inondation, chaque source avec sa date, ou « non disponible pour ce département », ou sans réponse
+  if (E.options.inond && D.inond && D.inond.zonage) {
+    const ZP = D.inond.zonage, poses = RP ? RP.zonage || [] : [...new Set(ZP.zones.map(z => z.source))];
+    for (const src of ZP.sources) if (poses.includes(src.nom)) s.push(`zonage des PPR inondation : ${src.nom} (données du ${src.maj})`);
+    for (const e of ZP.erreurs) s.push(`zonage des PPR inondation : ${e.source} n'a pas répondu, couche absente`);
+    if (ZP.sansSource) s.push(ZP.sansSource === '?' ? 'zonage des PPR inondation non disponible (département du site inconnu)' : `zonage des PPR inondation non disponible pour ce département (${ZP.sansSource})`);
+  }
   const docsBruit = E.options.bruit && D.bruit ? (RP ? RP.bruit || [] : Object.keys(D.bruit.documents)) : [];
   if (docsBruit.length) s.push('classement sonore : Géoportail de l\'urbanisme (' + docsBruit.map(p => nomDocPlu(D.bruit.documents[p] || {})).join(', ') + ')');
   if (E.options.pollu && D.pollu) { const S = D.pollu, l = [];
@@ -5945,7 +6027,14 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
   if (o.inond && voulu('inond')) await etape('Zones inondables (Géorisques et Géoportail de l\'urbanisme)', async () => {
     const Z = D.inond = construireInondation(await chargerInondation(marge));
     if (Z.erreurPpr) journal('✘ Périmètres des PPR inondation (Géoportail de l\'urbanisme) : ' + Z.erreurPpr, 'ko');
-    return `${Z.moy.length} surface(s) de crue moyenne, ${Z.fai.length} de crue rare (TRI)` + (Z.ppr ? `, ${Z.ppr.length} PPR inondation` : '');
+    // 1.36 : zonage rouge et bleu des PPR inondation, département du site (Île-de-France : aussi Paris et les DDT voisines)
+    const dep = String(ETAT.insee || '').slice(0, 2).toUpperCase(), I = REGLAGES.IDF;
+    const idf = dep ? ['75', '77', '78', '91', '92', '93', '94', '95'].includes(dep) : c.centre[0] > I.w && c.centre[0] < I.e && c.centre[1] > I.s && c.centre[1] < I.n;
+    const deps = [...new Set([dep, ...(idf ? ['75', '77', '78', '91'] : [])].filter(Boolean))];
+    const ZP = Z.zonage = construireZonagePpr(await chargerZonagePpr(marge, deps), dep);
+    for (const e of ZP.erreurs) journal('✘ Zonage des PPR inondation, ' + e.source + ' : ' + e.erreur + ' (couche non dessinée)', 'ko');
+    return `${Z.moy.length} surface(s) de crue moyenne, ${Z.fai.length} de crue rare (TRI)` + (Z.ppr ? `, ${Z.ppr.length} PPR inondation` : '')
+      + (ZP.zones.length ? `, ${ZP.zones.length} zone(s) réglementaire(s) de PPR` : '') + (ZP.sansSource ? ', zonage des PPR non disponible pour ce département' : '');
   });
   if (o.bruit && voulu('bruit')) await etape('Bruit des infrastructures (Géoportail de l\'urbanisme)', async () => {
     const B = D.bruit = construireBruit(await chargerBruit(marge));
@@ -6412,7 +6501,10 @@ function controleExport(E, dessin) {
   const RP = dessin && dessin.risques;
   if (o.inond && D.inond) {
     if (D.inond.erreurPpr) out.push(`Périmètres des PPR inondation : le Géoportail de l'urbanisme n'a pas répondu (${D.inond.erreurPpr}), ils sont absents de la carte.`);
-    else if (RP && !RP.tri && !RP.ppr.length) out.push(`Zones inondables : aucune surface inondable cartographiée (TRI) ni PPR inondation publié sur le cadre. Cela ne prouve pas l'absence de risque, voir georisques.gouv.fr.`);
+    const ZP = D.inond.zonage;   // 1.36
+    if (ZP) for (const e of ZP.erreurs) out.push(`Zonage des PPR inondation : ${e.source} n'a pas répondu (${e.erreur}), couche absente de la carte.`);
+    if (ZP && ZP.sansSource && ZP.sansSource !== '?') out.push(`Zonage des PPR inondation (zones rouges et bleues) : non disponible pour ce département (${ZP.sansSource}), seuls les périmètres des PPR sont dessinés.`);
+    if (!D.inond.erreurPpr && RP && !RP.tri && !RP.ppr.length && !(RP.zonage || []).length) out.push(`Zones inondables : aucune surface inondable cartographiée (TRI) ni PPR inondation publié sur le cadre. Cela ne prouve pas l'absence de risque, voir georisques.gouv.fr.`);
   }
   if (o.bruit && D.bruit) {
     if (D.bruit.incomplet) out.push(`Bruit : réponse incomplète du Géoportail de l'urbanisme, des secteurs peuvent manquer.`);
