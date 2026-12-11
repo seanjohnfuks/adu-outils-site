@@ -1124,10 +1124,10 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   <div class="teteManuel"><b>📖 Manuel</b><input id="chercheManuel" placeholder="Chercher (Entrée)"><label class="petit" title="Le manuel suit l'étape ouverte en haut"><input type="checkbox" id="suivreManuel" checked>suivre l'étape</label><button class="sec mini" id="btnManuelFenetre" title="Ouvrir le manuel dans une fenêtre à part (pour un second écran)">Fenêtre</button><button class="sec mini" id="btnManuelFermer" title="Fermer le manuel">✕</button></div>
   <div class="sommaireManuel" id="sommaireManuel"></div>
   <div class="corpsManuel" id="corpsManuel"><h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.21 du 11/12/2026. Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
+<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.21.1 du 11/12/2026. Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
 <h2 id="a-quoi-ca-sert">À quoi ça sert</h2>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Tu dessines les emprises, tu donnes les hauteurs, et il fait les images, phase par phase.</p>
-<p>Il n'y a rien à installer. Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
+<p>Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
 <h2 id="premiers-pas">Premiers pas</h2>
 <p>Une vidéo de prise en main de 3 minutes, « ADU - Axonométries de site - Tutoriel.mp4 », montre les étapes dans l'ordre : regarde-la avant de commencer.</p>
 <p>Pour apprendre sans risque, clique « Exemple » dans l'étape 1. L'outil charge « Les Ateliers Kléber », un projet inventé à Montreuil, rue Kléber, sur de vraies données publiques (parcelles du cadastre, bâtiments de l'IGN) : périmètre, trois îlots, démolitions en trois phases, un parc avec un bassin, des logements, une école sur socle, des bureaux, un immeuble d'angle avec attique, des étiquettes et des flèches. Ce n'est pas une opération d'Altarea. Va à l'étape 2 et clique « Charger les données IGN », puis « Aperçu ». Ensuite, essaie chaque étape dans l'ordre en gardant ce manuel ouvert.</p>
@@ -7050,7 +7050,7 @@ $('btnExemple').onclick = () => {
 
 // v1.20 (décision de Sean du 09/12/2026, comme dans Cartes 1.23) : « Signaler un problème ». La messagerie s'ouvre vers Sean, objet et corps
 // préremplis. Un lien mailto a une longueur limitée : dernières lignes du journal dans le corps, journal complet copié dans le presse-papiers.
-const VERSION_AXO = '1.21';
+const VERSION_AXO = '1.21.1';
 function texteSignalement() {
   const lignes = [...document.querySelectorAll('#journal > *')].map(x => x.textContent.trim()).filter(Boolean);
   const op = ($('operation') && $('operation').value) || 'sans opération';

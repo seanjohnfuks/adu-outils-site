@@ -674,8 +674,10 @@ header{height:46px;display:flex;align-items:center;gap:18px;padding:0 14px;backg
 .credit{font-size:var(--t-note);opacity:.75;flex:1}
 .vues button{background:transparent;color:var(--blanc);border:1px solid var(--blanc-trait);padding:5px 10px;border-radius:3px;cursor:pointer}
 .vues button.actif{background:var(--blanc);color:var(--violet)}
-main{display:flex;height:calc(100% - 46px)}
-#panneau{width:360px;overflow-y:auto;padding:6px 12px 30px;border-right:1px solid var(--bord);background:var(--fond-panneau)}
+main{display:grid;grid-template-columns:auto 0 minmax(0,1fr) 0 auto;grid-template-rows:auto minmax(0,1fr);height:calc(100% - 46px)}
+#panneau{display:contents}   /* 1.34 : le panneau garde son identifiant et ses réglages, ses trois parties sont posées dans la grille de main */
+#voletGauche,#voletDroit{width:380px;overflow-y:auto;padding:6px 12px 30px;background:var(--fond-panneau);grid-row:2}
+#voletGauche{grid-column:1;border-right:1px solid var(--bord)}#voletDroit{grid-column:5;border-left:1px solid var(--bord);width:370px}
 section{border-bottom:1px solid var(--bord-leger);padding:6px 0 12px}
 h2{font-size:var(--t-sous-titre);color:var(--violet);margin:8px 0 6px;display:flex;align-items:center;gap:8px}
 h2 span{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--violet);color:var(--blanc);align-items:center;justify-content:center;font-size:var(--t-petit)}
@@ -709,7 +711,7 @@ button.actif{background:var(--violet);color:var(--blanc)}
 .fichier input{display:none}
 #liste .item{display:flex;justify-content:space-between;background:var(--blanc);border:1px solid var(--bord);padding:4px 6px;border-radius:3px;margin:2px 0;font-size:var(--t-petit)}
 #liste .item button{padding:0 6px;border:0}
-#zone{flex:1;position:relative}
+#zone{grid-column:3;grid-row:2;position:relative;min-width:0}
 #carte{position:absolute;inset:0;z-index:0}
 #apercu{position:absolute;inset:0;z-index:1;overflow:auto;background:var(--fond-apercu);padding:16px;text-align:center}
 #apercu canvas{background:var(--blanc);box-shadow:0 2px 10px var(--ombre-2);max-width:100%}
@@ -778,8 +780,9 @@ fieldset.mode .lignesMode,fieldset.mode .num{margin-left:22px}fieldset.mode lege
 button.lienAvance{display:block;width:100%;margin:4px 0 6px;border-style:dashed;text-align:left}
 header button.lienGuide{background:transparent;color:var(--blanc);border:1px solid var(--blanc-trait);padding:5px 10px;border-radius:3px}
 header button.lienGuide:hover{background:var(--blanc-survol)}
-body.sansPanneau #panneau{display:none}
-#ongletZone{position:relative;width:0;flex:none;z-index:1100}
+body.sansPanneau #voletGauche{display:none}body:not(.avecReglages) #voletDroit{display:none}
+#ongletZone{grid-column:2;grid-row:2;position:relative;width:0;z-index:1100}
+#ongletZoneDroit{grid-column:4;grid-row:2;position:relative;width:0;z-index:1100}
 #ongletPanneau{position:absolute;left:0;top:50%;transform:translateY(-50%);width:22px;height:48px;padding:0;border:1px solid var(--bord);border-left:none;border-radius:0 8px 8px 0;background:var(--blanc);color:var(--violet);font-size:var(--t-titre);line-height:44px;cursor:pointer;box-shadow:2px 1px 4px var(--ombre-2)}
 #ongletPanneau:hover{background:var(--violet-survol)}
 #guide{position:fixed;z-index:1000;width:270px;background:var(--blanc);border:2px solid var(--violet);border-radius:6px;box-shadow:0 4px 14px var(--ombre-3);padding:8px 10px;font-size:var(--t-petit);--fleche:16px}
@@ -810,9 +813,6 @@ button.discret:hover{background:transparent;text-decoration:underline}
 .aide.avert{color:var(--rouge-titre)}
 details.depannage{margin:28px 0 6px;border-top:2px solid var(--violet-trait);padding-top:10px}
 details.depannage>summary{cursor:pointer;color:var(--violet);font-size:var(--t-sous-titre);font-weight:700}   /* 1.31 : titre de la partie */
-#modePanneau{display:flex;margin:6px 0 4px;border:1px solid var(--violet);border-radius:4px;overflow:hidden}
-#modePanneau button{flex:1;border:none;border-radius:0;padding:5px 4px;background:var(--blanc);color:var(--violet);font-weight:600}
-#modePanneau button[aria-pressed="true"]{background:var(--violet);color:var(--blanc)}
 details.depannage .boutons{margin-top:6px}
 #progression{position:absolute;inset:0;z-index:1200;background:var(--ombre-1);display:flex;align-items:flex-start;justify-content:center;pointer-events:none}
 #progression[hidden]{display:none}
@@ -830,11 +830,11 @@ details.depannage .boutons{margin-top:6px}
 #ongletsParcours button.actif.fait::after{color:var(--blanc)}
 body:not(.parcours) .seulParcours{display:none!important}
 body.parcours .nonParcours{display:none!important}
-body.parcours #panneau [data-onglet=perso]{display:none!important}
-body.parcours #panneau[data-actif=site] [data-onglet]:not([data-onglet=site]),
-body.parcours #panneau[data-actif=cartes] [data-onglet]:not([data-onglet=cartes]),
-body.parcours #panneau[data-actif=verifier] [data-onglet]:not([data-onglet=verifier]),
-body.parcours #panneau[data-actif=ppt] [data-onglet]:not([data-onglet=ppt]){display:none!important}
+/* 1.34 : le volet de gauche montre l'étape en cours, les réglages de la carte (data-onglet=perso) sont dans le volet de droite */
+#panneau[data-actif=site] #voletGauche [data-onglet]:not([data-onglet=site]),
+#panneau[data-actif=cartes] #voletGauche [data-onglet]:not([data-onglet=cartes]),
+#panneau[data-actif=verifier] #voletGauche [data-onglet]:not([data-onglet=verifier]),
+#panneau[data-actif=ppt] #voletGauche [data-onglet]:not([data-onglet=ppt]){display:none!important}
 button.principal.suivant{width:100%}
 #reprendre{padding:4px 0 8px;border-bottom:1px solid var(--bord-leger)}
 #reprendreListe,#aCorriger{margin:4px 0;padding-left:16px}
@@ -859,6 +859,41 @@ button.principal.suivant{width:100%}
 .zacSaisie{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px 0}.zacSaisie small{color:var(--texte-2)}
 /* 1.33 : vraie miniature d'exemple (Les Ateliers Kléber, Montreuil) avant les vignettes faites sur le site */
 .vignette .image{position:relative}.badgeExemple{position:absolute;top:6px;left:6px;background:var(--violet);color:var(--blanc);font-size:var(--t-note);padding:1px 6px;border-radius:3px}
+
+/* 1.34 (choix de Sean du 11/12/2026) : organisation b1 « Étapes en haut » et allure a2 « Blocs » (docs/Propositions_interface.md) */
+#barreEtapes{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:16px;padding:0 16px;height:64px;box-sizing:border-box;background:var(--blanc);border-bottom:1px solid var(--bord-leger);box-shadow:0 1px 3px var(--ombre-1);z-index:2}
+#barreEtapes .navEtapes{display:flex;gap:8px;margin-left:auto}
+#barreEtapes .navEtapes button{border-radius:999px;padding:6px 14px;font-size:var(--t-texte)}
+#barreEtapes .navEtapes button.principal{margin-top:0}
+#ongletsParcours{display:flex;gap:0;margin:0;border:0;position:relative;flex:0 1 560px}
+#ongletsParcours::before{content:'';position:absolute;left:12%;right:12%;top:14px;height:2px;background:var(--violet-trait)}
+#ongletsParcours button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--t-petit);color:var(--texte-2);position:relative;padding:0;border-radius:0;white-space:nowrap}
+#ongletsParcours button:hover{background:transparent;color:var(--violet)}
+#ongletsParcours button span{width:28px;height:28px;border-radius:50%;background:var(--blanc);border:2px solid var(--violet-trait);display:flex;align-items:center;justify-content:center;color:var(--texte-2)}
+#ongletsParcours button.actif{background:transparent;color:var(--violet);font-weight:bold}
+#ongletsParcours button.actif span{background:var(--violet);border-color:var(--violet);color:var(--blanc)}
+#ongletsParcours button.fait span{border-color:var(--vert);color:var(--vert)}
+#ongletsParcours button.actif.fait span{color:var(--blanc);border-color:var(--violet)}
+#ongletsParcours button.fait::after,#ongletsParcours button.actif.fait::after{content:''}
+#voletGauche,#voletDroit{background:var(--fond-apercu);padding:12px 12px 40px}
+#panneau section{background:var(--blanc);border:0;border-radius:10px;box-shadow:0 1px 4px var(--ombre-1);padding:12px 14px 14px;margin:0 0 10px}
+#panneau section>h2{font-size:var(--t-sous-titre);margin-top:2px}
+#panneau input:not([type=checkbox]):not([type=range]):not([type=color]),#panneau select{border-radius:6px;padding:7px 8px}
+#panneau .boutons>button,#panneau .ligne>button,#panneau .fichier{border-radius:999px;padding:6px 12px}
+#panneau button.principal{border-radius:999px;padding:10px 14px;font-weight:bold}
+#panneau button.principal.suivant{width:100%}
+#panneau details.depannage,#reprendre{background:var(--blanc);border-radius:10px;box-shadow:0 1px 4px var(--ombre-1);padding:10px 14px;margin:0 0 10px}#reprendre{border-top:0}#panneau details.depannage{border-top:2px solid var(--violet-trait);margin-top:18px}
+#voletDroit .titreVolet{margin:2px 2px 10px;font-weight:bold;color:var(--violet);font-size:var(--t-sous-titre)}
+#voletDroit .menuCouches,#voletDroit #barreApercu{background:var(--blanc);border-radius:10px;box-shadow:0 1px 4px var(--ombre-1);padding:8px 12px;margin:0 0 10px}
+.vignette{border:0;border-radius:8px;box-shadow:0 1px 3px var(--ombre-1)}
+.vignette.choisie{box-shadow:0 0 0 2px var(--violet)}
+/* pastille « Exemple » petite, en bas à droite de la vignette (Sean, 11/12/2026) */
+.badgeExemple{top:auto;left:auto;right:5px;bottom:5px;font-size:var(--t-mini);padding:0 4px;border-radius:3px;line-height:1.5;opacity:.9}
+/* boutons des volets, à mi-hauteur sur leur bord (comme l'onglet du panneau de gauche) */
+#ongletReglages{position:absolute;right:0;top:50%;transform:translateY(-50%);width:22px;height:48px;padding:0;border:1px solid var(--bord);border-right:none;border-radius:8px 0 0 8px;background:var(--blanc);color:var(--violet);font-size:var(--t-titre);line-height:44px;cursor:pointer;box-shadow:-2px 1px 4px var(--ombre-2)}
+#ongletReglages:hover{background:var(--violet-survol)}
+#guide.aDroite::before{left:auto;right:-9px;border-right:0;border-left:8px solid var(--violet)}
+body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours){display:block!important}body.toutVoir #reprendre[hidden]{display:none!important}   /* 1.34 : vue complète des suites de test (08l) */
 </style>
 </head><body>
 <header>
@@ -872,24 +907,12 @@ button.principal.suivant{width:100%}
 </header>
 <main>
 <aside id="panneau" data-actif="site">
-<!-- v1.26 : parcours en 4 onglets par-dessus le panneau de la 1.25, rien supprimé (« Personnaliser cette carte » remet le panneau complet) -->
-<!-- 1.31 : interrupteur « Simple / Personnalisé » toujours visible, à la place de « Personnaliser cette carte » et « Revenir au parcours simple » -->
-<div id="modePanneau" class="interrupteur" role="group" aria-label="Mode du panneau" title="Simple : les 4 onglets. Personnalisé : tous les réglages de la carte."><button data-m="simple" aria-pressed="true">Simple</button><button data-m="perso" aria-pressed="false">Personnalisé</button></div>
-<nav id="ongletsParcours" class="seulParcours"><button data-o="site" class="actif"><span>1</span> Site</button><button data-o="cartes"><span>2</span> Cartes</button><button data-o="verifier"><span>3</span> Vérifier</button><button data-o="ppt"><span>4</span> PowerPoint</button></nav>
+<!-- 1.34 (choix b1 de Sean du 11/12/2026) : étapes en haut de la page, volet de gauche (étape en cours), volet de droite (réglages de la carte),
+     chacun repliable par un bouton à mi-hauteur sur son bord. Plus d'interrupteur Simple / Personnalisé, rien de retiré. -->
+<div id="barreEtapes"><nav id="ongletsParcours" aria-label="Étapes"><button data-o="site" class="actif"><span>1</span> Site</button><button data-o="cartes"><span>2</span> Cartes</button><button data-o="verifier"><span>3</span> Vérifier</button><button data-o="ppt"><span>4</span> PowerPoint</button></nav><div class="navEtapes"><button id="etapePrec">‹ Précédent</button><button id="etapeSuiv" class="principal">Suivant ›</button></div></div>
+<div id="voletGauche">
 
 <div id="reprendre" class="seulParcours" data-onglet="site" hidden><label>Reprendre une opération</label><ul id="reprendreListe"></ul></div>
-
-<details id="menuCouches" class="menuCouches" data-onglet="perso">
- <summary>Couches de la carte</summary>
- <div id="menuCouchesListe"></div>
- <button id="menuCouchesDetail" class="petit">Réglages détaillés des couches</button>
-</details>
-
-<div id="barreApercu" data-onglet="perso">
- <button id="voirApercu" class="principal fonce">↻ Actualiser l'aperçu</button>
- <button id="reinitPositions" class="discret">Remettre les noms et pastilles à leur place</button>
- <label class="fichier petit" title="Fichier de cartes prédéfinies (.json) exporté par un collègue">Importer des réglages…<input type="file" id="plantilleImporter" accept=".json"></label>
-</div>
 
 <section data-etape="1" data-onglet="site"><h2><span>1</span>Site</h2>
  <label>Opération</label><input id="op" placeholder="ex. MONTREUIL BERTHOLLET">
@@ -951,6 +974,65 @@ button.principal.suivant{width:100%}
  <ul id="aCorriger"></ul>
  <button class="principal suivant" data-suivant="ppt">Suivant : PowerPoint</button>
 </section>
+
+<section data-etape="5" data-onglet="ppt"><h2><span>4</span>PowerPoint</h2>
+ <label>Titre de la diapositive</label><input id="titre" value="LE SITE ET SES ABORDS">
+ <label>Pied de page</label><input id="pied" placeholder="ex. MONTREUIL (93) – Secteur Berthollet">
+ <label>Modèle</label>
+ <select id="modeleChoix" title="1.31 : modèle PowerPoint de toutes les diapositives exportées"><option value="altarea">Altarea</option><option value="cogedim">Altarea + Cogedim</option></select>
+ <div class="ligne"><span id="modeleNom" class="info">Modèle Altarea intégré</span><label class="fichier">Autre modèle…<input type="file" id="modeleFichier" accept=".pptx,.potx"></label></div>
+ <label>Cartes du PowerPoint</label>
+ <div id="cartesPpt" class="cases">
+  <label><input type="checkbox" id="cApercuPpt" checked> La carte de l'aperçu (réglages actuels)</label>
+  <div id="liste"></div>
+  <div id="predefPpt"></div>
+ </div>
+ <label>Enregistrer les réglages de l'aperçu comme carte prédéfinie</label>
+ <div class="ligne"><input id="plantilleNom" placeholder="Nom, ex. Carte d'abords ADU"><button id="plantilleEnregistrer">Enregistrer</button></div>
+ <div class="boutons"><button id="plantilleExporter" class="petit">Exporter mes cartes (fichier)</button></div>
+ <p class="aide">Pour chaque carte prédéfinie cochée, une diapositive par fond coché. Les données manquantes sont chargées toutes seules, puis l'aperçu retrouve ses réglages.</p>
+ <div class="boutons col">
+  <button id="ajouter">➕ Ajouter la carte de l'aperçu telle quelle</button>
+  <div id="controle" hidden><b>À regarder avant l'export</b><ul id="controleListe"></ul></div>
+  <button id="exporter" class="principal">⬇ Télécharger le PowerPoint</button>
+  <p id="exportEtat" class="aide" hidden></p>
+  <button id="kml">🌍 Exporter vers Google Earth (KML)</button>
+  <button id="png" class="petit">Image PNG haute définition (Word, mails)</button>
+ </div>
+</section>
+
+<!-- 1.31 : partie « Dépannage » en bas, séparée du reste par un filet et un titre -->
+<details id="depannage" class="depannage"><summary>Dépannage</summary>
+ <p class="aide">Pour un service qui ne répond pas ou une carte à refaire ailleurs. Rien ici n'est utile à une carte courante.</p>
+ <div class="boutons"><button id="testerServices">Tester les services</button><button id="paquetEnregistrer" title="Pour refaire la carte ailleurs sans Internet (sauf le fond de carte)">Enregistrer les données chargées</button><label class="fichier">Ouvrir un paquet de données…<input type="file" id="paquetOuvrir" accept=".json"></label></div>
+ <div id="diag" hidden><div id="diagHorsLigne" hidden><b>✘ Pas de connexion Internet, ou réseau qui bloque tout.</b> Vérifiez le wifi puis relancez le test.</div><p id="diagResume" class="aide"></p><ul id="diagListe"></ul></div>
+ <details id="importsTransports"><summary>Secours : importer des lignes ou arrêts (GeoJSON)</summary>
+  <p class="aide">Si aucun service ne donne les transports du site, importer le fichier d'un producteur (lignes ou arrêts en longitude et latitude WGS84). Il reste dans cette session et va dans le paquet de données. Sa couverture est à vérifier auprès du producteur.</p>
+  <label>Producteur et référence de la source</label><input id="transportSource" placeholder="Ex. autorité organisatrice, nom du jeu ou adresse">
+  <label>Date des données, si connue</label><input type="date" id="transportDate">
+  <label>Mode de transport</label><select id="transportMode"><option value="auto">Lire le champ mode ou type</option><option value="tram">Tram</option><option value="bus">Bus</option><option value="metro">Métro</option><option value="rer">RER</option><option value="transilien">Transilien</option><option value="ter">TER</option><option value="gl">Grandes lignes</option></select>
+  <details><summary>Noms des champs du fichier</summary><p class="aide">Laisser vide pour les noms courants. Numéro obligatoire pour une ligne, nom pour un arrêt. Sans couleur, la ligne reste « ? ».</p>
+   <label>Champ du numéro de ligne</label><input id="transportRef" placeholder="ref, route_short_name…">
+   <label>Champ du nom de l'arrêt</label><input id="transportNom" placeholder="nom, stop_name…">
+   <label>Champ de la couleur</label><input id="transportCouleur" placeholder="couleur, route_color…"></details>
+  <div class="boutons"><label class="fichier">Importer les lignes ou arrêts…<input type="file" id="transportImporter" accept=".json,.geojson" multiple></label><button id="transportEffacer">Retirer les imports</button></div>
+  <p class="aide" id="transportEtat" role="status">Aucun fichier importé.</p>
+ </details>
+</details>
+</div>
+<div id="voletDroit" aria-label="Réglages de cette carte">
+<p class="titreVolet">Réglages de cette carte</p>
+<details id="menuCouches" class="menuCouches" data-onglet="perso">
+ <summary>Couches de la carte</summary>
+ <div id="menuCouchesListe"></div>
+ <button id="menuCouchesDetail" class="petit">Réglages détaillés des couches</button>
+</details>
+
+<div id="barreApercu" data-onglet="perso">
+ <button id="voirApercu" class="principal fonce">↻ Actualiser l'aperçu</button>
+ <button id="reinitPositions" class="discret">Remettre les noms et pastilles à leur place</button>
+ <label class="fichier petit" title="Fichier de cartes prédéfinies (.json) exporté par un collègue">Importer des réglages…<input type="file" id="plantilleImporter" accept=".json"></label>
+</div>
 
 <section data-etape="4" data-onglet="perso"><h2><span>3</span>Affichage de la carte</h2>
  <div id="reglagesImportes" hidden><button id="appliquerImportes" class="principal clair">Appliquer les réglages importés</button><select id="importesChoix"></select></div>
@@ -1133,50 +1215,7 @@ button.principal.suivant{width:100%}
  <div id="listeCartouches"></div>
 </section>
 
-<section data-etape="5" data-onglet="ppt"><h2><span>4</span>PowerPoint</h2>
- <label>Titre de la diapositive</label><input id="titre" value="LE SITE ET SES ABORDS">
- <label>Pied de page</label><input id="pied" placeholder="ex. MONTREUIL (93) – Secteur Berthollet">
- <label>Modèle</label>
- <select id="modeleChoix" title="1.31 : modèle PowerPoint de toutes les diapositives exportées"><option value="altarea">Altarea</option><option value="cogedim">Altarea + Cogedim</option></select>
- <div class="ligne"><span id="modeleNom" class="info">Modèle Altarea intégré</span><label class="fichier">Autre modèle…<input type="file" id="modeleFichier" accept=".pptx,.potx"></label></div>
- <label>Cartes du PowerPoint</label>
- <div id="cartesPpt" class="cases">
-  <label><input type="checkbox" id="cApercuPpt" checked> La carte de l'aperçu (réglages actuels)</label>
-  <div id="liste"></div>
-  <div id="predefPpt"></div>
- </div>
- <label>Enregistrer les réglages de l'aperçu comme carte prédéfinie</label>
- <div class="ligne"><input id="plantilleNom" placeholder="Nom, ex. Carte d'abords ADU"><button id="plantilleEnregistrer">Enregistrer</button></div>
- <div class="boutons"><button id="plantilleExporter" class="petit">Exporter mes cartes (fichier)</button></div>
- <p class="aide">Pour chaque carte prédéfinie cochée, une diapositive par fond coché. Les données manquantes sont chargées toutes seules, puis l'aperçu retrouve ses réglages.</p>
- <div class="boutons col">
-  <button id="ajouter">➕ Ajouter la carte de l'aperçu telle quelle</button>
-  <div id="controle" hidden><b>À regarder avant l'export</b><ul id="controleListe"></ul></div>
-  <button id="exporter" class="principal">⬇ Télécharger le PowerPoint</button>
-  <p id="exportEtat" class="aide" hidden></p>
-  <button id="kml">🌍 Exporter vers Google Earth (KML)</button>
-  <button id="png" class="petit">Image PNG haute définition (Word, mails)</button>
- </div>
-</section>
-
-<!-- 1.31 : partie « Dépannage » en bas, séparée du reste par un filet et un titre -->
-<details id="depannage" class="depannage"><summary>Dépannage</summary>
- <p class="aide">Pour un service qui ne répond pas ou une carte à refaire ailleurs. Rien ici n'est utile à une carte courante.</p>
- <div class="boutons"><button id="testerServices">Tester les services</button><button id="paquetEnregistrer" title="Pour refaire la carte ailleurs sans Internet (sauf le fond de carte)">Enregistrer les données chargées</button><label class="fichier">Ouvrir un paquet de données…<input type="file" id="paquetOuvrir" accept=".json"></label></div>
- <div id="diag" hidden><div id="diagHorsLigne" hidden><b>✘ Pas de connexion Internet, ou réseau qui bloque tout.</b> Vérifiez le wifi puis relancez le test.</div><p id="diagResume" class="aide"></p><ul id="diagListe"></ul></div>
- <details id="importsTransports"><summary>Secours : importer des lignes ou arrêts (GeoJSON)</summary>
-  <p class="aide">Si aucun service ne donne les transports du site, importer le fichier d'un producteur (lignes ou arrêts en longitude et latitude WGS84). Il reste dans cette session et va dans le paquet de données. Sa couverture est à vérifier auprès du producteur.</p>
-  <label>Producteur et référence de la source</label><input id="transportSource" placeholder="Ex. autorité organisatrice, nom du jeu ou adresse">
-  <label>Date des données, si connue</label><input type="date" id="transportDate">
-  <label>Mode de transport</label><select id="transportMode"><option value="auto">Lire le champ mode ou type</option><option value="tram">Tram</option><option value="bus">Bus</option><option value="metro">Métro</option><option value="rer">RER</option><option value="transilien">Transilien</option><option value="ter">TER</option><option value="gl">Grandes lignes</option></select>
-  <details><summary>Noms des champs du fichier</summary><p class="aide">Laisser vide pour les noms courants. Numéro obligatoire pour une ligne, nom pour un arrêt. Sans couleur, la ligne reste « ? ».</p>
-   <label>Champ du numéro de ligne</label><input id="transportRef" placeholder="ref, route_short_name…">
-   <label>Champ du nom de l'arrêt</label><input id="transportNom" placeholder="nom, stop_name…">
-   <label>Champ de la couleur</label><input id="transportCouleur" placeholder="couleur, route_color…"></details>
-  <div class="boutons"><label class="fichier">Importer les lignes ou arrêts…<input type="file" id="transportImporter" accept=".json,.geojson" multiple></label><button id="transportEffacer">Retirer les imports</button></div>
-  <p class="aide" id="transportEtat" role="status">Aucun fichier importé.</p>
- </details>
-</details>
+</div>
 </aside>
 <div id="ongletZone"><button id="ongletPanneau" title="Replier le panneau">‹</button></div>
 <div id="zone">
@@ -1184,6 +1223,7 @@ button.principal.suivant{width:100%}
  <div id="progression" hidden><div class="progBoite"><div class="progTexte" id="progTexte">Chargement…</div><div class="progBarre"><div id="progValeur"></div></div></div></div>
  <div id="apercu" hidden><p class="aide centre">Glisse les noms, les pastilles de ligne, les cartouches ou la légende pour les déplacer. Ctrl+Z annule le dernier déplacement.</p><div id="cvBoite"><canvas id="cv"></canvas><div id="poigneeApercu" class="poignee" hidden title="Tirer pour déplacer le cadre">✥</div><div id="cadreFantome" hidden></div></div></div>
 </div>
+<div id="ongletZoneDroit"><button id="ongletReglages" title="Déplier les réglages de cette carte" aria-expanded="false">‹</button></div>
 </main>
 <div id="fenNouveautes" class="fenetre" hidden><div class="fenetreCorps"><h3>Nouveautés</h3><ul id="listeNouveautes"></ul><button id="fermerNouveautes" class="discret">Fermer</button></div></div>
 <script>/* @preserve
@@ -1237,9 +1277,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.33',
+  VERSION: '1.34',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.34', 'Nouvelle disposition : les étapes en haut de l\'écran, le panneau à gauche et les réglages de la carte dans un volet à droite, chacun repliable par un bouton sur son bord, chaque partie dans un bloc blanc. Les cartes reprennent toute la diapositive, le format avec tableau à droite reste pour la carte 5 et se choisit dans les réglages. Pastille « Exemple » plus discrète.'],
     ['1.33', 'Onglet « Cartes » : de vraies miniatures de chaque carte, faites sur un projet fictif à Montreuil (marquées « Exemple ») tant que le site n\'est pas chargé, puis « Faire les vignettes sur ce site » les refait sur votre site. Portail : vraies captures des deux outils.'],
     ['1.32', 'Zones d\'aménagement concerté : en Île-de-France, couches publiques des DDT (Seine-et-Marne, Essonne, Val-d\'Oise), de la Ville de Paris et de Grand-Orly Seine Bièvre, ailleurs le Géoportail de l\'urbanisme (liste incomplète), et partout une ZAC ajoutée à la main (fichier ou dessin, avec son nom et sa source).'],
     ['1.31.1', 'Carte 5 : tableau des parcelles aussi dans l\'aperçu, à droite de la carte comme dans le PowerPoint, et « Total, N parcelles » sur une ligne.'],
@@ -6566,11 +6607,13 @@ function decrireReglages(r) {
 }
 // une carte prédéfinie : ses réglages par-dessus ceux en cours, et son titre (sinon le titre automatique de la largeur)
 // Une carte de l'outil part des réglages d'origine de l'outil (toutes les cases, couleurs, légende), plus les siens : le résultat ne dépend
-// pas de l'aperçu en cours. Seules la mise en page (texte à droite ou pleine largeur), les couleurs de lignes corrigées et le site restent.
+// pas de l'aperçu en cours. Seuls les couleurs de lignes corrigées et le site restent.
+// 1.34 (correction de Sean du 11/12/2026) : chaque carte de l'outil a sa mise en page, « foncier » pour la carte 5 seulement,
+// pleine largeur centrée (« large ») pour les autres. « foncier » reste au choix de toutes dans « Personnalisé » (menu #format).
 function reglagesComplets(c) {
   if (!c.outil || !ETAT.defauts) return c.reglages;
   const D = ETAT.defauts, r = c.reglages;
-  return { ...D, ...r, format: r.format === 'foncier' ? 'foncier' : ETAT.format === 'foncier' ? 'texte' : ETAT.format, cases: { ...D.cases, ...(r.cases || {}) }, champs: { ...D.champs, ...(r.champs || {}) } };
+  return { ...D, ...r, format: r.format || 'large', cases: { ...D.cases, ...(r.cases || {}) }, champs: { ...D.champs, ...(r.champs || {}) } };
 }
 function appliquerCartePredef(c, fond) {
   const rep = { choisi: $('repereChoisi').value, v: $('repereSite').value, tc: $('texteChoisi').value, t: $('cTexteSite').checked };   // v1.20 : le repère choisi par l'utilisateur est gardé
@@ -6932,20 +6975,23 @@ $('fenNouveautes').onclick = e => { if (e.target === $('fenNouveautes')) $('fenN
 Object.assign(window.ADU, { texteSignalement, lienSignalement, collerAnneaux, unionAnneaux, nomsParMode });
 
 // v1.26 (plan du 09/12/2026, point 4) : parcours en 4 onglets, Site, Cartes, Vérifier, PowerPoint, posé sur le panneau de la 1.25.
-// Rien n'est supprimé : les réglages restent à leur place, derrière « Personnaliser cette carte », qui remet le panneau complet
-// (le choix est gardé dans le navigateur). Les identifiants des champs ne changent pas.
+// Rien n'est supprimé. 1.34 : les réglages de la carte sont dans le volet de droite. Les identifiants des champs ne changent pas.
 const ONGLETS = ['site', 'cartes', 'verifier', 'ppt'];
 const PARCOURS = { vus: new Set(['site']), enCours: false, vignettes: {} };
 try { PARCOURS.vignettes = JSON.parse(localStorage.getItem('cartes_adu_vignettes') || '{}'); } catch (e) { }
 function enParcours() { return document.body.classList.contains('parcours'); }
 
+// 1.34 (choix b1 de Sean du 11/12/2026) : le parcours est toujours là (volet de gauche, barre des étapes en haut), « personnaliser »
+// ouvre ou ferme le volet de droite des réglages de la carte (choix gardé dans le navigateur, même clé qu'avant).
 function personnaliser(v) {
-  document.body.classList.toggle('parcours', !v);
-  document.querySelectorAll('#modePanneau button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'perso') === !!v)));   // 1.31
+  v = !!v; document.body.classList.add('parcours'); document.body.classList.toggle('avecReglages', v); if (!v) document.body.classList.remove('toutVoir');
+  const o = $('ongletReglages'); o.textContent = v ? '›' : '‹'; o.title = v ? 'Replier les réglages de cette carte' : 'Déplier les réglages de cette carte'; o.setAttribute('aria-expanded', String(v));
   try { localStorage.setItem('cartes_adu_personnaliser', v ? '1' : ''); } catch (e) { }
-  if (!v) onglet($('panneau').dataset.actif || 'site');
-  carte.invalidateSize();
+  carte.invalidateSize(); if (typeof apercuDiffere === 'function' && !$('apercu').hidden && ETAT.dernier) apercuDiffere();
 }
+// 1.34 : vue complète réservée aux suites de test (aucun bouton ne l'ouvre) : toutes les étapes visibles dans le volet de gauche et le volet
+// de droite ouvert, comme le panneau complet des versions 1.26 à 1.33 sur lequel les suites travaillent. Les contrôles ne changent pas.
+function toutAfficher(v) { document.body.classList.toggle('toutVoir', v !== false); personnaliser(v !== false); }
 function onglet(o) {
   if (!ONGLETS.includes(o)) return;
   $('panneau').dataset.actif = o; PARCOURS.vus.add(o);
@@ -6953,7 +6999,8 @@ function onglet(o) {
   if (o === 'cartes') majVignettes();
   if (o === 'verifier') { majCartesAVerifier(); majACorriger(); if (centre()) vue('apercu'); }
   if (o === 'site') majReprendre();
-  $('panneau').scrollTop = 0; majOnglets();
+  $('voletGauche').scrollTop = 0; majOnglets();
+  const i = ONGLETS.indexOf(o); $('etapePrec').disabled = i === 0; $('etapeSuiv').disabled = i === ONGLETS.length - 1;
 }
 // coche d'un onglet fait : site posé, au moins une carte choisie, vérification vue, PowerPoint téléchargé
 function majOnglets() {
@@ -7110,11 +7157,13 @@ function reprendreOperation(o) {
 
 document.querySelectorAll('#ongletsParcours button').forEach(b => b.onclick = () => onglet(b.dataset.o));
 document.querySelectorAll('[data-suivant]').forEach(b => b.onclick = () => onglet(b.dataset.suivant));
-document.querySelectorAll('#modePanneau button').forEach(b => b.onclick = () => personnaliser(b.dataset.m === 'perso'));   // 1.31
+$('ongletReglages').onclick = () => personnaliser(!document.body.classList.contains('avecReglages'));   // 1.34
+$('etapePrec').onclick = () => onglet(ONGLETS[Math.max(0, ONGLETS.indexOf($('panneau').dataset.actif) - 1)]);
+$('etapeSuiv').onclick = () => onglet(ONGLETS[Math.min(ONGLETS.length - 1, ONGLETS.indexOf($('panneau').dataset.actif) + 1)]);
 $('faireVignettes').onclick = faireVignettes;
-personnaliser((() => { try { return !!localStorage.getItem('cartes_adu_personnaliser'); } catch (e) { return false; } })());
+personnaliser((() => { try { return !!localStorage.getItem('cartes_adu_personnaliser'); } catch (e) { return false; } })()); onglet('site');
 majReprendre(); setInterval(majOnglets, 1500);
-Object.assign(window.ADU, { personnaliser, onglet, montrerElement, faireVignettes, reprendreOperation, lireOperations, majACorriger });
+Object.assign(window.ADU, { personnaliser, toutAfficher, onglet, montrerElement, faireVignettes, reprendreOperation, lireOperations, majACorriger });
 
 // v1.12 : périmètre importé, par références cadastrales (« 93048 AB 123, AB 124 ») ou depuis un fichier KML, KMZ ou GeoJSON.
 
@@ -7379,7 +7428,7 @@ let G = VISITE;
 let guideEtape = -1, guideAvant = null, guideMinuterie = null;
 function cibleGuide(g) {
   let c = $(g.cible); if (c && c.type === 'file') c = c.closest('label') || c;
-  const cache = x => !x || x.closest('[hidden]') || (enParcours() && zoneDe(x) === 'perso');   // v1.26 : réglage derrière « Personnaliser »
+  const cache = x => !x || x.closest('[hidden]') || (zoneDe(x) === 'perso' && !document.body.classList.contains('avecReglages'));   // v1.26, 1.34 : réglage dans le volet de droite fermé
   if (cache(c) && g.repli) c = $(g.repli);
   for (let d = c.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;   // sous-menu replié : ouvert pour montrer la cible
   return c;
@@ -7391,9 +7440,10 @@ function guideFin() {
 }
 function guidePlacer() {
   if (guideEtape < 0) return;
-  const c = cibleGuide(G[guideEtape]), r = c.getBoundingClientRect(), p = $('panneau').getBoundingClientRect();
+  const c = cibleGuide(G[guideEtape]), r = c.getBoundingClientRect(), p = voletDe(c).getBoundingClientRect();
   const h = bulle.offsetHeight, haut = Math.max(52, Math.min(window.innerHeight - h - 8, r.top + r.height / 2 - 24));
-  bulle.style.left = (p.right + 12) + 'px'; bulle.style.top = haut + 'px';
+  const droite = voletDe(c).id === 'voletDroit'; bulle.classList.toggle('aDroite', droite);   // 1.34 : bulle à gauche du volet de droite
+  bulle.style.left = (droite ? p.left - bulle.offsetWidth - 12 : p.right + 12) + 'px'; bulle.style.top = haut + 'px';
   bulle.style.setProperty('--fleche', Math.max(10, Math.min(h - 18, r.top + r.height / 2 - haut - 7)) + 'px');
 }
 function guideMontrer(i) {
@@ -7403,7 +7453,7 @@ function guideMontrer(i) {
   document.querySelectorAll('.guideCible').forEach(e => e.classList.remove('guideCible'));
   const s = c.closest('section'); if (s) s.classList.remove('replie');
   c.classList.add('guideCible');
-  const p = $('panneau').getBoundingClientRect(), r = c.getBoundingClientRect();
+  const p = voletDe(c).getBoundingClientRect(), r = c.getBoundingClientRect();
   if (r.top < p.top + 50 || r.bottom > p.bottom) c.scrollIntoView({ block: 'center' });
   const visite = G === VISITE;
   bulle.innerHTML = `<div class="gTete"><b>${i + 1}. ${esc(g.titre)}</b><span>${i + 1} / ${G.length}</span></div><p>${esc(g.texte).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')}</p>
@@ -7423,6 +7473,8 @@ function guideSuivre() {
 function visiteDemarrer() { montrerPanneau(true); G = VISITE; clearInterval(guideMinuterie); guideMinuterie = setInterval(guideSuivre, 400); guideMontrer(0); }
 // v1.20.1 (Sean, 03/12/2026, remplace la 1.20) : la page démarre panneau ouvert. Un onglet collé au bord droit du panneau, à mi-hauteur,
 // le replie (‹) et le déplie (›), comme dans Google Maps. Panneau replié, l'onglet reste collé au bord gauche de la carte.
+// 1.34 : le panneau n'a plus de boîte (display: contents), la bulle se place d'après le volet de sa cible
+function voletDe(c) { return (c && c.closest('#voletDroit, #barreEtapes')) || $('voletGauche'); }
 function montrerPanneau(v) {
   if (!v && guideEtape >= 0) guideFin();
   document.body.classList.toggle('sansPanneau', !v);
@@ -7431,7 +7483,7 @@ function montrerPanneau(v) {
 }
 $('ongletPanneau').onclick = () => montrerPanneau(document.body.classList.contains('sansPanneau'));
 $('visiteComplete').onclick = visiteDemarrer;
-$('panneau').addEventListener('scroll', guidePlacer); window.addEventListener('resize', guidePlacer);
+$('voletGauche').addEventListener('scroll', guidePlacer); $('voletDroit').addEventListener('scroll', guidePlacer); window.addEventListener('resize', guidePlacer);
 montrerPanneau(true);
 
 // Réglages avancés de l'étape 3 (épaisseurs, couleurs, distances des noms, rayons par type, tracé des lignes, côte à côte) :
