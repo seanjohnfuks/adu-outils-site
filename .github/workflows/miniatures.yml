@@ -18,7 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Site de test/ de la branche main
         run: git fetch --depth 1 origin main && mkdir -p /tmp/site && git archive FETCH_HEAD test | tar -x -C /tmp/site
-      - run: pip install playwright==1.49.1 pillow && python -m playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.63.0 pillow && python -m playwright install --with-deps chromium
       - run: python .github/miniatures/miniatures.py /tmp/site/test sortie
       - name: Images rangées dans la branche miniatures
         run: |
