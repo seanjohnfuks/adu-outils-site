@@ -1177,6 +1177,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
   <label title="Secteurs affectés par le bruit des routes et des voies ferrées (classement sonore), annexés aux documents d'urbanisme publiés au Géoportail de l'urbanisme"><input type="checkbox" id="cBruit"> Bruit des routes et voies ferrées</label>
   <label title="Secteurs d'information sur les sols et sites pollués connus (Géorisques), et anciens sites industriels sur une carte de 1 200 m au plus"><input type="checkbox" id="cPollu"> Sites et sols pollués (Géorisques)</label>
   <label title="Friches recensées par le Cerema (Cartofriches) et installations classées pour l'environnement (Géorisques), dont l'industrie chimique"><input type="checkbox" id="cAnciens"> Friches et installations classées</label>
+  <label title="1.38 : médiane au m² des ventes DVF de chaque quartier IRIS de l'INSEE (API DVF+ du Cerema), les trois dernières années"><input type="checkbox" id="cDvfIris"> Prix DVF par quartier (IRIS)</label>
   <label title="ZNIEFF (INPN), bois et forêts (IGN BD TOPO), espaces boisés classés des PLU (Géoportail de l'urbanisme)"><input type="checkbox" id="cEco"> Intérêt écologique (ZNIEFF, bois, EBC)</label>
   <div class="sous cases" id="ecoChoix">
    <label><input type="checkbox" id="cEco_znieff1" checked> ZNIEFF de type I<span class="av">&nbsp;<input id="ecoC_znieff1" type="color" value="#2e7d32" class="mini"> <select id="ecoS_znieff1" class="mini"><option value="plein">Plein transparent</option><option value="hachures" selected>Hachures</option><option value="contour">Contour seul</option><option value="pointilles">Pointillés</option><option value="quadrillage">Quadrillage</option></select></span></label>
@@ -1295,9 +1296,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.37',
+  VERSION: '1.38',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.38', 'Étude de marché : nouvelle carte prédéfinie 10, les prix DVF par quartier IRIS de l\'INSEE. Chaque quartier est coloré selon la médiane au m² des logements anciens, avec dans le quartier les médianes de l\'ancien, du neuf (VEFA) et des locaux d\'activité, séparées, et le nombre de ventes. Moins de 5 ventes : « pas assez de ventes ». Pas de DVF en Alsace-Moselle ni à Mayotte.'],
     ['1.37', 'Fiche du site : une diapositive sans carte, à cocher à l\'étape PowerPoint. La commune et l\'intercommunalité côte à côte (l\'EPT en Île-de-France), le site et ses accès, les prix DVF des appartements à moins de 500 m, l\'urbanisme et les risques. Chaque chiffre avec sa source et son année, « non trouvé » sinon. Les valeurs se lisent dans l\'outil avant l\'export.'],
     ['1.36.1', 'Toutes les cartes prédéfinies, sauf la 5 Parcellaire, sont centrées sur la diapositive, à la taille d\'avant la 1.31 (62 % de la largeur), sans colonne vide. Nouveau format « Carte centrée » dans « Mise en page ».'],
     ['1.36', 'Carte des risques : zones rouges et bleues des PPR inondation, là où l\'État ou la Ville les publient (Paris, Seine-et-Marne, Yvelines, Essonne, sept départements hors Île-de-France), avec la source et sa date. Ailleurs, la ligne des sources dit « zonage non disponible pour ce département ».'],
@@ -1403,7 +1405,7 @@ const REGLAGES = {
     // Chaque carte dit tout ce qu'elle montre et tout ce qu'elle cache (cases à false), pour ne rien garder de la carte précédente par erreur.
     ...(() => {
       const rien = { cTransports: false, cFerre: false, cRoutes: false, cMairie: false, cEquip: false, cQpv: false, cPlu: false, cEco: false, cTva: false, cParcellaire: false,
-        cInond: false, cBruit: false, cPollu: false, cAnciens: false, cZac: false, cCommunes: false, cEpci: false, cCommuneSite: false, cTvaHach: false, cLegende: true };
+        cInond: false, cBruit: false, cPollu: false, cAnciens: false, cZac: false, cCommunes: false, cEpci: false, cCommuneSite: false, cTvaHach: false, cDvfIris: false, cLegende: true };
       const tc = { cTransports: true, cMetro: true, cRer: true, cTram: true, cTransilien: true, cTer: false, cGl: false, cBus: true, cBusCadre: false, cStations: true, cProjets: true,
         cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cNum_bus: true };
       const eq = v => Object.fromEntries(['ecole', 'sport', 'sante', 'parc', 'commerce', 'univ'].flatMap(k => [['e_' + k, true], ['n_' + k, true], ['r_' + k, v], ['rn_' + k, v]]));
@@ -1436,6 +1438,9 @@ const REGLAGES = {
         // et industrie chimique (ICPE, code NAF 20), plus SIS et BASOL. 1 km pour que les anciens sites industriels soient dessinés.
         { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1000, format: 'centre', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cPollu: true, cAnciens: true }, champs: { ...sans } } },
+        // 1.38 (Sean, 09/12/2026, groupe E4) : étude de marché, prix DVF par quartier IRIS de l'INSEE, 2 km
+        { nom: '10 – Étude de marché, prix DVF par quartier (2 km)', titre: 'PRIX DE VENTE PAR QUARTIER', reglages: { largeur: 2000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+          cases: { ...rien, cDvfIris: true, cCommunes: true }, champs: { ...sans } } },
       ];
     })(),
     // v1.11 : les trois cartes validées par Sean le 25/11/2026, après celles du dossier d'ouverture depuis la 1.31
@@ -1482,6 +1487,9 @@ const REGLAGES = {
     // DVF : API du Cerema (DVF+ open data, « geomutations », CORS ouvert), méthode d'Axonométries (js/10e_dvf.js)
     dvf: { url: 'https://apidf-preprod.cerema.fr/dvf_opendata/geomutations/', rayon: 500, annees: 3, min: 5, pages: 12 },
   },
+  // 1.38 : étude de marché. Quartiers IRIS (IGN, contours IRIS de l'INSEE, propriétés vérifiées le 11/12/2026 : code_iris, nom_iris,
+  // code_insee, nom_commune, type_iris), ventes DVF du Cerema (REGLAGES.FICHE.dvf). Couleurs : violets Altarea, du clair au foncé.
+  MARCHE: { iris: 'STATISTICALUNITS.IRIS:contours_iris', annees: 3, pages: 16, couleurs: ['F1E9F6', 'D9C3E8', 'BB95D4', '9563B9', '6C3496', '4B0B61'], sans: 'BFBFBF' },
   DELAIS: { geocodage: 20000, lieux: 30000, wfs: 90000, overpass: 90000, idfm: 120000, qpv: 90000, navigation: 30000, gpu: 60000, georisques: 60000, donnees: 30000 },
   // v1.17 (H5) : données téléchargées d'avance (dossier donnees/ du site public), lues seulement si l'outil est ouvert depuis le site.
   // v1.18 : préparées le 1er de chaque mois. Plus vieilles que ce nombre de jours : l'outil repasse aux serveurs.
@@ -3091,10 +3099,10 @@ function venteDvf(f) {
   return { an: +p.anneemut, type, vefa: p.vefa === true, prix: v / s, surface: s, ll: [pts.reduce((t, q) => t + q[0], 0) / pts.length, pts.reduce((t, q) => t + q[1], 0) / pts.length], insee: (p.l_codinsee || [])[0] || '' };
 }
 // Toutes les mutations d'une boîte {w,e,s,n} depuis anMin (pages de 500, au plus D.pages pages)
-async function mutationsDvf(d, anMin) {
+async function mutationsDvf(d, anMin, pagesMax = REGLAGES.FICHE.dvf.pages) {
   const D = REGLAGES.FICHE.dvf, out = []; let pages = 0, total = null;
   let u = `${D.url}?in_bbox=${d.w.toFixed(6)},${d.s.toFixed(6)},${d.e.toFixed(6)},${d.n.toFixed(6)}&anneemut_min=${anMin}&page_size=500`;
-  while (u && pages < D.pages) {
+  while (u && pages < pagesMax) {
     const j = await getJSONrobuste('DVF (Cerema)', u, {}, REGLAGES.DELAIS.donnees * 2, 2); pages++;
     if (total == null) total = j.count;
     out.push(...(j.features || []));
@@ -3105,6 +3113,37 @@ async function mutationsDvf(d, anMin) {
 const medianeDvf = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = (s.length - 1) / 2; return (s[Math.floor(m)] + s[Math.ceil(m)]) / 2; };
 // Statistique d'un groupe de ventes : médiane si au moins REGLAGES.FICHE.dvf.min ventes, sinon « pas assez de ventes »
 function statDvf(ventes) { const n = ventes.length; return { n, med: n >= REGLAGES.FICHE.dvf.min ? medianeDvf(ventes.map(v => v.prix)) : null }; }
+
+// ---------- 1.38 : étude de marché, prix DVF par quartier IRIS ----------
+// Quartiers IRIS qui touchent le cadre (IGN, contours IRIS de l'INSEE), puis toutes les ventes de la boîte de ces quartiers (quartiers entiers).
+async function chargerDvfIris(cadre, dep3) {
+  const M = REGLAGES.MARCHE, anMin = new Date().getFullYear() - M.annees;
+  if (/^(57|67|68)/.test(dep3) || dep3 === '976') return { sansDvf: true, iris: [], ventes: 0 };
+  const fs = await wfsIgn(M.iris, cadre);
+  const iris = fs.map(f => { const p = f.properties || {}; return { code: p.code_iris || '', nom: p.nom_iris || '', commune: p.nom_commune || '', insee: p.code_insee || '', type: p.type_iris || '', polys: polygones3857(f.geometry) }; }).filter(q => q.polys.length);
+  if (!iris.length) throw new Error('aucun quartier IRIS dans le cadre');
+  const pts = iris.flatMap(q => q.polys.flatMap(p => p[0]));
+  const boite = { w: Math.min(...pts.map(p => p[0])), e: Math.max(...pts.map(p => p[0])), s: Math.min(...pts.map(p => p[1])), n: Math.max(...pts.map(p => p[1])) };
+  const m = await mutationsDvf(boite, anMin, M.pages), ventes = m.features.map(venteDvf).filter(Boolean);
+  for (const q of iris) q.v = [];
+  for (const v of ventes) { const q = iris.find(q => q.polys.some(p => dansAnneau(v.ll, p[0]))); if (q) q.v.push(v); }
+  let n = 0;
+  for (const q of iris) {
+    const log = q.v.filter(v => v.type !== 'Locaux d\'activité'); n += q.v.length;
+    q.anc = statDvf(log.filter(v => !v.vefa)); q.neuf = statDvf(log.filter(v => v.vefa)); q.act = statDvf(q.v.filter(v => v.type === 'Locaux d\'activité' && !v.vefa));
+    delete q.v;
+  }
+  const ans = ventes.map(v => v.an);
+  return { iris, ventes: n, an0: ans.length ? Math.min(...ans) : anMin, an1: ans.length ? Math.max(...ans) : anMin, complet: m.complet, lues: m.features.length, total: m.total, date: new Date().toLocaleDateString('fr-FR') };
+}
+// Fourchettes de prix : un pas rond (250, 500, 1 000, 2 000 €/m²) qui donne au plus 6 classes
+function classesPrix(meds) {
+  if (!meds.length) return [];
+  const a = Math.min(...meds), b = Math.max(...meds);
+  const pas = [250, 500, 1000, 2000, 5000].find(p => Math.floor(b / p) - Math.floor(a / p) + 1 <= 6) || 10000;
+  const out = []; for (let x = Math.floor(a / pas) * pas; x <= b; x += pas) out.push([x, x + pas]);
+  return out;
+}
 
 // Lecture des données OpenStreetMap, IDFM et QPV → modèle de la carte.
 function classerLigne(t) {
@@ -4054,6 +4093,23 @@ function construireDessin(E) {
     legende.push(st.style === 'pointilles' ? { k: 'tirets', c: st.c, txt: st.nom } : st.style === 'contour' ? { k: 'trait', c: st.c, w: 1.5, txt: st.nom } : { k: 'surface', c: st.c, a: st.style === 'plein' ? 0.35 : 0.6, bord: st.c, txt: st.nom });
   }
 
+  // 1.38 (groupe E4) : étude de marché. Chaque quartier IRIS coloré selon la fourchette de la médiane au m² des logements anciens (au moins
+  // REGLAGES.FICHE.dvf.min ventes), gris « pas assez de ventes » sinon. Une forme par quartier dans le calque « Prix DVF par quartier (IRIS) ».
+  const irisPoses = [];
+  if (o.dvfIris && D.dvfIris && D.dvfIris.iris && D.dvfIris.iris.length) {
+    const M = REGLAGES.MARCHE, X = D.dvfIris, gi = P('dvfiris', 'Prix DVF par quartier (IRIS)');
+    const vus = X.iris.map(q => { const an = []; for (const poly of q.polys) for (const mp of decouperPolygone(poly.map(a => a.map(toE)), R)) for (const a of mp) if (a.length > 2) an.push(simplifier(a, tol)); return { q, an }; }).filter(x => x.an.length);
+    const classes = classesPrix(vus.filter(x => x.q.anc.med).map(x => x.q.anc.med)), fr0 = v => Math.round(v).toLocaleString('fr-FR');
+    const coul = v => M.couleurs[Math.min(M.couleurs.length - 1, Math.round(classes.findIndex(k => v >= k[0] && v < k[1]) * (M.couleurs.length - 1) / Math.max(1, classes.length - 1)))];
+    for (const x of vus) {
+      const c0 = x.q.anc.med ? coul(x.q.anc.med) : M.sans;
+      gi.push({ t: 'chemin', nom: 'Quartier ' + (x.q.nom || x.q.code), anneaux: x.an, ferme: true, remplissage: { c: c0, a: x.q.anc.med ? 0.75 : 0.4 }, trait: { c: 'FFFFFF', w: 1 } });
+      irisPoses.push(x);
+    }
+    classes.forEach((k, i) => legende.push({ k: 'surface', c: coul(k[0]), a: 0.75, bord: 'FFFFFF', txt: `Ancien de ${fr0(k[0])} à ${fr0(k[1])} €/m²` }));
+    if (vus.some(x => !x.q.anc.med)) legende.push({ k: 'surface', c: M.sans, a: 0.4, bord: 'FFFFFF', txt: 'Pas assez de ventes (moins de ' + REGLAGES.FICHE.dvf.min + ')' });
+  }
+
   // Risques (v1.12, tâche D5) : zones inondables, bruit, sites et sols pollués. Une forme par objet (les secteurs de bruit se superposent :
   // plus foncé près de la voie), un groupe par couche dans le PowerPoint. Rien n'est inventé : seulement ce que les services ont rendu.
   const RQ = REGLAGES.RISQUES, risquesPoses = { tri: false, ppr: [], bruit: [], sis: false, basol: false, casias: false };
@@ -4610,6 +4666,20 @@ function construireDessin(E) {
       if (libreSite(bb)) { occupe.push(bb); pz.g.items.push({ t: 'texte', id: 'nomplu:' + pz.z.cle + ':' + s, nom: 'Nom de la zone ' + s, ...bb, s, pt: ptz, c: foncer(pz.c, 0.55), gras: true, halo: true, align: 'c' }); break; }
     }
   }
+  // 1.38 : étiquette de chaque quartier IRIS (médianes au m² des catégories qui ont assez de ventes, nombre de ventes entre parenthèses)
+  for (const x of irisPoses) {
+    const q = x.q, f = v => Math.round(v / 10) * 10, l = [];
+    for (const [k, nom] of [['anc', 'Ancien'], ['neuf', 'Neuf'], ['act', 'Activité']]) if (q[k].med) l.push(`${nom} ${f(q[k].med).toLocaleString('fr-FR')} € (${q[k].n})`);
+    if (!l.length) continue;
+    const a = x.an.map(r => ({ r, bb: boiteDe(r) })).sort((u, v) => v.bb.w * v.bb.h - u.bb.w * u.bb.h)[0];
+    const pti = 6, w = Math.max(...l.map(t => largeurTexte(t, pti, true))), h = l.length * pti * 1.3 * PT;
+    if (a.bb.w < w * 1.1 || a.bb.h < h * 1.2) continue;
+    for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.35], [0.5, 0.65], [0.35, 0.5], [0.65, 0.5]]) {
+      const cx = a.bb.x + a.bb.w * fx, cy = a.bb.y + a.bb.h * fy, bb = { x: cx - w / 2, y: cy - h / 2, w, h };
+      if (![[bb.x, bb.y], [bb.x + w, bb.y], [bb.x, bb.y + h], [bb.x + w, bb.y + h]].every(p => dansAnneau(p, a.r)) || !dedansBoite(bb, R)) continue;
+      if (libreSite(bb)) { occupe.push(bb); paquets.get('dvfiris').items.push({ t: 'texte', id: 'iris:' + q.code, nom: 'Prix ' + (q.nom || q.code), ...bb, s: l.join('\n'), pt: pti, c: '3A0A4D', gras: true, halo: true, align: 'c' }); break; }
+    }
+  }
   // Ordre de dessin : grands axes, zonage PLU, zones inondables, bruit, limites, QPV, sites pollués, cercles, isochrones, voies ferrées, site, lignes (avec leurs stations), gares seules, mairies, équipements, cartouches, repère du site (v1.20)
   // v1.11 (Sean) : les grands axes passent sous tout le reste, juste au-dessus du fond (et de son voile)
   // v1.20 (Sean, 03/12/2026) : le repère du site et « LE SITE » passent au-dessus de tous les autres symboles (pictogrammes, noms, lignes, cartouches)
@@ -4635,7 +4705,7 @@ function construireDessin(E) {
   // ligne de sources d'après ce qui est vraiment dans le cadre (v1.10 : avant, un QPV ou une ligne chargés mais hors cadre étaient nommés)
   const poses = [...paquets.keys()].filter(k => paquets.get(k).items.length);
   const sources = sourcesUtilisees(E, [...morceaux.keys()], { qpv: qpvPoses.length > 0, iso: poses.includes('iso'), limites: poses.some(k => /^lim[ce]:/.test(k)),
-    ferre: poses.includes('ferre'), routes: poses.some(k => /^route/.test(k)), lieux: st.concat(mairies, equip), plu: [...pluDocs], eco: ecoPoses, risques: risquesPoses, parcellaire: parcelles.length > 0, tva: !!tva });
+    ferre: poses.includes('ferre'), routes: poses.some(k => /^route/.test(k)), lieux: st.concat(mairies, equip), plu: [...pluDocs], eco: ecoPoses, dvfIris: irisPoses.length > 0, risques: risquesPoses, parcellaire: parcelles.length > 0, tva: !!tva });
   return { zone: Z, nomsOmis, risques: risquesPoses, tva, tableauPpt, parcelles: parcelles.map(p => ({ ref: p.ref, idu: p.idu, contenance: p.contenance, dansSite: p.dansSite })), groupe: { t: 'groupe', nom: 'Carte – ' + (E.titre || 'site'), plat: true, items: carte },   // v1.22 : plat = calques posés sur la diapositive
            source: { t: 'texte', nom: 'Sources', x: Z.x, y: Z.y + Z.h + 2 * PT, w: Z.w, h: 16 * PT, s: sources, pt: REGLAGES.TAILLE.source, c: '595959', italique: true, align: 'l', retour: true } };
 }
@@ -4737,7 +4807,7 @@ function structurerCarte(items, cles, paquets, rangLigne, nomType, typeLigne) {
   if (mairies.length) lieux.ajouter('Mairies', mairies);
   return items.filter(x => x.t === 'image').concat(zones.ordre, axes.ordre, traces.ordre, noms.ordre, arrets.ordre, lieux.ordre, nc, reste);
 }
-const RANGS_CARTE = ['route', 'plu', 'eco', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'tva', 'parcelles', 'risqp', 'risqa', 'zac', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
+const RANGS_CARTE = ['route', 'dvfiris', 'plu', 'eco', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'tva', 'parcelles', 'risqp', 'risqa', 'zac', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
 const rangDe = k => RANGS_CARTE.findIndex(r => k.startsWith(r));
 
 // Places essayées pour le nom d'une icône de boîte b : à droite, à gauche, au-dessus, au-dessous, puis les quatre coins
@@ -5011,6 +5081,10 @@ function sourcesUtilisees(E, lignes, dessine) {
     if (ks.includes('ebc')) l.push('espaces boisés classés : Géoportail de l\'urbanisme');
     else if (E.options.eco.ebc && D.eco.ebc && !D.eco.ebc.length) l.push('espaces boisés classés : non trouvés dans le Géoportail de l\'urbanisme');
     if (l.length) s.push(l.join(', ')); }
+  // 1.38 : étude de marché, prix DVF par quartier
+  if (E.options.dvfIris && D.dvfIris && (dessine ? dessine.dvfIris : D.dvfIris.iris.length > 0)) { const X = D.dvfIris;
+    s.push(`prix : DVF (DGFiP) par l'API DVF+ du Cerema, ventes ${X.an0} à ${X.an1}, médiane au m² de surface bâtie, ventes d'un seul bien, au moins ${REGLAGES.FICHE.dvf.min} ventes, publication avec quelques mois de retard, lu le ${X.date}${X.complet ? '' : `, lecture partielle (${fr(X.lues)} mutations sur ${fr(X.total)})`}, quartiers : contours IRIS de l'INSEE (IGN)`); }
+  else if (E.options.dvfIris && D.dvfIris && D.dvfIris.sansDvf) s.push('prix : pas de DVF en Alsace-Moselle ni à Mayotte');
   if (dessine && dessine.parcellaire) s.push('parcelles et contenances : IGN Parcellaire Express (PCI)');   // v1.24 (carte 5)
   if (dessine && dessine.tva) s.push('surfaces en TVA réduite calculées par l\'outil sur le contour du site et les QPV 2024');   // v1.24 (carte 4)
   // risques (v1.12) : seulement ce qui est vraiment dessiné (sans dessin, KML : ce qui est chargé et coché)
@@ -5861,6 +5935,7 @@ function options() {
     equipDistMax: +$('equipDistMax').value || 0, communeSite: $('cCommuneSite').checked, popNoms: +$('popNoms').value || 0, tvaHach: $('cTvaHach').checked,   // 1.28
     anciens: $('cAnciens').checked,   // 1.29
     zac: $('cZac').checked, zacSaisies: ETAT.zacSaisies || [],   // 1.32
+    dvfIris: $('cDvfIris').checked,   // 1.38
     couleurCommune: $('couleurCommune').value.slice(1).toUpperCase(), couleurEpci: $('couleurEpci').value.slice(1).toUpperCase(),
     isochrones: !REGLAGES.ISOCHRONES ? [] : [...new Set($('isochrones').value.split(/[,\s]+/).map(Number).filter(x => x > 0 && x <= 60))].slice(0, 5), couleurIso: $('couleurIso').value.slice(1).toUpperCase(),
     busRayon: $('busRayon').value === '' ? '' : Math.max(0, +$('busRayon').value || 0), busTout: $('cBusCadre').checked,   // v1.22 : règle des 150 m
@@ -6015,7 +6090,7 @@ $('recentrerCadre').onclick = () => { ETAT.decalage = sansDecalage(); majCadre()
 const MENU_COUCHES = [
   ['Transports', [['cTransports', 'Transports en commun'], ['cTram', 'Tram'], ['cMetro', 'Métro'], ['cBus', 'Bus'], ['cRer', 'RER'], ['cTransilien', 'Transilien'], ['cTer', 'TER'], ['cGl', 'Grandes lignes'], ['cStations', 'Gares et stations'], ['cFerre', 'Voies ferrées'], ['cRoutes', 'Grands axes routiers']]],
   ['Lieux et limites', [['cEquip', 'Équipements'], ['cMairie', 'Mairies'], ['cCommunes', 'Communes'], ['cEpci', 'Intercommunalités'], ['cQpv', 'Quartiers prioritaires']]],
-  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cZac', 'ZAC'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués'], ['cAnciens', 'Friches et installations classées'], ['cEco', 'Intérêt écologique']]]
+  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cZac', 'ZAC'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués'], ['cAnciens', 'Friches et installations classées'], ['cEco', 'Intérêt écologique'], ['cDvfIris', 'Prix DVF par quartier']]]
 ];
 for (const [titre, cases] of MENU_COUCHES) {
   const groupe = document.createElement('fieldset'), legende = document.createElement('legend');
@@ -6046,7 +6121,7 @@ function besoinRecharge() {
   if (o.equipOn && Object.keys(o.equip).some(k => o.equip[k] && !ch.equip[k])) return true;
   if ((o.routes && !ch.routes) || (o.ferre && !ch.ferre) || (o.qpv && !ch.qpv) || (o.mairie && !ch.mairie)) return true;
   if ((o.limCommunes && !ch.communes) || (o.limEpci && !ch.epci) || (o.plu && !ch.plu) || (o.eco && !ch.eco)) return true;
-  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias))) || (o.anciens && !ch.anciens) || (o.zac && !ch.zac)) return true;
+  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias))) || (o.anciens && !ch.anciens) || (o.zac && !ch.zac) || (o.dvfIris && !ch.dvfIris)) return true;
   return false;
 }
 // Un seul chargement à la fois : l'aperçu et le bouton attendent le même (avant, deux chargements simultanés
@@ -6085,7 +6160,7 @@ function complementPossible() {
 async function chargerComplement() {
   const c = cadreActuel(), ch = ETAT.charge, D = ETAT.donnees, o = options(), marge = ch.d, casias = c.largeurM <= REGLAGES.CASIAS_MAX_M;
   const m = { mairie: o.mairie && !ch.mairie, ferre: o.ferre && !ch.ferre, routes: o.routes && !ch.routes, qpv: o.qpv && !ch.qpv, plu: o.plu && !ch.plu,
-    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco, anciens: o.anciens && !ch.anciens, zac: o.zac && !ch.zac };
+    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco, anciens: o.anciens && !ch.anciens, zac: o.zac && !ch.zac, dvfIris: o.dvfIris && !ch.dvfIris };
   const equip = o.equipOn ? Object.fromEntries(Object.keys(o.equip).filter(k => o.equip[k] && !ch.equip[k]).map(k => [k, true])) : {};
   const bus = o.types.bus && !ch.bus, trains = !!(o.types.ter || o.types.gl) && !ch.trains, veq = Object.keys(equip).length > 0;
   $('charger').disabled = true; debutChargement(true);
@@ -6097,7 +6172,7 @@ async function chargerComplement() {
     catch (e) { journal('– Contrôle croisé : équipements IGN sans réponse (' + e.message + '), lieux comptés « une seule source »'); }
   if (ETAT.donnees !== D) { finChargement(); return true; }   // un chargement complet est passé entre-temps
   Object.assign(ch, { mairie: ch.mairie || o.mairie, ferre: ch.ferre || o.ferre, routes: ch.routes || o.routes, qpv: ch.qpv || o.qpv, plu: ch.plu || o.plu, inond: ch.inond || o.inond, bruit: ch.bruit || o.bruit,
-    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, eco: ch.eco || !!o.eco, anciens: ch.anciens || o.anciens, zac: ch.zac || o.zac, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
+    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, eco: ch.eco || !!o.eco, anciens: ch.anciens || o.anciens, zac: ch.zac || o.zac, dvfIris: ch.dvfIris || o.dvfIris, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
   for (const k in o.types) if (o.types[k]) D.typesDemandes[k] = true;
   try { listeLignes(); majCoucheQpv(); majCouchePoints(); } catch (e) { journal('✘ affichage : ' + e.message, 'ko'); console.error(e); }
   if (bus || trains || veq || m.mairie) {
@@ -6149,7 +6224,7 @@ async function chargerDonneesVraiment() {
   ETAT.donnees = D; ETAT.idfm = idfm;
   ETAT.echecs = echecs;
   ETAT.charge = { d: marge, bus: o.types.bus, trains: !!(o.types.ter || o.types.gl), equip: o.equipOn ? { ...o.equip } : {}, routes: o.routes, ferre: o.ferre, qpv: o.qpv, mairie: o.mairie, communes: o.limCommunes, epci: o.limEpci, plu: o.plu, eco: !!o.eco,
-    inond: o.inond, bruit: o.bruit, pollu: o.pollu, casias: o.pollu && casias, anciens: o.anciens, zac: o.zac };   // comme le PLU : un échec est redemandé au clic sur « Charger »
+    inond: o.inond, bruit: o.bruit, pollu: o.pollu, casias: o.pollu && casias, anciens: o.anciens, zac: o.zac, dvfIris: o.dvfIris };   // comme le PLU : un échec est redemandé au clic sur « Charger »
   const manque = D.lignes.filter(l => l.source === '?').length;
   if (manque) { journal(`${manque} ligne(s) sans couleur trouvée : à corriger à l'étape 3 (signe ?).`, 'ko'); manquant(`Couleur de ${manque} ligne(s) : à corriger à l'étape 3 (signe ?)`); }
   const ecartes = resumeEcartes(); if (ecartes) journal('ℹ ' + ecartes);
@@ -6163,6 +6238,13 @@ async function chargerDonneesVraiment() {
 }
 // Couches IGN, Géoportail de l'urbanisme et Géorisques. voulu(k) : couche à charger (toutes au chargement complet, seulement celles qui manquent au complément, v1.16).
 async function chargerCouches(D, o, c, marge, etape, voulu) {
+  // 1.38 (groupe E4) : étude de marché, prix DVF par quartier IRIS. Les ventes de chaque quartier touché par le cadre, quartier entier.
+  if (o.dvfIris && voulu('dvfIris')) await etape('Prix DVF par quartier (IRIS de l\'INSEE, DVF du Cerema)', async () => {
+    const X = D.dvfIris = await chargerDvfIris(marge, String(ETAT.insee || '').slice(0, 3));
+    if (X.sansDvf) return 'pas de DVF en Alsace-Moselle ni à Mayotte';
+    if (!X.complet) journal(`⚠ DVF : seules les ${fr(X.lues)} premières mutations sur ${fr(X.total)} ont été lues, les quartiers du bord peuvent manquer de ventes`, 'ko');
+    return `${X.iris.length} quartiers, ${fr(X.ventes)} ventes de ${X.an0} à ${X.an1}`;
+  });
   if (o.mairie && voulu('mairie')) await etape('Mairies (IGN)', async () => { D.mairies = await mairiesIgn(c.centre, marge); D.sources.push('IGN'); return D.mairies.length + ' mairies'; });
   if (o.ferre && voulu('ferre')) await etape('Voies ferrées (IGN BD TOPO)', async () => { D.ferre = construireFerreIgn(await ferreIgn(marge)); D.sources.push('IGN'); return D.ferre.length + ' tracés'; });
   if (o.routes && voulu('routes')) await etape('Grands axes routiers (IGN BD TOPO)', async () => { const imax = c.largeurM > 3000 ? 2 : 3; D.routes = construireRoutesIgn(await routesIgn(marge, imax), imax); D.sources.push('IGN'); return D.routes.length + ' axes'; });
@@ -6856,6 +6938,7 @@ function decrireReglages(r) {
   if (oui('cTva')) out.push('TVA réduite');
   if (oui('cParcellaire')) out.push('parcellaire');
   if (oui('cEco')) out.push('intérêt écologique');
+  if (oui('cDvfIris')) out.push('prix DVF par quartier');
   if (oui('cInond')) out.push('zones inondables');
   if (oui('cBruit')) out.push('bruit');
   if (oui('cPollu')) out.push('sites pollués');
