@@ -1,5 +1,5 @@
 --- journal de Cartes (vignettes) ---
-Chargement du 10:25
+Chargement du 10:38
 … Couleurs officielles IDFM
 ✔ Couleurs officielles IDFM : 2133 lignes
 … Tracés IDFM : métro, RER, Transilien, tram
@@ -13,7 +13,7 @@ Chargement du 10:25
 ✔ Contrôle croisé : gares et stations IGN : 678 lieux
 ℹ Contrôle croisé : 531 lieu(x) sur 544 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 5 autre(s).
 Tout est chargé.
-Chargement du 10:27
+Chargement du 10:38
 … Ajout au chargement, sans rien recharger d'autre
 … Mairies (IGN)
 ✔ Mairies (IGN) : 37 mairies
@@ -26,36 +26,37 @@ Chargement du 10:27
 ↻ Le serveur OpenStreetMap overpass.private.coffee ne répond pas correctement (réponse illisible du service). L'outil essaie le serveur suivant, rien à faire de votre côté.
 ↻ Le serveur OpenStreetMap overpass.openstreetmap.fr est injoignable (réseau, serveur arrêté ou refus du navigateur). L'outil réessaie dans 1,5 s, rien à faire de votre côté.
 ↻ Le serveur OpenStreetMap overpass.openstreetmap.fr est injoignable (réseau, serveur arrêté ou refus du navigateur). L'outil le met de côté jusqu'à la fin du chargement et passe à la suite, rien à faire de votre côté.
-✔ OpenStreetMap (ovp.dresel.systems) : 555 lignes de bus, 167 mairies pour le contrôle. Aperçu mis à jour.
-ℹ Contrôle croisé : 564 lieu(x) sur 581 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 9 autre(s).
-✔ Géocodage inverse IGN : commune trouvée pour 21 ligne(s) sur 22 portant le même nom qu'une autre (sinon, le réseau OpenStreetMap est écrit entre parenthèses)
-Chargement du 10:30
+↻ Le serveur OpenStreetMap trouve la demande trop lourde. L'outil refait la demande sur la zone découpée en 4, rien à faire de votre côté.
+↻ Le serveur OpenStreetMap ovp.dresel.systems n'a pas répondu à temps (délai de 63 s dépassé). L'outil réessaie dans 1,5 s, rien à faire de votre côté.
+ℹ OpenStreetMap encore en cours : carte faite avec les données déjà chargées.
+✘ OpenStreetMap : serveur OpenStreetMap indisponible ou saturé (temps donné à OpenStreetMap écoulé). Passage aux sources de secours.
+✔ Secours bus IDFM : 504 lignes
+ℹ Contrôle croisé : 531 lieu(x) sur 581 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 42 autre(s).
+Chargement du 10:43
 … Ajout au chargement, sans rien recharger d'autre
 … Intérêt écologique (INPN, IGN, Géoportail de l'urbanisme)
-↻ IGN zone_de_vegetation : délai de 90 s dépassé, nouvel essai dans 1,5 s
 ✔ Intérêt écologique (INPN, IGN, Géoportail de l'urbanisme) : 36 ZNIEFF I, 10 ZNIEFF II, 9489 bois, 65 EBC
-ℹ Contrôle croisé : 564 lieu(x) sur 581 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 9 autre(s).
-Chargement du 10:32
+ℹ Contrôle croisé : 531 lieu(x) sur 581 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 42 autre(s).
+Chargement du 10:44
 … Ajout au chargement, sans rien recharger d'autre
 … Quartiers prioritaires 2024
 ✔ Quartiers prioritaires 2024 : 11 QPV
-ℹ Contrôle croisé : 564 lieu(x) sur 581 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 9 autre(s).
-Chargement du 10:32
+ℹ Contrôle croisé : 531 lieu(x) sur 581 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 42 autre(s).
+Chargement du 10:44
 … Ajout au chargement, sans rien recharger d'autre
 ✔ Contrôle croisé : équipements IGN : 7644 lieux
 … OpenStreetMap en arrière-plan : équipements (l'aperçu est déjà utilisable)
 ↻ Données téléchargées d'avance : liste des départements illisible (HTTP 404), serveurs OpenStreetMap interrogés
-↻ Le serveur OpenStreetMap overpass-api.de est surchargé (erreur 502). L'outil réessaie dans 1,5 s, rien à faire de votre côté.
-↻ Le serveur OpenStreetMap overpass-api.de est surchargé (erreur 502). L'outil le met de côté jusqu'à la fin du chargement et passe à la suite, rien à faire de votre côté.
-✔ OpenStreetMap (ovp.dresel.systems) : 8801 équipements. Aperçu mis à jour.
+✔ OpenStreetMap (overpass-api.de) : 8801 équipements. Aperçu mis à jour.
 ℹ 7 lieu(x) ou tracé(s) pas en service, non dessiné(s) : École Supérieure d'Études Cinématographiques (OSM, désaffecté), Albert School (OSM, désaffecté), Goa (OSM, désaffecté), Chen Market (OSM, désaffecté), TEP Ménilmontant (OSM, désaffecté), G20 (OSM, désaffecté), Climbing District Saint-Lazare (OSM, désaffecté).
-ℹ Contrôle croisé : 6577 lieu(x) sur 9382 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 2797 autre(s).
-Chargement du 10:33
+ℹ Contrôle croisé : 6544 lieu(x) sur 9382 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 2830 autre(s).
+✔ Géocodage inverse IGN : commune trouvée pour 11 ligne(s) sur 14 portant le même nom qu'une autre (sinon, le réseau OpenStreetMap est écrit entre parenthèses)
+Chargement du 10:46
 … Ajout au chargement, sans rien recharger d'autre
 … Zonage PLU (Géoportail de l'urbanisme)
 ✔ Zonage PLU (Géoportail de l'urbanisme) : 5000 zones, PLUi Plaine Commune du 16/12/2025, PLU Le Pin du 19/09/2025, PLU Claye-Souilly du 25/09/2023, PLU Villeparisis du 05/03/2024, PLU Villevaude du 23/02/2026, PLUi Paris Terres d'Envol du 07/07/2025, PLUi Est Ensemble du 23/02/2026, PLU Bezons du 31/08/2022, PLU Nanterre du 09/12/2025, PLUi Boucle Nord de Seine du 17/02/2026, PLU La Garenne-Colombes du 09/12/2025, PLUi Grand Paris - Grand Est du 30/09/2026, PLUi Paris-Est-Marne et Bois du 15/10/2026, PLU Chelles du 26/03/2024, PLUi Grand Paris Sud Est Avenir du 23/10/2026, PLU Courbevoie du 11/12/2024, PLU Pontault-Combault du 27/03/2023, PLU Brou-sur-Chantereine du 06/11/2023, PLU Croissy-Beaubourg du 26/05/2025, PLU Roissy-en-Brie du 26/06/2017, PLU Noisiel du 26/06/2026, PLU Paris du 16/06/2026, PLU Bussy-Saint-Martin du 14/04/2023, PLU Torcy du 28/11/2025, PLU Champs-sur-Marne du 30/09/2019, PLU Lognes du 12/06/2026, PLU Courtry du 03/10/2022, PLU Neuilly-sur-Seine du 30/06/2026, PLU Vaires-sur-Marne du 24/10/2025, PLU Puteaux du 07/12/2023, PLU Levallois-Perret du 23/09/2025, PLU Suresnes du 26/06/2024, PLU Rueil-Malmaison du 24/03/2026, PLUi Grand Paris Seine Ouest du 02/12/2025, PLUi Vallee Sud-Grand Paris du 30/10/2026, PLU Saint-Cloud du 05/07/2012, PLU Velizy-Villacoublay du 28/06/2023, PLUi Grand-Orly Seine Bievre du 16/12/2025, PLU Pomponne du 06/02/2026
-ℹ Contrôle croisé : 6577 lieu(x) sur 9382 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 2797 autre(s).
-Chargement du 10:34
+ℹ Contrôle croisé : 6544 lieu(x) sur 9382 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 2830 autre(s).
+Chargement du 10:46
 … Ajout au chargement, sans rien recharger d'autre
 … Sites et sols pollués (Géorisques)
 ↻ Géorisques SSP_ETS_GE_POINT : 500 objets (le maximum du serveur), zone découpée en 4
@@ -73,7 +74,7 @@ Chargement du 10:34
 ↻ Cartofriches : connexion impossible à apidf-preprod.cerema.fr (réseau, serveur saturé ou refus du navigateur), nouvel essai dans 1,5 s
 ↻ Cartofriches : connexion impossible à apidf-preprod.cerema.fr (réseau, serveur saturé ou refus du navigateur), mis de côté jusqu'à la fin du chargement
 ✘ Friches (Cartofriches, Cerema) : connexion impossible à apidf-preprod.cerema.fr (réseau, serveur saturé ou refus du navigateur)
-ℹ Contrôle croisé : 6577 lieu(x) sur 9382 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 2797 autre(s).
+ℹ Contrôle croisé : 6544 lieu(x) sur 9382 confirmé(s) par deux sources. Une seule source : Vaires-Torcy (IDFM), Bondy (IDFM), Franklin D. Roosevelt (IDFM), Invalides (IDFM), La Courneuve-Aubervilliers (IDFM), Luxembourg (IDFM), Marcadet-Poissonniers (IDFM), Bastille (IDFM) et 2830 autre(s).
 ✔ Parcelles du site : BL 101, BL 102, BL 105, BL 106, BL 107, BL 110, BL 111, BL 157 (IGN Parcellaire Express)
 --- journal de Cartes (capture du portail) ---
 
