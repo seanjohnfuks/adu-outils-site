@@ -894,6 +894,7 @@ button.principal.suivant{width:100%}
 #ongletReglages:hover{background:var(--violet-survol)}
 #guide.aDroite::before{left:auto;right:-9px;border-right:0;border-left:8px solid var(--violet)}
 body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours){display:block!important}body.toutVoir #reprendre[hidden]{display:none!important}   /* 1.34 : vue complète des suites de test (08l) */
+.choixRef fieldset{border:1px solid var(--bord-leger);border-radius:6px;margin:6px 0;padding:4px 8px}.choixRef legend{font-weight:600;font-size:var(--t-petit)}.choixRef label{display:block;font-size:var(--t-petit);margin:2px 0;cursor:pointer}.choixRef button{margin-top:4px}
 </style>
 </head><body>
 <header>
@@ -922,7 +923,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
  <datalist id="sugg"></datalist>
  <label>Périmètre du site</label>
  <div class="boutons"><button id="dessiner">✏ Dessiner</button><button id="parParcelles">▦ Par parcelles</button><button id="modifier">Modifier</button><button id="effacer">Effacer</button></div>
- <p class="aide">Dessiner : clique les angles du site, puis le premier point pour fermer. Par parcelles : clique les parcelles du cadastre (un second clic retire), puis « Terminer ». Tout est centré sur ce périmètre.</p>
+ <p class="aide">Dessiner : cliquez les angles du site, puis le premier point pour fermer. Par parcelles : cliquez les parcelles du cadastre (un second clic retire), puis « Terminer ». Tout est centré sur ce périmètre.</p>
  <details id="autresPerimetre" class="sousSection"><summary>Référence cadastrale ou fichier</summary>
   <label>Références cadastrales</label>
   <div class="ligne"><input id="refCad" placeholder="ex. 93048 AY 47, AY 61"><button id="chercherRef" class="petit">Chercher</button></div>
@@ -931,6 +932,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
   <button id="exporterPerim" class="petit" title="Fichier GeoJSON (WGS84, avec les coordonnées en Lambert-93), lu par l'outil Axonométries, Google Earth et QGIS">Exporter le périmètre</button>
  </details>
  <p id="infoImport" class="info"></p>
+ <div id="choixRef" class="choixRef" hidden></div>
  <p id="perimPartage" class="info" hidden><span id="perimPartageTxt"></span> <button id="reprendrePartage" class="petit">Reprendre</button> <button id="ignorerPartage" class="petit">Ignorer</button></p>
  <p id="infoParcelles" class="info"></p>
  <p id="infoSite" class="info"></p>
@@ -1055,7 +1057,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
  <div class="cases">
   <label><input type="checkbox" id="cTransports" checked> Transports en commun</label>
   <div id="transportsChoix" class="cases sous ouvert">
-  <p class="aide">Couleur officielle IDFM en Île-de-France, sinon celle de l'exploitant dans OpenStreetMap. Clique la pastille pour corriger. « ? » = couleur non trouvée. Les lignes apparaissent dans leur mode après le chargement.</p>
+  <p class="aide">Couleur officielle IDFM en Île-de-France, sinon celle de l'exploitant dans OpenStreetMap. Cliquez la pastille pour corriger. « ? » = couleur non trouvée. Les lignes apparaissent dans leur mode après le chargement.</p>
   <div id="lignes">
   <fieldset class="mode" data-type="metro"><legend><label><input type="checkbox" id="cMetro" checked> Métro</label></legend>
    <div class="lignesMode" data-type="metro"></div>
@@ -1141,7 +1143,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
   <label><input type="checkbox" id="cQpv" checked> Quartiers prioritaires (QPV)</label>
   <div class="sous ouvert cases"><label><input type="checkbox" id="cNomsQpv" checked> Noms des QPV</label>
   <label class="av"><input type="checkbox" id="cQpvRayon"> Seulement à moins de&nbsp;<input id="qpvRayon" type="number" value="1000" step="100" style="width:70px">&nbsp;m du site</label>
-  <p class="aide">Après le chargement, clique un QPV sur la carte pour afficher ou retirer sa bande de 300 m.</p></div>
+  <p class="aide">Après le chargement, cliquez un QPV sur la carte pour afficher ou retirer sa bande de 300 m.</p></div>
   <label class="av" title="Partie du site dans un QPV ou dans la bande de 300 m autour, et partie hors bande, surfaces dans la légende (carte « TVA réduite »)"><input type="checkbox" id="cTva"> Partie du site en TVA réduite (QPV et bande de 300 m)</label>
   <label class="av" title="1.28 : seule la partie du site dans un QPV ou la bande de 300 m est marquée, par des hachures"><input type="checkbox" id="cTvaHach"> Seulement la partie en TVA réduite, hachurée</label>
   <label class="av" title="Parcelles du site (IGN Parcellaire Express), une couleur par parcelle, et le tableau des parcelles (carte « Parcellaire »)"><input type="checkbox" id="cParcellaire"> Parcelles du site et leur tableau</label>
@@ -1198,12 +1200,12 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
  <label>Légende : sens et position</label>
  <div class="boutons" id="sensLegende"><button data-sens="v" class="actif">▯ Verticale</button><button data-sens="h">▭ Horizontale</button></div>
  <div class="ligne"><div id="coins"><button data-coin="hg" title="En haut à gauche"></button><button data-coin="hd" title="En haut à droite"></button><button data-coin="bg" title="En bas à gauche (au-dessus de l'échelle)"></button><button data-coin="bd" title="En bas à droite"></button></div>
- <div id="coinsAuto"><button data-coin="auto" style="width:auto">Automatique</button><p class="aide">Clique un coin du cadre. Automatique : le coin qui cache le moins de choses.</p></div></div>
+ <div id="coinsAuto"><button data-coin="auto" style="width:auto">Automatique</button><p class="aide">Cliquez un coin du cadre. Automatique : le coin qui cache le moins de choses.</p></div></div>
  </details>
 </section>
 
 <section data-etape="4b" data-onglet="perso"><h2><span>⏱</span>Temps de trajet</h2>
- <p class="aide">Clique une station, une mairie ou un équipement sur la carte (ou « Point libre » puis un clic n'importe où) pour ajouter un cartouche. Temps à pied calculé par l'IGN (modifiable), temps en transports à saisir (Google Maps, Citymapper…). Un temps saisi demande sa source.</p>
+ <p class="aide">Cliquez une station, une mairie ou un équipement sur la carte (ou « Point libre » puis un clic n'importe où) pour ajouter un cartouche. Temps à pied calculé par l'IGN (modifiable), temps en transports à saisir (Google Maps, Citymapper…). Un temps saisi demande sa source.</p>
  <button id="pointLibre">＋ Point libre</button>
  <div id="formCartouche" hidden>
   <label>Libellé</label><input id="ctLibelle">
@@ -1221,7 +1223,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
 <div id="zone">
  <div id="carte"></div>
  <div id="progression" hidden><div class="progBoite"><div class="progTexte" id="progTexte">Chargement…</div><div class="progBarre"><div id="progValeur"></div></div></div></div>
- <div id="apercu" hidden><p class="aide centre">Glisse les noms, les pastilles de ligne, les cartouches ou la légende pour les déplacer. Ctrl+Z annule le dernier déplacement.</p><div id="cvBoite"><canvas id="cv"></canvas><div id="poigneeApercu" class="poignee" hidden title="Tirer pour déplacer le cadre">✥</div><div id="cadreFantome" hidden></div></div></div>
+ <div id="apercu" hidden><p class="aide centre">Glissez les noms, les pastilles de ligne, les cartouches ou la légende pour les déplacer. Ctrl+Z annule le dernier déplacement.</p><div id="cvBoite"><canvas id="cv"></canvas><div id="poigneeApercu" class="poignee" hidden title="Tirer pour déplacer le cadre">✥</div><div id="cadreFantome" hidden></div></div></div>
 </div>
 <div id="ongletZoneDroit"><button id="ongletReglages" title="Déplier les réglages de cette carte" aria-expanded="false">‹</button></div>
 </main>
@@ -1277,9 +1279,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.34.1',
+  VERSION: '1.35',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.35', 'L\'outil vous vouvoie partout. Une référence cadastrale qui existe dans plusieurs arrondissements (ex. 75056 AB 12) affiche la liste des parcelles trouvées avec leur arrondissement, vous choisissez (la plus proche de l\'adresse cherchée est déjà cochée). Couche ZAC décochée par défaut sur toutes les cartes.'],
     ['1.34.1', 'Chaque carte prédéfinie retrouve la mise en page de son usage dans le dossier d\'ouverture : pleine largeur pour les cartes 7 (30 km), 1, 6 et 9, carte à gauche et texte à droite pour les cartes 2, 3, 4 et les trois cartes de la 1.11, carte et tableau pour la carte 5. Toujours modifiable dans « Mise en page ».'],
     ['1.34', 'Nouvelle disposition : les étapes en haut de l\'écran, le panneau à gauche et les réglages de la carte dans un volet à droite, chacun repliable par un bouton sur son bord, chaque partie dans un bloc blanc. Les cartes reprennent toute la diapositive, le format avec tableau à droite reste pour la carte 5 et se choisit dans les réglages. Pastille « Exemple » plus discrète.'],
     ['1.33', 'Onglet « Cartes » : de vraies miniatures de chaque carte, faites sur un projet fictif à Montreuil (marquées « Exemple ») tant que le site n\'est pas chargé, puis « Faire les vignettes sur ce site » les refait sur votre site. Portail : vraies captures des deux outils.'],
@@ -5542,7 +5545,7 @@ async function aller() {
     marqueur = L.circleMarker([g.lat, g.lon], { radius: 5, color: '#4B0B61', pmIgnore: true }).addTo(carte);
     // périmètre d'une autre opération (brouillon de la veille, par exemple) à plus de 1 km : retiré, sinon le cadre restait sur l'ancien site (v1.10)
     const loin = ETAT.site ? distanceAuSite(ETAT.point, ETAT.site) : 0;
-    if (loin > 1000) { ETAT.site = null; afficherSite(); $('infoSite').textContent = `Périmètre précédent retiré (à ${fr(loin / 1000, 1)} km de cette adresse). Dessine celui du nouveau site.`; }
+    if (loin > 1000) { ETAT.site = null; afficherSite(); $('infoSite').textContent = `Périmètre précédent retiré (à ${fr(loin / 1000, 1)} km de cette adresse). Dessinez celui du nouveau site.`; }
     carte.setView([g.lat, g.lon], g.type === 'municipality' ? 14 : 17);
     // pied de page : rempli avec la commune, et suivi tant qu'il n'a pas été tapé à la main (avant, une première adresse fausse restait)
     if (g.commune && (!$('pied').value || $('pied').value === ETAT.piedAuto)) { $('pied').value = g.commune.toUpperCase(); ETAT.piedAuto = $('pied').value; }
@@ -5761,7 +5764,7 @@ function modeDeplacement(on) {
   const c = cadreActuel(); if (on && c && $('apercu').hidden && !carte.getBounds().contains([c.centre[1], c.centre[0]])) carte.panTo([c.centre[1], c.centre[0]]);   // poignée à l'écran
 }
 $('deplacerCadre').onclick = () => {
-  if (!modeCadre && !cadreActuel()) { alert("Indique d'abord une adresse ou dessine le site."); return; }
+  if (!modeCadre && !cadreActuel()) { alert("Indiquez d'abord une adresse ou dessinez le site."); return; }
   modeDeplacement(!modeCadre);
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && modeCadre && !carte.pm.globalDrawModeEnabled()) modeDeplacement(false); });
@@ -5867,7 +5870,7 @@ async function chargerComplement() {
   return true;
 }
 async function chargerDonneesVraiment() {
-  const c = cadreActuel(); if (!c) { alert("Indique d'abord une adresse ou dessine le site."); return false; }
+  const c = cadreActuel(); if (!c) { alert("Indiquez d'abord une adresse ou dessinez le site."); return false; }
   $('charger').disabled = true; debutChargement(); ETAT.secours = null; majSecours(); ECARTES.length = 0; $('aVerifier').hidden = true; oublierPannes(); REPRISES = new Map(); UTILISEES = new Map();
   const marge = calculerCadre(c.centre, c.largeurM * 1.1, c.rapport).deg, o = options();
   const D = { date: PAQUET ? PAQUET.date : new Date().toLocaleDateString('fr-FR'), paquet: PAQUET ? PAQUET.date : null, reprises: REPRISES, lignes: [], stations: [], mairies: [], equip: [], ferre: [], routes: [], qpv: [], communes: [], epci: [], plu: null, eco: null, inond: null, bruit: null, pollu: null, sources: [] };
@@ -6117,7 +6120,7 @@ function dansZoneGeo(f, d) {   // garde un objet d'un gros export IDFM s'il a un
   return pts.some(t => { const [x, y] = t.split(',').map(Number); return x > d.w - m && x < d.e + m && y > d.s - m && y < d.n + m; });
 }
 $('paquetEnregistrer').onclick = () => {
-  if (!ETAT.donnees || (!UTILISEES.size && !IMPORTS_TRANSPORT.length)) { alert("Charge d'abord les données (étape 3)."); return; }
+  if (!ETAT.donnees || (!UTILISEES.size && !IMPORTS_TRANSPORT.length)) { alert("Chargez d'abord les données (étape 3)."); return; }
   const d = ETAT.charge && ETAT.charge.d, reponses = [];
   for (const [cle, j] of UTILISEES) reponses.push({ cle, j: d && /\/exports\/geojson\|/.test(cle) && j && j.features ? { ...j, features: j.features.filter(f => dansZoneGeo(f, d)) } : j });
   const p = { outil: 'Cartes de site ADU', type: 'paquet de données', version: REGLAGES.VERSION, date: ETAT.donnees.date, zone: d,
@@ -6330,7 +6333,7 @@ function pixelsExport(E, voulu) {
   return Math.max(REGLAGES.IMAGE_PX, Math.min(voulu, pxMax));
 }
 async function preparer() {
-  const E = etatDessin(); if (!E.cadre) { alert("Indique d'abord une adresse ou dessine le site."); return null; }
+  const E = etatDessin(); if (!E.cadre) { alert("Indiquez d'abord une adresse ou dessinez le site."); return null; }
   if (!(await assurerDonnees())) return null;
   E.donnees = structuredClone(ETAT.donnees);   // v1.15 : figée avant les attentes du fond, un complément OSM tardif ne change pas une carte en cours
   E.isochrones = await isochronesPour(E.cadre.site || E.cadre.centre, E.options.isochrones);   // v1.17 : autour du site, même cadre décalé
@@ -6474,7 +6477,7 @@ $('exporter').onclick = async () => {
     if ($('cApercuPpt').checked) { etat('Carte de l\'aperçu…'); const c = await carteCourante(); if (c) cartes.push(c); }
     cartes.push(...ETAT.cartes);
     cartes.push(...await cartesPredefinies(etat));
-    if (!cartes.length) { alert('Coche au moins une carte à mettre dans le PowerPoint.'); return; }
+    if (!cartes.length) { alert('Cochez au moins une carte à mettre dans le PowerPoint.'); return; }
     etat('Écriture du PowerPoint…');
     await exporterPptx(modeleActif(), cartes, nomOp() + ' - Cartes.pptx');
     ETAT.nbExports = (ETAT.nbExports || 0) + 1;   // suivi du guide (v1.12)
@@ -6637,7 +6640,7 @@ function appliquerCartePredef(c, fond) {
 }
 $('plantilleEnregistrer').onclick = () => {
   const n = $('plantilleNom').value.trim(); if (!n) { $('plantilleNom').focus(); return; }
-  if (REGLAGES.CARTES_PREDEFINIES.some(c => c.nom === n)) { alert('Ce nom est celui d\'une carte de l\'outil : choisis un autre nom.'); return; }
+  if (REGLAGES.CARTES_PREDEFINIES.some(c => c.nom === n)) { alert('Ce nom est celui d\'une carte de l\'outil : choisissez un autre nom.'); return; }
   const P = lirePlantilles(); P[n] = lireReglages(); localStorage.setItem('cartes_adu_plantilles', JSON.stringify(P));
   majPlantilles(); $('plantilleNom').value = '';
 };
@@ -6827,7 +6830,7 @@ function listeCartouches() {
   });
   majCoucheCartouches();
 }
-$('pointLibre').onclick = () => { ETAT.modePoint = !ETAT.modePoint; $('pointLibre').classList.toggle('actif', ETAT.modePoint); $('pointLibre').textContent = ETAT.modePoint ? 'Clique un point sur la carte… (annuler)' : '＋ Point libre'; };
+$('pointLibre').onclick = () => { ETAT.modePoint = !ETAT.modePoint; $('pointLibre').classList.toggle('actif', ETAT.modePoint); $('pointLibre').textContent = ETAT.modePoint ? 'Cliquez un point sur la carte… (annuler)' : '＋ Point libre'; };
 
 
 // 1.32 : ZAC ajoutées à la main, partout : un fichier KML ou GeoJSON, ou un dessin sur la carte, avec le nom et la source saisis.
@@ -6926,7 +6929,7 @@ carte.on('click', async ev => {
 
 // ---------- export Google Earth ----------
 $('kml').onclick = () => {
-  const E = etatDessin(); if (!E.cadre) { alert("Indique d'abord une adresse ou dessine le site."); return; }
+  const E = etatDessin(); if (!E.cadre) { alert("Indiquez d'abord une adresse ou dessinez le site."); return; }
   E.isochrones = {}; for (const m of E.options.isochrones) { const k = (E.cadre.site || E.cadre.centre).map(v => v.toFixed(5)).join(',') + '|' + m; if (ETAT.iso[k]) E.isochrones[m] = ETAT.iso[k]; }
   telecharger(new Blob([construireKml(E, nomOp())], { type: 'application/vnd.google-earth.kml+xml' }), nomOp() + ' - Carte.kml');
 };
@@ -7239,33 +7242,68 @@ function poserPerimetre(anneau, message, niveau) {
   infoImport(message, niveau);
 }
 
+// 1.35 (Sean, 11/12/2026, ZE1b) : référence sans identifiant complet trouvée dans plusieurs arrondissements ou communes déléguées
+// (« 75056 AB 12 » : 13 parcelles à Paris, vérifié le 27/11/2026) : liste des parcelles trouvées avec leur commune ou arrondissement,
+// l'utilisateur choisit. La plus proche de l'adresse cherchée (s'il y en a une) est présélectionnée. Rien n'est deviné sans adresse.
+const ARRONDISSEMENTS = [['751', 75100, 'Paris'], ['6938', 69380, 'Lyon'], ['132', 13200, 'Marseille']];
+function lieuParcelle(f, r) {
+  const code = String(f.idu).slice(0, 5), a = ARRONDISSEMENTS.find(([p, b]) => code.startsWith(p) && +code - b >= 1 && +code - b <= 20);
+  if (a) { const n = +code - a[1]; return `${a[2]} ${n}${n === 1 ? 'er' : 'e'} arrondissement`; }
+  const nom = f.commune || 'Commune ' + code;
+  return code !== r.insee ? `${nom} (commune déléguée ${code})` : nom;
+}
+function ajouterParcellesTrouvees(fs, suite, niveau) {
+  if (!ETAT.insee && /^\d[\dAB]\d{3}/.test(fs[0].idu)) ETAT.insee = fs[0].idu.slice(0, 5);   // commune (ou arrondissement) des références suivantes
+  if (!ETAT.modeParcelles) ouvrirParcelles(false);   // v1.26.1 : nouvelle recherche, sélection vide
+  for (const f of fs) for (const a of f.anneaux) if (!ETAT.parcelles.some(x => x.id === f.idu && JSON.stringify(x.anneau) === JSON.stringify(a)))
+    ETAT.parcelles.push({ id: f.idu, ref: f.section.replace(/^0/, '') + ' ' + (+f.numero), anneau: a });
+  ETAT.selectionRef = { suite, niveau };
+  majCoucheParcelles();
+  carte.fitBounds(L.featureGroup(ETAT.parcelles.map(x => L.polygon(x.anneau.map(c => [c[1], c[0]])))).getBounds(), { maxZoom: 18, padding: [40, 40] });
+  infoImport(`${fs.length} parcelle(s) trouvée(s) : ${fs.map(f => f.section.replace(/^0/, '') + ' ' + (+f.numero)).join(', ')} (IGN Parcellaire Express). Ajoutez ou retirez des parcelles en cliquant sur la carte, puis « ✔ Terminer ».` + suite, niveau);
+  if (fs[0].commune && (!$('pied').value || $('pied').value === ETAT.piedAuto)) { $('pied').value = fs[0].commune.toUpperCase(); ETAT.piedAuto = $('pied').value; enregistrer(); }
+}
+function proposerChoixRef(ambigues, tout) {
+  const box = $('choixRef'), point = ETAT.point;
+  box.innerHTML = ambigues.map((a, k) => {
+    const cands = a.idu.map(idu => tout.find(f => f.idu === idu)).filter(Boolean)
+      .map(f => ({ f, d: point ? Math.min(...f.anneaux.map(an => distanceAuSite(point, an))) : null }));
+    const proche = point ? cands.reduce((m, c) => c.d < m.d ? c : m, cands[0]) : null;
+    return `<fieldset data-ref="${k}"><legend>« ${esc(a.r.texte)} » : ${cands.length} parcelles, choisissez</legend>`
+      + cands.map(c => `<label><input type="radio" name="choixRef${k}" value="${esc(c.f.idu)}"${c === proche ? ' checked' : ''}> ${esc(lieuParcelle(c.f, a.r))} – ${esc(c.f.idu)}`
+        + (c.d != null ? ` (${c.d < 1 ? 'à l\'adresse' : 'à ' + fr(Math.round(c.d)) + ' m de l\'adresse'})` : '') + '</label>').join('') + '</fieldset>';
+  }).join('') + '<button id="validerChoixRef" class="petit principal">Ajouter la parcelle choisie</button>';
+  box.hidden = false;
+  $('validerChoixRef').onclick = () => {
+    const ids = [...box.querySelectorAll('input[type=radio]:checked')].map(x => x.value), fs = tout.filter(f => ids.includes(f.idu));
+    if (!fs.length) { infoImport('Choisissez une parcelle dans la liste.', 'attention'); return; }
+    box.hidden = true; box.innerHTML = '';
+    ajouterParcellesTrouvees(fs, '', '');
+  };
+}
 async function chercherReferences() {
   const { refs, erreurs } = lireReferencesCadastrales($('refCad').value, ETAT.insee);
+  $('choixRef').hidden = true; $('choixRef').innerHTML = '';
   if (!refs.length) { infoImport(erreurs.join(' ') || 'Tapez au moins une référence, ex. 93048 AB 123.', 'erreur'); return; }
   $('chercherRef').disabled = true; infoImport('Recherche au cadastre…');
   try {
     const tout = await parcellesParReferences(refs);
-    // Référence sans identifiant complet trouvée dans plusieurs arrondissements ou communes déléguées (« 75056 AB 12 » : 13 parcelles
-    // dans Paris, vérifié le 27/11/2026) : pas devinée, l'utilisateur précise
     const ambigues = refs.map(r => ({ r, idu: [...new Set(tout.filter(f => refTrouvee(r, f)).map(f => f.idu))] })).filter(a => !a.r.idu && a.idu.length > 1);
-    for (const a of ambigues) erreurs.push(`« ${a.r.texte} » existe dans ${a.idu.length} arrondissements ou communes déléguées (${liste8(a.idu)}) : tapez l'identifiant complet de la parcelle voulue, ex. ${a.idu[0]}.`);
+    const choix = ambigues.map(a => `« ${a.r.texte} » existe dans ${a.idu.length} arrondissements ou communes déléguées : choisissez la parcelle dans la liste ci-dessous.`);
     const nettes = refs.filter(r => !ambigues.some(a => a.r === r)), fs = tout.filter(f => nettes.some(r => refTrouvee(r, f)));
     const absentes = nettes.filter(r => !fs.some(f => refTrouvee(r, f))).map(r => r.texte), anneaux = fs.flatMap(f => f.anneaux);
-    if (!anneaux.length) { infoImport(((absentes.length ? `Parcelle introuvable au cadastre : ${absentes.join(', ')}. Vérifiez le code INSEE de la commune, la section et le numéro.` : '') + (erreurs.length ? ' ' + erreurs.join(' ') : '')).trim(), 'erreur'); return; }
+    if (ambigues.length) proposerChoixRef(ambigues, tout);
+    if (!anneaux.length) {
+      const msg = ((absentes.length ? `Parcelle introuvable au cadastre : ${absentes.join(', ')}. Vérifiez le code INSEE de la commune, la section et le numéro.` : '') + (erreurs.length ? ' ' + erreurs.join(' ') : '') + (choix.length ? ' ' + choix.join(' ') : '')).trim();
+      infoImport(msg, ambigues.length && !absentes.length && !erreurs.length ? 'attention' : 'erreur'); return;
+    }
     // v1.23 (décision de Sean du 09/12/2026) : les parcelles trouvées passent dans la sélection, comme un clic, et le mode « Par parcelles »
     // s'ouvre avec « ✔ Terminer » : on peut en ajouter ou en retirer à la souris avant de terminer. Le périmètre est posé à « Terminer ».
     let suite = '';
     if (absentes.length) suite += ` Introuvable au cadastre : ${absentes.join(', ')}.`;
     if (erreurs.length) suite += ' ' + erreurs.join(' ');
-    if (!ETAT.insee && /^\d[\dAB]\d{3}/.test(fs[0].idu)) ETAT.insee = fs[0].idu.slice(0, 5);   // commune (ou arrondissement) des références suivantes
-    if (!ETAT.modeParcelles) ouvrirParcelles(false);   // v1.26.1 : nouvelle recherche, sélection vide
-    for (const f of fs) for (const a of f.anneaux) if (!ETAT.parcelles.some(x => x.id === f.idu && JSON.stringify(x.anneau) === JSON.stringify(a)))
-      ETAT.parcelles.push({ id: f.idu, ref: f.section.replace(/^0/, '') + ' ' + (+f.numero), anneau: a });
-    ETAT.selectionRef = { suite, niveau: absentes.length || erreurs.length ? 'attention' : '' };
-    majCoucheParcelles();
-    carte.fitBounds(L.featureGroup(ETAT.parcelles.map(x => L.polygon(x.anneau.map(c => [c[1], c[0]])))).getBounds(), { maxZoom: 18, padding: [40, 40] });
-    infoImport(`${fs.length} parcelle(s) trouvée(s) : ${fs.map(f => f.section.replace(/^0/, '') + ' ' + (+f.numero)).join(', ')} (IGN Parcellaire Express). Ajoutez ou retirez des parcelles en cliquant sur la carte, puis « ✔ Terminer ».` + suite, ETAT.selectionRef.niveau);
-    if (fs[0].commune && (!$('pied').value || $('pied').value === ETAT.piedAuto)) { $('pied').value = fs[0].commune.toUpperCase(); ETAT.piedAuto = $('pied').value; enregistrer(); }
+    if (choix.length) suite += ' ' + choix.join(' ');
+    ajouterParcellesTrouvees(fs, suite, absentes.length || erreurs.length || choix.length ? 'attention' : '');
   } catch (e) { infoImport('Cadastre indisponible : ' + e.message + '. Réessayez, ou dessinez le périmètre.', 'erreur'); }
   finally { $('chercherRef').disabled = false; }
 }
