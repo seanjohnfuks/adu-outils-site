@@ -47,53 +47,73 @@ def wfs(nom, base):
                     print('  GetFeature', c, of, 'HTTP', s2, ct2); analyser(c, j.get('features', []), cors2); break
                 except Exception as e: print('  GetFeature', c, of, 'ERREUR', repr(e)[:200])
     except Exception as e: print('  ERREUR', repr(e)[:300])
-# ---------- 1. data.gouv.fr : tout ce qui parle de ZAC ou d'opérations d'aménagement en Île-de-France
-vus, wfs_vus = {}, []
-reqs = ['badora', 'drieat aménagement', 'opérations d\'aménagement île-de-france', 'base opérations aménagement', 'zac paris', 'zac seine-et-marne', 'zac yvelines',
-        'zac essonne', 'zac hauts-de-seine', 'zac seine-saint-denis', 'zac val-de-marne', 'zac val-d\'oise', 'zone d\'aménagement concerté', 'zones d\'aménagement concerté']
-for q in reqs:
-    try:
-        s, ct, c, b, lm = get('https://www.data.gouv.fr/api/1/datasets/?q=' + urllib.parse.quote(q) + '&page_size=30')
-        for d in json.loads(b)['data']:
-            if d['id'] in vus: continue
-            org = (d.get('organization') or {}).get('name') or ''
-            if not re.search(r'zac|aménagement concert|amenagement concert|badora|opérations? d.aménagement', d['title'] + ' ' + (d.get('description') or '')[:400], re.I): continue
-            vus[d['id']] = d
-            print('\nJEU', d['title'], '|', org, '| licence', d.get('license'), '| maj', d.get('last_update'), '| id', d['id'], '| couverture', (d.get('spatial') or {}).get('zones'))
-            for r in d.get('resources', [])[:10]:
-                print('  RES', r.get('format'), r.get('filesize'), r.get('last_modified'), (r.get('url') or '')[:250])
-                u = r.get('url') or ''; f = (r.get('format') or '').lower()
-                if 'geo-ide.developpement-durable' in u and 'SERVICE=WFS' in u: wfs_vus.append((d['title'], u.split('&SERVICE=')[0]))
-                elif f in ('geojson', 'json') or u.lower().endswith(('.geojson', '.json')):
-                    try:
-                        s2, ct2, cors2, b2, lm2 = get(u, 240); j = json.loads(b2.decode('utf-8-sig')); analyser('GeoJSON', j.get('features', []), cors2)
-                    except Exception as e: print('    ERREUR lecture', repr(e)[:200])
-    except Exception as e: print('ERREUR recherche', q, e)
-for t, u in wfs_vus: wfs(t, u)
-# ---------- 2. Géoplateforme : couches qui parlent de ZAC, BADORA, aménagement, et la couche GOSB
-try:
-    s_, ct, c_, b, lm = get('https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities', 240); t = b.decode('utf-8', 'replace')
-    noms = re.findall(r'<wfs:Name>([^<]+)</wfs:Name>', t) or re.findall(r'<Name>([^<]+)</Name>', t)
-    print('\nGéoplateforme :', len(noms), 'couches WFS')
-    gosb = []
-    for n in noms:
-        if re.search(r'zac|amenag|badora|drieat|operation', n, re.I): print('COUCHE GEOPF', n); gosb.append(n)
-    for n in gosb[:6]:
-        u = 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=' + urllib.parse.quote(n) + '&SRSNAME=EPSG:4326&OUTPUTFORMAT=application/json&COUNT=5000'
+
+import xml.etree.ElementTree as ET
+def wfs2(nom, base, couche):
+    """MapServer de geo-ide : essais de formats et de versions, GML lu à la main si besoin."""
+    print(f'\n===== WFS {nom} {couche}')
+    essais = [('1.1.0', 'TYPENAME', 'geojson'), ('1.0.0', 'TYPENAME', 'geojson'), ('2.0.0', 'TYPENAMES', 'GEOJSON'), ('1.1.0', 'TYPENAME', 'application/json'),
+              ('1.1.0', 'TYPENAME', None), ('2.0.0', 'TYPENAMES', None)]
+    for v, tn, of in essais:
+        u = f'{base}&SERVICE=WFS&VERSION={v}&REQUEST=GetFeature&{tn}={urllib.parse.quote(couche)}&SRSNAME=EPSG:4326' + (f'&OUTPUTFORMAT={urllib.parse.quote(of)}' if of else '')
         try:
-            s2, ct2, cors2, b2, lm2 = get(u, 240); j = json.loads(b2); print('\n  GEOPF', n); analyser(n, j.get('features', []), cors2)
-            vals = {}
-            for f_ in j.get('features', []):
-                for k, v in (f_.get('properties') or {}).items():
-                    if re.search(r'type|proced|commune|insee|dep|nature|etat|statut', k, re.I): vals.setdefault(k, set()).add(str(v)[:40])
-            for k, v in vals.items(): print('    VALEURS', k, sorted(v)[:25])
-        except Exception as e: print('  GEOPF', n, 'ERREUR', repr(e)[:200])
-except Exception as e: print('ERREUR capacités Géoplateforme', e)
-# ---------- 3. Géoportail de l'urbanisme : code CNIG 02 aux points de test (pour comparer)
-for n, (x, y) in POINTS.items():
-    g = json.dumps({'type': 'Point', 'coordinates': [x, y]})
+            s2, ct2, cors2, b2, lm2 = get(u, 240)
+            print('  essai', v, of, 'HTTP', s2, ct2, 'CORS', cors2, len(b2), 'octets', b2[:160].decode('utf-8', 'replace').replace('\n', ' '))
+            if of:
+                try: j = json.loads(b2.decode('utf-8-sig')); analyser(couche, j.get('features', []), cors2); return
+                except Exception as e: print('   pas du JSON', repr(e)[:100])
+            else:
+                t = b2.decode('utf-8', 'replace'); n = len(re.findall(r'<(?:gml:)?featureMember|<wfs:member', t)); print('   GML', n, 'objets')
+                m = re.search(r'<(?:gml:)?featureMember>(.{0,1500})', t, re.S); print('   premier', re.sub(r'\s+', ' ', m.group(1))[:1200] if m else '')
+                # anneaux GML (posList ou coordinates), lat lon en EPSG:4326 version 1.1/2.0
+                feats = []
+                for bloc in re.split(r'<(?:gml:)?featureMember>|<wfs:member>', t)[1:]:
+                    props = {k: v_ for k, v_ in re.findall(r'<ms:([a-zA-Z_0-9]+)>([^<]{0,80})</ms:', bloc)}
+                    polys = []
+                    for pl in re.findall(r'<gml:posList[^>]*>([^<]+)</gml:posList>', bloc):
+                        n_ = list(map(float, pl.split())); pts = [(n_[i + 1], n_[i]) for i in range(0, len(n_) - 1, 2)]; polys.append(pts)
+                    feats.append({'properties': props, 'geometry': {'type': 'MultiPolygon', 'coordinates': [[p] for p in polys]}})
+                if feats: analyser(couche + ' (GML)', feats, cors2); return
+        except Exception as e: print('  essai', v, of, 'ERREUR', repr(e)[:160])
+DDT = {'77': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38094/b6dae7f6-ba2e-478e-846a-948f05fa9d5d.internet.map', 'ms:L_ZAC_BADORA_S_77'),
+       '91': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/fbe265e4-150f-42f9-95d4-66029e18e8a9.internet.map', 'ms:L_ZAC_S_091'),
+       '95': ('https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38124/d5880d09-9bc1-4003-a31e-36cd3a691c7c.internet.map', 'ms:L_ZAC_S_095')}
+for d, (b, c) in DDT.items():
     try:
-        s, ct, c, b, lm = get('https://apicarto.ign.fr/api/gpu/info-surf?geom=' + urllib.parse.quote(g), 60)
-        fs = json.loads(b).get('features', []); z = [f_['properties'].get('libelle') for f_ in fs if str(f_['properties'].get('typeinf')) == '02']
-        print('GPU 02', n, '->', z or 'rien')
-    except Exception as e: print('GPU', n, 'ERREUR', repr(e)[:150])
+        s_, ct, cors, bb, lm = get(b + '&SERVICE=WFS&REQUEST=GetCapabilities&VERSION=1.1.0', 120); t = bb.decode('utf-8', 'replace')
+        print('\nCAPACITÉS', d, re.sub(r'\s+', ' ', ' '.join(re.findall(r'<(?:ows:)?Title>([^<]+)</', t)[:4])), '| formats', re.findall(r'<(?:ows:)?Value>([^<]+)</', t)[:30])
+        print('  résumé', re.sub(r'\s+', ' ', ' '.join(re.findall(r'<(?:ows:)?Abstract>([^<]+)</', t)))[:900])
+    except Exception as e: print('CAPACITÉS', d, 'ERREUR', e)
+    wfs2(d, b, c)
+# fichiers ZIP (shapefile) de geo-ide : taille, date, CORS, contenu
+for d, i in {'77': 'b6dae7f6-ba2e-478e-846a-948f05fa9d5d', '91': 'fbe265e4-150f-42f9-95d4-66029e18e8a9', '95': 'd5880d09-9bc1-4003-a31e-36cd3a691c7c'}.items():
+    u = f'https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id={i}&dataType=dataset'
+    try:
+        s2, ct2, cors2, b2, lm2 = get(u, 300); print(f'\nZIP {d} HTTP {s2} {ct2} CORS {cors2} Last-Modified {lm2} {len(b2)} octets')
+        z = zipfile.ZipFile(io.BytesIO(b2)); print('  ', [(x.filename, x.file_size, x.date_time) for x in z.infolist()][:12])
+    except Exception as e: print('ZIP', d, 'ERREUR', repr(e)[:200])
+# Paris : les 11 ZAC de l'annexe du PLU
+try:
+    s2, ct2, cors2, b2, lm2 = get('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plu-annexes-zones-d-amenagement-concertes/exports/geojson', 120)
+    j = json.loads(b2); print('\nPARIS', len(j['features']), 'CORS', cors2, [f_['properties'].get('nom_zac') for f_ in j['features']])
+except Exception as e: print('PARIS ERREUR', repr(e)[:200])
+try:
+    s2, ct2, cors2, b2, lm2 = get('https://www.data.gouv.fr/api/1/datasets/60da9b457fe2a01266f9ae1b/', 60); d_ = json.loads(b2)
+    print('PARIS jeu', d_['title'], '| maj', d_.get('last_update'), '| licence', d_.get('license'))
+    for r in d_['resources'][:8]: print('  RES', r.get('format'), r.get('url'))
+except Exception as e: print('PARIS jeu ERREUR', e)
+# DRIEAT et départements sans résultat (78, 92, 93) sur data.gouv.fr
+for q in ['drieat', 'direction régionale et interdépartementale environnement aménagement transports', 'ddt yvelines', 'ddt 78']:
+    try:
+        s2, ct2, c2, b2, lm2 = get('https://www.data.gouv.fr/api/1/organizations/?q=' + urllib.parse.quote(q) + '&page_size=5'); 
+        for o in json.loads(b2)['data']:
+            print('\nORGA', o['name'], o['id'], o.get('metrics', {}).get('datasets'))
+            s3, ct3, c3, b3, lm3 = get(f'https://www.data.gouv.fr/api/1/organizations/{o["id"]}/datasets/?page_size=100')
+            for d_ in json.loads(b3)['data']:
+                if re.search(r'zac|aménag|amenag|badora|opération', d_['title'], re.I): print('  JEU', d_['title'], '| maj', d_.get('last_update'), '| id', d_['id'], [(r.get('format'), (r.get('url') or '')[:160]) for r in d_['resources'][:4]])
+    except Exception as e: print('ORGA ERREUR', q, e)
+for q in ['zac 78', 'zac 92', 'zac 93', 'zones d\'aménagement concerté yvelines', 'zones d\'aménagement concerté hauts-de-seine', 'zones d\'aménagement concerté seine-saint-denis', 'plaine commune zac', 'est ensemble zac', 'opérations d\'aménagement badora']:
+    try:
+        s2, ct2, c2, b2, lm2 = get('https://www.data.gouv.fr/api/1/datasets/?q=' + urllib.parse.quote(q) + '&page_size=10')
+        print('\nRECHERCHE', q, [(d_['title'][:70], ((d_.get('organization') or {}).get('name') or '')[:40]) for d_ in json.loads(b2)['data']])
+    except Exception as e: print('RECHERCHE ERREUR', q, e)
