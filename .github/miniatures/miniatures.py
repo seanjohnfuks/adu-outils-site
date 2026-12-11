@@ -47,19 +47,23 @@ with sync_playwright() as p:
         f = f'{i + 1:02d}.jpg'; open(os.path.join(OUT, 'vignettes', f), 'wb').write(base64.b64decode(url.split(',', 1)[1])); index[nom] = f
     json.dump(index, open(os.path.join(OUT, 'vignettes', 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # portail : la carte « Le site et ses abords » dans l'aperçu, panneau ouvert
-    pg.evaluate("() => { const c = toutesCartesPredef().find(x => x.nom.startsWith('2 –')) || toutesCartesPredef()[0]; voirCarte(c); }")
-    attendre(pg); pg.click('#voirApercu'); attendre(pg, 60)
-    capture(pg.screenshot(), 'cartes')
+    try:
+        pg.evaluate("() => { const c = toutesCartesPredef().find(x => x.nom.startsWith('2 –')) || toutesCartesPredef()[0]; voirCarte(c); }")
+        attendre(pg); pg.evaluate('apercu()'); attendre(pg, 60)
+        capture(pg.screenshot(), 'cartes')
+    except Exception as e: rapport.append(f'capture de Cartes non faite : {e}')
     rapport.append('--- journal de Cartes ---\n' + pg.inner_text('#journal'))
     rapport.append('--- erreurs JavaScript de Cartes ---\n' + '\n'.join(err))
     # Axonométries : son exemple
     pg = ctx.new_page(); err = []; pg.on('pageerror', lambda e: err.append(str(e)))
     pg.goto(BASE + '/axonometries/index.html'); pg.wait_for_timeout(2500); pg.keyboard.press('Escape')
-    for sel in ('#btnExemple', 'button:has-text("Exemple")'):
-        if pg.locator(sel).count():
-            pg.locator(sel).first.click(timeout=5000); break
-    pg.wait_for_timeout(30000); pg.keyboard.press('Escape'); pg.wait_for_timeout(1000)
-    capture(pg.screenshot(), 'axonometries')
+    try:
+        for sel in ('#btnExemple', 'button:has-text("Exemple")'):
+            if pg.locator(sel).count():
+                pg.locator(sel).first.click(timeout=5000); break
+        pg.wait_for_timeout(30000); pg.keyboard.press('Escape'); pg.wait_for_timeout(1000)
+        capture(pg.screenshot(), 'axonometries')
+    except Exception as e: rapport.append(f'capture d\'Axonométries non faite : {e}')
     rapport.append('--- erreurs JavaScript d\'Axonométries ---\n' + '\n'.join(err))
     b.close()
 open(os.path.join(OUT, 'rapport.txt'), 'w', encoding='utf-8').write('\n'.join(rapport) + '\n')
