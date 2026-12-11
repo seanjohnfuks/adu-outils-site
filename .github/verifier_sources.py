@@ -1,96 +1,36 @@
-# Vérification des sources, 11/12/2026 (Cartes 1.36, groupe E2), passe 4 : zonage réglementaire PPRI, couches départementales et Paris.
-# Ne publie rien : journal du workflow seulement. Lieux publics seulement.
+# Vérification des sources, 11/12/2026 (Cartes 1.36, groupe E2), passe 5 : requêtes exactes de l'outil (Paris par polygone, valeurs des zones 27, 44, 86, 78).
 import json, re, urllib.request, urllib.parse, datetime, html
-UA = {'User-Agent': 'outils-adu-verification', 'Origin': 'https://seanjohnfuks.github.io'}
+UA = {'User-Agent': 'outils-adu-verification', 'Origin': 'null'}
 def get(u, t=90):
     r = urllib.request.Request(u, headers=UA)
     with urllib.request.urlopen(r, timeout=t) as f:
         return f.status, f.headers.get('Content-Type', ''), f.headers.get('Access-Control-Allow-Origin'), f.read()
-def jget(u, t=90):
-    s, ct, cors, b = get(u, t); return json.loads(b.decode('utf-8-sig')), cors
 print('Date', datetime.datetime.now(datetime.UTC).isoformat())
-def jeux(q, n=40):
+for nom, (x, y) in (('Rapée', (2.3700, 48.8440)), ('Javel', (2.2790, 48.8440)), ('Montreuil hors PPRI', (2.4400, 48.8600))):
+    d = 0.006; w, s, e, n = x - d, y - d, x + d, y + d
+    q = f"intersects(geo_shape, geom'POLYGON(({w} {s}, {e} {s}, {e} {n}, {w} {n}, {w} {s}))')"
     try:
-        j, _ = jget(f'https://www.data.gouv.fr/api/1/datasets/?page_size={n}&q=' + urllib.parse.quote(q), 60); return j.get('data', [])
-    except Exception as e: print('  ERREUR', q, repr(e)[:120]); return []
-def wfs_de(d):
-    for r in d.get('resources', []):
-        u = r.get('url') or ''
-        if (r.get('format') or '').lower() == 'wfs' and 'internet' in u: return u.split('&')[0]
-def lire(base, couche, p=None, dd=0.01, n=60):
-    u = f'{base}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME={urllib.parse.quote(couche)}&SRSNAME=EPSG:4326&MAXFEATURES={n}'
-    if p: x, y = p; u += f'&BBOX={y - dd},{x - dd},{y + dd},{x + dd},urn:ogc:def:crs:EPSG::4326'
-    s, ct, cors, b = get(u, 150); t = b.decode('utf-8', 'replace')
-    membres = re.findall(r'<gml:featureMember>(.*?)</gml:featureMember>', t, re.S)
-    return cors, [{k: html.unescape(v) for k, v in re.findall(r'<ms:([A-Za-z0-9_]+)>([^<]{0,160})</ms:\1>', m)} for m in membres], ('' if membres else t[:200])
-def montrer(props):
-    if not props: return
-    print('       champs', list(props[0].keys())[:20])
-    for c in ('NOM', 'CODEZONE', 'TYPEREG', 'LIBELLE', 'ZONE', 'ID_GASPAR', 'NOMFIC'):
-        if c in props[0]: print(f'       {c} = {sorted({pp.get(c, "") for pp in props})[:25]}'[:600])
-CIBLES = [
-  ('41', 'Risque - Zonages réglementaires des PPRI en Loir-et-Cher', [(1.3350, 47.5850), (1.0600, 47.7900)]),
-  ('2B', 'Zonage réglementaire du Plan de Prévention des Risques d\'Inondations (PPRI) de la Haute-Corse', [(9.4400, 42.6600)]),
-  ('73', 'PPRI zonage réglementaire (PPR Inondation de Savoie)', [(5.9200, 45.5700), (5.9100, 45.5900)]),
-  ('37', 'Zonages réglementaires du PPRi Val de Cisse approuvé le 16/05/2023', [(0.8600, 47.4200), (0.9300, 47.4300)]),
-  ('45', 'Zones réglementées du PPRi de la Loire val d\'Orléans (agglomération orléanaise)', [(1.9100, 47.8950)]),
-  ('27', 'Zones réglementées des PPRI de l\'Eure', [(1.1500, 49.0200)]),
-  ('86', 'Zones réglementées du PPRI Vallée du Clain', [(0.3400, 46.5800)]),
-  ('44', 'PPRI Loire aval dans l’agglomération nantaise : Zones réglementées en Loire-Atlantique', [(-1.5500, 47.2100)]),
-  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Yerres.', [(2.5000, 48.7000)]),
-  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Essonne', [(2.4500, 48.5300)]),
-  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Orge-Sallemouille', [(2.3700, 48.6800)]),
-  ('91', 'DDT 91 - Zones réglementées du plan de prévention du risque d\'inondation (PPRI) de l\'Yvette.', [(2.2500, 48.7000)]),
-  ('78', 'Zones réglementées du Plan de Prévention des Risques inondation (PPRI) dans le département des Yvelines - Réglementation', [(2.0900, 48.9300)]),
-]
-print('\n===== A. Couches de zonage réglementaire, au point et sans filtre')
-for dep, titre, pts in CIBLES:
-    ds = [d for d in jeux(titre) if d['title'].strip() == titre.strip() and wfs_de(d)] or [d for d in jeux(titre) if wfs_de(d) and re.search(r'r[ée]gl', d['title'], re.I)][:1]
-    if not ds: print(f'  [{dep}] {titre[:80]} : jeu non trouvé'); continue
-    d = ds[0]; base = wfs_de(d)
+        st, ct, cors, b = get('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plub_pprizone/exports/geojson?select=zonage&where=' + urllib.parse.quote(q), 90)
+        j = json.loads(b); fs = j['features']
+        print(f'  Paris {nom} : {len(fs)} objets, CORS (Origin null) {cors}, zonage', sorted({f["properties"].get("zonage") for f in fs}), 'types', sorted({f["geometry"]["type"] for f in fs}))
+    except Exception as ex: print('  Paris ERREUR', repr(ex)[:200])
+B = 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/'
+L = [('27', 'org_37992/7fe61ddd-b3e0-4443-8095-42c0b61306fa.internet.map', 'ms:N_ZONE_REG_PPRN_S_027', (1.15, 49.02)),
+     ('44', 'org_38030/7df2d45f-40fc-450a-b561-489608059e23.internet.map', 'ms:N_ZONE_REG_PPRN_20080006_S_044', (-1.55, 47.21)),
+     ('86', 'org_38112/42d8f73d-452d-4df3-b7df-6a44534feb9d.internet.map', 'ms:PPRN_86DDT20220011_ZONEREGLEMENTAIREURBA_S', (0.34, 46.58)),
+     ('78', 'org_38096/61f8213e-d027-4ffb-9a46-c44e89d3928b.internet.map', 'ms:N_ZONE_REG_PPRN_20100014_S_078', (1.72, 48.99)),
+     ('77', 'org_38094/157afd92-f4a1-4442-b19f-5b00341fdb97.internet.map', 'ms:L_ZONE_REG_PPRI_077', (2.656, 48.54)),
+     ('45', 'org_38032/0cabe2a8-726c-4735-ac87-3c280b39d5a6.internet.map', 'ms:N_ZONE_REG_PPRN_20120002_S_045', (1.91, 47.895))]
+for dep, m, c, (x, y) in L:
+    d = 0.01; bb = f'{y - d},{x - d},{y + d},{x + d},urn:ogc:def:crs:EPSG::4326'
+    u = f'{B}{m}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME={c}&SRSNAME=EPSG:4326&BBOX={bb}'
     try:
-        s, ct, cors, b = get(base + '&SERVICE=WFS&REQUEST=GetCapabilities&VERSION=1.1.0', 90)
-        noms = re.findall(r'<Name>([^<]+)</Name>', b.decode('utf-8', 'replace'))
-        print(f'  [{dep}] {d["title"][:100]} | {(d.get("organization") or {}).get("name","")[:50]} | maj {str(d.get("last_modified"))[:10]} | id {d["id"]}')
-        print(f'       wfs {base} | couches {noms[:3]} | CORS {cors}')
-        for p in pts + [None]:
-            try:
-                c2, props, brut = lire(base, noms[0], p)
-                print(f'     @ {p or "sans filtre"} : {len(props)} objets {brut[:120]!r}')
-                montrer(props)
-            except Exception as e: print(f'     @ {p} ERREUR', repr(e)[:150])
-    except Exception as e: print(f'  [{dep}] ERREUR', repr(e)[:200])
-
-print('\n===== B. Paris, PLU bioclimatique, secteurs de risque inondation (plub_pprizone)')
-B = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plub_pprizone'
-try:
-    j, cors = jget(B + '/records?limit=0&group_by=zonage', 60); print('  valeurs de zonage', json.dumps(j, ensure_ascii=False)[:800])
-except Exception as e: print('  group_by ERREUR', repr(e)[:150])
-try:
-    j, cors = jget(B, 60); m = j.get('metas', {}).get('default', {})
-    print('  DESCRIPTION', re.sub(r'<[^>]+>', ' ', m.get('description') or '')[:3000])
-    print('  MAJ', m.get('modified'), m.get('data_processed'), '| licence', m.get('license'), '| éditeur', m.get('publisher'))
-except Exception as e: print('  ERREUR', repr(e)[:150])
-for nom, p in (('Rapée', (2.3700, 48.8440)), ('Javel', (2.2790, 48.8440)), ('Bercy quai', (2.3800, 48.8370)), ('Grenelle quai', (2.2860, 48.8500))):
-    for w in (f"intersects(geo_shape, geom'POINT({p[0]} {p[1]})')", f"in_bbox(geo_point_2d, {p[1]-0.004}, {p[0]-0.006}, {p[1]+0.004}, {p[0]+0.006})"):
-        try:
-            j, cors = jget(B + '/records?limit=20&select=zonage,objectid&where=' + urllib.parse.quote(w), 60)
-            print(f'  {nom} {w[:30]} total {j.get("total_count")}', sorted({r.get('zonage') for r in j.get('results', [])}))
-        except Exception as e: print(f'  {nom} ERREUR', repr(e)[:150])
-try:
-    s, ct, cors, b = get(B + '/exports/geojson?limit=3', 60); print('  export geojson CORS', cors, b[:400])
-except Exception as e: print('  export ERREUR', repr(e)[:150])
-
-print('\n===== C. DRIEAT Île-de-France : jeux PPR sur data.gouv (organisation DRIEE Île-de-France et recherches)')
-try:
-    for page in (1, 2, 3):
-        j, _ = jget(f'https://www.data.gouv.fr/api/1/organizations/5891a9ee88ee384c909b81a4/datasets/?page_size=100&page={page}', 60)
-        for d in j.get('data', []):
-            if re.search(r'PPR|inond|risque|crue', d['title'], re.I): print('    ', d['title'][:120], '| maj', str(d.get('last_modified'))[:10], '| wfs', wfs_de(d))
-        if not j.get('next_page'): break
-except Exception as e: print('  ERREUR', repr(e)[:150])
-for q in ('PPRI 92', 'PPRI 93', 'PPRI 94', 'PPRI Seine Hauts-de-Seine zonage', 'PPRI Marne Seine Val-de-Marne', 'PPRI Seine Seine-Saint-Denis', 'plan de prévention du risque inondation Seine Paris'):
-    for d in jeux(q, 20):
-        o = (d.get('organization') or {}).get('name', '')
-        if re.search(r'Seine|Marne|Paris|DRIE|Île-de-France|Ile-de-France', d['title'] + o): print(f'  [{q}] {d["title"][:100]} | {o[:50]} | wfs {bool(wfs_de(d))}')
+        st, ct, cors, b = get(u, 150); t = b.decode('utf-8', 'replace')
+        mem = re.findall(r'<gml:featureMember>(.*?)</gml:featureMember>', t, re.S)
+        props = [{k.lower(): html.unescape(v) for k, v in re.findall(r'<ms:([A-Za-z0-9_]+)>([^<]{0,160})</ms:\1>', x)} for x in mem]
+        print(f'  {dep} {c} : {len(mem)} objets, CORS (Origin null) {cors}, géométries', sorted(set(re.findall(r'<gml:(Polygon|MultiSurface|MultiPolygon|Surface)\b', t)))[:4])
+        for k in ('nom', 'codezone', 'libellezon', 'codezonere', 'typereg', 'typereglem', 'ppri_zone'):
+            v = sorted({p.get(k, '') for p in props})
+            if v != ['']: print(f'     {k} = {v[:20]}'[:500])
+    except Exception as ex: print(f'  {dep} ERREUR', repr(ex)[:200])
 print('\nFIN')
