@@ -855,6 +855,8 @@ button.principal.suivant{width:100%}
 .etiquetteRayon{font-size:var(--t-petit)}
 .vignette .image{position:relative}.vignette .image svg.exemple{width:100%;height:100%}
 .vignette .image .mot{position:absolute;left:6px;bottom:5px;font-size:var(--t-mini);color:var(--blanc);background:var(--voile);padding:0 4px;border-radius:2px}
+/* 1.32 : ZAC ajoutées à la main */
+.zacSaisie{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px 0}.zacSaisie small{color:var(--texte-2)}
 </style>
 </head><body>
 <header>
@@ -1060,6 +1062,15 @@ button.principal.suivant{width:100%}
   <label class="av" title="1.28 : seule la partie du site dans un QPV ou la bande de 300 m est marquée, par des hachures"><input type="checkbox" id="cTvaHach"> Seulement la partie en TVA réduite, hachurée</label>
   <label class="av" title="Parcelles du site (IGN Parcellaire Express), une couleur par parcelle, et le tableau des parcelles (carte « Parcellaire »)"><input type="checkbox" id="cParcellaire"> Parcelles du site et leur tableau</label>
   <label title="Zones du plan local d'urbanisme publiées au Géoportail de l'urbanisme, une couleur par famille (U, AU, A, N)"><input type="checkbox" id="cPlu"> Zonage du PLU (Géoportail de l'urbanisme)</label>
+  <!-- 1.32 : ZAC, sources publiques en Île-de-France, Géoportail de l'urbanisme ailleurs (incomplet), et ZAC ajoutées à la main -->
+  <label title="Île-de-France : couches des DDT (base BADORA de la DRIEAT), de la Ville de Paris et de Grand-Orly Seine Bièvre. Ailleurs : Géoportail de l'urbanisme, liste incomplète. Plus les ZAC ajoutées à la main."><input type="checkbox" id="cZac"> Zones d'aménagement concerté (ZAC)</label>
+  <div class="sous cases" id="zacChoix">
+   <p class="aide">ZAC absente : son nom, sa source, puis un fichier KML ou GeoJSON, ou un dessin sur la carte.</p>
+   <div class="ligne"><input id="zacNom" placeholder="Nom de la ZAC"><input id="zacSource" placeholder="Source (ex. dossier de création)"></div>
+   <div class="ligne"><button type="button" id="zacFichierBtn">Charger un fichier</button><button type="button" id="zacDessiner">✏ Dessiner</button></div>
+   <input type="file" id="zacFichier" accept=".kml,.geojson,.json" hidden>
+   <p class="aide" id="infoZac"></p><div id="listeZac"></div>
+  </div>
   <label title="Surfaces inondables des territoires à risque important d'inondation (Géorisques) et périmètres des plans de prévention du risque inondation (Géoportail de l'urbanisme)"><input type="checkbox" id="cInond"> Zones inondables (Géorisques, PPR)</label>
   <label title="Secteurs affectés par le bruit des routes et des voies ferrées (classement sonore), annexés aux documents d'urbanisme publiés au Géoportail de l'urbanisme"><input type="checkbox" id="cBruit"> Bruit des routes et voies ferrées</label>
   <label title="Secteurs d'information sur les sols et sites pollués connus (Géorisques), et anciens sites industriels sur une carte de 1 200 m au plus"><input type="checkbox" id="cPollu"> Sites et sols pollués (Géorisques)</label>
@@ -1224,9 +1235,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.31.1',
+  VERSION: '1.32',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.32', 'Zones d\'aménagement concerté : en Île-de-France, couches publiques des DDT (Seine-et-Marne, Essonne, Val-d\'Oise), de la Ville de Paris et de Grand-Orly Seine Bièvre, ailleurs le Géoportail de l\'urbanisme (liste incomplète), et partout une ZAC ajoutée à la main (fichier ou dessin, avec son nom et sa source).'],
     ['1.31.1', 'Carte 5 : tableau des parcelles aussi dans l\'aperçu, à droite de la carte comme dans le PowerPoint, et « Total, N parcelles » sur une ligne.'],
     ['1.31', 'Cartes dans l\'ordre du dossier d\'ouverture, carte 4 avec les hachures de la partie du site en QPV ou dans la bande (carte 8 retirée), modèle Altarea ou Altarea + Cogedim au choix, interrupteur Simple ou Personnalisé, « Dépannage » à part, noms longs raccourcis (case) et « Nom affiché », carte 5 avec un vrai tableau PowerPoint à droite.'],
     ['1.30', 'Cocher une carte la montre tout de suite, distance des équipements lisible, recherche par adresse ou référence cadastrale dans la même barre, logo qui ramène au portail, plus de guide au démarrage (seulement « Visite complète »), friches ou installations classées sans réponse écrites dans la ligne des sources.'],
@@ -1322,7 +1334,7 @@ const REGLAGES = {
     // Chaque carte dit tout ce qu'elle montre et tout ce qu'elle cache (cases à false), pour ne rien garder de la carte précédente par erreur.
     ...(() => {
       const rien = { cTransports: false, cFerre: false, cRoutes: false, cMairie: false, cEquip: false, cQpv: false, cPlu: false, cEco: false, cTva: false, cParcellaire: false,
-        cInond: false, cBruit: false, cPollu: false, cAnciens: false, cCommunes: false, cEpci: false, cCommuneSite: false, cTvaHach: false, cLegende: true };
+        cInond: false, cBruit: false, cPollu: false, cAnciens: false, cZac: false, cCommunes: false, cEpci: false, cCommuneSite: false, cTvaHach: false, cLegende: true };
       const tc = { cTransports: true, cMetro: true, cRer: true, cTram: true, cTransilien: true, cTer: false, cGl: false, cBus: true, cBusCadre: false, cStations: true, cProjets: true,
         cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cNum_bus: true };
       const eq = v => Object.fromEntries(['ecole', 'sport', 'sante', 'parc', 'commerce', 'univ'].flatMap(k => [['e_' + k, true], ['n_' + k, true], ['r_' + k, v], ['rn_' + k, v]]));
@@ -1441,6 +1453,27 @@ const REGLAGES = {
   CASIAS_MAX_M: 1200,   // anciens sites industriels : des centaines par km² en proche banlieue, dessinés seulement sur une carte d'abords
   // Île-de-France (boîte large) : on n'interroge IDFM que dedans
   IDF: { w: 1.4, e: 3.6, s: 48.1, n: 49.25 },
+  // 1.32 : ZAC en Île-de-France, sources vérifiées sur de vraies réponses le 11/12/2026 (workflow « Vérifier les sources », JOURNAL_CODE.md).
+  // DDT : couches à la structure BADORA (base régionale de l'aménagement de la DRIEAT), MapServer de geo-ide, GML 3.1.1 seulement (GeoJSON
+  // refusé), BBOX en lat,lon, CORS qui renvoie l'origine (« null » pour un fichier ouvert depuis le disque). Licence ouverte 2.0 (data.gouv.fr).
+  // Paris : annexe du PLU (11 ZAC), GeoJSON, CORS *, ODbL. Grand-Orly Seine Bièvre : BADORA 2025 sur la Géoplateforme, 21 communes (91 et 94).
+  // maj : date de mise à jour du jeu sur data.gouv.fr (Paris : opendata.paris.fr, GOSB : nom de la couche).
+  ZAC_IDF: [
+    { dep: '77', nom: 'DDT de Seine-et-Marne, base BADORA', maj: '03/12/2025', type: 'gml', couche: 'ms:L_ZAC_BADORA_S_77',
+      url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38094/b6dae7f6-ba2e-478e-846a-948f05fa9d5d.internet.map' },
+    { dep: '91', nom: 'DDT de l\'Essonne, base BADORA', maj: '29/02/2024', type: 'gml', couche: 'ms:L_ZAC_S_091',
+      url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38122/fbe265e4-150f-42f9-95d4-66029e18e8a9.internet.map' },
+    { dep: '95', nom: 'DDT du Val-d\'Oise, base BADORA', maj: '14/10/2026', type: 'gml', couche: 'ms:L_ZAC_S_095',
+      url: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_38124/d5880d09-9bc1-4003-a31e-36cd3a691c7c.internet.map' },
+    { dep: '75', nom: 'Ville de Paris, annexe du PLU', maj: '15/01/2026', type: 'geojson',
+      url: 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/plu-annexes-zones-damenagement-concerte/exports/geojson' },
+    { dep: '94', nom: 'Grand-Orly Seine Bièvre, base BADORA 2025 (Géoplateforme)', maj: '18/08/2026', type: 'geopf',
+      couche: 'badora_2025_gosb__gpkg_18-08-2026_wfs:Base_projets_amenagement_GOSB_2025' },
+  ],
+  // départements d'Île-de-France sans couche de ZAC publique trouvée le 11/12/2026 (Val-de-Marne : seulement Grand-Orly Seine Bièvre)
+  ZAC_SANS_SOURCE: { '78': 'les Yvelines', '92': 'les Hauts-de-Seine', '93': 'la Seine-Saint-Denis' },
+  ZAC_GOSB_INSEE: ['91027', '91326', '91432', '91589', '91687', '94003', '94021', '94022', '94034', '94037', '94038', '94041', '94043', '94054', '94065', '94073', '94074', '94076', '94077', '94078', '94081'],
+  ZAC_STYLE: { c: '1F4E9A', a: 0.08 },
   // Disposition PowerPoint cherchée dans le modèle, dans cet ordre
   DISPOSITIONS: ['Titre seul', 'Titre et Contenu', 'Boxes'],
 };
@@ -2450,6 +2483,47 @@ async function chargerBruit(d) {
   const documents = await getJSONrobuste('GPU document', u('document'), {}, REGLAGES.DELAIS.gpu, 2).catch(() => ({ features: [] }));
   return { secteurs: (r.features || []).filter(f => String((f.properties || {}).typeinf) === '14'), total: r.totalFeatures, recus: (r.features || []).length, documents: documents.features || [] };
 }
+// 1.32 : ZAC. Île-de-France : sources de REGLAGES.ZAC_IDF (vérifiées le 11/12/2026), lues par BBOX, chacune avec son échec.
+// Ailleurs : Géoportail de l'urbanisme, information surfacique de type « 02 » (Zone d'Aménagement Concerté), incomplet (Paris Rive Gauche
+// et Ivry-Confluences trouvées, rien à Clichy-Batignolles ni aux Docks de Saint-Ouen le 11/12/2026).
+async function getTexte(service, url, ms) {
+  if (MEMOIRE.has(url)) return MEMOIRE.get(url);
+  for (let k = 0; ; k++) {
+    try { const t = await req(url, {}, ms, r => r.text()); if (/ExceptionReport/.test(t.slice(0, 400))) throw new Error('requête refusée par ' + service); MEMOIRE.set(url, t); return t; }
+    catch (e) { if (k >= 1 || !PASSAGERE.test(e.message)) throw e; await pause(1500); }
+  }
+}
+// GML 3.1.1 de MapServer (EPSG:4326 en lat lon) en objets GeoJSON : propriétés « ms:* », polygones (contour et trous) en lon lat
+function gmlEnGeojson(texte) {
+  const doc = new DOMParser().parseFromString(texte, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('réponse illisible du service');
+  return [...doc.getElementsByTagNameNS('*', 'featureMember')].map(m => {
+    const obj = m.firstElementChild, properties = {}, coordinates = [];
+    for (const c of obj ? obj.children : []) if (!c.children.length) properties[c.localName] = c.textContent.trim();
+    for (const p of m.getElementsByTagNameNS('*', 'Polygon')) {
+      const anneaux = [...p.getElementsByTagNameNS('*', 'posList')].map(pl => { const n = pl.textContent.trim().split(/\s+/).map(Number), a = [];
+        for (let i = 0; i + 1 < n.length; i += 2) a.push([n[i + 1], n[i]]); return a; }).filter(a => a.length > 2);
+      if (anneaux.length) coordinates.push(anneaux);
+    }
+    return { type: 'Feature', properties, geometry: { type: 'MultiPolygon', coordinates } };
+  });
+}
+async function chargerZacIdf(d) {
+  const bb = [d.s, d.w, d.n, d.e].map(v => v.toFixed(6)).join(',') + ',urn:ogc:def:crs:EPSG::4326', ms = REGLAGES.DELAIS.gpu;
+  return Promise.all(REGLAGES.ZAC_IDF.map(async s => {
+    try {
+      let fs;
+      if (s.type === 'gml') fs = gmlEnGeojson(await getTexte(s.nom, `${s.url}&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=${s.couche}&SRSNAME=EPSG:4326&BBOX=${bb}`, ms));
+      else if (s.type === 'geopf') fs = (await getJSONrobuste(s.nom, `https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=${s.couche}&SRSNAME=EPSG:4326&OUTPUTFORMAT=application/json&BBOX=${bb}`, {}, ms, 2)).features || [];
+      else fs = (await getJSONrobuste(s.nom, s.url, {}, ms, 2)).features || [];
+      return { source: s, features: fs };
+    } catch (e) { return { source: s, erreur: e.message }; }
+  }));
+}
+async function chargerZacGpu(d) {
+  const r = await getJSONrobuste('GPU informations surfaciques', REGLAGES.GPU + 'info-surf?geom=' + geomGpu(d), {}, REGLAGES.DELAIS.gpu, 2);
+  return (r.features || []).filter(f => String((f.properties || {}).typeinf) === '02');
+}
 // 1.29 : installations classées, API Géorisques v1 (vérifiée le 10/12/2026 : latlon « lon,lat », rayon en m, réponse { data, next }, CORS *).
 // [?] Rayon et taille de page au-delà de ce qui a été essayé (1 000 m, 5) non vérifiés : rayon plafonné à 10 km, 10 pages de 100 au plus.
 async function chargerIcpe(d) {
@@ -2501,6 +2575,9 @@ function servicesATester(centre) {
     // 1.29 : carte « Anciens usages »
     { nom: 'Géorisques (installations classées)', url: REGLAGES.ICPE_API + `?latlon=${lon.toFixed(5)},${lat.toFixed(5)}&rayon=500&page_size=1`, rechange: 'installations classées absentes' },
     { nom: 'Cartofriches (Cerema, friches)', url: REGLAGES.CARTOFRICHES + `?in_bbox=${(lon - 0.003).toFixed(5)},${(lat - 0.002).toFixed(5)},${(lon + 0.003).toFixed(5)},${(lat + 0.002).toFixed(5)}`, rechange: 'friches absentes' },
+    // 1.32 : ZAC en Île-de-France (DDT, même serveur pour les trois départements, et Ville de Paris)
+    { nom: 'ZAC Île-de-France (DDT, base BADORA)', url: REGLAGES.ZAC_IDF[0].url + '&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetCapabilities', rechange: 'ZAC chargées ou dessinées à la main' },
+    { nom: 'ZAC de Paris (opendata.paris.fr)', url: REGLAGES.ZAC_IDF.find(s => s.dep === '75').url, rechange: 'ZAC chargées ou dessinées à la main' },
     { nom: 'Données téléchargées d\'avance (OpenStreetMap)', avance: true, zone, rechange: 'serveurs OpenStreetMap ci-dessous' },
     ...osm.map((u, i) => ({ nom: 'OpenStreetMap, serveur ' + new URL(u).host, url: u, osm: true, post: 'data=' + encodeURIComponent('[out:json][timeout:5];node(1);out ids;'),
       rechange: i < osm.length - 1 ? 'serveur OpenStreetMap suivant' : 'si tous les serveurs échouent : bus IDFM, équipements et tracés IGN' })),
@@ -3046,6 +3123,30 @@ function construireFriches(fs) {
   return (fs || []).map((f, i) => ({ cle: 'friche' + i, p: f.properties || {}, polys: polysGeo(f.geometry) })).filter(z => z.polys.length)
     .filter(z => { const k = JSON.stringify(z.polys[0][0][0]) + (z.p.site_nom || ''); if (vus.has(k)) return false; vus.add(k); return true; })
     .map(z => ({ cle: z.cle, nom: String(z.p.site_nom || '').trim(), statut: z.p.site_statut || '', type: z.p.site_type || '', polys: z.polys }));
+}
+
+// 1.32 : ZAC. Champs vérifiés le 11/12/2026 : DDT nom_zac et statut, Paris nom_zac (en capitales), Grand-Orly Seine Bièvre nom et
+// etat_avancement, Géoportail de l'urbanisme libelle (souvent le seul libellé « Zone d'Aménagement Concerté »). ZAC « supprimée » écartées.
+const nomZacLisible = n => { n = String(n || '').trim(); if (n && n === n.toUpperCase()) n = n.toLowerCase().replace(/(^|[\s'’(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Du|Des|La|Le|Les|Et|Sur|En) /g, m => m.toLowerCase());
+  return n ? (/^zac\b/i.test(n) ? n.replace(/^zac/i, 'ZAC') : 'ZAC ' + n) : 'ZAC'; };
+function construireZac(res, gpu, dans) {
+  const zones = [], erreurs = [];
+  for (const r of res || []) {
+    if (r.erreur) { erreurs.push({ source: r.source.nom, erreur: r.erreur }); continue; }
+    for (const f of r.features) { const p = f.properties || {}, statut = String(p.statut || p.etat_avancement || '');
+      if (/^supprim/i.test(statut)) continue;
+      const polys = polysGeo(f.geometry); if (!polys.length || (dans && !dans(polys))) continue;
+      zones.push({ nom: nomZacLisible(p.nom_zac || p.nom), statut, polys, source: r.source.nom + ' (données du ' + r.source.maj + ')' }); }
+  }
+  for (const f of gpu || []) { const polys = polysGeo(f.geometry); if (polys.length) zones.push({ nom: nomZacLisible((f.properties || {}).libelle), polys, incomplet: true, source: 'Géoportail de l\'urbanisme (code 02, liste incomplète)' }); }
+  return { zones, erreurs };
+}
+// Note de la ligne des sources pour un site d'Île-de-France sans couche publique (département, ou Val-de-Marne hors Grand-Orly Seine Bièvre)
+function zacSansSource(insee) {
+  const dep = String(insee || '').slice(0, 2), Z = REGLAGES.ZAC_SANS_SOURCE;
+  if (Z[dep]) return 'aucune couche publique trouvée pour ' + Z[dep] + ' (vérifié le 11/12/2026)';
+  if (dep === '94' && !REGLAGES.ZAC_GOSB_INSEE.includes(String(insee))) return 'aucune couche publique trouvée pour le Val-de-Marne hors Grand-Orly Seine Bièvre (vérifié le 11/12/2026)';
+  return '';
 }
 
 // ---------- IDFM : tracés officiels et gares ----------
@@ -3732,6 +3833,18 @@ function construireDessin(E) {
     if (risquesPoses.chimie) legende.push({ k: 'point', c: RQ.chimie.c, d: 6 * PT, txt: RQ.chimie.nom });
     if (risquesPoses.icpe) legende.push({ k: 'point', c: RQ.icpe.c, d: 4 * PT, txt: RQ.icpe.nom });
   }
+  // 1.32 : ZAC des sources et ZAC chargées ou dessinées (nom et source saisis). Contour en tirets, remplissage très léger, un calque « ZAC ».
+  // Légende : le nom de chaque ZAC (3 au plus), sinon « Périmètres de ZAC ». Géoportail de l'urbanisme : « liste incomplète ».
+  if (o.zac) {
+    const ZS = REGLAGES.ZAC_STYLE, poses = [];
+    const toutes = [...((D.zac && D.zac.zones) || []), ...(o.zacSaisies || []).map(z => ({ nom: nomZacLisible(z.nom), polys: [[z.anneau]], source: 'périmètre saisi' + (z.source ? ', ' + z.source : ', source non indiquée'), saisie: true }))];
+    for (const z of toutes) { const an = surfaces(z.polys); if (!an.length) continue;
+      P('zac', 'ZAC').push({ t: 'chemin', nom: z.nom, anneaux: an, ferme: true, remplissage: { c: ZS.c, a: ZS.a }, trait: { c: ZS.c, w: 1.25, tirets: 'dash' } }); poses.push(z); }
+    const noms = [...new Set(poses.map(z => z.nom))], inc = poses.some(z => z.incomplet);
+    if (noms.length && noms.length <= 3 && !inc && !noms.includes('ZAC')) noms.forEach(n => legende.push({ k: 'tirets', c: ZS.c, txt: n }));
+    else if (noms.length) legende.push({ k: 'tirets', c: ZS.c, txt: inc ? 'ZAC (Géoportail de l\'urbanisme, liste incomplète)' : 'Périmètres de ZAC' });
+    risquesPoses.zac = [...new Set(poses.map(z => z.saisie ? z.nom + ' : ' + z.source : z.source))];
+  }
 
   // Cercles autour du site, en pointillés blancs
   const centre = E.site ? surfaceEtCentre(E.site).centre : E.point;
@@ -4343,7 +4456,7 @@ function structurerCarte(items, cles, paquets, rangLigne, nomType, typeLigne) {
   if (mairies.length) lieux.ajouter('Mairies', mairies);
   return items.filter(x => x.t === 'image').concat(zones.ordre, axes.ordre, traces.ordre, noms.ordre, arrets.ordre, lieux.ordre, nc, reste);
 }
-const RANGS_CARTE = ['route', 'plu', 'eco', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'tva', 'parcelles', 'risqp', 'risqa', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
+const RANGS_CARTE = ['route', 'plu', 'eco', 'risqi', 'risqb', 'lime', 'limc', 'qpvbande', 'qpv', 'tva', 'parcelles', 'risqp', 'risqa', 'zac', 'cercles', 'iso', 'ferre', 'site', 'ligne:', 'gares', 'mairies', 'equip', 'cart:', 'repere'];
 const rangDe = k => RANGS_CARTE.findIndex(r => k.startsWith(r));
 
 // Places essayées pour le nom d'une icône de boîte b : à droite, à gauche, au-dessus, au-dessous, puis les quatre coins
@@ -4635,6 +4748,12 @@ function sourcesUtilisees(E, lignes, dessine) {
     // 1.30 : service sans réponse, la couche n'est pas dessinée et la ligne des sources le dit (jamais une carte vide sans explication)
     if (!A.icpe && A.icpeErreur) s.push('installations classées : couche absente, Géorisques n\'a pas répondu (' + raisonCourte(A.icpeErreur) + ')');
     if (!A.friches && A.frichesErreur) s.push('friches : couche absente, Cartofriches (Cerema) n\'a pas répondu (' + raisonCourte(A.frichesErreur) + ')'); }
+  if (E.options.zac) {   // 1.32 : ZAC dessinées, sources sans réponse et départements sans couche publique
+    const l = RP ? RP.zac || [] : [...new Set(((D.zac && D.zac.zones) || []).map(z => z.source))];
+    if (l.length) s.push('ZAC : ' + l.join(', '));
+    for (const e of (D.zac && D.zac.erreurs) || []) s.push('ZAC : ' + e.source + ' n\'a pas répondu (' + raisonCourte(e.erreur) + ')');
+    if (D.zac && D.zac.sansSource) s.push('ZAC : ' + D.zac.sansSource);
+  }
   if (((E.options.limCommunes && D.communes && D.communes.length) || (E.options.limEpci && D.epci && D.epci.length)) && (!dessine || dessine.limites)) s.push('IGN Admin Express (limites administratives)');
   if (dessine ? dessine.iso : E.isochrones && (E.options.isochrones || []).some(m => E.isochrones[m])) s.push('isochrones à pied IGN (Géoplateforme)');
   const ct = cartouchesDessines(E);
@@ -5213,7 +5332,7 @@ function construireKml(E, operation) {
 const $ = id => document.getElementById(id);
 const ETAT = {
   point: null, site: null, largeur: 800, decalage: { x: 0, y: 0 }, format: 'texte', fond: 'photo', attenuer: 20,
-  donnees: null, charge: null, corrections: {}, cartes: [], bandes: [], cartouches: [], deplacements: { cle: '', map: {} }, parcelles: [], iso: {}, masques: [], nomsAffiches: {},
+  donnees: null, charge: null, corrections: {}, cartes: [], bandes: [], cartouches: [], deplacements: { cle: '', map: {} }, parcelles: [], iso: {}, masques: [], nomsAffiches: {}, zacSaisies: [],
   modele: { nom: 'Modèle Altarea intégré', octets: null }, diapo: { cx: 9144000, cy: 6858000 }, cacheFond: {},
 };
 const TITRES = { 800: 'LE SITE ET SES ABORDS', 2000: 'LE SITE DANS SON QUARTIER', 6000: 'LOCALISATION DU SITE' };
@@ -5320,14 +5439,17 @@ $('contourEpaisseur').addEventListener('change', () => { const v = epaisseurCont
 function lireSite(layer) { ETAT.site = layer.getLatLngs()[0].map(p => [p.lng, p.lat]); const s = surfaceEtCentre(ETAT.site).surface; $('infoSite').textContent = `Périmètre : ${ETAT.site.length} sommets, ${fr(s / 10000, 2)} ha.`; }
 
 // v1.11 : « Dessiner » se désactive par un second clic ou Échap, sans toucher au périmètre existant
-function finDessin() { carte.pm.disableDraw(); $('dessiner').classList.remove('actif'); $('dessiner').textContent = '✏ Dessiner'; }
+function finDessin() { carte.pm.disableDraw(); $('dessiner').classList.remove('actif'); $('dessiner').textContent = '✏ Dessiner'; finDessinZac(); }
+// 1.32 : le même outil de dessin sert aux ZAC (08ha) : ETAT.dessinZac dit à qui va le polygone
+function finDessinZac() { ETAT.dessinZac = false; $('zacDessiner').classList.remove('actif'); $('zacDessiner').textContent = '✏ Dessiner'; }
 $('dessiner').onclick = () => {
   if (carte.pm.globalDrawModeEnabled()) { finDessin(); return; }
   carte.pm.enableDraw('Polygon', { finishOn: null }); $('dessiner').classList.add('actif'); $('dessiner').textContent = '✕ Annuler le dessin';
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && carte.pm.globalDrawModeEnabled()) finDessin(); });
-carte.on('pm:drawend', () => { $('dessiner').classList.remove('actif'); $('dessiner').textContent = '✏ Dessiner'; });
+carte.on('pm:drawend', () => { $('dessiner').classList.remove('actif'); $('dessiner').textContent = '✏ Dessiner'; $('zacDessiner').classList.remove('actif'); $('zacDessiner').textContent = '✏ Dessiner'; });
 carte.on('pm:create', e => {
+  if (ETAT.dessinZac) { const a = e.layer.getLatLngs()[0].map(p => [p.lng, p.lat]); carte.removeLayer(e.layer); finDessinZac(); ajouterZac([a]); return; }
   ETAT.site = e.layer.getLatLngs()[0].map(p => [p.lng, p.lat]); carte.removeLayer(e.layer);
   afficherSite(); majCadre();
 });
@@ -5449,6 +5571,7 @@ function options() {
     limCommunes: $('cCommunes').checked, limEpci: $('cEpci').checked, nomsLimites: $('cNomsLimites').checked,
     equipDistMax: +$('equipDistMax').value || 0, communeSite: $('cCommuneSite').checked, popNoms: +$('popNoms').value || 0, tvaHach: $('cTvaHach').checked,   // 1.28
     anciens: $('cAnciens').checked,   // 1.29
+    zac: $('cZac').checked, zacSaisies: ETAT.zacSaisies || [],   // 1.32
     couleurCommune: $('couleurCommune').value.slice(1).toUpperCase(), couleurEpci: $('couleurEpci').value.slice(1).toUpperCase(),
     isochrones: !REGLAGES.ISOCHRONES ? [] : [...new Set($('isochrones').value.split(/[,\s]+/).map(Number).filter(x => x > 0 && x <= 60))].slice(0, 5), couleurIso: $('couleurIso').value.slice(1).toUpperCase(),
     busRayon: $('busRayon').value === '' ? '' : Math.max(0, +$('busRayon').value || 0), busTout: $('cBusCadre').checked,   // v1.22 : règle des 150 m
@@ -5603,7 +5726,7 @@ $('recentrerCadre').onclick = () => { ETAT.decalage = sansDecalage(); majCadre()
 const MENU_COUCHES = [
   ['Transports', [['cTransports', 'Transports en commun'], ['cTram', 'Tram'], ['cMetro', 'Métro'], ['cBus', 'Bus'], ['cRer', 'RER'], ['cTransilien', 'Transilien'], ['cTer', 'TER'], ['cGl', 'Grandes lignes'], ['cStations', 'Gares et stations'], ['cFerre', 'Voies ferrées'], ['cRoutes', 'Grands axes routiers']]],
   ['Lieux et limites', [['cEquip', 'Équipements'], ['cMairie', 'Mairies'], ['cCommunes', 'Communes'], ['cEpci', 'Intercommunalités'], ['cQpv', 'Quartiers prioritaires']]],
-  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués'], ['cAnciens', 'Friches et installations classées'], ['cEco', 'Intérêt écologique']]]
+  ['Urbanisme et risques', [['cPlu', 'Zonage PLU'], ['cZac', 'ZAC'], ['cInond', 'Inondation'], ['cBruit', 'Bruit'], ['cPollu', 'Sites et sols pollués'], ['cAnciens', 'Friches et installations classées'], ['cEco', 'Intérêt écologique']]]
 ];
 for (const [titre, cases] of MENU_COUCHES) {
   const groupe = document.createElement('fieldset'), legende = document.createElement('legend');
@@ -5634,7 +5757,7 @@ function besoinRecharge() {
   if (o.equipOn && Object.keys(o.equip).some(k => o.equip[k] && !ch.equip[k])) return true;
   if ((o.routes && !ch.routes) || (o.ferre && !ch.ferre) || (o.qpv && !ch.qpv) || (o.mairie && !ch.mairie)) return true;
   if ((o.limCommunes && !ch.communes) || (o.limEpci && !ch.epci) || (o.plu && !ch.plu) || (o.eco && !ch.eco)) return true;
-  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias))) || (o.anciens && !ch.anciens)) return true;
+  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias))) || (o.anciens && !ch.anciens) || (o.zac && !ch.zac)) return true;
   return false;
 }
 // Un seul chargement à la fois : l'aperçu et le bouton attendent le même (avant, deux chargements simultanés
@@ -5673,7 +5796,7 @@ function complementPossible() {
 async function chargerComplement() {
   const c = cadreActuel(), ch = ETAT.charge, D = ETAT.donnees, o = options(), marge = ch.d, casias = c.largeurM <= REGLAGES.CASIAS_MAX_M;
   const m = { mairie: o.mairie && !ch.mairie, ferre: o.ferre && !ch.ferre, routes: o.routes && !ch.routes, qpv: o.qpv && !ch.qpv, plu: o.plu && !ch.plu,
-    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco, anciens: o.anciens && !ch.anciens };
+    inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco, anciens: o.anciens && !ch.anciens, zac: o.zac && !ch.zac };
   const equip = o.equipOn ? Object.fromEntries(Object.keys(o.equip).filter(k => o.equip[k] && !ch.equip[k]).map(k => [k, true])) : {};
   const bus = o.types.bus && !ch.bus, trains = !!(o.types.ter || o.types.gl) && !ch.trains, veq = Object.keys(equip).length > 0;
   $('charger').disabled = true; debutChargement(true);
@@ -5685,7 +5808,7 @@ async function chargerComplement() {
     catch (e) { journal('– Contrôle croisé : équipements IGN sans réponse (' + e.message + '), lieux comptés « une seule source »'); }
   if (ETAT.donnees !== D) { finChargement(); return true; }   // un chargement complet est passé entre-temps
   Object.assign(ch, { mairie: ch.mairie || o.mairie, ferre: ch.ferre || o.ferre, routes: ch.routes || o.routes, qpv: ch.qpv || o.qpv, plu: ch.plu || o.plu, inond: ch.inond || o.inond, bruit: ch.bruit || o.bruit,
-    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, eco: ch.eco || !!o.eco, anciens: ch.anciens || o.anciens, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
+    pollu: ch.pollu || o.pollu, casias: ch.casias || (o.pollu && casias), communes: ch.communes || o.limCommunes, epci: ch.epci || o.limEpci, eco: ch.eco || !!o.eco, anciens: ch.anciens || o.anciens, zac: ch.zac || o.zac, bus: ch.bus || o.types.bus, trains: ch.trains || trains, equip: { ...ch.equip, ...equip } });
   for (const k in o.types) if (o.types[k]) D.typesDemandes[k] = true;
   try { listeLignes(); majCoucheQpv(); majCouchePoints(); } catch (e) { journal('✘ affichage : ' + e.message, 'ko'); console.error(e); }
   if (bus || trains || veq || m.mairie) {
@@ -5737,7 +5860,7 @@ async function chargerDonneesVraiment() {
   ETAT.donnees = D; ETAT.idfm = idfm;
   ETAT.echecs = echecs;
   ETAT.charge = { d: marge, bus: o.types.bus, trains: !!(o.types.ter || o.types.gl), equip: o.equipOn ? { ...o.equip } : {}, routes: o.routes, ferre: o.ferre, qpv: o.qpv, mairie: o.mairie, communes: o.limCommunes, epci: o.limEpci, plu: o.plu, eco: !!o.eco,
-    inond: o.inond, bruit: o.bruit, pollu: o.pollu, casias: o.pollu && casias, anciens: o.anciens };   // comme le PLU : un échec est redemandé au clic sur « Charger »
+    inond: o.inond, bruit: o.bruit, pollu: o.pollu, casias: o.pollu && casias, anciens: o.anciens, zac: o.zac };   // comme le PLU : un échec est redemandé au clic sur « Charger »
   const manque = D.lignes.filter(l => l.source === '?').length;
   if (manque) { journal(`${manque} ligne(s) sans couleur trouvée : à corriger à l'étape 3 (signe ?).`, 'ko'); manquant(`Couleur de ${manque} ligne(s) : à corriger à l'étape 3 (signe ?)`); }
   const ecartes = resumeEcartes(); if (ecartes) journal('ℹ ' + ecartes);
@@ -5790,6 +5913,18 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
     await etape('Installations classées (Géorisques)', async () => { try { A.icpe = construireIcpe(await chargerIcpe(marge)); } catch (e) { A.icpeErreur = e.message; throw e; } return `${A.icpe.length} installations, dont ${A.icpe.filter(x => x.chimie).length} de l'industrie chimique`; });
     await etape('Friches (Cartofriches, Cerema)', async () => { try { A.friches = construireFriches(await chargerFriches(marge)); } catch (e) { A.frichesErreur = e.message; throw e; } return A.friches.length + ' friches'; });
   }
+  // 1.32 : ZAC. Île-de-France (code INSEE du site, sinon centre du cadre) : couches des DDT, de Paris et de Grand-Orly Seine Bièvre, chacune
+  // avec son échec. Ailleurs : Géoportail de l'urbanisme (code 02), signalé incomplet. Les ZAC chargées ou dessinées sont dessinées en plus.
+  if (o.zac && voulu('zac')) await etape('ZAC', async () => {
+    const dep = String(ETAT.insee || '').slice(0, 2), I = REGLAGES.IDF;
+    const idf = dep ? ['75', '77', '78', '91', '92', '93', '94', '95'].includes(dep) : c.centre[0] > I.w && c.centre[0] < I.e && c.centre[1] > I.s && c.centre[1] < I.n;
+    const dans = polys => polys.some(p => p[0].some(([x, y]) => x >= marge.w && x <= marge.e && y >= marge.s && y <= marge.n));
+    if (!idf) { const Z = D.zac = construireZac([], await chargerZacGpu(marge), dans); return Z.zones.length + ' ZAC (Géoportail de l\'urbanisme, liste incomplète)'; }
+    const Z = D.zac = construireZac(await chargerZacIdf(marge), null, dans); Z.sansSource = zacSansSource(ETAT.insee);
+    for (const e of Z.erreurs) journal('✘ ZAC, ' + e.source + ' : ' + e.erreur + ' (couche non dessinée)', 'ko');
+    if (Z.erreurs.length === REGLAGES.ZAC_IDF.length) throw new Error('aucune source de ZAC n\'a répondu');
+    return Z.zones.length + ' ZAC' + (Z.sansSource ? ', ' + Z.sansSource : '');
+  });
   if (o.limCommunes && voulu('communes')) await etape('Limites communales (IGN Admin Express)', async () => { D.communes = construireLimites(await limitesIgn(marge, REGLAGES.COUCHES_COMMUNE)); return D.communes.length + ' communes'; });
   if (o.limEpci && voulu('epci')) await etape('Limites de l\'intercommunalité (IGN Admin Express)', async () => { D.epci = construireLimites(await limitesIgn(marge, REGLAGES.COUCHES_EPCI)); return D.epci.map(x => x.nom).join(', ') || '0'; });
 }
@@ -6370,7 +6505,7 @@ function appliquerReglages(r) {
 function brouillonActuel() {
   const textes = {}; CHAMPS_TEXTES.forEach(k => textes[k] = $(k).value);
   return { v: 2, reglages: lireReglages(), textes, point: ETAT.point, site: ETAT.site, corrections: ETAT.corrections,
-    bandes: ETAT.bandes, cartouches: ETAT.cartouches, deplacements: ETAT.deplacements, masques: ETAT.masques, nomsAffiches: ETAT.nomsAffiches || {}, parcellesSite: ETAT.parcellesSite || null, adresse: ETAT.adresse || '', insee: ETAT.insee || '' };
+    bandes: ETAT.bandes, cartouches: ETAT.cartouches, deplacements: ETAT.deplacements, masques: ETAT.masques, nomsAffiches: ETAT.nomsAffiches || {}, zacSaisies: ETAT.zacSaisies || [], parcellesSite: ETAT.parcellesSite || null, adresse: ETAT.adresse || '', insee: ETAT.insee || '' };
 }
 function enregistrer() {
   repereEffectif();   // v1.20 : la liste montre le repère qui sera dessiné
@@ -6382,13 +6517,14 @@ function restaurer(paquet) {
   let b = paquet; if (!b) try { b = JSON.parse(localStorage.getItem('cartes_adu_brouillon') || 'null'); } catch (e) { }
   if (!b) return;
   if (b.v !== 2) b = { reglages: { largeur: b.largeur, format: b.format, fond: b.fond, attenuer: b.attenuer, coinLegende: b.coinLegende, cases: b.cases, champs: b.champs }, textes: b.champs, point: b.point, site: b.site, corrections: b.corrections, bandes: b.bandes };
-  Object.assign(ETAT, { point: b.point, site: b.site, corrections: b.corrections || {}, bandes: b.bandes || [], cartouches: b.cartouches || [], deplacements: b.deplacements || { cle: '', map: {} }, masques: b.masques || [], nomsAffiches: b.nomsAffiches || {}, parcellesSite: b.parcellesSite || null, adresse: b.adresse || '', insee: b.insee || '' });
+  Object.assign(ETAT, { point: b.point, site: b.site, corrections: b.corrections || {}, bandes: b.bandes || [], cartouches: b.cartouches || [], deplacements: b.deplacements || { cle: '', map: {} }, masques: b.masques || [], nomsAffiches: b.nomsAffiches || {}, zacSaisies: b.zacSaisies || [], parcellesSite: b.parcellesSite || null, adresse: b.adresse || '', insee: b.insee || '' });
   for (const [k, v] of Object.entries(b.textes || {})) if (CHAMPS_TEXTES.includes(k) && $(k)) $(k).value = v;
   ETAT.largeur = (b.reglages && b.reglages.largeur) || 800;
   appliquerReglages(b.reglages);
   const c = centre(); if (c) carte.setView([c[1], c[0]], 16);
   if (marqueur) carte.removeLayer(marqueur);
   if (ETAT.point) marqueur = L.circleMarker([ETAT.point[1], ETAT.point[0]], { radius: 5, color: '#4B0B61', pmIgnore: true }).addTo(carte);
+  majZacSaisies();   // 1.32
 }
 
 // Cartes prédéfinies (v1.11) : celles de l'outil (REGLAGES.CARTES_PREDEFINIES, non supprimables) et celles enregistrées par l'utilisateur
@@ -6639,6 +6775,49 @@ function listeCartouches() {
 }
 $('pointLibre').onclick = () => { ETAT.modePoint = !ETAT.modePoint; $('pointLibre').classList.toggle('actif', ETAT.modePoint); $('pointLibre').textContent = ETAT.modePoint ? 'Clique un point sur la carte… (annuler)' : '＋ Point libre'; };
 
+
+// 1.32 : ZAC ajoutées à la main, partout : un fichier KML ou GeoJSON, ou un dessin sur la carte, avec le nom et la source saisis.
+// Gardées dans le brouillon de l'opération (ETAT.zacSaisies : nom, source, anneau en lon lat), dessinées dans le calque « ZAC ».
+var coucheZac = null;   // var : majZacSaisies peut être appelée par restaurer (08g) au démarrage
+function infoZac(t, erreur) { $('infoZac').textContent = t || ''; $('infoZac').style.color = erreur ? '#C00000' : ''; }
+function majZacSaisies() {
+  const l = ETAT.zacSaisies || [];
+  $('listeZac').innerHTML = l.map((z, i) => `<div class="zacSaisie"><span>${esc(nomZacLisible(z.nom))} <small>(${esc(z.source || 'source non indiquée')})</small></span><button type="button" class="petit" data-zac="${i}">Retirer</button></div>`).join('');
+  $('listeZac').querySelectorAll('[data-zac]').forEach(b => b.onclick = () => {
+    ETAT.zacSaisies = l.filter((_, i) => i !== +b.dataset.zac); majZacSaisies(); enregistrer(); if (!$('apercu').hidden) apercuDiffere(); });
+  $('zacChoix').classList.toggle('ouvert', $('cZac').checked);
+  if (typeof carte === 'undefined') return;
+  if (coucheZac) carte.removeLayer(coucheZac);
+  coucheZac = L.layerGroup(l.map(z => L.polygon(z.anneau.map(p => [p[1], p[0]]), { color: '#' + REGLAGES.ZAC_STYLE.c, weight: 2, dashArray: '6 4', fillOpacity: 0.05, pmIgnore: true, interactive: false }))).addTo(carte);
+}
+function nomZacSaisi() {
+  const nom = $('zacNom').value.trim();
+  if (!nom) { infoZac('Donnez d\'abord le nom de la ZAC.', true); $('zacNom').focus(); }
+  return nom;
+}
+function ajouterZac(anneaux) {
+  const nom = $('zacNom').value.trim(), source = $('zacSource').value.trim();
+  ETAT.zacSaisies = [...(ETAT.zacSaisies || []), ...anneaux.map((a, i) => ({ nom: nom + (anneaux.length > 1 ? ' (' + (i + 1) + ')' : ''), source,
+    anneau: a.map(p => [+p[0].toFixed(7), +p[1].toFixed(7)]) }))];
+  infoZac(`${nomZacLisible(nom)} ajoutée${anneaux.length > 1 ? ' (' + anneaux.length + ' périmètres)' : ''}.`);
+  $('zacNom').value = ''; $('zacSource').value = '';
+  if (!$('cZac').checked) { $('cZac').checked = true; $('cZac').dispatchEvent(new Event('change', { bubbles: true })); }
+  majZacSaisies(); enregistrer(); if (!$('apercu').hidden) apercuDiffere();
+}
+$('cZac').addEventListener('change', () => $('zacChoix').classList.toggle('ouvert', $('cZac').checked));
+$('zacFichierBtn').onclick = () => { if (nomZacSaisi()) $('zacFichier').click(); };
+$('zacFichier').onchange = async () => {
+  const f = $('zacFichier').files[0]; $('zacFichier').value = ''; if (!f) return;
+  try { const an = lirePolygonesFichier(await f.text()); if (!an.length) throw new Error('aucun polygone dans le fichier'); ajouterZac(an); }
+  catch (e) { infoZac('Fichier non lu : ' + e.message + '.', true); }
+};
+$('zacDessiner').onclick = () => {
+  if (carte.pm.globalDrawModeEnabled()) { finDessin(); return; }
+  if (!nomZacSaisi()) return;
+  ETAT.dessinZac = true; carte.pm.enableDraw('Polygon', { finishOn: null });
+  $('zacDessiner').classList.add('actif'); $('zacDessiner').textContent = '✕ Annuler le dessin';
+  infoZac('Cliquez les angles de la ZAC, puis le premier point pour fermer.');
+};
 
 // Interface (suite de 08a) : périmètre par parcelles, export Google Earth, démarrage.
 // ---------- périmètre par parcelles ----------
