@@ -48,8 +48,9 @@ with sync_playwright() as p:
     json.dump(index, open(os.path.join(OUT, 'vignettes', 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # portail : la carte « Le site et ses abords » dans l'aperçu, panneau ouvert
     rapport.append('--- journal de Cartes (vignettes) ---\n' + pg.inner_text('#journal'))
-    # portail : une page neuve (sans les échecs des vignettes), la carte « Le site et ses abords » dans l'aperçu, panneau ouvert
-    ctx = b.new_context(viewport={'width': 1600, 'height': 900}, device_scale_factor=1.2)
+    # portail (Sean, 11/12/2026, YD6) : la carte 7 « Communes et intercommunalités (30 km) » sur « Les Ateliers Kléber », noms raccourcis,
+    # sans équipements, seulement la diapositive de l'aperçu (pas l'interface). Historique vidé avant la capture (défaut validé par Sean).
+    ctx = b.new_context(viewport={'width': 1600, 'height': 1000}, device_scale_factor=2)
     ctx.add_init_script("localStorage.setItem('cartes_adu_guide_vu', '1')")
     pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append(str(e)))
     pg.goto(BASE + '/cartes/index.html'); pg.wait_for_timeout(2500)
@@ -57,24 +58,27 @@ with sync_playwright() as p:
     pg.evaluate("l93 => { ADU.ETAT.insee = '93048'; poserPerimetre(l93.map(p => depuisL93(p[0], p[1])), 'Les Ateliers Kléber, Montreuil (projet fictif)', ''); }", KLEBER)
     attendre(pg)
     try:
-        pg.evaluate("() => { const c = toutesCartesPredef().find(x => x.nom.startsWith('2 –')) || toutesCartesPredef()[0]; voirCarte(c); }")
-        attendre(pg); pg.evaluate('apercu()'); attendre(pg, 60)
-        capture(pg.screenshot(), 'cartes')
+        pg.evaluate("() => { const c = toutesCartesPredef().find(x => x.nom.startsWith('7 –')); voirCarte(c); }")
+        attendre(pg, 240)
+        pg.evaluate("() => { $('cRaccourcir').checked = true; $('cEquip').checked = false; $('cEquip').dispatchEvent(new Event('change', { bubbles: true })); $('journal').textContent = ''; }")
+        pg.evaluate('apercu()'); attendre(pg, 120); pg.wait_for_timeout(1500)
+        pg.evaluate("$('journal').textContent = ''")
+        capture(pg.locator('#cv').screenshot(), 'cartes')
     except Exception as e: rapport.append(f'capture de Cartes non faite : {e}')
     rapport.append('--- journal de Cartes (capture du portail) ---\n' + pg.inner_text('#journal'))
     rapport.append('--- erreurs JavaScript de Cartes ---\n' + '\n'.join(err))
-    # Axonométries : son exemple, dans un navigateur neuf (sans le périmètre partagé par Cartes à reprendre)
-    ctx = b.new_context(viewport={'width': 1600, 'height': 900}, device_scale_factor=1.2)
+    # Axonométries (YD5) : le vrai rendu de l'exemple « Les Ateliers Kléber », dernière phase, pas l'interface. Navigateur neuf.
+    ctx = b.new_context(viewport={'width': 1600, 'height': 900}, device_scale_factor=1)
     ctx.add_init_script("localStorage.setItem('axo_guide_vu', '1')")
     pg = ctx.new_page(); err = []; pg.on('pageerror', lambda e: err.append(str(e)))
+    pg.on('dialog', lambda d: d.accept())
     pg.goto(BASE + '/axonometries/index.html'); pg.wait_for_timeout(2500); pg.keyboard.press('Escape')
     try:
-        for sel in ('#btnExemple', 'button:has-text("Exemple")'):
-            if pg.locator(sel).count():
-                pg.locator(sel).first.click(timeout=5000); break
-        pg.wait_for_timeout(30000); pg.keyboard.press('Escape'); pg.wait_for_timeout(1000)
-        capture(pg.screenshot(), 'axonometries')
-    except Exception as e: rapport.append(f'capture d\'Axonométries non faite : {e}')
+        pg.click('#btnExemple', timeout=10000); pg.wait_for_timeout(1500)
+        pg.evaluate('chargerDonnees()'); pg.wait_for_function('ETAT.zoneIgn', timeout=300000); pg.wait_for_timeout(3000)
+        url = pg.evaluate('(() => { const p = Math.max(...phasesExistantes()); return imageFinale(p, "photo").toDataURL("image/jpeg", 0.9); })()')
+        capture(base64.b64decode(url.split(',', 1)[1]), 'axonometries')
+    except Exception as e: rapport.append(f'rendu d\'Axonométries non fait : {e}')
     rapport.append('--- erreurs JavaScript d\'Axonométries ---\n' + '\n'.join(err))
     b.close()
 open(os.path.join(OUT, 'rapport.txt'), 'w', encoding='utf-8').write('\n'.join(rapport) + '\n')
