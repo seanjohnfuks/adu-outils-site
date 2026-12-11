@@ -1,0 +1,26 @@
+# Cartes 1.33 (groupe B des demandes de Sean du 11/12/2026, tâche X4a) : vraies miniatures des cartes prédéfinies et captures du portail,
+# faites sur « Les Ateliers Kléber » (Montreuil, projet fictif fait de données publiques, modele/exemple_ateliers_kleber.json d'Axonométries),
+# avec les vrais services (depuis GitHub Actions). Lit le site de test/ de la branche main, écrit les images dans la branche « miniatures »
+# (dossier sortie/), reprises ensuite dans le dépôt privé (Cartes/Outil_cartes_ADU/modele/vignettes/ et portail/captures_reelles/).
+# Lancé par un push sur la branche « miniatures ». Ne publie rien sur le site.
+name: Miniatures
+on:
+  push:
+    branches: [miniatures]
+    paths: ['.github/miniatures/**', '.github/workflows/miniatures.yml', 'demande.txt']
+permissions:
+  contents: write
+jobs:
+  miniatures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Site de test/ de la branche main
+        run: git fetch --depth 1 origin main && mkdir -p /tmp/site && git archive FETCH_HEAD test | tar -x -C /tmp/site
+      - run: pip install playwright==1.49.1 pillow && python -m playwright install --with-deps chromium
+      - run: python .github/miniatures/miniatures.py /tmp/site/test sortie
+      - name: Images rangées dans la branche miniatures
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sortie && git commit -m "Miniatures et captures du portail ($(date -u +%Y-%m-%dT%H:%MZ))" && git push origin HEAD:miniatures || echo "rien de nouveau"
