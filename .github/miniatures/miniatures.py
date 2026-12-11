@@ -5,7 +5,7 @@ périmètre de modele/exemple_ateliers_kleber.json d'Axonométries, Lambert-93).
 Sortie : vignettes/NN.jpg (320 px de large, celles du bouton « Faire les vignettes sur ce site »), vignettes/index.json (nom de la carte
 vers fichier), portail/cartes.jpg et portail/axonometries.jpg (960 × 540), rapport.txt (journal de l'outil, services en échec)."""
 import base64, functools, http.server, io, json, os, sys, threading
-from PIL import Image
+from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
 SITE, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(os.path.join(OUT, 'vignettes'), exist_ok=True); os.makedirs(os.path.join(OUT, 'portail'), exist_ok=True)
@@ -17,7 +17,12 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = 'http://127.0.0.1:8765'
 rapport = []
 def capture(png, nom):
-    im = Image.open(io.BytesIO(png)).convert('RGB').resize((960, 540), Image.LANCZOS)
+    # proportions gardées (le rendu d'Axonométries n'est pas en 16/9) : réduit dans 960 × 540 et centré sur fond blanc
+    im = Image.open(io.BytesIO(png)).convert('RGB')
+    # marges blanches de la diapositive retirées (titre, carte et sources gardés), puis 24 px de blanc autour
+    b = ImageOps.invert(im).point(lambda v: 255 if v > 12 else 0).getbbox()
+    if b: im = ImageOps.expand(im.crop(b), border=24 * im.width // 960, fill=(255, 255, 255))
+    im = ImageOps.pad(im, (960, 540), Image.LANCZOS, color=(255, 255, 255))
     im.save(os.path.join(OUT, 'portail', nom + '.jpg'), quality=82, optimize=True, progressive=True)
 def attendre(pg, max_s=240):
     """Chargement fini (aucun chargement ni complément OpenStreetMap en cours), puis les tuiles."""
