@@ -1224,9 +1224,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.31',
+  VERSION: '1.31.1',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.31.1', 'Carte 5 : tableau des parcelles aussi dans l\'aperçu, à droite de la carte comme dans le PowerPoint, et « Total, N parcelles » sur une ligne.'],
     ['1.31', 'Cartes dans l\'ordre du dossier d\'ouverture, carte 4 avec les hachures de la partie du site en QPV ou dans la bande (carte 8 retirée), modèle Altarea ou Altarea + Cogedim au choix, interrupteur Simple ou Personnalisé, « Dépannage » à part, noms longs raccourcis (case) et « Nom affiché », carte 5 avec un vrai tableau PowerPoint à droite.'],
     ['1.30', 'Cocher une carte la montre tout de suite, distance des équipements lisible, recherche par adresse ou référence cadastrale dans la même barre, logo qui ramène au portail, plus de guide au démarrage (seulement « Visite complète »), friches ou installations classées sans réponse écrites dans la ligne des sources.'],
     ['1.29', 'Carte 9 « Anciens usages » : friches du Cerema, installations classées et industrie chimique de Géorisques, avec les sites pollués et les anciens sites industriels.'],
@@ -1261,7 +1262,8 @@ const REGLAGES = {
   },
   // 1.31 : tableau PowerPoint de la carte 5, mesures relevées sur la diapositive de Sean (cm, pt, couleurs)
   TABLEAU_FONCIER: { x: 14.48 / 25.4, y: 2.29 / 19.05, w: 9.91 / 25.4, hLigneCm: 0.97, margeGDcm: 0.127, margeHBcm: 0.076,
-    colonnes: [{ t: 'Parcelle', w: 0.25 }, { t: 'Propriétaire', w: 0.33 }, { t: 'Surface', w: 0.24 }, { t: 'Part', w: 0.18 }],
+    // 1.31.1 : largeurs mesurées pour « Total, 99 parcelles » sur une ligne (Arial gras 9,5 pt, 2,88 cm + marges) et « non trouvée » (1,77 cm)
+    colonnes: [{ t: 'Parcelle', w: 0.34 }, { t: 'Propriétaire', w: 0.30 }, { t: 'Surface', w: 0.21 }, { t: 'Part', w: 0.15 }],
     entete: { fond: '4B0B61', texte: 'FFFFFF', pt: 8.5 }, lignes: { pt: 9.5, texte: '202020', fonds: ['FFFFFF', 'EFE8F4'] }, total: { fond: 'EFE8F4' },
     bordure: { pt: 0.5, c: 'BFBFBF' } },
   LARGEUR_MIN: 150, LARGEUR_MAX: 30000,
@@ -1326,7 +1328,7 @@ const REGLAGES = {
       const eq = v => Object.fromEntries(['ecole', 'sport', 'sante', 'parc', 'commerce', 'univ'].flatMap(k => [['e_' + k, true], ['n_' + k, true], ['r_' + k, v], ['rn_' + k, v]]));
       const sans = { cercles: '', isochrones: '', busRayon: '150', arretsRayon: '', popNoms: '' };
       // 1.31 (Sean, 10/12/2026) : ordre du dossier d'ouverture, plus par échelle : 30 km, 1 à 6, 9, puis les trois cartes de la 1.11.
-      // [?] Numéros gardés (7 en tête, pas de 8) : les brouillons et les choix enregistrés retrouvent les cartes par leur nom.
+      // Numéros gardés (7 en tête, pas de 8, décidé par Sean le 11/12/2026) : les brouillons et les choix enregistrés retrouvent les cartes par leur nom.
       return [
         // 1.28 (Sean, 10/12/2026, section V) : communes et intercommunalités, Admin Express de l'IGN (vérifié le 10/12/2026 : MGP et EPT dans la couche EPCI).
         // [?] cadre de 30 km de côté (largeur de la carte), noms des communes de plus de 20 000 habitants, la commune du site toujours nommée.
@@ -1433,7 +1435,7 @@ const REGLAGES = {
     icpe: { c: '455A64', nom: 'Installation classée (ICPE)' },
     chimie: { c: 'D84315', nom: 'Industrie chimique (ICPE)' },
   },
-  // 1.29 : vérifiés sur de vraies réponses le 10/12/2026 (JOURNAL_CODE.md). Cartofriches : seule adresse du Cerema qui a répondu, « preprod » [?].
+  // 1.29 : vérifiés sur de vraies réponses le 10/12/2026 (JOURNAL_CODE.md). Cartofriches : seule adresse du Cerema qui a répondu, « preprod » (décidé par Sean le 11/12/2026).
   ICPE_API: 'https://georisques.gouv.fr/api/v1/installations_classees',
   CARTOFRICHES: 'https://apidf-preprod.cerema.fr/cartofriches/geofriches/',
   CASIAS_MAX_M: 1200,   // anciens sites industriels : des centaines par km² en proche banlieue, dessinés seulement sur une carte d'abords
@@ -4905,6 +4907,29 @@ function fondAttenue(fond, attenuer) {
   return cv;
 }
 
+// 1.31.1 : largeurs des colonnes du tableau de la carte 5 (EMU), les mêmes pour l'aperçu et le PowerPoint (07_pptx.js tableXml)
+function colonnesTableau(t) {
+  const cols = REGLAGES.TABLEAU_FONCIER.colonnes.map(c => Math.round(t.w * c.w)); cols[cols.length - 1] = t.w - cols.slice(0, -1).reduce((a, b) => a + b, 0);
+  return cols;
+}
+// 1.31.1 : tableau de la carte 5 dessiné dans l'aperçu à la place et dans la forme du vrai tableau PowerPoint (REGLAGES.TABLEAU_FONCIER)
+function dessinerTableau(ctx, t, s) {
+  const T = REGLAGES.TABLEAU_FONCIER, CM = 360000, hL = Math.round(T.hLigneCm * CM), cols = colonnesTableau(t), n = t.lignes.length;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  t.lignes.forEach((l, i) => {
+    const ent = i === 0, tot = i === n - 1, y = t.y + i * hL;
+    let x = t.x;
+    l.forEach((v, j) => {
+      ctx.fillStyle = '#' + (ent ? T.entete.fond : tot ? T.total.fond : T.lignes.fonds[(i - 1) % 2]); ctx.fillRect(x * s, y * s, cols[j] * s, hL * s);
+      ctx.strokeStyle = '#' + T.bordure.c; ctx.lineWidth = Math.max(0.5, T.bordure.pt * PT * s); ctx.strokeRect(x * s, y * s, cols[j] * s, hL * s);
+      if (v) { ctx.font = `${ent || j === 0 ? 'bold ' : ''}${(ent ? T.entete.pt : T.lignes.pt) * PT * s}px Arial`; ctx.fillStyle = '#' + (ent ? T.entete.texte : T.lignes.texte);
+        ctx.fillText(v, (x + cols[j] / 2) * s, (y + hL / 2) * s); }
+      x += cols[j];
+    });
+  });
+  ctx.restore();
+}
+
 function dessinerApercu(cv, E, dessin, image) {
   // v1.11 : canevas dessiné à 2 ou 3 fois sa taille à l'écran (écrans haute densité, zoom du navigateur), affiché à la même taille : plus net
   // v1.16 : panneau caché (largeur 0) ou très étroit : avant, 0 - 40 = -40 px donnait une échelle négative (« radius is negative »)
@@ -4916,6 +4941,7 @@ function dessinerApercu(cv, E, dessin, image) {
   ctx.fillStyle = '#4B0B61'; ctx.font = `bold ${24 * PT * s}px Arial`; ctx.textBaseline = 'bottom';
   ctx.fillText((E.titre || '').toUpperCase(), t.x * s, (t.y + t.h) * s);
   dessinerElements(ctx, [dessin.groupe, dessin.source], s, image);
+  if (dessin.tableauPpt) dessinerTableau(ctx, dessin.tableauPpt, s);   // 1.31.1 : tableau de la carte 5 aussi dans l'aperçu
   ctx.fillStyle = '#888'; ctx.font = `${8 * PT * s}px Arial`; ctx.textAlign = 'right';
   ctx.fillText(E.pied || '', E.diapo.cx * 0.95 * s, E.diapo.cy * 0.96 * s);
 }
@@ -5083,7 +5109,7 @@ function placeholdersXml(disp, titre, pied, ctx, zone) {
 function tableXml(t, ctx) {
   if (!t) return '';
   const T = REGLAGES.TABLEAU_FONCIER, CM = 360000, n = t.lignes.length, hL = Math.round(T.hLigneCm * CM);
-  const cols = T.colonnes.map(c => Math.round(t.w * c.w)); cols[cols.length - 1] = t.w - cols.slice(0, -1).reduce((a, b) => a + b, 0);
+  const cols = colonnesTableau(t);
   const ln = k => `<a:${k} w="${Math.round(T.bordure.pt * 12700)}" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="${T.bordure.c}"/></a:solidFill><a:prstDash val="solid"/></a:${k}>`;
   const bords = ln('lnL') + ln('lnR') + ln('lnT') + ln('lnB');
   const ligne = (l, i) => {
