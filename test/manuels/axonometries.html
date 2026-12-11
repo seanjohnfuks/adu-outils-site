@@ -65,6 +65,45 @@ ul.grille span{font-size:var(--t-petit);color:var(--texte-2);line-height:1.3}
  article,ul.grille .picto,.bouton{transition:none}
  article:hover,article:focus-within,ul.grille li:hover .picto{transform:none}
 }
+/* 11/12/2026, choix de Sean (c1 « Bandeau », texte de c3) : haut de page violet, captures superposées, un outil par rangée */
+:root{--t-bandeau:clamp(24px,3.4vw,36px)}
+.bandeau{background:var(--violet);color:var(--blanc);overflow:hidden}
+.bandeau .dedans{max-width:1080px;margin:0 auto;padding:44px 20px 52px;display:grid;grid-template-columns:1fr 1.1fr;gap:36px;align-items:center}
+.bandeau h2{margin:0 0 14px;font-size:var(--t-bandeau);line-height:1.15}
+.bandeau p{margin:0 0 22px;font-size:var(--t-sous-titre);color:var(--violet-trait);max-width:440px}
+.bandeau .actions{margin:0;padding:0}
+.bandeau .bouton{border-color:var(--blanc);background:transparent;color:var(--blanc)}
+.bandeau .bouton:hover{background:var(--blanc-survol)}
+.bandeau .bouton.principal{background:var(--blanc);color:var(--violet)}
+.bandeau .bouton.principal:hover{background:var(--violet-survol)}
+.visuels{position:relative;aspect-ratio:16/11}
+.visuels img{position:absolute;width:78%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;box-shadow:0 14px 34px var(--ombre-4);background:var(--blanc)}
+.visuels .v1{left:0;top:0}
+.visuels .v2{right:0;bottom:0}
+.js .visuels img.revele{transform:translateX(36px)}
+.js .visuels img.v1.revele{transform:translateX(-36px)}
+.js .visuels img.revele.vu{transform:none}
+main.rangees{max-width:1080px;margin:34px auto 0;display:flex;flex-direction:column;gap:26px}
+main.rangees article{display:grid;grid-template-columns:1.25fr 1fr;flex-direction:initial}
+main.rangees article:nth-child(even) > a{order:2}
+main.rangees article > a{display:block;min-height:250px}
+main.rangees article img.capture{height:100%;aspect-ratio:auto;border-bottom:0;object-position:center}
+main.rangees article .corps{padding:22px 26px}
+section.sources{max-width:1080px}
+ul.grille{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+ul.grille .picto{width:56px;height:56px;border-radius:12px}
+ul.grille .picto svg{width:30px;height:30px}
+.donnees,p.precedentes,footer{max-width:1080px}
+@media (prefers-reduced-motion:reduce){
+ .js .visuels img.revele,.js .visuels img.v1.revele{transform:none}
+}
+@media (max-width:760px){
+ .bandeau .dedans{grid-template-columns:1fr;padding:28px 14px 32px;gap:22px}
+ main.rangees article{grid-template-columns:1fr}
+ main.rangees article:nth-child(even) > a{order:0}
+ main.rangees article > a{min-height:0}
+ main.rangees article img.capture{height:auto;aspect-ratio:16/9}
+}
 @media (max-width:600px){
  header{padding:12px 14px;flex-wrap:wrap}
  section.sources{padding:0 12px}

@@ -65,6 +65,45 @@ ul.grille span{font-size:var(--t-petit);color:var(--texte-2);line-height:1.3}
  article,ul.grille .picto,.bouton{transition:none}
  article:hover,article:focus-within,ul.grille li:hover .picto{transform:none}
 }
+/* 11/12/2026, choix de Sean (c1 « Bandeau », texte de c3) : haut de page violet, captures superposées, un outil par rangée */
+:root{--t-bandeau:clamp(24px,3.4vw,36px)}
+.bandeau{background:var(--violet);color:var(--blanc);overflow:hidden}
+.bandeau .dedans{max-width:1080px;margin:0 auto;padding:44px 20px 52px;display:grid;grid-template-columns:1fr 1.1fr;gap:36px;align-items:center}
+.bandeau h2{margin:0 0 14px;font-size:var(--t-bandeau);line-height:1.15}
+.bandeau p{margin:0 0 22px;font-size:var(--t-sous-titre);color:var(--violet-trait);max-width:440px}
+.bandeau .actions{margin:0;padding:0}
+.bandeau .bouton{border-color:var(--blanc);background:transparent;color:var(--blanc)}
+.bandeau .bouton:hover{background:var(--blanc-survol)}
+.bandeau .bouton.principal{background:var(--blanc);color:var(--violet)}
+.bandeau .bouton.principal:hover{background:var(--violet-survol)}
+.visuels{position:relative;aspect-ratio:16/11}
+.visuels img{position:absolute;width:78%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;box-shadow:0 14px 34px var(--ombre-4);background:var(--blanc)}
+.visuels .v1{left:0;top:0}
+.visuels .v2{right:0;bottom:0}
+.js .visuels img.revele{transform:translateX(36px)}
+.js .visuels img.v1.revele{transform:translateX(-36px)}
+.js .visuels img.revele.vu{transform:none}
+main.rangees{max-width:1080px;margin:34px auto 0;display:flex;flex-direction:column;gap:26px}
+main.rangees article{display:grid;grid-template-columns:1.25fr 1fr;flex-direction:initial}
+main.rangees article:nth-child(even) > a{order:2}
+main.rangees article > a{display:block;min-height:250px}
+main.rangees article img.capture{height:100%;aspect-ratio:auto;border-bottom:0;object-position:center}
+main.rangees article .corps{padding:22px 26px}
+section.sources{max-width:1080px}
+ul.grille{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+ul.grille .picto{width:56px;height:56px;border-radius:12px}
+ul.grille .picto svg{width:30px;height:30px}
+.donnees,p.precedentes,footer{max-width:1080px}
+@media (prefers-reduced-motion:reduce){
+ .js .visuels img.revele,.js .visuels img.v1.revele{transform:none}
+}
+@media (max-width:760px){
+ .bandeau .dedans{grid-template-columns:1fr;padding:28px 14px 32px;gap:22px}
+ main.rangees article{grid-template-columns:1fr}
+ main.rangees article:nth-child(even) > a{order:0}
+ main.rangees article > a{min-height:0}
+ main.rangees article img.capture{height:auto;aspect-ratio:16/9}
+}
 @media (max-width:600px){
  header{padding:12px 14px;flex-wrap:wrap}
  section.sources{padding:0 12px}
@@ -85,12 +124,12 @@ ul.grille span{font-size:var(--t-petit);color:var(--texte-2);line-height:1.3}
 </header>
 <p class="intro"><a href="../index.html">← Outils ADU</a> · <a class="bouton principal" href="../cartes/index.html">Ouvrir l'outil</a></p>
 <div class="manuel"><h1 id="cartes-de-site-adu-manuel">Cartes de site ADU – Manuel</h1>
-<p>Version 1.33 du 11/12/2026.</p>
+<p>Version 1.34 du 11/12/2026.</p>
 <p>Un fichier HTML qui fait les cartes de localisation et d'abords d'un site, avec les lignes de transport dans leurs couleurs officielles, et qui sort directement un PowerPoint au modèle Altarea. On l'ouvre dans Chrome. Le logo Altarea, en haut à gauche, ramène au portail des outils (1.30).</p>
 <h2 id="ouvrir-loutil">Ouvrir l'outil</h2>
 <p>Double-clic sur <code>Cartes_de_site_ADU.html</code> (ou glisser le fichier dans Chrome). Il faut Internet : les données viennent de l'IGN, d'OpenStreetMap, d'IDFM et de la Caisse des Dépôts.</p>
 <p>Le travail en cours est gardé dans le navigateur : en rouvrant le fichier, on retrouve le site, le cadrage et les couleurs corrigées.</p>
-<p><strong>Replier le panneau</strong> (nouveau en 1.20.1) : la page s'ouvre avec le panneau de gauche. Un onglet collé à son bord droit, à mi-hauteur, le replie (‹) pour voir la carte en grand, puis le déplie (›), comme dans Google Maps. Panneau replié, l'onglet reste collé au bord gauche de la carte. La carte et l'aperçu de la diapositive prennent alors toute la largeur. « Visite complète » déplie le panneau.</p>
+<p><strong>Disposition</strong> (nouveau en 1.34) : les 4 étapes sont dans une barre en haut de l'écran, avec <strong>‹ Précédent</strong> et <strong>Suivant ›</strong>. À gauche, le panneau de l'étape. Au milieu, la carte ou l'aperçu. À droite, le volet <strong>Réglages de cette carte</strong> (menu des couches, Actualiser l'aperçu, tous les réglages détaillés). Chaque volet a un onglet à mi-hauteur sur son bord : ‹ ou › le replie ou le déplie, la carte prend alors la place. Le volet de droite est replié à l'ouverture, l'outil retient votre choix. « Visite complète » déplie les volets dont elle a besoin.</p>
 <p><strong>Visite complète</strong> (en haut à droite) : onze bulles montrent tout l'outil : cartes prédéfinies, périmètre (parcelles, import, export, partage avec l'outil Axonométries), paquet de données pour travailler sans réseau, lieux à vérifier, PLU et risques, cartouches, PNG, KML et « Tester les services ». Elle avance avec <strong>Suivant</strong> et <strong>Précédent</strong>, <strong>Quitter la visite</strong> la ferme. Depuis la 1.30, elle ne se lance jamais toute seule, même à la première ouverture, et le guide en cinq bulles n'existe plus.</p>
 <h2 id="en-haut-de-la-page">En haut de la page</h2>
 <p><strong>Nouveautés</strong> (1.23) : ce qui a changé, une ligne par version. <strong>Signaler un problème</strong> (1.23) : ouvre votre messagerie vers Sean, avec la version, la date, le navigateur, l'adresse, la largeur du cadre et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail, puis décrivez ce qui s'est passé.</p>
@@ -100,8 +139,9 @@ ul.grille span{font-size:var(--t-petit);color:var(--texte-2);line-height:1.3}
 2. <strong>Cartes</strong> : une vignette par carte prédéfinie. Cochez celles à mettre dans le PowerPoint : la carte cochée se montre aussitôt dans l'aperçu, ses données se chargent (1.30). Un clic sur une vignette la montre aussi. <strong>Faire les vignettes sur ce site</strong> dessine toutes les vignettes sur votre site (les données manquantes se chargent, l'aperçu retrouve ensuite ses réglages).
 3. <strong>Vérifier</strong> : l'aperçu en grand et la liste <strong>À compléter ou corriger</strong> de la carte affichée (lignes sans couleur, lieux à vérifier, services en échec, fond incomplet…). Un clic sur un point mène à l'endroit où le corriger.
 4. <strong>PowerPoint</strong> : titre, pied de page, cartes, téléchargement.</p>
-<p>L'interrupteur <strong>Simple / Personnalisé</strong>, toujours en haut du panneau (1.31), passe des onglets au panneau complet décrit ci-dessous, avec tous les réglages, dans le même ordre qu'avant, et inversement. L'outil retient votre choix. <strong>Tester les services</strong> et les autres outils de secours sont tout en bas, dans la partie <strong>Dépannage</strong>, séparée du reste par un filet.</p>
-<p>Le panneau complet :</p>
+<p>Les réglages qui étaient dans « Personnalisé » sont tous dans le volet de droite, dans le même ordre qu'avant (1.34 : plus d'interrupteur Simple / Personnalisé). <strong>Tester les services</strong> et les autres outils de secours sont tout en bas du panneau de gauche, dans la partie <strong>Dépannage</strong>, séparée du reste par un filet.</p>
+<p><strong>Mise en page des cartes</strong> (1.34) : chaque carte prédéfinie prend toute la diapositive, centrée, sauf la carte 5 « Parcellaire », posée sur la moitié gauche avec le tableau des parcelles à droite. Le format avec la place du tableau à droite se choisit pour n'importe quelle carte dans les réglages (« Mise en page »).</p>
+<p>Le volet de droite :</p>
 <p>En haut du panneau, le menu replié <strong>Couches de la carte</strong> : les cases principales (transports, lieux et limites, urbanisme et risques) au même endroit. Il ne fait que cocher les cases de l'étape 3, qui gardent tous les réglages détaillés.</p>
 <p>Ensuite, toujours visible : le gros bouton violet <strong>↻ Actualiser l'aperçu</strong>, puis <strong>Remettre les noms et pastilles à leur place</strong> et <strong>Importer des réglages…</strong>.
 1. <strong>Site</strong> : adresse et périmètre.
