@@ -1489,7 +1489,7 @@ const REGLAGES = {
   },
   // 1.38 : étude de marché. Quartiers IRIS (IGN, contours IRIS de l'INSEE, propriétés vérifiées le 11/12/2026 : code_iris, nom_iris,
   // code_insee, nom_commune, type_iris), ventes DVF du Cerema (REGLAGES.FICHE.dvf). Couleurs : violets Altarea, du clair au foncé.
-  MARCHE: { iris: 'STATISTICALUNITS.IRIS:contours_iris', annees: 3, pages: 16, couleurs: ['F1E9F6', 'D9C3E8', 'BB95D4', '9563B9', '6C3496', '4B0B61'], sans: 'BFBFBF' },
+  MARCHE: { iris: 'STATISTICALUNITS.IRIS:contours_iris', annees: 3, pages: 24, carreau: 0.019, couleurs: ['F1E9F6', 'D9C3E8', 'BB95D4', '9563B9', '6C3496', '4B0B61'], sans: 'BFBFBF' },
   DELAIS: { geocodage: 20000, lieux: 30000, wfs: 90000, overpass: 90000, idfm: 120000, qpv: 90000, navigation: 30000, gpu: 60000, georisques: 60000, donnees: 30000 },
   // v1.17 (H5) : données téléchargées d'avance (dossier donnees/ du site public), lues seulement si l'outil est ouvert depuis le site.
   // v1.18 : préparées le 1er de chaque mois. Plus vieilles que ce nombre de jours : l'outil repasse aux serveurs.
@@ -3103,7 +3103,7 @@ async function mutationsDvf(d, anMin, pagesMax = REGLAGES.FICHE.dvf.pages) {
   const D = REGLAGES.FICHE.dvf, out = []; let pages = 0, total = null;
   let u = `${D.url}?in_bbox=${d.w.toFixed(6)},${d.s.toFixed(6)},${d.e.toFixed(6)},${d.n.toFixed(6)}&anneemut_min=${anMin}&page_size=500`;
   while (u && pages < pagesMax) {
-    const j = await getJSONrobuste('DVF (Cerema)', u, {}, REGLAGES.DELAIS.donnees * 2, 2); pages++;
+    const j = await getJSONrobuste('DVF (Cerema)', u, {}, REGLAGES.DELAIS.donnees * 3, 2); pages++;   // 1.38 : une page de 500 a mis 26 s le 11/12/2026
     if (total == null) total = j.count;
     out.push(...(j.features || []));
     u = j.next ? String(j.next).replace(/^http:/, 'https:') : null;   // l'API donne une adresse en http, refusée depuis une page https
@@ -3115,16 +3115,26 @@ const medianeDvf = a => { if (!a.length) return null; const s = a.slice().sort((
 function statDvf(ventes) { const n = ventes.length; return { n, med: n >= REGLAGES.FICHE.dvf.min ? medianeDvf(ventes.map(v => v.prix)) : null }; }
 
 // ---------- 1.38 : étude de marché, prix DVF par quartier IRIS ----------
-// Quartiers IRIS qui touchent le cadre (IGN, contours IRIS de l'INSEE), puis toutes les ventes de la boîte de ces quartiers (quartiers entiers).
+// Quartiers IRIS qui touchent le cadre (IGN, contours IRIS de l'INSEE), puis les ventes DVF de la zone chargée, rangées par quartier.
 async function chargerDvfIris(cadre, dep3) {
   const M = REGLAGES.MARCHE, anMin = new Date().getFullYear() - M.annees;
   if (/^(57|67|68)/.test(dep3) || dep3 === '976') return { sansDvf: true, iris: [], ventes: 0 };
   const fs = await wfsIgn(M.iris, cadre);
   const iris = fs.map(f => { const p = f.properties || {}; return { code: p.code_iris || '', nom: p.nom_iris || '', commune: p.nom_commune || '', insee: p.code_insee || '', type: p.type_iris || '', polys: polygones3857(f.geometry) }; }).filter(q => q.polys.length);
   if (!iris.length) throw new Error('aucun quartier IRIS dans le cadre');
+  // Ventes de la zone chargée (cadre et sa marge) seulement : un quartier coupé par le bord n'a que ses ventes de cette zone.
+  // L'API refuse une emprise de plus de 0,02° sur 0,02° (403 « Emprise demandée trop importante », vérifié le 11/12/2026) : zone découpée en
+  // carreaux de 0,019°, lus 4 à la fois, au plus M.pages pages de 500 en tout. Une mutation à cheval sur deux carreaux n'est comptée qu'une fois.
   const pts = iris.flatMap(q => q.polys.flatMap(p => p[0]));
-  const boite = { w: Math.min(...pts.map(p => p[0])), e: Math.max(...pts.map(p => p[0])), s: Math.min(...pts.map(p => p[1])), n: Math.max(...pts.map(p => p[1])) };
-  const m = await mutationsDvf(boite, anMin, M.pages), ventes = m.features.map(venteDvf).filter(Boolean);
+  const boite = { w: Math.max(cadre.w, Math.min(...pts.map(p => p[0]))), e: Math.min(cadre.e, Math.max(...pts.map(p => p[0]))), s: Math.max(cadre.s, Math.min(...pts.map(p => p[1]))), n: Math.min(cadre.n, Math.max(...pts.map(p => p[1]))) };
+  const pas = M.carreau, nx = Math.max(1, Math.ceil((boite.e - boite.w) / pas)), ny = Math.max(1, Math.ceil((boite.n - boite.s) / pas)), carreaux = [];
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) carreaux.push({ w: boite.w + i * (boite.e - boite.w) / nx, e: boite.w + (i + 1) * (boite.e - boite.w) / nx, s: boite.s + j * (boite.n - boite.s) / ny, n: boite.s + (j + 1) * (boite.n - boite.s) / ny });
+  const parCarreau = Math.max(1, Math.floor(M.pages / carreaux.length)), res = [];
+  for (let k = 0; k < carreaux.length; k += 4) res.push(...await Promise.all(carreaux.slice(k, k + 4).map(c => mutationsDvf(c, anMin, parCarreau))));
+  const vus = new Set(), feats = [];
+  for (const r of res) for (const f of r.features) { const id = (f.properties || {}).idmutinvar || f.id; if (id != null && vus.has(id)) continue; vus.add(id); feats.push(f); }
+  const m = { features: feats, complet: res.every(r => r.complet), total: res.reduce((t, r) => t + (r.total || 0), 0), carreaux: carreaux.length };
+  const ventes = feats.map(venteDvf).filter(Boolean);
   for (const q of iris) q.v = [];
   for (const v of ventes) { const q = iris.find(q => q.polys.some(p => dansAnneau(v.ll, p[0]))); if (q) q.v.push(v); }
   let n = 0;
@@ -3134,7 +3144,7 @@ async function chargerDvfIris(cadre, dep3) {
     delete q.v;
   }
   const ans = ventes.map(v => v.an);
-  return { iris, ventes: n, an0: ans.length ? Math.min(...ans) : anMin, an1: ans.length ? Math.max(...ans) : anMin, complet: m.complet, lues: m.features.length, total: m.total, date: new Date().toLocaleDateString('fr-FR') };
+  return { iris, ventes: n, an0: ans.length ? Math.min(...ans) : anMin, an1: ans.length ? Math.max(...ans) : anMin, complet: m.complet, lues: m.features.length, total: m.total, carreaux: m.carreaux, date: new Date().toLocaleDateString('fr-FR') };
 }
 // Fourchettes de prix : un pas rond (250, 500, 1 000, 2 000 €/m²) qui donne au plus 6 classes
 function classesPrix(meds) {
@@ -5083,7 +5093,7 @@ function sourcesUtilisees(E, lignes, dessine) {
     if (l.length) s.push(l.join(', ')); }
   // 1.38 : étude de marché, prix DVF par quartier
   if (E.options.dvfIris && D.dvfIris && (dessine ? dessine.dvfIris : D.dvfIris.iris.length > 0)) { const X = D.dvfIris;
-    s.push(`prix : DVF (DGFiP) par l'API DVF+ du Cerema, ventes ${X.an0} à ${X.an1}, médiane au m² de surface bâtie, ventes d'un seul bien, au moins ${REGLAGES.FICHE.dvf.min} ventes, publication avec quelques mois de retard, lu le ${X.date}${X.complet ? '' : `, lecture partielle (${fr(X.lues)} mutations sur ${fr(X.total)})`}, quartiers : contours IRIS de l'INSEE (IGN)`); }
+    s.push(`prix : DVF (DGFiP) par l'API DVF+ du Cerema, ventes ${X.an0} à ${X.an1}, médiane au m² de surface bâtie, ventes d'un seul bien situées dans la zone chargée autour du cadre, au moins ${REGLAGES.FICHE.dvf.min} ventes, publication avec quelques mois de retard, lu le ${X.date}${X.complet ? '' : `, lecture partielle (${fr(X.lues)} mutations sur ${fr(X.total)})`}, quartiers : contours IRIS de l'INSEE (IGN)`); }
   else if (E.options.dvfIris && D.dvfIris && D.dvfIris.sansDvf) s.push('prix : pas de DVF en Alsace-Moselle ni à Mayotte');
   if (dessine && dessine.parcellaire) s.push('parcelles et contenances : IGN Parcellaire Express (PCI)');   // v1.24 (carte 5)
   if (dessine && dessine.tva) s.push('surfaces en TVA réduite calculées par l\'outil sur le contour du site et les QPV 2024');   // v1.24 (carte 4)
@@ -6242,8 +6252,8 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
   if (o.dvfIris && voulu('dvfIris')) await etape('Prix DVF par quartier (IRIS de l\'INSEE, DVF du Cerema)', async () => {
     const X = D.dvfIris = await chargerDvfIris(marge, String(ETAT.insee || '').slice(0, 3));
     if (X.sansDvf) return 'pas de DVF en Alsace-Moselle ni à Mayotte';
-    if (!X.complet) journal(`⚠ DVF : seules les ${fr(X.lues)} premières mutations sur ${fr(X.total)} ont été lues, les quartiers du bord peuvent manquer de ventes`, 'ko');
-    return `${X.iris.length} quartiers, ${fr(X.ventes)} ventes de ${X.an0} à ${X.an1}`;
+    if (!X.complet) journal(`⚠ DVF : seules ${fr(X.lues)} mutations sur ${fr(X.total)} ont été lues (zone dense), les médianes reposent sur moins de ventes`, 'ko');
+    return `${X.iris.length} quartiers, ${fr(X.ventes)} ventes de ${X.an0} à ${X.an1} (${X.carreaux} carreau${X.carreaux > 1 ? 'x' : ''} de l'API du Cerema)`;
   });
   if (o.mairie && voulu('mairie')) await etape('Mairies (IGN)', async () => { D.mairies = await mairiesIgn(c.centre, marge); D.sources.push('IGN'); return D.mairies.length + ' mairies'; });
   if (o.ferre && voulu('ferre')) await etape('Voies ferrées (IGN BD TOPO)', async () => { D.ferre = construireFerreIgn(await ferreIgn(marge)); D.sources.push('IGN'); return D.ferre.length + ' tracés'; });
