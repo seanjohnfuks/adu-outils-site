@@ -1062,7 +1062,7 @@ body.toutVoir #panneau[data-actif] #voletGauche [data-onglet]:not(.seulParcours)
  <select id="format"><option value="centre">Carte centrée</option><option value="texte">Carte à gauche, texte à droite</option><option value="large">Carte pleine largeur</option><option value="foncier">Carte à gauche, tableau des parcelles à droite</option></select>
  <label>Zoom : largeur de la carte</label>
  <div class="boutons"><button data-largeur="800">Abords 800 m</button><button data-largeur="2000">Quartier 2 km</button><button data-largeur="6000">Localisation 6 km</button></div>
- <div class="ligne"><input id="zoom" type="range" min="0" max="1000" step="1"><input id="largeur" class="court" type="number" min="150" max="30000" step="50"><span>m</span></div>
+ <div class="ligne"><input id="zoom" type="range" min="0" max="1000" step="1"><input id="largeur" class="court" type="number" min="150" max="45000" step="50"><span>m</span></div>
  <div class="boutons"><button id="deplacerCadre" title="Décaler le cadre par rapport au site : tirer la poignée ✥, sur la carte ou dans l'aperçu">Déplacer le cadre</button><button id="recentrerCadre" hidden>Recentrer sur le site</button></div>
  <p class="aide" id="infoCadre" hidden></p>
  <p class="aide">Le cadre violet sur la carte montre ce qui sera dans la diapositive.</p>
@@ -1296,9 +1296,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.38',
+  VERSION: '1.39',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.39', 'Les cartes prédéfinies (sauf la 5 Parcellaire) occupent toute la largeur de la diapositive (23,27 cm), à la même échelle en mètres par centimètre qu\'avant : la zone montrée est 1,48 fois plus large. Les noms gardent leur valeur d\'origine (6 km, 1 km) et la description donne la largeur réelle. Choisir une carte est plus rapide (le fond n\'est plus demandé plusieurs fois), l\'aperçu ne revient plus à la carte précédente pendant les vignettes ou le PowerPoint, et la barre de progression reste jusqu\'au dessin de l\'aperçu.'],
     ['1.38', 'Étude de marché : nouvelle carte prédéfinie 10, les prix DVF par quartier IRIS de l\'INSEE. Chaque quartier est coloré selon la médiane au m² des logements anciens, avec dans le quartier les médianes de l\'ancien, du neuf (VEFA) et des locaux d\'activité, séparées, et le nombre de ventes. Moins de 5 ventes : « pas assez de ventes ». Pas de DVF en Alsace-Moselle ni à Mayotte.'],
     ['1.37', 'Fiche du site : une diapositive sans carte, à cocher à l\'étape PowerPoint. La commune et l\'intercommunalité côte à côte (l\'EPT en Île-de-France), le site et ses accès, les prix DVF des appartements à moins de 500 m, l\'urbanisme et les risques. Chaque chiffre avec sa source et son année, « non trouvé » sinon. Les valeurs se lisent dans l\'outil avant l\'export.'],
     ['1.36.1', 'Toutes les cartes prédéfinies, sauf la 5 Parcellaire, sont centrées sur la diapositive, à la taille d\'avant la 1.31 (62 % de la largeur), sans colonne vide. Nouveau format « Carte centrée » dans « Mise en page ».'],
@@ -1336,7 +1337,10 @@ const REGLAGES = {
   // « texte » reprend la mise en page d'un audit (carte à gauche, texte à droite).
   FORMATS: {
     texte: { x: 0.042, y: 0.12, w: 0.62, h: 0.66 },
-    large: { x: 0.042, y: 0.12, w: 0.916, h: 0.66 },
+    // 1.39 (Sean, 11/12/2026) : « Carte pleine largeur » = le format par défaut, mesuré sur une de ses exportations (4:3, 25,4 x 19,05 cm) : fond de carte
+    // à x 1,07 y 2,29 cm, 23,27 x 12,57 cm, légende et échelle en bas à gauche sur la carte, ligne des sources à y 14,93 cm (carte + 2 pt), pleine largeur de la carte.
+    // Toutes les cartes prédéfinies y reviennent sauf la 5 (foncier). Remplace « Carte centrée » (ZE0i), qui reste au choix dans « Mise en page ».
+    large: { x: 1.07 / 25.4, y: 2.29 / 19.05, w: 23.27 / 25.4, h: 12.57 / 19.05 },
     // 1.34.2 (Sean, 11/12/2026) : carte des cartes prédéfinies (sauf la 5), même taille que « texte » (62 % de la largeur), centrée, sans colonne vide
     centre: { x: 0.19, y: 0.12, w: 0.62, h: 0.66 },
     // 1.31 (carte 5, diapositive de référence de Sean « La maîtrise foncière », 4:3, 25,4 x 19,05 cm) : carte à x 1,07 y 2,29 cm, 12,95 x 12,57 cm,
@@ -1349,7 +1353,7 @@ const REGLAGES = {
     colonnes: [{ t: 'Parcelle', w: 0.34 }, { t: 'Propriétaire', w: 0.30 }, { t: 'Surface', w: 0.21 }, { t: 'Part', w: 0.15 }],
     entete: { fond: '4B0B61', texte: 'FFFFFF', pt: 8.5 }, lignes: { pt: 9.5, texte: '202020', fonds: ['FFFFFF', 'EFE8F4'] }, total: { fond: 'EFE8F4' },
     bordure: { pt: 0.5, c: 'BFBFBF' } },
-  LARGEUR_MIN: 150, LARGEUR_MAX: 30000,
+  LARGEUR_MIN: 150, LARGEUR_MAX: 45000,
   // Taille de l'image de fond (pixels de large)
   IMAGE_PX: 2400,
   // Export : fond d'au moins 200 points par pouce à la taille de la carte dans la diapositive, image JPEG de moins de 8 Mo
@@ -1417,42 +1421,42 @@ const REGLAGES = {
       return [
         // 1.28 (Sean, 10/12/2026, section V) : communes et intercommunalités, Admin Express de l'IGN (vérifié le 10/12/2026 : MGP et EPT dans la couche EPCI).
         // [?] cadre de 30 km de côté (largeur de la carte), noms des communes de plus de 20 000 habitants, la commune du site toujours nommée.
-        { nom: '7 – Communes et intercommunalités (30 km)', titre: 'COMMUNES ET INTERCOMMUNALITÉS', reglages: { largeur: 30000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+        { nom: '7 – Communes et intercommunalités (30 km)', titre: 'COMMUNES ET INTERCOMMUNALITÉS', reglages: { largeur: 44329, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cCommunes: true, cEpci: true, cNomsLimites: true, cCommuneSite: true }, champs: { ...sans, popNoms: '20000' } } },
-        { nom: '1 – Localisation (10 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 10000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+        { nom: '1 – Localisation (10 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 14776, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: false, cNomsM_rer: false, cNomsM_tram: false, cNomsM_gare: true, cFerre: true, cRoutes: true, cNomsRoutes: false,
             cMairie: true, cNomsMairie: true, cCommunes: true, cNomsLimites: true },
           champs: { ...sans, cercles: '2500' } } },
-        { nom: '2 – Le site et ses abords (1 km)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1000, format: 'centre', fond: 'photo', attenuer: 20,
+        { nom: '2 – Le site et ses abords (1 km)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
           cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: true, cNomsM_rer: true, cNomsM_tram: true, cNomsM_gare: true, cQpv: true, cNomsQpv: true, cEquip: true, ...Object.fromEntries(Object.entries(eq('')).filter(([k]) => /^[en]_/.test(k))) },
           champs: { ...sans, arretsRayon: '500', ...Object.fromEntries(Object.entries(eq('500')).filter(([k]) => /^rn?_/.test(k))) } } },
-        { nom: '3 – Ce qui entoure le site (zones du PLU)', titre: 'CE QUI ENTOURE LE SITE', reglages: { largeur: 1000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+        { nom: '3 – Ce qui entoure le site (zones du PLU)', titre: 'CE QUI ENTOURE LE SITE', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cPlu: true }, champs: { ...sans } } },
-        { nom: '4 – TVA réduite', titre: 'L\'ACCESSION À TVA RÉDUITE', reglages: { largeur: 1000, format: 'centre', fond: 'photo', attenuer: 20,
+        { nom: '4 – TVA réduite', titre: 'L\'ACCESSION À TVA RÉDUITE', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
           cases: { ...rien, cQpv: true, cNomsQpv: true, cTva: true, cTvaHach: true }, champs: { ...sans, opaSite: '0' } } },   // 1.31 : partie dans le QPV ou la bande hachurée (ancienne carte 8), surfaces en légende
         { nom: '5 – Parcellaire', titre: 'LE PARCELLAIRE', reglages: { largeur: 400, format: 'foncier', fond: 'photo', attenuer: 20,
           cases: { ...rien, cParcellaire: true }, champs: { ...sans, opaSite: '0' } } },   // site sans remplissage : les couleurs des parcelles se voient
-        { nom: '6 – Intérêt écologique (2 km)', titre: 'INTÉRÊT ÉCOLOGIQUE', reglages: { largeur: 2000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+        { nom: '6 – Intérêt écologique (2 km)', titre: 'INTÉRÊT ÉCOLOGIQUE', reglages: { largeur: 2955, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cEco: true, cEco_znieff1: true, cEco_znieff2: true, cEco_bois: true, cEco_ebc: true }, champs: { ...sans } } },
         // 1.29 (Sean, 10/12/2026, section W) : friches (Cartofriches), anciens sites industriels (CASIAS, 1 200 m au plus), installations classées
         // et industrie chimique (ICPE, code NAF 20), plus SIS et BASOL. 1 km pour que les anciens sites industriels soient dessinés.
-        { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+        { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cPollu: true, cAnciens: true }, champs: { ...sans } } },
         // 1.38 (Sean, 09/12/2026, groupe E4) : étude de marché, prix DVF par quartier IRIS de l'INSEE, 2 km
-        { nom: '10 – Étude de marché, prix DVF par quartier (2 km)', titre: 'PRIX DE VENTE PAR QUARTIER', reglages: { largeur: 2000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+        { nom: '10 – Étude de marché, prix DVF par quartier (2 km)', titre: 'PRIX DE VENTE PAR QUARTIER', reglages: { largeur: 2955, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cDvfIris: true, cCommunes: true }, champs: { ...sans } } },
       ];
     })(),
     // v1.11 : les trois cartes validées par Sean le 25/11/2026, après celles du dossier d'ouverture depuis la 1.31
-    { nom: 'Localisation (6 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 6000, format: 'centre', fond: 'plan_gris', attenuer: 0,
+    { nom: 'Localisation (6 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 8866, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: false, cBus: false, cStations: true, cNoms: false, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: true, cNomsRoutes: true, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: false, cCommunes: true, cEpci: false, cNomsLimites: true, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '', isochrones: '', popNoms: '' } } },
-    { nom: 'Quartier (2 km)', titre: 'LE SITE DANS SON QUARTIER', reglages: { largeur: 2000, format: 'centre', fond: 'photo', attenuer: 20,
+    { nom: 'Quartier (2 km)', titre: 'LE SITE DANS SON QUARTIER', reglages: { largeur: 2955, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '500, 1000', isochrones: '', popNoms: '' } } },
-    { nom: 'Abords (800 m)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 800, format: 'centre', fond: 'photo', attenuer: 20,
+    { nom: 'Abords (800 m)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1182, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: true, e_ecole: true, n_ecole: true, e_sport: true, n_sport: true, e_sante: true, n_sante: true,
         e_parc: true, n_parc: true, e_commerce: true, n_commerce: true, e_univ: false, n_univ: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
@@ -1611,6 +1615,10 @@ function surfaceEtCentre(pts) {
   return { surface: Math.abs(a), centre: [cx / (6 * a) / kx, cy / (6 * a) / ky] };
 }
 
+// 1.39 : largeur « de référence » (m) pour les seuils qui dépendent de l'échelle sur la diapositive (taille des symboles, CASIAS, noms).
+// Les cartes prédéfinies du format « large » (23,27 cm de large) montrent 1,48 fois plus de mètres que celles de la 1.38 (format « centre », 62 %)
+// avec la même échelle en m/cm : ramenées à ce format, les seuils et tailles restent ceux de la 1.38.
+const largeurRef = (l, format) => format === 'large' ? l * REGLAGES.FORMATS.texte.w / REGLAGES.FORMATS.large.w : l;
 // Cadre : centre [lon,lat], largeur au sol (m), rapport largeur/hauteur → boîte en 3857 et en degrés
 function calculerCadre(centre, largeurM, rapport) {
   const [cx, cy] = merc(centre[0], centre[1]);
@@ -3957,7 +3965,7 @@ function zoneCarte(diapo, format) {
 
 function construireDessin(E) {
   const Z = zoneCarte(E.diapo, E.format), c = E.cadre, D = E.donnees || {}, o = E.options;
-  ECH = echelleDessin(c.largeurM);
+  ECH = echelleDessin(largeurRef(c.largeurM, E.format));
   if (o.tailleIcones && o.tailleIcones !== 100) ECH.TAILLE.equip *= Math.min(180, Math.max(60, o.tailleIcones)) / 100;   // v1.16 : curseur « Taille des icônes »
   ECH.styleIcones = o.styleIcones || 'A';   // v1.16 (F7 temps 2) : style des icônes d'équipements, carte et légende
   const toE = ll => { const m = merc(ll[0], ll[1]); return [Z.x + (m[0] - c.x0) / (c.x1 - c.x0) * Z.w, Z.y + (c.y1 - m[1]) / (c.y1 - c.y0) * Z.h]; };
@@ -4164,7 +4172,7 @@ function construireDessin(E) {
     const point = (k, x, d) => { const p = toE(x.ll); if (!dedans(p, d / 2)) return false;
       gp().push({ t: 'disque', nom: (k === 'casias' ? 'CASIAS ' : 'BASOL ') + x.nom, cx: p[0], cy: p[1], d, remplissage: { c: RQ[k].c }, trait: { c: 'FFFFFF', w: 0.6 } }); return true; };
     for (const x of S.basolPoints) if (point('basol', x, 6 * PT * ECH.k)) risquesPoses.basol = true;
-    if (S.casias && c.largeurM <= REGLAGES.CASIAS_MAX_M) for (const x of S.casias) if (point('casias', x, 3.5 * PT * ECH.k)) risquesPoses.casias = true;
+    if (S.casias && largeurRef(c.largeurM, E.format) <= REGLAGES.CASIAS_MAX_M) for (const x of S.casias) if (point('casias', x, 3.5 * PT * ECH.k)) risquesPoses.casias = true;
     if (risquesPoses.sis) legende.push({ k: 'surface', c: RQ.sis.c, a: RQ.sis.a, bord: RQ.sis.c, txt: RQ.sis.nom });
     if (risquesPoses.basol) legende.push({ k: 'surface', c: RQ.basol.c, a: RQ.basol.a, bord: RQ.basol.c, txt: RQ.basol.nom });
     if (risquesPoses.casias) legende.push({ k: 'point', c: RQ.casias.c, d: 3.5 * PT, txt: RQ.casias.nom });
@@ -5716,9 +5724,11 @@ let chargementsOuverts = 0;
 // v1.11 (Sean) : vert = chargé, bleu = vérification, rouge = pas chargé. Ce qui manque à la fin est listé dans « Données manquantes ».
 // v1.25 : barre de progression sur la carte et l'aperçu pendant un chargement (étapes finies sur étapes commencées)
 const PROG = { faites: 0, total: 0 };
+let apercusEnCours = 0;   // 1.39 : aperçus en préparation (08f), la barre de progression reste jusqu'à leur dessin
 function majProgression(t) {
   const e = $('progression'); if (!e) return;
-  if (chargementsOuverts <= 0) { e.hidden = true; PROG.faites = PROG.total = 0; return; }
+  if (chargementsOuverts <= 0 && apercusEnCours <= 0) { e.hidden = true; PROG.faites = PROG.total = 0; return; }   // 1.39 : la barre reste pendant la préparation de l'aperçu
+  if (chargementsOuverts <= 0) return;   // aperçu seul : son texte et sa valeur viennent de etapeApercu (08f)
   if (/^… /.test(t)) { PROG.total++; $('progTexte').textContent = t.replace(/^… /, '') + '…'; }
   else if (/^[✔✘] /.test(t) && PROG.faites < PROG.total) PROG.faites++;
   e.hidden = false; e.classList.toggle('leger', !chargementEnCours);   // OpenStreetMap seul en arrière-plan : l'aperçu reste net
@@ -5887,7 +5897,7 @@ const depuisCurseur = v => Math.round(lMin * (lMax / lMin) ** (v / 1000) / 10) *
 function fixerLargeur(l, depuis) {
   ETAT.largeur = Math.max(lMin, Math.min(lMax, l));
   // titre automatique (jamais un titre tapé à la main) : il suit aussi le curseur et la largeur tapée, plus seulement les trois boutons (v1.10)
-  if (Object.values(TITRES).includes($('titre').value) || !$('titre').value) $('titre').value = TITRES[ETAT.largeur < 1300 ? 800 : ETAT.largeur < 4000 ? 2000 : 6000];
+  if (Object.values(TITRES).includes($('titre').value) || !$('titre').value) $('titre').value = TITRES[largeurRef(ETAT.largeur, ETAT.format) < 1300 ? 800 : largeurRef(ETAT.largeur, ETAT.format) < 4000 ? 2000 : 6000];
   if (depuis !== 'curseur') $('zoom').value = versCurseur(ETAT.largeur);
   if (depuis !== 'champ') $('largeur').value = ETAT.largeur;
   majCadre();
@@ -6131,7 +6141,7 @@ function besoinRecharge() {
   if (o.equipOn && Object.keys(o.equip).some(k => o.equip[k] && !ch.equip[k])) return true;
   if ((o.routes && !ch.routes) || (o.ferre && !ch.ferre) || (o.qpv && !ch.qpv) || (o.mairie && !ch.mairie)) return true;
   if ((o.limCommunes && !ch.communes) || (o.limEpci && !ch.epci) || (o.plu && !ch.plu) || (o.eco && !ch.eco)) return true;
-  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (c.largeurM <= REGLAGES.CASIAS_MAX_M && !ch.casias))) || (o.anciens && !ch.anciens) || (o.zac && !ch.zac) || (o.dvfIris && !ch.dvfIris)) return true;
+  if ((o.inond && !ch.inond) || (o.bruit && !ch.bruit) || (o.pollu && (!ch.pollu || (largeurRef(c.largeurM, ETAT.format) <= REGLAGES.CASIAS_MAX_M && !ch.casias))) || (o.anciens && !ch.anciens) || (o.zac && !ch.zac) || (o.dvfIris && !ch.dvfIris)) return true;
   return false;
 }
 // Un seul chargement à la fois : l'aperçu et le bouton attendent le même (avant, deux chargements simultanés
@@ -6168,7 +6178,7 @@ function complementPossible() {
   const d = c.deg; return !(d.w < ch.d.w || d.e > ch.d.e || d.s < ch.d.s || d.n > ch.d.n);
 }
 async function chargerComplement() {
-  const c = cadreActuel(), ch = ETAT.charge, D = ETAT.donnees, o = options(), marge = ch.d, casias = c.largeurM <= REGLAGES.CASIAS_MAX_M;
+  const c = cadreActuel(), ch = ETAT.charge, D = ETAT.donnees, o = options(), marge = ch.d, casias = largeurRef(c.largeurM, ETAT.format) <= REGLAGES.CASIAS_MAX_M;
   const m = { mairie: o.mairie && !ch.mairie, ferre: o.ferre && !ch.ferre, routes: o.routes && !ch.routes, qpv: o.qpv && !ch.qpv, plu: o.plu && !ch.plu,
     inond: o.inond && !ch.inond, bruit: o.bruit && !ch.bruit, pollu: o.pollu && (!ch.pollu || (casias && !ch.casias)), communes: o.limCommunes && !ch.communes, epci: o.limEpci && !ch.epci, eco: !!o.eco && !ch.eco, anciens: o.anciens && !ch.anciens, zac: o.zac && !ch.zac, dvfIris: o.dvfIris && !ch.dvfIris };
   const equip = o.equipOn ? Object.fromEntries(Object.keys(o.equip).filter(k => o.equip[k] && !ch.equip[k]).map(k => [k, true])) : {};
@@ -6214,7 +6224,7 @@ async function chargerDonneesVraiment() {
     });
   }
   await chargerCouches(D, o, c, marge, etape, () => true);
-  const casias = c.largeurM <= REGLAGES.CASIAS_MAX_M;
+  const casias = largeurRef(c.largeurM, ETAT.format) <= REGLAGES.CASIAS_MAX_M;
   // 2. OpenStreetMap en arrière-plan, comme avant (bus, équipements, et hors Île-de-France métro et tram numérotés).
   //    S'il échoue : secours IDFM pour les bus, IGN pour les équipements et les tracés de tram ou de métro.
   if (!garesOk) garesOk = await etape('Gares et stations (IGN BD TOPO)', async () => { D.stations = construireStationsIgn(await stationsIgn(marge)); D.sources.push('IGN'); return D.stations.length + ' gares et stations'; });
@@ -6257,7 +6267,7 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
   });
   if (o.mairie && voulu('mairie')) await etape('Mairies (IGN)', async () => { D.mairies = await mairiesIgn(c.centre, marge); D.sources.push('IGN'); return D.mairies.length + ' mairies'; });
   if (o.ferre && voulu('ferre')) await etape('Voies ferrées (IGN BD TOPO)', async () => { D.ferre = construireFerreIgn(await ferreIgn(marge)); D.sources.push('IGN'); return D.ferre.length + ' tracés'; });
-  if (o.routes && voulu('routes')) await etape('Grands axes routiers (IGN BD TOPO)', async () => { const imax = c.largeurM > 3000 ? 2 : 3; D.routes = construireRoutesIgn(await routesIgn(marge, imax), imax); D.sources.push('IGN'); return D.routes.length + ' axes'; });
+  if (o.routes && voulu('routes')) await etape('Grands axes routiers (IGN BD TOPO)', async () => { const imax = largeurRef(c.largeurM, ETAT.format) > 3000 ? 2 : 3; D.routes = construireRoutesIgn(await routesIgn(marge, imax), imax); D.sources.push('IGN'); return D.routes.length + ' axes'; });
   if (o.qpv && voulu('qpv')) await etape('Quartiers prioritaires 2024', async () => { const fq = await chargerQpv(c); D.qpv = construireQpv(fq); D.qpvSource = fq.source || ''; return D.qpv.length + ' QPV' + (fq.source ? ' (ANCT, data.gouv.fr)' : ''); });
   if (o.plu && voulu('plu')) await etape('Zonage PLU (Géoportail de l\'urbanisme)', async () => {
     const Z = D.plu = construirePlu(await chargerPlu(marge));
@@ -6289,7 +6299,7 @@ async function chargerCouches(D, o, c, marge, etape, voulu) {
     const B = D.bruit = construireBruit(await chargerBruit(marge));
     return B.secteurs.length ? B.secteurs.length + ' secteur(s), ' + Object.values(B.documents).map(nomDocPlu).join(', ') : 'aucun classement sonore annexé aux documents d\'urbanisme publiés sur le cadre';
   });
-  const casias = c.largeurM <= REGLAGES.CASIAS_MAX_M;
+  const casias = largeurRef(c.largeurM, ETAT.format) <= REGLAGES.CASIAS_MAX_M;
   if (o.pollu && voulu('pollu')) await etape('Sites et sols pollués (Géorisques)', async () => {
     const S = D.pollu = construirePollution(await chargerPollution(marge, casias));
     return `${S.sis.length} SIS, ${S.basol.length + S.basolPoints.length} BASOL` + (S.casias ? `, ${S.casias.length} anciens sites industriels (CASIAS)` : '');
@@ -6656,12 +6666,16 @@ function etatDessin() {
 async function imageFond(c, px = REGLAGES.IMAGE_PX) {
   const cle = [ETAT.fond, c.x0, c.y0, c.x1, c.y1, px].map(v => typeof v === 'number' ? v.toFixed(1) : v).join('|');
   if (!ETAT.cacheFond[cle]) {   // deux images gardées : celle de l'aperçu et celle de l'export
-    const f = await fondDeCarte(c, ETAT.fond, px), garder = Object.entries(ETAT.cacheFond).slice(-1);
-    ETAT.cacheFond = Object.fromEntries([...garder, [cle, f]]);
+    // 1.39 (bug de lenteur, Sean, 11/12/2026) : c'est la demande en cours qui est gardée (une promesse), pas seulement l'image finie.
+    // Deux aperçus qui se chevauchent (celui du clic, puis celui que la fin du chargement relance) partagent le même téléchargement des tuiles.
+    const garder = Object.entries(ETAT.cacheFond).slice(-1), demande = fondDeCarte(c, ETAT.fond, px);
+    ETAT.cacheFond = Object.fromEntries([...garder, [cle, demande]]);
+    demande.catch(() => { if (ETAT.cacheFond[cle] === demande) delete ETAT.cacheFond[cle]; });   // un échec n'est pas gardé : la prochaine demande réessaie
   }
-  ETAT.fondRates = ETAT.cacheFond[cle].tuilesRatees;   // pour le contrôle avant export
-  ETAT.fondVides = ETAT.cacheFond[cle].vides || [];   // couches sans aucune tuile, absentes de la ligne de sources
-  return fondAttenue(ETAT.cacheFond[cle].canvas, ETAT.attenuer);
+  const f = await ETAT.cacheFond[cle];
+  ETAT.fondRates = f.tuilesRatees;   // pour le contrôle avant export
+  ETAT.fondVides = f.vides || [];   // couches sans aucune tuile, absentes de la ligne de sources
+  return fondAttenue(f.canvas, ETAT.attenuer);
 }
 // Largeur du fond à l'export (v1.10) : au moins REGLAGES.PPP_EXPORT points par pouce à la taille réelle de la carte dans la diapositive,
 // jamais moins que l'aperçu, et jamais plus fin que le zoom maximal de la couche IGN (pas d'agrandissement inutile)
@@ -6670,13 +6684,18 @@ function pixelsExport(E, voulu) {
   const zmax = Math.min(...(FONDS[E.fond] || FONDS.photo).couches.map(k => COUCHES[k].zmax)), pxMax = Math.ceil((c.x1 - c.x0) / (2 * R_M / (256 * 2 ** zmax)));
   return Math.max(REGLAGES.IMAGE_PX, Math.min(voulu, pxMax));
 }
-async function preparer() {
+// etape : texte de la barre de progression pendant la préparation de l'aperçu (1.39), sans effet pour l'export, le PNG et les vignettes
+async function preparer(etape = () => { }) {
   const E = etatDessin(); if (!E.cadre) { alert("Indiquez d'abord une adresse ou dessinez le site."); return null; }
   if (!(await assurerDonnees())) return null;
   E.donnees = structuredClone(ETAT.donnees);   // v1.15 : figée avant les attentes du fond, un complément OSM tardif ne change pas une carte en cours
+  if (E.options.isochrones && E.options.isochrones.length) etape('Isochrones à pied', 20);
   E.isochrones = await isochronesPour(E.cadre.site || E.cadre.centre, E.options.isochrones);   // v1.17 : autour du site, même cadre décalé
+  if (E.options.parcellaire && E.site && E.site.length >= 3) etape('Parcelles du site', 35);
   E.donnees.parcellaire = await parcellairePour(E);   // v1.24 (carte 5)
+  etape('Fond de carte (tuiles IGN)', 50);
   const image = await imageFond(E.cadre); E.fondVides = ETAT.fondVides;
+  etape('Dessin de la carte', 90);
   return { E, image, dessin: construireDessin(E) };
 }
 // v1.24 (carte 5) : parcelles du site, demandées une fois par contour et gardées en mémoire (vues dans l'aperçu avant l'export)
@@ -6685,11 +6704,14 @@ async function parcellairePour(E) {
   if (!E.options.parcellaire || !E.site || E.site.length < 3) return null;
   const cle = JSON.stringify(E.site);
   if (!CACHE_PARCELLAIRE.has(cle)) {
-    try { const liste = await chargerParcellaire(E.site); CACHE_PARCELLAIRE.set(cle, liste);
-      journal(liste.length ? `✔ Parcelles du site : ${liste.map(p => p.ref).join(', ')} (IGN Parcellaire Express)` : '✘ Aucune parcelle trouvée dans le site (IGN Parcellaire Express)', liste.length ? 'ok' : 'ko'); }
-    catch (e) { journal('✘ Parcelles du site (IGN Parcellaire Express) : ' + e.message + ' (couche non dessinée)', 'ko'); return null; }
+    // 1.39 : la demande en cours est gardée (promesse) : deux aperçus qui se chevauchent ne redemandent pas les parcelles. Un échec n'est pas gardé.
+    const demande = chargerParcellaire(E.site).then(
+      liste => { journal(liste.length ? `✔ Parcelles du site : ${liste.map(p => p.ref).join(', ')} (IGN Parcellaire Express)` : '✘ Aucune parcelle trouvée dans le site (IGN Parcellaire Express)', liste.length ? 'ok' : 'ko'); return liste; },
+      e => { journal('✘ Parcelles du site (IGN Parcellaire Express) : ' + e.message + ' (couche non dessinée)', 'ko'); if (CACHE_PARCELLAIRE.get(cle) === demande) CACHE_PARCELLAIRE.delete(cle); return null; });
+    CACHE_PARCELLAIRE.set(cle, demande);
   }
-  return { cle, liste: CACHE_PARCELLAIRE.get(cle) };
+  const liste = await CACHE_PARCELLAIRE.get(cle);
+  return liste ? { cle, liste } : null;
 }
 // Fond de l'export plus fin que celui de l'aperçu : si une couche manque dans l'un et pas dans l'autre, la ligne de sources est refaite
 function dessinPourFond(p) {
@@ -6697,11 +6719,17 @@ function dessinPourFond(p) {
   p.E.fondVides = ETAT.fondVides; return construireDessin(p.E);
 }
 // Isochrones à pied : une requête IGN par durée, gardée en mémoire pour ce centre
+const ISO_EN_COURS = new Map();
 async function isochronesPour(centre, durees) {
   const out = {};
   for (const m of durees || []) {
     const k = centre.map(v => v.toFixed(5)).join(',') + '|' + m;
-    if (!ETAT.iso[k]) { try { ETAT.iso[k] = await isochroneIgn(centre, m); journal('✔ Isochrone ' + m + ' min à pied (IGN)', 'ok'); } catch (e) { journal('✘ Isochrone ' + m + ' min : ' + e.message, 'ko'); continue; } }
+    if (!ETAT.iso[k]) {   // 1.39 : demande en cours partagée entre aperçus qui se chevauchent (ETAT.iso garde seulement les résultats, lus par l'export KML)
+      if (!ISO_EN_COURS.has(k)) ISO_EN_COURS.set(k, isochroneIgn(centre, m).then(
+        r => { ETAT.iso[k] = r; journal('✔ Isochrone ' + m + ' min à pied (IGN)', 'ok'); return r; },
+        e => { journal('✘ Isochrone ' + m + ' min : ' + e.message, 'ko'); return null; }).finally(() => ISO_EN_COURS.delete(k)));
+      if (!(await ISO_EN_COURS.get(k))) continue;
+    }
     out[m] = ETAT.iso[k];
   }
   return out;
@@ -6713,15 +6741,26 @@ async function apercu() {
 }
 // 1.34.1 : deux aperçus demandés coup sur coup (carte prédéfinie puis mise en page changée) : seul le dernier demandé est affiché,
 // un aperçu plus ancien qui finit après ne le remplace plus.
+// 1.39 : (bug 3) la barre de progression reste affichée jusqu'au dessin : avant, elle se cachait à la fin du chargement des données alors que
+// l'aperçu attendait encore les parcelles et les tuiles du fond (« terminé » et aperçu vide). apercusEnCours compte les aperçus en préparation.
+// (bug 2) pendant « Faire les vignettes » et l'export PowerPoint, les réglages réels changent carte après carte : l'aperçu visible n'est pas
+// redessiné (operationLongue, 08g), il l'est à la fin avec la carte que l'utilisateur a choisie entre-temps.
 let numApercu = 0;
+function etapeApercu(texte, part) {
+  const e = $('progression'); e.hidden = false; e.classList.toggle('leger', !chargementEnCours);
+  $('progTexte').textContent = texte + '…'; $('progValeur').style.width = part + '%';
+}
 async function apercuVraiment() {
-  const n = ++numApercu;
-  const p = await preparer(); if (!p) return;
-  if (chargementEnCours) await chargementEnCours;
-  if (n !== numApercu) return;
-  dessinerApercu($('cv'), p.E, p.dessin, p.image); ETAT.dernier = p; placerPoigneeApercu();
-  apercuFait($('cv'));   // v1.26 : vignette de la carte prédéfinie affichée
-  majControle(p.E, p.dessin);
+  if (operationLongue()) return;
+  const n = ++numApercu; apercusEnCours++; etapeApercu('Préparation de l\'aperçu', 5);
+  try {
+    const p = await preparer(etapeApercu); if (!p) return;
+    if (chargementEnCours) await chargementEnCours;
+    if (n !== numApercu) return;
+    dessinerApercu($('cv'), p.E, p.dessin, p.image); ETAT.dernier = p; placerPoigneeApercu();
+    apercuFait($('cv'));   // v1.26 : vignette de la carte prédéfinie affichée
+    majControle(p.E, p.dessin);
+  } finally { apercusEnCours--; if (!apercusEnCours) majProgression(''); }
 }
 // ---------- Contrôle avant export (v1.10) ----------
 // Ce qui mérite un coup d'œil avant de télécharger le PowerPoint. Rien n'est affiché si tout va bien.
@@ -6760,7 +6799,7 @@ function controleExport(E, dessin) {
     if (RP && !RP.bruit.length) out.push(`Bruit : aucun classement sonore annexé aux documents d'urbanisme publiés sur le cadre. Il peut exister en préfecture.`);
   }
   if (o.pollu && D.pollu) {
-    if (E.cadre && E.cadre.largeurM > REGLAGES.CASIAS_MAX_M) out.push(`Anciens sites industriels (CASIAS) : dessinés seulement sur une carte de ${fr(REGLAGES.CASIAS_MAX_M)} m de large au plus.`);
+    if (E.cadre && largeurRef(E.cadre.largeurM, E.format) > REGLAGES.CASIAS_MAX_M) out.push(`Anciens sites industriels (CASIAS) : dessinés seulement sur une carte de ${fr(REGLAGES.CASIAS_MAX_M)} m de large au plus.`);
     if (RP && !RP.sis && !RP.basol && !RP.casias) out.push(`Sites et sols pollués : aucun site connu de Géorisques sur le cadre.`);
   }
   if ((o.inond || o.pollu) && GEORISQUES_TRONQUES.size) out.push(`Géorisques : réponse limitée à 500 objets (${liste8([...GEORISQUES_TRONQUES])}), couche peut-être incomplète. Réduire la largeur de la carte.`);
@@ -6825,7 +6864,7 @@ $('exporter').onclick = async () => {
     await exporterPptx(modeleActif(), cartes, nomOp() + ' - Cartes.pptx');
     ETAT.nbExports = (ETAT.nbExports || 0) + 1;   // suivi du guide (v1.12)
   } catch (e) { alert('Export impossible : ' + e.message); console.error(e); }
-  finally { $('exporter').disabled = false; etat(''); if (!$('apercu').hidden) apercuDiffere(); }
+  finally { $('exporter').disabled = false; etat(''); if (!appliquerCarteEnAttente() && !$('apercu').hidden) apercuDiffere(); }
 };
 // Image PNG haute définition (v1.10) : 3 fois la taille de la carte à l'écran (96 points par pouce à sa taille dans la diapositive),
 // jamais moins de 2 400 px, fond à la même finesse (dans la limite de l'IGN), ligne de sources sous la carte
@@ -6980,7 +7019,7 @@ function appliquerCartePredef(c, fond) {
   if (rep.tc) { $('texteChoisi').value = rep.tc; $('cTexteSite').checked = rep.t; }
   repereEffectif();
   const auto = Object.values(TITRES).includes($('titre').value) || REGLAGES.CARTES_PREDEFINIES.some(x => x.titre === $('titre').value) || !$('titre').value;   // v1.24 : titre d'une autre carte de l'outil remplacé
-  if (auto) $('titre').value = c.titre || TITRES[ETAT.largeur < 1300 ? 800 : ETAT.largeur < 4000 ? 2000 : 6000];
+  if (auto) $('titre').value = c.titre || TITRES[largeurRef(ETAT.largeur, ETAT.format) < 1300 ? 800 : largeurRef(ETAT.largeur, ETAT.format) < 4000 ? 2000 : 6000];
 }
 $('plantilleEnregistrer').onclick = () => {
   const n = $('plantilleNom').value.trim(); if (!n) { $('plantilleNom').focus(); return; }
@@ -6990,7 +7029,20 @@ $('plantilleEnregistrer').onclick = () => {
 };
 function supprimerCarte(n) { const P = lirePlantilles(); if (!P[n]) return; delete P[n]; localStorage.setItem('cartes_adu_plantilles', JSON.stringify(P)); majPlantilles(); }
 // « Voir » : avec le premier fond coché pour cette carte à l'étape PowerPoint (sinon son fond par défaut)
-function voirCarte(c) { const s = lireSelection()[c.nom]; appliquerCartePredef(c, s && s.fonds && s.fonds[0]); ETAT.carteVue = { nom: c.nom, r: JSON.stringify(lireReglages()) }; enregistrer(); majCoucheQpv(); vue('apercu'); }
+// 1.39 (bug 2, Sean, 11/12/2026) : pendant « Faire les vignettes » et l'export PowerPoint, l'outil change les vrais réglages carte après carte
+// puis remet ceux d'avant. Une carte choisie à ce moment-là était écrasée par cette remise (l'aperçu revenait à la carte précédente) et pouvait
+// même se mêler à l'export. Elle est maintenant gardée et affichée à la fin.
+const operationLongue = () => !!((typeof PARCOURS !== 'undefined' && PARCOURS.enCours) || ($('exporter') && $('exporter').disabled));
+const noteAttente = () => ETAT.carteEnAttente ? ` · « ${ETAT.carteEnAttente.nom} » sera affichée à la fin` : '';
+function appliquerCarteEnAttente() { const c = ETAT.carteEnAttente; ETAT.carteEnAttente = null; if (c) voirCarte(c); return !!c; }
+function voirCarte(c) {
+  if (operationLongue()) {
+    ETAT.carteEnAttente = c;
+    if (PARCOURS.enCours) $('etatVignettes').textContent = 'Vignettes en cours' + noteAttente();
+    else { $('exportEtat').hidden = false; $('exportEtat').textContent = 'Export en cours' + noteAttente(); }
+    return;
+  }
+  const s = lireSelection()[c.nom]; appliquerCartePredef(c, s && s.fonds && s.fonds[0]); ETAT.carteVue = { nom: c.nom, r: JSON.stringify(lireReglages()) }; enregistrer(); majCoucheQpv(); vue('apercu'); }
 $('plantilleExporter').onclick = () => { if (!Object.keys(lirePlantilles()).length) { alert('Aucune carte enregistrée à exporter.'); return; } telecharger(new Blob([JSON.stringify({ outil: 'Cartes de site ADU', plantilles: lirePlantilles() }, null, 1)], { type: 'application/json' }), 'Cartes prédéfinies ADU.json'); };
 $('plantilleImporter').onchange = async () => {
   const f = $('plantilleImporter').files[0]; if (!f) return;
@@ -7060,7 +7112,7 @@ async function cartesPredefinies(etat) {
   try {
     const ordre = [...travaux].sort((a, b) => (b.c.reglages.largeur || 0) - (a.c.reglages.largeur || 0));
     for (const [n, t] of ordre.entries()) {
-      etat(`Carte ${n + 1} sur ${ordre.length} : ${t.c.nom}, ${REGLAGES.FONDS_NOMS[t.fond]}…`);
+      etat(`Carte ${n + 1} sur ${ordre.length} : ${t.c.nom}, ${REGLAGES.FONDS_NOMS[t.fond]}…` + noteAttente());
       $('titre').value = titreAvant; appliquerCartePredef(t.c, t.fond);
       if (!(await assurerDonnees())) continue;
       await attendreOsm();
@@ -7452,7 +7504,7 @@ async function faireVignettes() {
   try {
     const ordre = [...toutesCartesPredef()].sort((a, b) => (b.reglages.largeur || 0) - (a.reglages.largeur || 0));
     for (const [n, c] of ordre.entries()) {
-      $('etatVignettes').textContent = `Vignette ${n + 1} sur ${ordre.length} : ${c.nom}…`;
+      $('etatVignettes').textContent = `Vignette ${n + 1} sur ${ordre.length} : ${c.nom}…` + noteAttente();
       $('titre').value = titreAvant; appliquerCartePredef(c);
       if (!(await assurerDonnees())) continue;
       await attendreOsm();
@@ -7462,7 +7514,7 @@ async function faireVignettes() {
   } catch (e) { journal('✘ Vignettes : ' + e.message, 'ko'); console.error(e); }
   finally {
     appliquerReglages(avant); $('titre').value = titreAvant; majCadre(); boite.remove();
-    PARCOURS.enCours = false; $('etatVignettes').textContent = ''; majVignettes(); if (!$('apercu').hidden) apercuDiffere();
+    PARCOURS.enCours = false; $('etatVignettes').textContent = ''; majVignettes(); if (!appliquerCarteEnAttente() && !$('apercu').hidden) apercuDiffere();
   }
 }
 
