@@ -22,7 +22,7 @@ article img.capture{display:block;width:100%;height:auto;aspect-ratio:16/9;objec
 article .corps{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 article h2{margin:0;font-size:var(--t-titre);color:var(--violet)}
 article p{margin:0}
-.version{font-size:var(--t-petit);color:var(--texte-3)}
+.version{font-size:var(--t-petit);color:var(--texte-2)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .bouton{display:inline-block;padding:7px 14px;border-radius:4px;font-size:var(--t-texte);text-decoration:none;cursor:pointer;border:1px solid var(--violet);background:var(--blanc);color:var(--violet);font-family:inherit}
 .bouton:hover{background:var(--violet-survol)}
@@ -31,9 +31,9 @@ article p{margin:0}
 details.nouveautes summary{cursor:pointer;color:var(--violet);font-size:var(--t-texte)}
 details.nouveautes ul{margin:6px 0 0;padding-left:18px;font-size:var(--t-petit);color:var(--texte-2);max-height:220px;overflow-y:auto}
 .donnees{max-width:980px;margin:0 auto;padding:0 20px;font-size:var(--t-texte);color:var(--texte-2)}
-p.precedentes{max-width:980px;margin:6px auto 0;padding:0 20px;font-size:var(--t-petit);color:var(--texte-3)}
-p.precedentes a{color:var(--texte-3)}
-footer{max-width:980px;margin:28px auto 30px;padding:14px 20px 0;border-top:1px solid var(--bord-leger);font-size:var(--t-petit);color:var(--texte-3)}
+p.precedentes{max-width:980px;margin:6px auto 0;padding:0 20px;font-size:var(--t-petit);color:var(--texte-2)}
+p.precedentes a{color:var(--texte-2)}
+footer{max-width:980px;margin:28px auto 30px;padding:14px 20px 0;border-top:1px solid var(--bord-leger);font-size:var(--t-petit);color:var(--texte-2)}
 footer p{margin:0 0 6px}
 .manuel{max-width:820px;margin:0 auto;padding:10px 20px 40px;background:var(--blanc)}
 .manuel h1{color:var(--violet);font-size:var(--t-titre)}
@@ -43,8 +43,70 @@ footer p{margin:0 0 6px}
 .manuel th,.manuel td{border:1px solid var(--bord-leger);padding:4px 8px;text-align:left;vertical-align:top}
 .manuel code{background:var(--violet-pale);padding:0 3px;border-radius:2px}
 .manuel img{max-width:100%}
+/* 10/12/2026 : animations et grille des sources, règles dans portail/Proposition_design.md */
+:root{--d-court:180ms;--d-moyen:450ms;--courbe:cubic-bezier(.2,.7,.2,1)}
+.bouton{transition:background-color 150ms ease}
+article{transition:transform var(--d-court) ease-out,box-shadow var(--d-court) ease-out}
+article:hover,article:focus-within{transform:translateY(-3px);box-shadow:0 10px 24px var(--ombre-2)}
+.js .revele{opacity:0;transform:translateY(12px);transition:opacity var(--d-moyen) var(--courbe),transform var(--d-moyen) var(--courbe);transition-delay:calc(var(--i,0) * 80ms)}
+.js .revele.vu{opacity:1;transform:none}
+section.sources{max-width:980px;margin:30px auto 24px;padding:0 20px}
+section.sources h2{margin:0 0 4px;font-size:var(--t-sous-titre);color:var(--violet)}
+section.sources > p{margin:0 0 14px;font-size:var(--t-texte);color:var(--texte-2)}
+ul.grille{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
+ul.grille li{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+ul.grille .picto{width:44px;height:44px;border-radius:10px;background:var(--violet-pale);color:var(--violet);display:flex;align-items:center;justify-content:center;transition:transform var(--d-court) ease-out,box-shadow var(--d-court) ease-out}
+ul.grille li:hover .picto{transform:translateY(-2px);box-shadow:0 6px 14px var(--ombre-1)}
+ul.grille .picto svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ul.grille b{font-size:var(--t-texte);line-height:1.25}
+ul.grille span{font-size:var(--t-petit);color:var(--texte-2);line-height:1.3}
+@media (prefers-reduced-motion:reduce){
+ .js .revele{opacity:1;transform:none;transition:none}
+ article,ul.grille .picto,.bouton{transition:none}
+ article:hover,article:focus-within,ul.grille li:hover .picto{transform:none}
+}
+/* 11/12/2026, choix de Sean (c1 « Bandeau », texte de c3) : haut de page violet, captures superposées, un outil par rangée */
+:root{--t-bandeau:clamp(24px,3.4vw,36px)}
+.bandeau{background:var(--violet);color:var(--blanc);overflow:hidden}
+.bandeau .dedans{max-width:1080px;margin:0 auto;padding:44px 20px 52px;display:grid;grid-template-columns:1fr 1.1fr;gap:36px;align-items:center}
+.bandeau h2{margin:0 0 14px;font-size:var(--t-bandeau);line-height:1.15}
+.bandeau p{margin:0 0 22px;font-size:var(--t-sous-titre);color:var(--violet-trait);max-width:440px}
+.bandeau .actions{margin:0;padding:0}
+.bandeau .bouton{border-color:var(--blanc);background:transparent;color:var(--blanc)}
+.bandeau .bouton:hover{background:var(--blanc-survol)}
+.bandeau .bouton.principal{background:var(--blanc);color:var(--violet)}
+.bandeau .bouton.principal:hover{background:var(--violet-survol)}
+.visuels{position:relative;aspect-ratio:16/11}
+.visuels img{position:absolute;width:78%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;box-shadow:0 14px 34px var(--ombre-4);background:var(--blanc)}
+.visuels .v1{left:0;top:0}
+.visuels .v2{right:0;bottom:0}
+.js .visuels img.revele{transform:translateX(36px)}
+.js .visuels img.v1.revele{transform:translateX(-36px)}
+.js .visuels img.revele.vu{transform:none}
+main.rangees{max-width:1080px;margin:34px auto 0;display:flex;flex-direction:column;gap:26px}
+main.rangees article{display:grid;grid-template-columns:1.25fr 1fr;flex-direction:initial}
+main.rangees article:nth-child(even) > a{order:2}
+main.rangees article > a{display:block;min-height:250px}
+main.rangees article img.capture{height:100%;aspect-ratio:auto;border-bottom:0;object-position:center}
+main.rangees article .corps{padding:22px 26px}
+section.sources{max-width:1080px}
+ul.grille{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+ul.grille .picto{width:56px;height:56px;border-radius:12px}
+ul.grille .picto svg{width:30px;height:30px}
+.donnees,p.precedentes,footer{max-width:1080px}
+@media (prefers-reduced-motion:reduce){
+ .js .visuels img.revele,.js .visuels img.v1.revele{transform:none}
+}
+@media (max-width:760px){
+ .bandeau .dedans{grid-template-columns:1fr;padding:28px 14px 32px;gap:22px}
+ main.rangees article{grid-template-columns:1fr}
+ main.rangees article:nth-child(even) > a{order:0}
+ main.rangees article > a{min-height:0}
+ main.rangees article img.capture{height:auto;aspect-ratio:16/9}
+}
 @media (max-width:600px){
  header{padding:12px 14px;flex-wrap:wrap}
+ section.sources{padding:0 12px}
  header .signaler{margin-left:0}
  main{grid-template-columns:1fr;padding:0 12px}
  .intro,.donnees,p.precedentes,footer{padding-left:12px;padding-right:12px}
@@ -52,6 +114,7 @@ footer p{margin:0 0 6px}
  .manuel table{display:block;overflow-x:auto}
 }
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <header>
@@ -59,28 +122,28 @@ footer p{margin:0 0 6px}
  <div><h1>Outils ADU</h1><p>Altarea Développement Urbain</p></div>
  <a class="bouton signaler" href="mailto:seanjohnfuks@gmail.com?subject=%5BOutils%20ADU%5D%20Probl%C3%A8me&amp;body=Outil%20concern%C3%A9%20%3A%20%0AAdresse%20de%20la%20page%20%3A%20%0A%0ACe%20qui%20s%27est%20pass%C3%A9%20%3A%20">Signaler un problème</a>
 </header>
-<p class="intro">Des outils qui s'ouvrent dans le navigateur, sans rien installer, pour préparer les cartes et les vues 3D d'un site et les sortir en PowerPoint au modèle Altarea.</p>
-<main>
-<article id="outil-cartes">
- <a href="cartes/index.html"><img class="capture" src="portail/cartes.jpg" alt="Capture de l'outil Cartes de site" loading="lazy"></a>
+<section class="bandeau"><div class="dedans"><div><h2 class="revele">Cartes de site et axonométries</h2><p class="revele" style="--i:1">À partir de données publiques, en PowerPoint au modèle Altarea.</p><div class="actions revele" style="--i:2"><a class="bouton principal" href="cartes/index.html">Ouvrir Cartes de site</a><a class="bouton" href="axonometries/index.html">Ouvrir Axonométries de site</a></div></div><div class="visuels"><img class="v1 revele" style="--i:1" src="portail/cartes.jpg" alt="Carte « Communes et intercommunalités » à 30 km, faite par l&#x27;outil Cartes sur un projet fictif à Montreuil"><img class="v2 revele" style="--i:2" src="portail/axonometries.jpg" alt="Axonométrie faite par l&#x27;outil Axonométries sur un projet fictif à Montreuil"></div></div></section>
+<main class="rangees">
+<article id="outil-cartes" class="revele" style="--i:0">
+ <a href="cartes/index.html"><img class="capture" src="portail/cartes.jpg" alt="Carte « Communes et intercommunalités » à 30 km, faite par l&#x27;outil Cartes sur un projet fictif à Montreuil" loading="lazy"></a>
  <div class="corps">
   <h2>Cartes de site</h2>
   <p>Cartes de localisation et d&#x27;abords d&#x27;un site, avec les lignes de transport dans leurs couleurs officielles, et export PowerPoint au modèle Altarea.</p>
-  <span class="version">Version 1.26 du 09/12/2026</span>
-  <details class="nouveautes"><summary>Nouveautés</summary><ul><li><b>1.26</b> Parcours en 4 onglets (Site, Cartes, Vérifier, PowerPoint), vignettes des cartes faites sur votre site, liste « À compléter ou corriger », « Reprendre une opération ». Tous les réglages restent derrière « Personnaliser cette carte ».</li><li><b>1.25</b> Données chargées toutes seules une seconde après avoir posé le site ou changé le cadre, barre de progression, menu « Dépannage » replié, boutons et couleurs harmonisés.</li><li><b>1.24</b> Cartes prédéfinies 1 à 6 (localisation, abords, zones du PLU, TVA réduite, parcellaire, intérêt écologique), partie du site en TVA réduite avec ses surfaces, parcelles du site et leur tableau, carte écologique (ZNIEFF, bois, espaces boisés classés).</li><li><b>1.23</b> Parcelles voisines réunies même avec un très léger écart, référence cadastrale ajoutée à la sélection puis « Terminer », noms des arrêts réglables par mode, « Signaler un problème » et « Nouveautés ».</li><li><b>1.22</b> PowerPoint en calques posés sur la diapositive, légende en un seul bloc, bus limités aux lignes avec un arrêt à 150 m du site, grands axes dès 0,05 pt.</li><li><b>1.21</b> PowerPoint : tous les tracés sous tous les textes et pictogrammes.</li><li><b>1.20</b> Repère du site au-dessus de tout, mer en blanc, axes isolés retirés, échangeurs dessinés, épaisseur des axes libre.</li><li><b>1.19</b> Journal en couleurs, mer et pays voisins sans données inutiles, repères du site au choix, icônes revues.</li><li><b>1.18</b> Données OpenStreetMap de toute la France téléchargées d&#x27;avance chaque mois, serveurs revus.</li><li><b>1.17</b> Cadre déplaçable par rapport au site.</li></ul></details>
+  <span class="version">Version 1.40 du 12/12/2026</span>
+  <details class="nouveautes"><summary>Nouveautés</summary><ul><li><b>1.40</b> Les cartes prédéfinies (sauf la 5 Parcellaire) sont centrées sur la diapositive : le bord gauche de la carte est aligné sur le bord gauche du titre et la marge à droite est la même (21,8 cm de large au lieu de 23,3 cm). L&#x27;échelle en mètres par centimètre ne change pas, la zone montrée est un peu moins large qu&#x27;en 1.39.</li><li><b>1.39</b> Les cartes prédéfinies (sauf la 5 Parcellaire) occupent toute la largeur de la diapositive (23,27 cm), à la même échelle en mètres par centimètre qu&#x27;avant : la zone montrée est 1,48 fois plus large. Les noms gardent leur valeur d&#x27;origine (6 km, 1 km) et la description donne la largeur réelle. Choisir une carte est plus rapide (le fond n&#x27;est plus demandé plusieurs fois), l&#x27;aperçu ne revient plus à la carte précédente pendant les vignettes ou le PowerPoint, et la barre de progression reste jusqu&#x27;au dessin de l&#x27;aperçu.</li><li><b>1.38</b> Étude de marché : nouvelle carte prédéfinie 10, les prix DVF par quartier IRIS de l&#x27;INSEE. Chaque quartier est coloré selon la médiane au m² des logements anciens, avec dans le quartier les médianes de l&#x27;ancien, du neuf (VEFA) et des locaux d&#x27;activité, séparées, et le nombre de ventes. Moins de 5 ventes : « pas assez de ventes ». Pas de DVF en Alsace-Moselle ni à Mayotte.</li><li><b>1.37</b> Fiche du site : une diapositive sans carte, à cocher à l&#x27;étape PowerPoint. La commune et l&#x27;intercommunalité côte à côte (l&#x27;EPT en Île-de-France), le site et ses accès, les prix DVF des appartements à moins de 500 m, l&#x27;urbanisme et les risques. Chaque chiffre avec sa source et son année, « non trouvé » sinon. Les valeurs se lisent dans l&#x27;outil avant l&#x27;export.</li><li><b>1.36.1</b> Toutes les cartes prédéfinies, sauf la 5 Parcellaire, sont centrées sur la diapositive, à la taille d&#x27;avant la 1.31 (62 % de la largeur), sans colonne vide. Nouveau format « Carte centrée » dans « Mise en page ».</li><li><b>1.36</b> Carte des risques : zones rouges et bleues des PPR inondation, là où l&#x27;État ou la Ville les publient (Paris, Seine-et-Marne, Yvelines, Essonne, sept départements hors Île-de-France), avec la source et sa date. Ailleurs, la ligne des sources dit « zonage non disponible pour ce département ».</li><li><b>1.35</b> L&#x27;outil vous vouvoie partout. Une référence cadastrale qui existe dans plusieurs arrondissements (ex. 75056 AB 12) affiche la liste des parcelles trouvées avec leur arrondissement, vous choisissez (la plus proche de l&#x27;adresse cherchée est déjà cochée). Couche ZAC décochée par défaut sur toutes les cartes.</li><li><b>1.34.1</b> Chaque carte prédéfinie retrouve la mise en page de son usage dans le dossier d&#x27;ouverture : pleine largeur pour les cartes 7 (30 km), 1, 6 et 9, carte à gauche et texte à droite pour les cartes 2, 3, 4 et les trois cartes de la 1.11, carte et tableau pour la carte 5. Toujours modifiable dans « Mise en page ».</li><li><b>1.34</b> Nouvelle disposition : les étapes en haut de l&#x27;écran, le panneau à gauche et les réglages de la carte dans un volet à droite, chacun repliable par un bouton sur son bord, chaque partie dans un bloc blanc. Les cartes reprennent toute la diapositive, le format avec tableau à droite reste pour la carte 5 et se choisit dans les réglages. Pastille « Exemple » plus discrète.</li><li><b>1.33</b> Onglet « Cartes » : de vraies miniatures de chaque carte, faites sur un projet fictif à Montreuil (marquées « Exemple ») tant que le site n&#x27;est pas chargé, puis « Faire les vignettes sur ce site » les refait sur votre site. Portail : vraies captures des deux outils.</li><li><b>1.32</b> Zones d&#x27;aménagement concerté : en Île-de-France, couches publiques des DDT (Seine-et-Marne, Essonne, Val-d&#x27;Oise), de la Ville de Paris et de Grand-Orly Seine Bièvre, ailleurs le Géoportail de l&#x27;urbanisme (liste incomplète), et partout une ZAC ajoutée à la main (fichier ou dessin, avec son nom et sa source).</li><li><b>1.31.1</b> Carte 5 : tableau des parcelles aussi dans l&#x27;aperçu, à droite de la carte comme dans le PowerPoint, et « Total, N parcelles » sur une ligne.</li><li><b>1.31</b> Cartes dans l&#x27;ordre du dossier d&#x27;ouverture, carte 4 avec les hachures de la partie du site en QPV ou dans la bande (carte 8 retirée), modèle Altarea ou Altarea + Cogedim au choix, interrupteur Simple ou Personnalisé, « Dépannage » à part, noms longs raccourcis (case) et « Nom affiché », carte 5 avec un vrai tableau PowerPoint à droite.</li><li><b>1.30</b> Cocher une carte la montre tout de suite, distance des équipements lisible, recherche par adresse ou référence cadastrale dans la même barre, logo qui ramène au portail, plus de guide au démarrage (seulement « Visite complète »), friches ou installations classées sans réponse écrites dans la ligne des sources.</li><li><b>1.29</b> Carte 9 « Anciens usages » : friches du Cerema, installations classées et industrie chimique de Géorisques, avec les sites pollués et les anciens sites industriels.</li><li><b>1.28</b> Distance maximale des équipements réglable sur la carte, cartes 7 (communes et intercommunalités, 30 km) et 8 (QPV et bande de 300 m hachurées), vignettes avec un exemple avant le site.</li><li><b>1.27</b> Cliniques privées retirées de la carte, supérettes hors de « Lieux à vérifier », navettes CDGVAL et ORLYVAL tracées comme le métro.</li><li><b>1.26.1</b> Parcelles : rouvrir « Par parcelles » après « Terminer » garde les parcelles déjà choisies, pour en ajouter ou en retirer.</li><li><b>1.26</b> Parcours en 4 onglets (Site, Cartes, Vérifier, PowerPoint), vignettes des cartes faites sur votre site, liste « À compléter ou corriger », « Reprendre une opération ». Tous les réglages restent derrière « Personnaliser cette carte ».</li><li><b>1.25</b> Données chargées toutes seules une seconde après avoir posé le site ou changé le cadre, barre de progression, menu « Dépannage » replié, boutons et couleurs harmonisés.</li><li><b>1.24</b> Cartes prédéfinies 1 à 6 (localisation, abords, zones du PLU, TVA réduite, parcellaire, intérêt écologique), partie du site en TVA réduite avec ses surfaces, parcelles du site et leur tableau, carte écologique (ZNIEFF, bois, espaces boisés classés).</li><li><b>1.23</b> Parcelles voisines réunies même avec un très léger écart, référence cadastrale ajoutée à la sélection puis « Terminer », noms des arrêts réglables par mode, « Signaler un problème » et « Nouveautés ».</li><li><b>1.22</b> PowerPoint en calques posés sur la diapositive, légende en un seul bloc, bus limités aux lignes avec un arrêt à 150 m du site, grands axes dès 0,05 pt.</li><li><b>1.21</b> PowerPoint : tous les tracés sous tous les textes et pictogrammes.</li><li><b>1.20</b> Repère du site au-dessus de tout, mer en blanc, axes isolés retirés, échangeurs dessinés, épaisseur des axes libre.</li><li><b>1.19</b> Journal en couleurs, mer et pays voisins sans données inutiles, repères du site au choix, icônes revues.</li><li><b>1.18</b> Données OpenStreetMap de toute la France téléchargées d&#x27;avance chaque mois, serveurs revus.</li><li><b>1.17</b> Cadre déplaçable par rapport au site.</li></ul></details>
   <div class="actions">
    <a class="bouton principal" href="cartes/index.html">Ouvrir</a>
    <a class="bouton" href="manuels/cartes.html">Manuel</a>
   </div>
  </div>
 </article>
-<article id="outil-axonometries">
- <a href="axonometries/index.html"><img class="capture" src="portail/axonometries.jpg" alt="Capture de l'outil Axonométries de site" loading="lazy"></a>
+<article id="outil-axonometries" class="revele" style="--i:1">
+ <a href="axonometries/index.html"><img class="capture" src="portail/axonometries.jpg" alt="Axonométrie faite par l&#x27;outil Axonométries sur un projet fictif à Montreuil" loading="lazy"></a>
  <div class="corps">
   <h2>Axonométries de site</h2>
   <p>Vues 3D du site phase par phase, avec les bâtiments du projet, à partir des données IGN, et export PowerPoint au modèle Altarea.</p>
-  <span class="version">Version 1.20 du 09/12/2026</span>
-  <details class="nouveautes"><summary>Nouveautés</summary><ul><li><b>1.20</b> « Signaler un problème ».</li><li><b>1.19</b> Sol et stationnement par phase.</li><li><b>1.18</b> Nouvel exemple « Les Ateliers Kléber », Fixer le plan de faisabilité, Suites servies en http://localhost (même cause que la tâche G1 de Cartes).</li><li><b>1.17</b> Utilisateur pressé : IGN en panne, scène vide, périmètre de 10 m.</li><li><b>1.16</b> Grand site : export qui tient dans les limites du navigateur.</li><li><b>1.15</b> Plan de faisabilité en PDF, Rotation fluide à la souris, Plan au sol à partir d&#x27;une phase, Périmètre partagé avec l&#x27;outil Cartes.</li><li><b>1.13</b> Tracé précis.</li><li><b>1.11</b> Fiche PLU et prix DVF.</li><li><b>1.7</b> Main levée.</li></ul></details>
+  <span class="version">Version 1.22 du 11/12/2026</span>
+  <details class="nouveautes"><summary>Nouveautés</summary><ul><li><b>1.22</b> L&#x27;interface et le manuel vouvoient l&#x27;utilisateur.</li><li><b>1.21.1</b> Manuel retouché.</li><li><b>1.21</b> Logo vers le portail.</li><li><b>1.20</b> « Signaler un problème ».</li><li><b>1.19</b> Sol et stationnement par phase.</li><li><b>1.18</b> Nouvel exemple « Les Ateliers Kléber », Fixer le plan de faisabilité, Suites servies en http://localhost (même cause que la tâche G1 de Cartes).</li><li><b>1.17</b> Utilisateur pressé : IGN en panne, scène vide, périmètre de 10 m.</li><li><b>1.16</b> Grand site : export qui tient dans les limites du navigateur.</li><li><b>1.15</b> Plan de faisabilité en PDF, Rotation fluide à la souris, Plan au sol à partir d&#x27;une phase, Périmètre partagé avec l&#x27;outil Cartes.</li><li><b>1.13</b> Tracé précis.</li><li><b>1.11</b> Fiche PLU et prix DVF.</li><li><b>1.7</b> Main levée.</li></ul></details>
   <div class="actions">
    <a class="bouton principal" href="axonometries/index.html">Ouvrir</a>
    <a class="bouton" href="manuels/axonometries.html">Manuel</a>
@@ -88,8 +151,9 @@ footer p{margin:0 0 6px}
  </div>
 </article>
 </main>
-<p class="donnees" id="dateDonnees">Données téléchargées d'avance : lecture en cours…</p>
-<p class="precedentes">Version précédente : <a href="archives/cartes-1.22/index.html">Cartes 1.22</a> · <a href="archives/axonometries-1.19/index.html">Axonométries 1.19</a></p>
+<section class="sources" aria-labelledby="titreSources"><h2 id="titreSources" class="revele">Sources et services utilisés</h2><p class="revele">Données publiques interrogées par les outils ou téléchargées d'avance. Chaque carte rappelle ses sources.</p><ul class="grille"><li class="revele" style="--i:0"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg></span><b>OpenStreetMap</b><span>Lignes, gares, équipements</span></li><li class="revele" style="--i:1"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 15l5-5 4 4 3-3 4 4"/></svg></span><b>IGN Géoplateforme</b><span>Fonds de carte, photos, bâtiments, limites</span></li><li class="revele" style="--i:2"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 12h16 M12 4v16 M12 8h8"/></svg></span><b>Cadastre</b><span>Parcelles (IGN Parcellaire Express)</span></li><li class="revele" style="--i:3"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg></span><b>Géocodage IGN</b><span>Recherche d&#x27;adresse (Base adresse nationale)</span></li><li class="revele" style="--i:4"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2z M5 10h14 M8 21l2-4 M16 21l-2-4"/></svg></span><b>Île-de-France Mobilités</b><span>Lignes et couleurs officielles</span></li><li class="revele" style="--i:5"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7"/></svg></span><b>Géoportail de l&#x27;urbanisme</b><span>Zones du PLU, prescriptions</span></li><li class="revele" style="--i:0"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 17H3z M12 10v4 M12 17v.5"/></svg></span><b>Géorisques</b><span>Inondation, bruit, sols pollués</span></li><li class="revele" style="--i:1"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z M5 19l8-8"/></svg></span><b>INPN PatriNat</b><span>ZNIEFF</span></li><li class="revele" style="--i:2"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V9l6-3v15 M9 21V4l8 3v14 M3 21h18 M12 10h2 M12 14h2"/></svg></span><b>ANCT</b><span>Quartiers prioritaires, par la Caisse des Dépôts</span></li><li class="revele" style="--i:3"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></span><b>DVF</b><span>Prix des ventes (Axonométries)</span></li><li class="revele" style="--i:4"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 20h16"/></svg></span><b>Geofabrik</b><span>OpenStreetMap téléchargé d&#x27;avance</span></li><li class="revele" style="--i:5"><span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"/></svg></span><b>GitHub Pages</b><span>Hébergement de ce site</span></li></ul></section>
+<p class="donnees revele" id="dateDonnees">Données téléchargées d'avance : lecture en cours…</p>
+<p class="precedentes">Version précédente : <a href="archives/cartes-1.26/index.html">Cartes 1.26</a> · <a href="archives/axonometries-1.20/index.html">Axonométries 1.20</a></p>
 <footer>
  <p>Outils développés par Sean John Fuks pour l'équipe Altarea Développement Urbain, à partir de données publiques.</p>
  <p>Sources des données, interrogées par les outils ou téléchargées d&#x27;avance : © les contributeurs d&#x27;OpenStreetMap (licence ODbL), IGN, Géoplateforme (BD TOPO, BD ORTHO, Plan IGN, Parcellaire Express, licence ouverte Etalab 2.0), Base adresse nationale (licence ouverte Etalab 2.0), Géoportail de l&#x27;urbanisme, INPN et PatriNat (ZNIEFF), ANCT (quartiers prioritaires, par la Caisse des Dépôts), Île-de-France Mobilités (lignes, arrêts et couleurs officielles). Les conditions de chaque source s&#x27;appliquent aux cartes et aux PowerPoint produits, la ligne de sources de chaque carte les rappelle.</p>
@@ -108,6 +172,14 @@ footer p{margin:0 0 6px}
     } catch (err) { /* fichier local ou données absentes */ }
   }
   e.textContent = "Données téléchargées d'avance : pas disponibles ici, l'outil Cartes interroge alors les services en direct.";
+})();
+</script>
+<script>
+(() => {
+  const els = document.querySelectorAll('.revele'), montrer = e => e.classList.add('vu');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(montrer); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { montrer(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach(e => io.observe(e));
 })();
 </script>
 </body>

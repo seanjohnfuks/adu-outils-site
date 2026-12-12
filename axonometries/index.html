@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Axonométries de site – ADU</title>
-<!-- Axonométries de site, Altarea Développement Urbain. version 1.20 du 09/12/2026. Outil développé par Sean John Fuks.
+<!-- Axonométries de site, Altarea Développement Urbain. version 1.21 du 11/12/2026. Outil développé par Sean John Fuks.
      Un seul fichier, à ouvrir dans Chrome. Données publiques IGN (Géoplateforme, data.geopf.fr).
      Bibliothèques intégrées : Leaflet 1.9.4, Leaflet-Geoman 2.17.0, proj4 2.12.1, polygon-clipping 0.15.7 (licences libres, voir leurs en-têtes).
      Les réglages modifiables (couleurs, hauteur d'étage, angle…) sont dans le script « APPLICATION », section 1. RÉGLAGES. -->
@@ -920,14 +920,14 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
 </head><body>
 <div id="ruban">
  <div class="marque">
-  <img class="logo" alt="Altarea" src="data:image/png;base64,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">
+  <a id="versPortail" style="display:contents" href="https://seanjohnfuks.github.io/adu-outils-site/" title="Retour au portail des outils ADU"><img class="logo" alt="Altarea" src="data:image/png;base64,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"></a><script>(function(){var a=document.getElementById('versPortail'),p=location.pathname;if(/\/archives\/[^\/]+\/(index\.html)?$/.test(p))a.href='../../index.html';else if(/\/(cartes|axonometries)\/(index\.html)?$/.test(p))a.href='../index.html';})();</script>
   <div class="entite">Altarea Développement Urbain</div>
   <div class="titreOutil">Axonométries de site</div>
   <div class="auteur">Développé par Sean John Fuks</div>
  </div>
  <div class="cote"><div class="ligneOnglets"><div id="rubanOnglets"></div><button id="btnManuel" title="Ouvrir le manuel à côté de la carte (F1)">📖 Manuel</button><button id="btnSignaler" title="Écrire à Sean, avec la version et le journal de l'outil">Signaler un problème</button></div><div id="rubanContenu">
 
- <div class="groupe" data-nom="1 Site" data-aide="Nomme l'opération, cherche la commune et l'adresse, puis trace le périmètre du site. Il fixe le centre de l'image et reste verrouillé ensuite. Pour reprendre : ouvre une scène. Pour partir d'un plan d'architecte ou d'un fichier SIG : « Importer un fichier » (KML, KMZ, DXF, GeoJSON, shapefile). Pour apprendre : « Exemple ».">
+ <div class="groupe" data-nom="1 Site" data-aide="Nommez l'opération, cherchez la commune et l'adresse, puis tracez le périmètre du site. Il fixe le centre de l'image et reste verrouillé ensuite. Pour reprendre : ouvrez une scène. Pour partir d'un plan d'architecte ou d'un fichier SIG : « Importer un fichier » (KML, KMZ, DXF, GeoJSON, shapefile). Pour apprendre : « Exemple ».">
   <div class="contenu">
    <div class="col"><label class="lib">Opération</label><input id="operation" placeholder="sert à nommer les fichiers"></div>
    <div class="col"><label class="lib">Commune</label><div class="ac"><input id="commune" placeholder="ex. Montreuil" autocomplete="off"><div class="sugg" id="suggCommune"></div></div></div>
@@ -943,7 +943,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="2 Données publiques" data-aide="Charge la photo, le Plan IGN, les bâtiments existants et les rues (IGN). « Règles du PLU » cherche le document, la zone, le règlement et les servitudes sur le Géoportail de l'urbanisme. « Prix DVF » donne les prix de vente au m² autour du site. Tout est à gauche.">
+ <div class="groupe" data-nom="2 Données publiques" data-aide="Chargez la photo, le Plan IGN, les bâtiments existants et les rues (IGN). « Règles du PLU » cherche le document, la zone, le règlement et les servitudes sur le Géoportail de l'urbanisme. « Prix DVF » donne les prix de vente au m² autour du site. Tout est à gauche.">
   <div class="contenu">
    <div class="col"><button id="btnIgn">Charger les données IGN</button>
      <div class="radios"><span>Qualité :</span><label><input type="radio" name="qualite" value="standard" checked>Standard</label><label><input type="radio" name="qualite" value="haute">Haute (plus long)</label></div></div>
@@ -956,9 +956,9 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="3 Îlots" data-types="ilot" data-aide="Trace le contour des îlots, à la main, à partir des parcelles du cadastre ou en décalquant un plan de faisabilité calé sur la carte. Clic sur une forme : glisse-la pour la déplacer, rond ⟳ pour la tourner.">
+ <div class="groupe" data-nom="3 Îlots" data-types="ilot" data-aide="Tracez le contour des îlots, à la main, à partir des parcelles du cadastre ou en décalquant un plan de faisabilité calé sur la carte. Clic sur une forme : glissez-la pour la déplacer, rond ⟳ pour la tourner.">
   <div class="contenu">
-   <div class="col"><label class="lib">Dessiner</label><button class="ic" data-dessin="ilot" title="Dessiner le contour d'un îlot">▢<span>Îlot</span></button><label class="petit mainLevee" title="Garde le clic enfoncé et dessine. Bâtiments et îlots sont mis d'équerre, parcs et eau lissés. Maj en lâchant : forme libre."><input type="checkbox">✍ à main levée</label></div>
+   <div class="col"><label class="lib">Dessiner</label><button class="ic" data-dessin="ilot" title="Dessiner le contour d'un îlot">▢<span>Îlot</span></button><label class="petit mainLevee" title="Gardez le clic enfoncé et dessinez. Bâtiments et îlots sont mis d'équerre, parcs et eau lissés. Maj en lâchant : forme libre."><input type="checkbox">✍ à main levée</label></div>
    <div class="col"><label class="lib">Partir de…</label>
      <button class="sec btnParcelles" title="Cliquer sur des parcelles du cadastre pour créer le contour d'un îlot">Parcelles du cadastre</button>
      <button class="sec" id="btnPlan" title="Superposer un plan de faisabilité sur la carte : image (PNG, JPG) ou PDF">Plan de faisabilité</button><button class="sec" id="btnModifierPlan" style="display:none" title="Rouvrir la barre du plan (opacité, taille, rotation, calage) et sa poignée ✥">Modifier le calage</button>
@@ -971,7 +971,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="4 Démolitions" data-aide="Choisis une action puis clique sur les bâtiments existants (gris) de la carte. Re-clique pour annuler. « Démolir tout » vide un îlot ou le périmètre d'un coup.">
+ <div class="groupe" data-nom="4 Démolitions" data-aide="Choisissez une action puis cliquez sur les bâtiments existants (gris) de la carte. Re-cliquez pour annuler. « Démolir tout » vide un îlot ou le périmètre d'un coup.">
   <div class="contenu">
    <div class="col"><label class="lib">Clic sur un bâtiment existant</label><div class="rangee">
      <button class="ic actionExistant" data-action="demolir" title="Clic : démolir le bâtiment (re-clic pour annuler)">🗙<span>Démolir</span></button>
@@ -987,7 +987,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="5 Espaces verts" data-types="parc pelouse eau sol parking" data-aide="Dessine les parcs, pelouses, plans d'eau, voiries et parkings, souvent à la place de ce qui a été démoli. Donne leur phase dans leur fiche. Ce qui est dessiné par-dessus gagne : bâtiment, puis eau, parc, voirie en remplissage, parking. Le tableau « Sol et stationnement par phase » est en bas du panneau.">
+ <div class="groupe" data-nom="5 Espaces verts" data-types="parc pelouse eau sol parking" data-aide="Dessinez les parcs, pelouses, plans d'eau, voiries et parkings, souvent à la place de ce qui a été démoli. Donnez leur phase dans leur fiche. Ce qui est dessiné par-dessus gagne : bâtiment, puis eau, parc, voirie en remplissage, parking. Le tableau « Sol et stationnement par phase » est en bas du panneau.">
   <div class="contenu">
    <div class="col"><label class="lib">Dessiner</label><div class="rangee">
      <button class="ic" data-dessin="parc" title="Dessiner un parc (arbres)">♣<span>Parc</span></button>
@@ -996,7 +996,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
      <button class="ic" data-dessin="sol" title="Autre tracé au sol (contour, tirets ou remplissage)">┅<span>Autre</span></button>
      <button class="ic" data-dessin="parking" title="Dessiner un parking : clic sur chaque angle, clic sur le premier point pour fermer. Places estimées à 25 m² par place, ou comptées dans sa fiche">Ⓟ<span>Parking</span></button>
      <button class="ic" data-dessin="parking" data-forme="rectangle" title="Dessiner un parking rectangulaire : clic sur un coin, puis sur le coin opposé">▭<span>Parking</span></button>
-   </div><label class="petit mainLevee" title="Garde le clic enfoncé et dessine. Bâtiments et îlots sont mis d'équerre, parcs et eau lissés. Maj en lâchant : forme libre."><input type="checkbox">✍ à main levée</label></div>
+   </div><label class="petit mainLevee" title="Gardez le clic enfoncé et dessinez. Bâtiments et îlots sont mis d'équerre, parcs et eau lissés. Maj en lâchant : forme libre."><input type="checkbox">✍ à main levée</label></div>
    <div class="col"><label class="lib">Corriger</label><div class="rangee">
      <button class="ic" data-outil="modifier" title="Déplacer, ajouter (clic au milieu d'un côté) ou supprimer (clic droit) un sommet">✎<span>Sommets</span></button>
      <button class="ic" data-outil="effacer" title="Effacer une forme (clic dessus)">⌫<span>Effacer</span></button>
@@ -1005,18 +1005,18 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="6 Bâtiments" data-types="batiment volume" data-aide="Dessine les bâtiments du projet ou pose une forme type, puis remplis leur fiche à gauche : hauteur (R+n, R+n+A avec attique, ou mètres), façade, couleur, phase. « Patio » : contour dessiné dans un bâtiment, il devient une cour. « ＋ Typologie » garde le bâtiment choisi dans ta bibliothèque pour le reposer ailleurs.">
+ <div class="groupe" data-nom="6 Bâtiments" data-types="batiment volume" data-aide="Dessinez les bâtiments du projet ou posez une forme type, puis remplissez leur fiche à gauche : hauteur (R+n, R+n+A avec attique, ou mètres), façade, couleur, phase. « Patio » : contour dessiné dans un bâtiment, il devient une cour. « ＋ Typologie » garde le bâtiment choisi dans votre bibliothèque pour le reposer ailleurs.">
   <div class="contenu">
    <div class="col"><label class="lib">Dessiner</label><div class="rangee">
      <button class="ic" data-dessin="batiment" title="Dessiner un bâtiment : clic sur chaque angle, clic sur le premier point pour fermer">⬠<span>Polygone</span></button>
      <button class="ic" data-dessin="batiment" data-forme="rectangle" title="Dessiner un bâtiment rectangulaire : clic sur un coin, puis sur le coin opposé">▭<span>Rectangle</span></button>
-     <button class="ic" data-dessin="patio" title="Patio (cour) : dessine un contour à l'intérieur d'un bâtiment, il devient un vide sur toute sa hauteur">◰<span>Patio</span></button>
-   </div><label class="petit mainLevee" title="Garde le clic enfoncé et dessine. Bâtiments et îlots sont mis d'équerre, parcs et eau lissés. Maj en lâchant : forme libre."><input type="checkbox">✍ à main levée</label></div>
+     <button class="ic" data-dessin="patio" title="Patio (cour) : dessinez un contour à l'intérieur d'un bâtiment, il devient un vide sur toute sa hauteur">◰<span>Patio</span></button>
+   </div><label class="petit mainLevee" title="Gardez le clic enfoncé et dessinez. Bâtiments et îlots sont mis d'équerre, parcs et eau lissés. Maj en lâchant : forme libre."><input type="checkbox">✍ à main levée</label></div>
    <div class="col"><label class="lib">Tableau des bâtiments</label><button class="sec" id="btnCopierTableau" title="Copier nom, îlot, hauteur, phase, couleur, façade, usage… pour Excel ou Copilot">Copier le tableau</button><button class="sec" id="btnCollerTableau" title="Coller un tableau modifié dans Excel ou rendu par Copilot : les bâtiments sont mis à jour par leur nom">Coller un tableau</button></div>
    <div class="col"><label class="lib">Forme type</label>
      <div class="rangee">
       <div class="col"><select id="formeType"></select><button class="sec" id="btnFormeType">Placer au centre de la carte</button>
-       <div class="rangee petit"><button class="sec mini" id="btnTypo" title="Garder le bâtiment choisi (forme, patios, hauteur, façade, couleur, usage) dans ta bibliothèque">＋ Typologie</button><button class="sec mini" id="btnSupprTypo" title="Retirer cette typologie de la bibliothèque" style="display:none">Retirer</button><button class="sec mini" id="btnTypoExport" title="Enregistrer la bibliothèque dans un fichier à partager avec l'équipe">Exporter</button><button class="sec mini" id="btnTypoImport" title="Ajouter les typologies d'un fichier à ta bibliothèque">Importer</button><input type="file" id="fichierTypo" accept=".json" hidden></div></div>
+       <div class="rangee petit"><button class="sec mini" id="btnTypo" title="Garder le bâtiment choisi (forme, patios, hauteur, façade, couleur, usage) dans votre bibliothèque">＋ Typologie</button><button class="sec mini" id="btnSupprTypo" title="Retirer cette typologie de la bibliothèque" style="display:none">Retirer</button><button class="sec mini" id="btnTypoExport" title="Enregistrer la bibliothèque dans un fichier à partager avec l'équipe">Exporter</button><button class="sec mini" id="btnTypoImport" title="Ajouter les typologies d'un fichier à votre bibliothèque">Importer</button><input type="file" id="fichierTypo" accept=".json" hidden></div></div>
       <svg id="croquis" width="96" height="58" viewBox="0 0 96 58"></svg>
       <div class="col" id="champsForme">
        <label class="mini" id="lblL">Longueur <input id="ftL" type="number" value="40" min="1"> m</label>
@@ -1032,7 +1032,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="7 Phasage" data-aide="Clique une phase dans la frise au-dessus de la carte, puis donne-lui un nom. Un îlot « construit en phase n » fait apparaître ses bâtiments ensemble. Une phase vide peut être supprimée. « Dupliquer » crée un scénario B, C… pour comparer des variantes.">
+ <div class="groupe" data-nom="7 Phasage" data-aide="Cliquez une phase dans la frise au-dessus de la carte, puis donnez-lui un nom. Un îlot « construit en phase n » fait apparaître ses bâtiments ensemble. Une phase vide peut être supprimée. « Dupliquer » crée un scénario B, C… pour comparer des variantes.">
   <div class="contenu">
    <div class="col"><label class="lib">Scénarios</label><select id="scenario" title="Variante affichée et modifiée"></select>
     <div class="rangee"><button class="sec mini" id="btnScenDup" title="Créer un scénario B, C… copie de celui-ci">＋ Dupliquer</button><button class="sec mini" id="btnScenNom">Renommer</button><button class="sec mini siScenarios" id="btnScenSuppr">Supprimer</button></div></div>
@@ -1040,17 +1040,17 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="8 Étiquettes" data-aide="Étiquette : clic sur le point visé (un bâtiment, un commerce…), puis clic là où va le texte. Flèche : clic au départ, puis à l'arrivée. Écris le texte et coche les phases où elle apparaît dans la liste à gauche.">
+ <div class="groupe" data-nom="8 Étiquettes" data-aide="Étiquette : clic sur le point visé (un bâtiment, un commerce…), puis clic là où va le texte. Flèche : clic au départ, puis à l'arrivée. Écrivez le texte et cochez les phases où elle apparaît dans la liste à gauche.">
   <div class="contenu">
    <div class="col"><label class="lib">Ajouter</label><div class="rangee">
      <button class="ic" id="btnEtiquette" title="Étiquette : clic sur le point visé, puis clic là où va le texte">🏷<span>Étiquette</span></button>
      <button class="ic" id="btnFleche" title="Flèche courbe : clic au départ, puis clic à l'arrivée">↷<span>Flèche</span></button>
    </div></div>
-   <div class="col"><label class="lib">Nouvelle étiquette ou flèche</label><span class="petit">Elle apparaît dans la phase affichée (frise).<br>Ensuite, coche ses phases dans la liste à gauche.</span></div>
+   <div class="col"><label class="lib">Nouvelle étiquette ou flèche</label><span class="petit">Elle apparaît dans la phase affichée (frise).<br>Ensuite, cochez ses phases dans la liste à gauche.</span></div>
   </div>
  </div>
 
- <div class="groupe" data-nom="9 Vue" data-aide="Choisis une vue toute prête ou règle-la, puis « Aperçu ». Dans l'onglet Axonométrie : Ctrl + glisser sur l'image pour tourner et incliner.">
+ <div class="groupe" data-nom="9 Vue" data-aide="Choisissez une vue toute prête ou réglez-la, puis « Aperçu ». Dans l'onglet Axonométrie : Ctrl + glisser sur l'image pour tourner et incliner.">
   <div class="contenu">
    <div class="col"><label class="lib">Vues toutes prêtes</label>
     <div class="rangee"><span class="petit">Depuis :</span><button class="sec vueRot" data-rot="0">Sud</button><button class="sec vueRot" data-rot="90">Ouest</button><button class="sec vueRot" data-rot="180">Nord</button><button class="sec vueRot" data-rot="270">Est</button></div>
@@ -1079,7 +1079,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   </div>
  </div>
 
- <div class="groupe" data-nom="10 Exporter" data-aide="Images, PowerPoint (une phase par diapositive en Morphose, ou tout le phasage sur une diapositive au clic), plan masse PDF à l'échelle, vidéo du phasage, présentation plein écran. Avec plusieurs scénarios : PowerPoint et tableau de comparaison. Enregistre la scène dans le dossier de l'opération pour reprendre.">
+ <div class="groupe" data-nom="10 Exporter" data-aide="Images, PowerPoint (une phase par diapositive en Morphose, ou tout le phasage sur une diapositive au clic), plan masse PDF à l'échelle, vidéo du phasage, présentation plein écran. Avec plusieurs scénarios : PowerPoint et tableau de comparaison. Enregistrez la scène dans le dossier de l'opération pour reprendre.">
   <div class="contenu">
    <div class="col larg"><label class="lib">Images</label><button id="btnPng">Image de la phase affichée</button><button id="btnPngTout">Images de toutes les phases</button><span class="petit" id="dossierExport"></span></div>
    <div class="col colPptx"><label class="lib">PowerPoint</label><button id="btnPptx" title="Une diapositive par phase (et par fond), dans le modèle PowerPoint Altarea, transition Morphose">PowerPoint</button><div class="radios petit"><label><input type="radio" name="pptx" value="phase" checked>Une phase par diapositive (Morphose)</label><label><input type="radio" name="pptx" value="une">Tout le phasage sur une diapositive (au clic)</label></div><span class="petit" id="modeleTxt">Modèle : Altarea</span><button class="sec mini" id="btnModele" title="Utiliser un autre modèle PowerPoint (.potx ou .pptx)">Autre modèle…</button><input type="file" id="fichierModele" accept=".potx,.pptx" hidden></div>
@@ -1089,7 +1089,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
     <label class="petit"><input type="checkbox" id="rVideoNoms">Nom des phases dans la vidéo</label><button class="sec" id="btnPres" title="Plein écran, flèches du clavier pour passer d'une phase à l'autre, Échap pour sortir">▶ Présentation plein écran</button></div>
    <div class="col colScen"><label class="lib">Scénarios</label><button class="sec siScenarios" id="btnPptxScen" title="Une diapositive par scénario (dernière phase), transition Morphose">PowerPoint de comparaison</button><button class="sec siScenarios" id="btnCopierComp" title="Bâtiments, emprise, CES, SDP par usage, hauteur max, pour Excel">Copier la comparaison</button></div>
    <div class="col"><label class="lib">Scène et partage</label><button class="sec" id="btnControle" title="Bâtiments sans hauteur, hors du périmètre, superposés ou sans phase">✓ Contrôler la scène</button><button class="sec" id="btnJson">Enregistrer la scène</button><label class="petit"><input type="checkbox" id="rPlanScene">Avec l'image du plan</label>
-    <div class="rangee"><button class="ge" id="btnKmlOut" title="Exporter les volumes pour Google Earth (KML)"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#2b7bd6"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20M4.5 6.5c4 2 11 2 15 0M4.5 17.5c4-2 11-2 15 0" stroke="#fff" stroke-width="1.2" fill="none"/></svg><span>Google Earth</span></button><button class="sec" id="btnCopilot" title="Prépare une question pour Copilot avec l'état de ta scène, à coller dans Copilot">Demander à Copilot</button></div></div>
+    <div class="rangee"><button class="ge" id="btnKmlOut" title="Exporter les volumes pour Google Earth (KML)"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#2b7bd6"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20M4.5 6.5c4 2 11 2 15 0M4.5 17.5c4-2 11-2 15 0" stroke="#fff" stroke-width="1.2" fill="none"/></svg><span>Google Earth</span></button><button class="sec" id="btnCopilot" title="Prépare une question pour Copilot avec l'état de votre scène, à coller dans Copilot">Demander à Copilot</button></div></div>
   </div>
  </div>
  </div></div>
@@ -1113,8 +1113,8 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
  </div>
  <div id="principal">
   <div id="onglets"><div id="ongletCarte" class="onglet actif">Carte</div><div id="ongletAxo" class="onglet">Axonométrie</div><select id="scenarioRapide" title="Scénario affiché"></select><div id="frise"></div><button id="btnApercu2">Aperçu</button></div>
-  <div id="barreParcelles" class="barre">Clique sur les parcelles à réunir. <span id="nbParcelles"></span><button id="btnParcIlot">Créer un îlot</button><button id="btnParcPeri">Créer le périmètre</button><button class="sec" id="btnParcFin">Terminer</button></div>
-  <div id="barrePlan" class="barre">Plan : <label class="mini">opacité <input id="rOpacite" type="range" min="10" max="100"></label><label class="mini">largeur <input id="rTaillePlan" type="number" min="10" step="5"> m</label><label class="mini">rotation <input id="rRotPlan" type="range" min="-180" max="180"></label><button id="btnCaler">Caler sur 3 points</button><button class="sec" id="btnLirePlan" style="display:none" title="PDF vectoriel : propose les contours du plan comme bâtiments, avec la hauteur lue (R+5). Tu coches ceux que tu gardes">Lire les formes</button><button id="btnFixerPlan" title="Fermer cette barre : le plan reste affiché, ne bouge plus et tu dessines par-dessus">Fixer le plan</button><button class="sec" id="btnRetirerPlan">Retirer</button><span class="petit">Glisse ✥ pour déplacer</span></div>
+  <div id="barreParcelles" class="barre">Cliquez sur les parcelles à réunir. <span id="nbParcelles"></span><button id="btnParcIlot">Créer un îlot</button><button id="btnParcPeri">Créer le périmètre</button><button class="sec" id="btnParcFin">Terminer</button></div>
+  <div id="barrePlan" class="barre">Plan : <label class="mini">opacité <input id="rOpacite" type="range" min="10" max="100"></label><label class="mini">largeur <input id="rTaillePlan" type="number" min="10" step="5"> m</label><label class="mini">rotation <input id="rRotPlan" type="range" min="-180" max="180"></label><button id="btnCaler">Caler sur 3 points</button><button class="sec" id="btnLirePlan" style="display:none" title="PDF vectoriel : propose les contours du plan comme bâtiments, avec la hauteur lue (R+5). Vous cochez ceux que vous gardez">Lire les formes</button><button id="btnFixerPlan" title="Fermer cette barre : le plan reste affiché, ne bouge plus et vous dessinez par-dessus">Fixer le plan</button><button class="sec" id="btnRetirerPlan">Retirer</button><span class="petit">Glissez ✥ pour déplacer</span></div>
   <div id="carte"></div>
   <div id="vueAxo"></div>
   <div id="listeTelech" class="barre"></div>
@@ -1124,24 +1124,24 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   <div class="teteManuel"><b>📖 Manuel</b><input id="chercheManuel" placeholder="Chercher (Entrée)"><label class="petit" title="Le manuel suit l'étape ouverte en haut"><input type="checkbox" id="suivreManuel" checked>suivre l'étape</label><button class="sec mini" id="btnManuelFenetre" title="Ouvrir le manuel dans une fenêtre à part (pour un second écran)">Fenêtre</button><button class="sec mini" id="btnManuelFermer" title="Fermer le manuel">✕</button></div>
   <div class="sommaireManuel" id="sommaireManuel"></div>
   <div class="corpsManuel" id="corpsManuel"><h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.20 du 09/12/2026. « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
+<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.22 du 11/12/2026. Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
 <h2 id="a-quoi-ca-sert">À quoi ça sert</h2>
-<p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Tu dessines les emprises, tu donnes les hauteurs, et il fait les images, phase par phase.</p>
-<p>Il n'y a rien à installer. Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
+<p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Vous dessinez les emprises, vous donnez les hauteurs, et il fait les images, phase par phase.</p>
+<p>Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
 <h2 id="premiers-pas">Premiers pas</h2>
-<p>Une vidéo de prise en main de 3 minutes, « ADU - Axonométries de site - Tutoriel.mp4 », montre les étapes dans l'ordre : regarde-la avant de commencer.</p>
-<p>Pour apprendre sans risque, clique « Exemple » dans l'étape 1. L'outil charge « Les Ateliers Kléber », un projet inventé à Montreuil, rue Kléber, sur de vraies données publiques (parcelles du cadastre, bâtiments de l'IGN) : périmètre, trois îlots, démolitions en trois phases, un parc avec un bassin, des logements, une école sur socle, des bureaux, un immeuble d'angle avec attique, des étiquettes et des flèches. Ce n'est pas une opération d'Altarea. Va à l'étape 2 et clique « Charger les données IGN », puis « Aperçu ». Ensuite, essaie chaque étape dans l'ordre en gardant ce manuel ouvert.</p>
-<p>Pour un vrai projet, l'ordre habituel est : 1 le site et son périmètre, 2 les données IGN, 3 les îlots, 4 les démolitions, 5 les espaces verts, 6 les bâtiments, 7 les noms des phases, 8 les étiquettes, 9 la vue, 10 l'export. Enregistre la scène régulièrement (étape 10).</p>
+<p>Une vidéo de prise en main de 3 minutes, « ADU - Axonométries de site - Tutoriel.mp4 », montre les étapes dans l'ordre : regardez-la avant de commencer.</p>
+<p>Pour apprendre sans risque, cliquez « Exemple » dans l'étape 1. L'outil charge « Les Ateliers Kléber », un projet inventé à Montreuil, rue Kléber, sur de vraies données publiques (parcelles du cadastre, bâtiments de l'IGN) : périmètre, trois îlots, démolitions en trois phases, un parc avec un bassin, des logements, une école sur socle, des bureaux, un immeuble d'angle avec attique, des étiquettes et des flèches. Ce n'est pas une opération d'Altarea. Allez à l'étape 2 et cliquez « Charger les données IGN », puis « Aperçu ». Ensuite, essayez chaque étape dans l'ordre en gardant ce manuel ouvert.</p>
+<p>Pour un vrai projet, l'ordre habituel est : 1 le site et son périmètre, 2 les données IGN, 3 les îlots, 4 les démolitions, 5 les espaces verts, 6 les bâtiments, 7 les noms des phases, 8 les étiquettes, 9 la vue, 10 l'export. Enregistrez la scène régulièrement (étape 10).</p>
 <h2 id="le-manuel-dans-l-outil">Le manuel dans l'outil</h2>
 <p>Ce manuel est dans l'outil. Trois façons de l'ouvrir :</p>
 <ul><li>
-« 📖 Manuel » en haut à droite (ou la touche F1) : il s'ouvre à droite de l'écran, à côté de la carte. Tu peux travailler en le gardant ouvert.
+« 📖 Manuel » en haut à droite (ou la touche F1) : il s'ouvre à droite de l'écran, à côté de la carte. Vous pouvez travailler en le gardant ouvert.
 </li><li>
 « 📖 Manuel de l'étape », en bas de chaque étape : il s'ouvre directement au bon passage.
 </li><li>
 Le « ? » à côté du titre de chaque partie du panneau de gauche (Fiche PLU, Surfaces, Légende…).
 </li></ul>
-<p>Dans le manuel, le sommaire mène à chaque partie et la case de recherche surligne le mot cherché (Entrée pour passer au suivant). « Suivre l'étape » fait défiler le manuel quand tu changes d'étape. « Fenêtre » l'ouvre dans une fenêtre à part, pratique avec deux écrans.</p>
+<p>Dans le manuel, le sommaire mène à chaque partie et la case de recherche surligne le mot cherché (Entrée pour passer au suivant). « Suivre l'étape » fait défiler le manuel quand vous changez d'étape. « Fenêtre » l'ouvre dans une fenêtre à part, pratique avec deux écrans.</p>
 <h2 id="l-ecran">L'écran</h2>
 <ul><li>
 En haut, la barre de menu : les étapes dans l'ordre, de 1 à 10. Chaque étape a une phrase qui dit quoi faire, le bouton « Manuel de l'étape » et un bouton « Étape suivante ».
@@ -1152,7 +1152,7 @@ Au centre, deux onglets : « Carte » pour dessiner, « Axonométrie » pour voi
 </li><li>
 Sur la carte, en haut à gauche sous le zoom : 📏 pour mesurer une distance et 📐 pour une surface (voir « Mesurer sur la carte »).
 </li></ul>
-<p>L'ordre des étapes sert à guider. Ce qui décide quand une chose apparaît dans les images, c'est sa phase. Pour changer la phase d'une forme, glisse sa fiche (par la poignée ⠿ à gauche de son nom) sur une autre phase du scénario, ou change-la dans la fiche.</p>
+<p>L'ordre des étapes sert à guider. Ce qui décide quand une chose apparaît dans les images, c'est sa phase. Pour changer la phase d'une forme, glissez sa fiche (par la poignée ⠿ à gauche de son nom) sur une autre phase du scénario, ou changez-la dans la fiche.</p>
 <h2 id="raccourcis-et-gestes">Raccourcis et gestes</h2>
 <ul><li>
 Clic sur une forme : la choisir (ronds aux angles, carrés aux côtés, ⟳ pour tourner).
@@ -1173,51 +1173,51 @@ F1 : ouvrir ou fermer le manuel.
 </li></ul>
 <h2 id="les-etapes">Les étapes</h2>
 <h3 id="etape-1">1. Site et périmètre</h3>
-<p>Mets le nom de l'opération, il sert à nommer les fichiers. Tape la commune, puis l'adresse : des suggestions apparaissent pendant que tu écris, clique sur la bonne. La carte se place sur le site.</p>
-<p>Trace ensuite le périmètre du site avec « Dessiner » (ou « Cadastre » pour le faire à partir des parcelles). C'est lui qui fixe le centre et le cadrage de l'image, avec la marge autour. Une fois tracé, il est verrouillé : il ne bouge pas quand tu déplaces les autres formes, et les clics passent aux bâtiments à l'intérieur. Pour le corriger, « Modifier » (le cadenas s'ouvre), déplace ses sommets, puis reclique « Modifier ».</p>
+<p>Mettez le nom de l'opération, il sert à nommer les fichiers. Tapez la commune, puis l'adresse : des suggestions apparaissent pendant que vous écrivez, cliquez sur la bonne. La carte se place sur le site.</p>
+<p>Tracez ensuite le périmètre du site avec « Dessiner » (ou « Cadastre » pour le faire à partir des parcelles). C'est lui qui fixe le centre et le cadrage de l'image, avec la marge autour. Une fois tracé, il est verrouillé : il ne bouge pas quand vous déplacez les autres formes, et les clics passent aux bâtiments à l'intérieur. Pour le corriger, « Modifier » (le cadenas s'ouvre), déplacez ses sommets, puis recliquez « Modifier ».</p>
 <p>Pour reprendre un travail, « Ouvrir une scène ». Pour partir d'un fichier existant, « Importer un fichier » : formes dessinées dans Google Earth (KML ou KMZ), plan d'architecte (DXF) ou fichier SIG (GeoJSON, shapefile en zip). Voir « Importer un plan ou un fichier SIG ». « Exemple » charge le projet fictif des Ateliers Kléber pour apprendre.</p>
-<p>Le périmètre passe d'un outil à l'autre avec l'outil Cartes de site. « Exporter » (à côté de « Modifier ») enregistre un fichier <code>&lt;opération&gt; - Périmètre.geojson</code> que Cartes sait lire. Dans l'autre sens, le fichier exporté par Cartes s'ouvre avec « Importer un fichier » : il devient le périmètre, sans rien demander, et le reste du dessin ne bouge pas. Encore plus simple : si tu as tracé un périmètre dans Cartes, dans le même navigateur, l'outil te le propose en haut à gauche (« Reprendre » ou « Ignorer »). Rien ne change tant que tu ne cliques pas sur « Reprendre ». Ça marche dans Chrome comme dans Edge, mais pas de l'un à l'autre.</p>
-<p>En haut à droite de la carte, tu peux afficher le cadastre ou passer sur le Plan IGN. Ça ne change que la carte de dessin, pas l'image finale.</p>
+<p>Le périmètre passe d'un outil à l'autre avec l'outil Cartes de site. « Exporter » (à côté de « Modifier ») enregistre un fichier <code>&lt;opération&gt; - Périmètre.geojson</code> que Cartes sait lire. Dans l'autre sens, le fichier exporté par Cartes s'ouvre avec « Importer un fichier » : il devient le périmètre, sans rien demander, et le reste du dessin ne bouge pas. Encore plus simple : si vous avez tracé un périmètre dans Cartes, dans le même navigateur, l'outil vous le propose en haut à gauche (« Reprendre » ou « Ignorer »). Rien ne change tant que vous ne cliquez pas sur « Reprendre ». Ça marche dans Chrome comme dans Edge, mais pas de l'un à l'autre.</p>
+<p>En haut à droite de la carte, vous pouvez afficher le cadastre ou passer sur le Plan IGN. Ça ne change que la carte de dessin, pas l'image finale.</p>
 <h3 id="etape-2">2. Données publiques</h3>
-<p>Clique sur « Charger les données IGN ». Ça prend entre 20 secondes et deux minutes. L'outil récupère, sur un carré autour du périmètre assez grand pour toutes les rotations : la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Tu n'as rien à télécharger toi-même. « Haute » qualité donne une photo plus nette mais c'est plus long.</p>
-<p>Si tu agrandis la marge, changes le périmètre ou passes en qualité haute, l'outil le voit et recharge tout seul au moment de l'aperçu ou de l'export. Pour une marge de 60 m autour d'un site d'environ 1 km, le carré fait environ 1,1 km de côté (photo à 0,2 m par pixel). Pour 500 m de marge, environ 2 km, et la photo passe à 0,4 m par pixel.</p>
-<p>Le contexte du site, les parcelles, la fiche PLU et les prix DVF sont facultatifs. Dans « Modules », décoche ceux dont tu n'as pas besoin pour les masquer (boutons et tableaux de gauche). Le choix est gardé sur ton poste.</p>
+<p>Cliquez sur « Charger les données IGN ». Ça prend entre 20 secondes et deux minutes. L'outil récupère, sur un carré autour du périmètre assez grand pour toutes les rotations : la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Vous n'avez rien à télécharger vous-même. « Haute » qualité donne une photo plus nette mais c'est plus long.</p>
+<p>Si vous agrandissez la marge, changez le périmètre ou passez en qualité haute, l'outil le voit et recharge tout seul au moment de l'aperçu ou de l'export. Pour une marge de 60 m autour d'un site d'environ 1 km, le carré fait environ 1,1 km de côté (photo à 0,2 m par pixel). Pour 500 m de marge, environ 2 km, et la photo passe à 0,4 m par pixel.</p>
+<p>Le contexte du site, les parcelles, la fiche PLU et les prix DVF sont facultatifs. Dans « Modules », décochez ceux dont vous n'avez pas besoin pour les masquer (boutons et tableaux de gauche). Le choix est gardé sur votre poste.</p>
 <p>« Contexte du site » donne la commune (population, surface, densité, intercommunalité, lien vers le dossier INSEE), les risques connus à l'adresse du centre du site (Géorisques) et les arrêts de transport en commun à moins de la distance choisie (BD TOPO). Voir « Contexte du site » plus bas.</p>
 <p>« Parcelles du site » liste les parcelles du cadastre qui touchent le périmètre, avec la part de chacune dans le site. Voir « Parcelles du site » plus bas.</p>
-<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (service public de l'État, via l'IGN) sur le périmètre. La fiche PLU, à gauche, donne le document (PLU ou PLUi), la ou les zones avec la part du site dans chacune, la date d'entrée en vigueur, le lien vers le règlement, les prescriptions, les informations et les servitudes. Dessous, le tableau des règles : hauteur maximale, emprise au sol (CES), pleine terre, reculs, stationnement, logements sociaux. Le Géoportail donne rarement ces valeurs : quand une prescription en donne une, elle est préremplie avec sa source et le statut « à vérifier ». Sinon, ouvre le règlement, lis la règle de ta zone et remplis la valeur, la source (article, page) et passe le statut à « vérifié ». Une nouvelle recherche ne remplace pas ce que tu as saisi. La surface moyenne d'un logement est une hypothèse de programme, pas une règle du PLU.</p>
+<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (service public de l'État, via l'IGN) sur le périmètre. La fiche PLU, à gauche, donne le document (PLU ou PLUi), la ou les zones avec la part du site dans chacune, la date d'entrée en vigueur, le lien vers le règlement, les prescriptions, les informations et les servitudes. Dessous, le tableau des règles : hauteur maximale, emprise au sol (CES), pleine terre, reculs, stationnement, logements sociaux. Le Géoportail donne rarement ces valeurs : quand une prescription en donne une, elle est préremplie avec sa source et le statut « à vérifier ». Sinon, ouvrez le règlement, lisez la règle de votre zone et remplissez la valeur, la source (article, page) et passez le statut à « vérifié ». Une nouvelle recherche ne remplace pas ce que vous avez saisi. La surface moyenne d'un logement est une hypothèse de programme, pas une règle du PLU.</p>
 <p>La fiche contrôle ensuite les bâtiments : hauteur de chaque bâtiment, CES et part non bâtie de chaque îlot (en rouge si la règle n'est pas respectée). Avec la surface moyenne d'un logement, elle donne le nombre de logements, de logements sociaux et de places de stationnement. « Hauteur → vue » reporte la hauteur maximale dans « PLU max » (étape 9). « Copier la fiche » la met dans le presse-papier pour Excel.</p>
-<p>« Prix DVF » cherche les ventes des cinq dernières années publiées (demandes de valeurs foncières, DGFiP, données publiques) dans le rayon choisi autour du site, sur toutes les communes que le cercle touche. Le tableau donne, par année, le nombre de ventes et le prix au m² (médiane et quartiles) des appartements, des maisons et des locaux d'activité, avec le neuf vendu sur plan (VEFA) à part. Seules les ventes d'un seul logement ou local comptent, et la médiane n'est affichée qu'à partir de 5 ventes. Si le téléchargement est bloqué sur ton poste, télécharge le fichier de la commune sur data.gouv.fr (« DVF géolocalisées ») et charge-le avec « Fichier DVF… ».</p>
+<p>« Prix DVF » cherche les ventes des cinq dernières années publiées (demandes de valeurs foncières, DGFiP, données publiques) dans le rayon choisi autour du site, sur toutes les communes que le cercle touche. Le tableau donne, par année, le nombre de ventes et le prix au m² (médiane et quartiles) des appartements, des maisons et des locaux d'activité, avec le neuf vendu sur plan (VEFA) à part. Seules les ventes d'un seul logement ou local comptent, et la médiane n'est affichée qu'à partir de 5 ventes. Si le téléchargement est bloqué sur votre poste, téléchargez le fichier de la commune sur data.gouv.fr (« DVF géolocalisées ») et chargez-le avec « Fichier DVF… ».</p>
 <h3 id="etape-3">3. Îlots</h3>
-<p>Trace le contour de chaque îlot, à la main, à partir des parcelles du cadastre ou en décalquant un plan de faisabilité (voir « Îlots : cadastre et plan de faisabilité » plus bas). Les îlots prennent les lettres A, B, C… dans l'ordre. Dans l'image, le nom de chaque îlot est écrit en petit, souligné de sa couleur, sous le coin inférieur droit de l'îlot tel qu'on le voit (il suit la rotation de la vue).</p>
-<p>Un îlot a deux phases : celle où son contour apparaît (souvent 0) et « Construit en phase ». Si tu mets « Construit en phase 3 », tous ses bâtiments réglés sur « Comme l'îlot » apparaissent ensemble en phase 3.</p>
+<p>Tracez le contour de chaque îlot, à la main, à partir des parcelles du cadastre ou en décalquant un plan de faisabilité (voir « Îlots : cadastre et plan de faisabilité » plus bas). Les îlots prennent les lettres A, B, C… dans l'ordre. Dans l'image, le nom de chaque îlot est écrit en petit, souligné de sa couleur, sous le coin inférieur droit de l'îlot tel qu'on le voit (il suit la rotation de la vue).</p>
+<p>Un îlot a deux phases : celle où son contour apparaît (souvent 0) et « Construit en phase ». Si vous mettez « Construit en phase 3 », tous ses bâtiments réglés sur « Comme l'îlot » apparaissent ensemble en phase 3.</p>
 <h3 id="etape-4">4. Démolitions</h3>
-<p>Choisis une action, puis clique sur les bâtiments existants (gris) de la carte. Les formes du projet laissent passer les clics, même dans un îlot.</p>
+<p>Choisissez une action, puis cliquez sur les bâtiments existants (gris) de la carte. Les formes du projet laissent passer les clics, même dans un îlot.</p>
 <ul><li>
 « Démolir » : le bâtiment disparaît à partir de la phase indiquée à côté. Re-clic pour annuler.
 </li><li>
-« Couleur » : le bâtiment est mis en couleur dans toutes les images (un commerce à relocaliser par exemple). Choisis la couleur et écris le libellé qui ira dans la légende. Re-clic pour annuler.
+« Couleur » : le bâtiment est mis en couleur dans toutes les images (un commerce à relocaliser par exemple). Choisissez la couleur et écrivez le libellé qui ira dans la légende. Re-clic pour annuler.
 </li><li>
-« Démolir tout » : choisis l'îlot (ou tout le périmètre) et la phase, puis le bouton. Tous les bâtiments existants de la zone sont démolis d'un coup, sauf ceux mis en couleur.
+« Démolir tout » : choisissez l'îlot (ou tout le périmètre) et la phase, puis le bouton. Tous les bâtiments existants de la zone sont démolis d'un coup, sauf ceux mis en couleur.
 </li></ul>
 <p>Les bâtiments existants qui sont sous un bâtiment du projet sont de toute façon enlevés tout seuls à la phase du projet. Dans le scénario à gauche, chaque phase affiche ses démolitions (« Démolition : 12 bâtiments – Îlot A 8, hors îlot 4 »).</p>
-<p>Reclique sur l'action, ou Échap, pour en sortir.</p>
+<p>Recliquez sur l'action, ou Échap, pour en sortir.</p>
 <h3 id="etape-5">5. Espaces verts et eau</h3>
-<p>Parc (herbe avec des arbres), pelouse (herbe), plan d'eau (dégradé et reflets), ou autre tracé au sol. Un tracé au sol (« Autre ») a un style au choix : contour, tirets, remplissage, hachures ou hachures croisées, dans la couleur choisie. C'est utile pour montrer une zone à part (une emprise sous contrat, une zone non constructible…). Les îlots ont le même choix de style dans leur fiche. Leur nom sert dans la liste et dans Google Earth, il n'est pas écrit sur l'image. Seuls les îlots ont leur nom au sol. Souvent à la place de ce qui a été démoli : dessine-les après les démolitions et donne-leur la bonne phase dans leur fiche.</p>
+<p>Parc (herbe avec des arbres), pelouse (herbe), plan d'eau (dégradé et reflets), ou autre tracé au sol. Un tracé au sol (« Autre ») a un style au choix : contour, tirets, remplissage, hachures ou hachures croisées, dans la couleur choisie. C'est utile pour montrer une zone à part (une emprise sous contrat, une zone non constructible…). Les îlots ont le même choix de style dans leur fiche. Leur nom sert dans la liste et dans Google Earth, il n'est pas écrit sur l'image. Seuls les îlots ont leur nom au sol. Souvent à la place de ce qui a été démoli : dessinez-les après les démolitions et donnez-leur la bonne phase dans leur fiche.</p>
 <p><b>Parking.</b> Les deux boutons « Parking » dessinent un parking au sol (polygone ou rectangle, ou à main levée). Dans sa fiche :</p>
 <ul><li>
-« Rattaché à » : à qui sert le parking (« Hypermarché et galerie », « Strip mall », « Logements »…). La liste propose ce que tu as déjà tapé. C'est ce qui regroupe les parkings dans le tableau et dans la légende.
+« Rattaché à » : à qui sert le parking (« Hypermarché et galerie », « Strip mall », « Logements »…). La liste propose ce que vous avez déjà tapé. C'est ce qui regroupe les parkings dans le tableau et dans la légende.
 </li><li>
-« Places » : « Estimées » par défaut (surface visible divisée par 25 m², circulations comprises), ou « Comptées » si tu connais le vrai nombre.
+« Places » : « Estimées » par défaut (surface visible divisée par 25 m², circulations comprises), ou « Comptées » si vous connaissez le vrai nombre.
 </li><li>
 « Jusqu'à la phase » : pour un parking qui disparaît sans que rien ne soit construit dessus. Vide, il reste jusqu'à la fin. Ce champ existe aussi pour les parcs, l'eau et les tracés au sol.
 </li><li>
 « Marquage des places » : des traits fins tous les 2,5 m, en rangées.
 </li></ul>
-<p>Pour un parking dans un bâtiment (silo, parking en rez-de-chaussée sous des logements) : mets « Parking » en usage ou en usage du RDC dans la fiche du bâtiment, les champs « Rattaché à » et « Places » apparaissent.</p>
+<p>Pour un parking dans un bâtiment (silo, parking en rez-de-chaussée sous des logements) : mettez « Parking » en usage ou en usage du RDC dans la fiche du bâtiment, les champs « Rattaché à » et « Places » apparaissent.</p>
 <p><b>Ce qui est dessiné par-dessus gagne.</b> Une surface au sol n'a qu'un usage par phase. Quand deux formes se chevauchent, celle du dessus garde la partie commune, dans cet ordre : bâtiments (du projet et existants gardés), plan d'eau, parc et pelouse, tracé au sol en remplissage (voirie, place), parking. À égalité, la dernière dessinée gagne. L'îlot, le périmètre, les bâtiments à venir en pointillé et les tracés en contour, tirets ou hachures ne coupent rien.</p>
-<p>Rien n'est effacé : ton contour reste entier, l'outil recalcule la partie visible à chaque image. Si tu enlèves le bâtiment ou que tu changes de scénario, le parking revient tout seul. Quand un parking aux places comptées est en partie recouvert, l'outil garde la part de places qui correspond à la surface restante et l'écrit « estimé (prorata) » : ce n'est plus un comptage.</p>
+<p>Rien n'est effacé : votre contour reste entier, l'outil recalcule la partie visible à chaque image. Si vous enlevez le bâtiment ou que vous changez de scénario, le parking revient tout seul. Quand un parking aux places comptées est en partie recouvert, l'outil garde la part de places qui correspond à la surface restante et l'écrit « estimé (prorata) » : ce n'est plus un comptage.</p>
 <h3 id="etape-6">6. Bâtiments</h3>
-<p>Dessine chaque bâtiment (« Polygone » ou « Rectangle »), ou pose une forme type (voir « Créer les formes »). Un bâtiment dans l'îlot A s'appelle A1, A2… Hors îlot, Bât 1, Bât 2… Tu peux le renommer.</p>
+<p>Dessinez chaque bâtiment (« Polygone » ou « Rectangle »), ou posez une forme type (voir « Créer les formes »). Un bâtiment dans l'îlot A s'appelle A1, A2… Hors îlot, Bât 1, Bât 2… Vous pouvez le renommer.</p>
 <p>Sa fiche à gauche :</p>
 <ul><li>
 Type. « Bâtiment » pour un volume avec les étages marqués. « Volume simple » pour un socle commercial ou un parking.
@@ -1232,23 +1232,23 @@ Façade. Simple (étages marqués), Logements (fenêtres régulières), Logement
 </li><li>
 Phase. Le numéro de la phase où il apparaît, ou « Comme l'îlot ».
 </li><li>
-Usage et Usage du RDC. Pour la SDP par usage (voir « Surfaces »). « Usage du RDC » sert aux immeubles mixtes : des logements sur des commerces, par exemple. Laisse « Même usage » sinon.
+Usage et Usage du RDC. Pour la SDP par usage (voir « Surfaces »). « Usage du RDC » sert aux immeubles mixtes : des logements sur des commerces, par exemple. Laissez « Même usage » sinon.
 </li><li>
 Couleur.
 </li><li>
-Dimensions et orientation. La longueur et la largeur du rectangle qui entoure la forme, et l'angle de son grand côté avec l'axe est-ouest. Change une valeur : la forme est étirée ou tournée autour de son centre (patios compris). Pour un rectangle, ce sont ses vraies dimensions. Pour une forme en L ou en U, elle est étirée en proportion. Ces champs sont dans la fiche de chaque forme, pas seulement des bâtiments.
+Dimensions et orientation. La longueur et la largeur du rectangle qui entoure la forme, et l'angle de son grand côté avec l'axe est-ouest. Changez une valeur : la forme est étirée ou tournée autour de son centre (patios compris). Pour un rectangle, ce sont ses vraies dimensions. Pour une forme en L ou en U, elle est étirée en proportion. Ces champs sont dans la fiche de chaque forme, pas seulement des bâtiments.
 </li><li>
-Emprise en pointillé avant sa phase. Coche-la pour montrer l'emprise au sol du bâtiment, en pointillé, dans les phases avant sa construction, dès la phase 0 (le site actuel). Pour le faire pour tous les bâtiments d'un coup : « Bâtiments à venir en pointillé » dans l'étape 9.
+Emprise en pointillé avant sa phase. Cochez-la pour montrer l'emprise au sol du bâtiment, en pointillé, dans les phases avant sa construction, dès la phase 0 (le site actuel). Pour le faire pour tous les bâtiments d'un coup : « Bâtiments à venir en pointillé » dans l'étape 9.
 </li><li>
 Opacité. De 0 à 100 %. À 100 % la forme est pleine. Plus bas, on voit à travers (pratique pour un socle, un bâtiment à l'étude ou un plan d'eau). Le réglage existe dans la fiche de chaque forme, pas seulement des bâtiments.
 </li></ul>
-<p>Patio. Pour une cour fermée au milieu d'un bâtiment : clique le bâtiment, puis « Patio » et dessine le contour de la cour à l'intérieur (polygone ou à main levée). Le bâtiment est creusé sur toute sa hauteur : l'image montre le vide et les murs intérieurs, l'emprise et la SDP sont réduites d'autant, le patio part dans Google Earth et dans le plan masse PDF. La fiche indique le nombre de patios, « retirer » enlève le dernier dessiné. La forme type « Bâtiment à patio » fait un bâtiment rectangulaire avec sa cour (l'épaisseur des ailes est la largeur du bâtiment autour de la cour).</p>
+<p>Patio. Pour une cour fermée au milieu d'un bâtiment : cliquez le bâtiment, puis « Patio » et dessinez le contour de la cour à l'intérieur (polygone ou à main levée). Le bâtiment est creusé sur toute sa hauteur : l'image montre le vide et les murs intérieurs, l'emprise et la SDP sont réduites d'autant, le patio part dans Google Earth et dans le plan masse PDF. La fiche indique le nombre de patios, « retirer » enlève le dernier dessiné. La forme type « Bâtiment à patio » fait un bâtiment rectangulaire avec sa cour (l'épaisseur des ailes est la largeur du bâtiment autour de la cour).</p>
 <p>Tant qu'un bâtiment n'a pas de hauteur, il n'est pas dessiné. La fiche le signale en rouge. Elle signale aussi un bâtiment plus haut que la hauteur max du PLU.</p>
 <p>Les boutons de la fiche : ⌖ zoome sur la forme, ⧉ la duplique (la copie est posée 15 m à côté), ✕ la supprime.</p>
-<p>Tableau des bâtiments. « Copier le tableau » met tous les bâtiments dans le presse-papier (nom, îlot, hauteur, unité, socle, phase, couleur, façade, usage, légende, emprise, SDP). Colle-le dans Excel, modifie ce que tu veux, recopie-le et « Coller un tableau » : les bâtiments sont mis à jour par leur nom. Seules les colonnes présentes changent. Le tableau ne crée pas de bâtiment (il faut une forme dessinée). Les valeurs inconnues sont signalées dans le journal. Ctrl+Z annule le collage.</p>
+<p>Tableau des bâtiments. « Copier le tableau » met tous les bâtiments dans le presse-papier (nom, îlot, hauteur, unité, socle, phase, couleur, façade, usage, légende, emprise, SDP). Collez-le dans Excel, modifiez ce que vous voulez, recopiez-le et « Coller un tableau » : les bâtiments sont mis à jour par leur nom. Seules les colonnes présentes changent. Le tableau ne crée pas de bâtiment (il faut une forme dessinée). Les valeurs inconnues sont signalées dans le journal. Ctrl+Z annule le collage.</p>
 <h3 id="etape-7">7. Phasage</h3>
-<p>La frise au-dessus de la carte montre les phases. Clic sur une phase pour l'afficher, puis donne-lui un nom dans l'étape 7 (ou double-clic sur la phase). Le nom apparaît dans la frise, dans la légende et dans le KML. « + phase » ajoute une phase. « Supprimer la phase » enlève la phase affichée si elle est vide, et les phases suivantes reculent d'un numéro.</p>
-<p>Scénarios. Pour comparer des variantes du même projet (une version dense et une version basse, deux implantations…). « ＋ Dupliquer » crée le scénario B, copie de celui qui est affiché. Modifie-le librement : formes, hauteurs, démolitions, phases, étiquettes. Le menu de l'étape 7, ou celui au-dessus de la carte, passe d'un scénario à l'autre. « Renommer » et « Supprimer » agissent sur le scénario affiché. Le site, les données publiques et les réglages de vue sont communs. Voir « Scénarios ».</p>
+<p>La frise au-dessus de la carte montre les phases. Clic sur une phase pour l'afficher, puis donnez-lui un nom dans l'étape 7 (ou double-clic sur la phase). Le nom apparaît dans la frise, dans la légende et dans le KML. « + phase » ajoute une phase. « Supprimer la phase » enlève la phase affichée si elle est vide, et les phases suivantes reculent d'un numéro.</p>
+<p>Scénarios. Pour comparer des variantes du même projet (une version dense et une version basse, deux implantations…). « ＋ Dupliquer » crée le scénario B, copie de celui qui est affiché. Modifiez-le librement : formes, hauteurs, démolitions, phases, étiquettes. Le menu de l'étape 7, ou celui au-dessus de la carte, passe d'un scénario à l'autre. « Renommer » et « Supprimer » agissent sur le scénario affiché. Le site, les données publiques et les réglages de vue sont communs. Voir « Scénarios ».</p>
 <h3 id="etape-8">8. Étiquettes et flèches</h3>
 <p>Pour nommer un commerce, un équipement ou montrer un transfert dans l'image.</p>
 <ul><li>
@@ -1256,12 +1256,12 @@ Opacité. De 0 à 100 %. À 100 % la forme est pleine. Plus bas, on voit à trav
 </li><li>
 Flèche : clic au départ, puis clic à l'arrivée. Une flèche courbe est tracée au sol. Son texte (facultatif) se met au milieu.
 </li></ul>
-<p>Elles apparaissent dans la phase affichée dans la frise. Ensuite, dans « Étiquettes et flèches » à gauche, chaque étiquette ou flèche a sa fiche : le texte (Entrée pour aller à la ligne), la couleur, les phases où elle apparaît (coche une ou plusieurs phases, ou « toutes »), et pour une flèche la courbure et ⇄ pour inverser le sens. Sur la carte, glisse ses points pour la déplacer. Celles qui ne sont pas dans la phase affichée sont pâles.</p>
+<p>Elles apparaissent dans la phase affichée dans la frise. Ensuite, dans « Étiquettes et flèches » à gauche, chaque étiquette ou flèche a sa fiche : le texte (Entrée pour aller à la ligne), la couleur, les phases où elle apparaît (cochez une ou plusieurs phases, ou « toutes »), et pour une flèche la courbure et ⇄ pour inverser le sens. Sur la carte, glissez ses points pour la déplacer. Celles qui ne sont pas dans la phase affichée sont pâles.</p>
 <h3 id="etape-9">9. Vue</h3>
 <ul><li>
 Vues toutes prêtes : depuis le sud, l'ouest, le nord ou l'est, et un angle rasant (30°), standard (40°) ou plongeant (55°). Un clic et l'aperçu se met à jour.
 </li><li>
-Angle et rotation à la main avec les curseurs. Le plus rapide : dans l'onglet « Axonométrie », maintiens Ctrl ou Maj et glisse sur l'image (de gauche à droite ça tourne, de haut en bas ça incline). Pendant le geste, une vue simplifiée suit la souris sans à-coups : la photo ou le Plan IGN, les bâtiments avec leurs couleurs et leurs étages, sans ombres, arbres ni textes. Quand tu lâches, l'image complète se recalcule. Si ton poste ne permet pas cette vue rapide, l'image suit en basse définition comme avant. Ce n'est pas tout à fait Google Earth : l'axonométrie n'a pas de point de vue (pas de perspective), donc « regarder depuis un point fixe » n'existe pas. Ctrl et Maj font la même chose : la vue tourne autour du centre du périmètre, qui reste au centre de l'image.
+Angle et rotation à la main avec les curseurs. Le plus rapide : dans l'onglet « Axonométrie », maintenez Ctrl ou Maj et glissez sur l'image (de gauche à droite ça tourne, de haut en bas ça incline). Pendant le geste, une vue simplifiée suit la souris sans à-coups : la photo ou le Plan IGN, les bâtiments avec leurs couleurs et leurs étages, sans ombres, arbres ni textes. Quand vous lâchez, l'image complète se recalcule. Si votre poste ne permet pas cette vue rapide, l'image suit en basse définition comme avant. Ce n'est pas tout à fait Google Earth : l'axonométrie n'a pas de point de vue (pas de perspective), donc « regarder depuis un point fixe » n'existe pas. Ctrl et Maj font la même chose : la vue tourne autour du centre du périmètre, qui reste au centre de l'image.
 </li><li>
 Marge. Les mètres ajoutés autour du périmètre. C'est elle qui décide combien de quartier on voit.
 </li><li>
@@ -1273,11 +1273,11 @@ Soleil. « Ombre standard » donne une ombre qui rend bien. « Position du solei
 </li><li>
 Cases à cocher : légende en haut à gauche, échelle en bas à gauche, nord en haut à droite (la flèche suit la rotation de la vue), bâtiments à venir en pointillé (l'emprise au sol des bâtiments des phases suivantes, dans leur couleur, avec une ligne « Bâtiments à venir » dans la légende), textes sur les toits, noms des rues, toits en rouge pour les bâtiments trop hauts.
 </li></ul>
-<p>La légende reprend par défaut le nom de chaque bâtiment. Pour regrouper, donne le même libellé à plusieurs bâtiments dans « Légende », à gauche (par exemple « Logements ») : s'ils ont la même couleur, ils font une seule ligne.</p>
+<p>La légende reprend par défaut le nom de chaque bâtiment. Pour regrouper, donnez le même libellé à plusieurs bâtiments dans « Légende », à gauche (par exemple « Logements ») : s'ils ont la même couleur, ils font une seule ligne.</p>
 <p>L'échelle vaut pour les longueurs mesurées au sol, à l'horizontale (parallèles au bas de l'image). En profondeur et en hauteur, les distances sont raccourcies par l'inclinaison.</p>
 <h3 id="etape-10">10. Exporter</h3>
 <ul><li>
-« Image de la phase affichée » ou « Images de toutes les phases ». Quand il y a plusieurs images, l'outil te demande une fois dans quel dossier les enregistrer et les y met toutes. Le cadrage est le même pour toutes les phases, ce qui permet la transition Morphose dans PowerPoint.
+« Image de la phase affichée » ou « Images de toutes les phases ». Quand il y a plusieurs images, l'outil vous demande une fois dans quel dossier les enregistrer et les y met toutes. Le cadrage est le même pour toutes les phases, ce qui permet la transition Morphose dans PowerPoint.
 </li><li>
 « PowerPoint » : les images dans le modèle Altarea, sans titre ni sources, avec le numéro de page du modèle. Deux choix :
 <ul><li>
@@ -1288,9 +1288,9 @@ Cases à cocher : légende en haut à gauche, échelle en bas à gauche, nord en
 </li><li>
 « Google Earth » pour voir les volumes dans Google Earth Pro ou Web, un dossier par phase. Clic sur un bâtiment : fiche avec hauteur (R+n et en mètres), niveaux, emprise au sol, SDP approchée, façade, îlot, phase, légende. L'attique est un volume à part. Clic sur un îlot : surface, nombre de bâtiments, emprise bâtie, CES (part de l'îlot couverte par les bâtiments) et SDP. Le fichier s'ouvre sur une vue inclinée du site.
 </li><li>
-« Plan masse PDF » : le plan de la phase affichée, vu de dessus, nord en haut, à l'échelle (A3 ou A4 paysage). Le cadrage montre tout le site, seulement la zone du projet (îlots, bâtiments, espaces verts) ou un îlot : sur un grand site, « cadré sur le projet » ou sur un îlot donne une échelle plus grande et des noms lisibles. « échelle auto » prend la plus grande échelle où tout le site tient (1/500, 1/1000, 1/2000…), ou choisis-la. Bâtiments existants conservés en gris, bâtiments du projet dans leur couleur avec leurs patios, îlots, espaces verts, périmètre en tirets, nom et hauteur des bâtiments (quand ils sont assez grands sur le papier), nord, barre d'échelle et cartouche (opération, phase, échelle, date, emprise, CES, SDP approchée, sources). « Photo IGN en fond » ajoute la photo aérienne sous les tracés. Pour imprimer à l'échelle, choisis « Taille réelle » (100 %) dans la fenêtre d'impression.
+« Plan masse PDF » : le plan de la phase affichée, vu de dessus, nord en haut, à l'échelle (A3 ou A4 paysage). Le cadrage montre tout le site, seulement la zone du projet (îlots, bâtiments, espaces verts) ou un îlot : sur un grand site, « cadré sur le projet » ou sur un îlot donne une échelle plus grande et des noms lisibles. « échelle auto » prend la plus grande échelle où tout le site tient (1/500, 1/1000, 1/2000…), ou choisissez-la. Bâtiments existants conservés en gris, bâtiments du projet dans leur couleur avec leurs patios, îlots, espaces verts, périmètre en tirets, nom et hauteur des bâtiments (quand ils sont assez grands sur le papier), nord, barre d'échelle et cartouche (opération, phase, échelle, date, emprise, CES, SDP approchée, sources). « Photo IGN en fond » ajoute la photo aérienne sous les tracés. Pour imprimer à l'échelle, choisissez « Taille réelle » (100 %) dans la fenêtre d'impression.
 </li><li>
-« 🎬 Vidéo du phasage » : les phases l'une après l'autre, avec un fondu. Règle la pause sur chaque phase et la durée du fondu en secondes, la largeur de l'image, et coche « Nom des phases dans la vidéo » pour l'écrire en bas à gauche. La vidéo s'enregistre en temps réel (5 phases avec 3 s de pause et 1 s de fondu : environ 20 secondes). Le fichier est en MP4 dans Chrome récent, sinon en WebM. Un second clic sur le bouton arrête l'enregistrement. Dans PowerPoint : Insertion, Vidéo, Ce périphérique.
+« 🎬 Vidéo du phasage » : les phases l'une après l'autre, avec un fondu. Réglez la pause sur chaque phase et la durée du fondu en secondes, la largeur de l'image, et cochez « Nom des phases dans la vidéo » pour l'écrire en bas à gauche. La vidéo s'enregistre en temps réel (5 phases avec 3 s de pause et 1 s de fondu : environ 20 secondes). Le fichier est en MP4 dans Chrome récent, sinon en WebM. Un second clic sur le bouton arrête l'enregistrement. Dans PowerPoint : Insertion, Vidéo, Ce périphérique.
 </li><li>
 « ▶ Présentation plein écran » : les images des phases en plein écran, pour une réunion sans PowerPoint. Flèches du clavier, espace ou clic sur l'image pour passer à la phase suivante, Échap pour sortir.
 </li><li>
@@ -1298,57 +1298,57 @@ Avec plusieurs scénarios, la colonne « Scénarios » apparaît. « PowerPoint 
 </li><li>
 « ✓ Contrôler la scène » : la liste des bâtiments sans hauteur, qui dépassent du périmètre, qui se superposent (sauf un bâtiment « Posé sur » un socle) ou réglés « comme l'îlot » hors de tout îlot. Clic sur un nom pour aller au bâtiment. Ce contrôle s'affiche aussi avant le premier export s'il trouve quelque chose : « Exporter quand même » ne le redemande plus jusqu'à la fermeture de la page.
 </li><li>
-« Enregistrer la scène » : le fichier de travail. Il garde les formes, les réglages, les phases, la légende, les scénarios et ce que tu as fait des bâtiments existants. Range-le dans le dossier de l'opération.
+« Enregistrer la scène » : le fichier de travail. Il garde les formes, les réglages, les phases, la légende, les scénarios et ce que vous avez fait des bâtiments existants. Rangez-le dans le dossier de l'opération.
 </li></ul>
-<p>« Demander à Copilot » : écris ta question, puis « Copier pour Copilot ». L'outil met dans le presse-papier ta question avec un résumé de l'outil, l'état de ta scène et le tableau des bâtiments. Colle tout dans Copilot (Ctrl+V). Copilot ne voit ni la page ni la carte, seulement ce texte. S'il te rend un tableau des bâtiments, copie-le et utilise « Coller un tableau » (étape 6).</p>
-<p>L'outil garde aussi le dessin en cours dans Chrome. Si tu fermes la page par erreur, en la rouvrant il te propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
+<p>« Demander à Copilot » : écrivez votre question, puis « Copier pour Copilot ». L'outil met dans le presse-papier votre question avec un résumé de l'outil, l'état de votre scène et le tableau des bâtiments. Collez tout dans Copilot (Ctrl+V). Copilot ne voit ni la page ni la carte, seulement ce texte. S'il vous rend un tableau des bâtiments, copiez-le et utilisez « Coller un tableau » (étape 6).</p>
+<p>L'outil garde aussi le dessin en cours dans Chrome. Si vous fermez la page par erreur, en la rouvrant il vous propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
 <h2 id="creer-les-formes">Créer les formes</h2>
 <p>Les boutons de dessin sont dans les étapes 1 (périmètre), 3 (îlots), 5 (espaces verts) et 6 (bâtiments), avec les boutons « Corriger » :</p>
 <ul><li>
-Polygone (ou Périmètre, Îlot, Parc…). Clique sur chaque angle, dans l'ordre. Pendant le tracé, la longueur du côté en cours, l'angle avec le côté précédent et la surface s'affichent à côté du curseur, et chaque côté déjà tracé porte sa longueur. Pour fermer : clic sur le premier point, double-clic ou Entrée.
+Polygone (ou Périmètre, Îlot, Parc…). Cliquez sur chaque angle, dans l'ordre. Pendant le tracé, la longueur du côté en cours, l'angle avec le côté précédent et la surface s'affichent à côté du curseur, et chaque côté déjà tracé porte sa longueur. Pour fermer : clic sur le premier point, double-clic ou Entrée.
 <ul><li>
-Longueur exacte : après un clic, tape la longueur au clavier (par exemple 32,5) puis Entrée. Le point est posé à cette distance, dans la direction du curseur.
+Longueur exacte : après un clic, tapez la longueur au clavier (par exemple 32,5) puis Entrée. Le point est posé à cette distance, dans la direction du curseur.
 </li><li>
-Angles droits : maintiens Maj. Le côté en cours reste d'équerre ou parallèle au côté précédent (pour le premier côté, à la façade la plus proche). Avec Maj, il s'arrête aussi tout seul dans l'alignement d'un angle ou d'une façade voisine.
+Angles droits : maintenez Maj. Le côté en cours reste d'équerre ou parallèle au côté précédent (pour le premier côté, à la façade la plus proche). Avec Maj, il s'arrête aussi tout seul dans l'alignement d'un angle ou d'une façade voisine.
 </li><li>
 Accroche : le curseur s'accroche aux angles des formes et des bâtiments existants, le long de leurs façades et dans le prolongement d'une façade voisine (un trait orange en pointillé montre l'alignement). Le petit texte orange dit à quoi il est accroché (angle, sur la façade, aligné).
 </li><li>
 ⌫ retire le dernier point. Échap abandonne le tracé.
 </li></ul>
 </li><li>
-Rectangle. Clic sur un coin, puis sur le coin opposé, ou tape largeur x profondeur (par exemple 40x15) puis Entrée. Si le premier coin est accroché à une façade, le rectangle prend l'orientation de cette façade, sinon il est nord-sud.
+Rectangle. Clic sur un coin, puis sur le coin opposé, ou tapez largeur x profondeur (par exemple 40x15) puis Entrée. Si le premier coin est accroché à une façade, le rectangle prend l'orientation de cette façade, sinon il est nord-sud.
 </li><li>
-À main levée (étapes 3, 5 et 6). Coche « ✍ à main levée », puis clique le bouton de dessin (Polygone, Îlot, Parc…). Garde le clic enfoncé, fais le tour de la forme, lâche. L'outil la remet au propre : un bâtiment ou un îlot est mis d'équerre (angles droits, petits décrochés du trait supprimés), et s'il passe tout près d'un bâtiment, d'un îlot ou du périmètre, il prend la même orientation et se colle à sa façade. Un parc, une pelouse ou un plan d'eau est lissé. Maintiens Maj en lâchant pour garder une forme libre (seulement simplifiée), par exemple un bâtiment en biais. Pendant le trait, la carte ne bouge pas. Si le résultat ne va pas, Ctrl+Z et recommence. C'est fait pour esquisser vite. Pour décalquer une faisabilité au mètre près, les points restent plus précis.
+À main levée (étapes 3, 5 et 6). Cochez « ✍ à main levée », puis cliquez le bouton de dessin (Polygone, Îlot, Parc…). Gardez le clic enfoncé, faites le tour de la forme, lâchez. L'outil la remet au propre : un bâtiment ou un îlot est mis d'équerre (angles droits, petits décrochés du trait supprimés), et s'il passe tout près d'un bâtiment, d'un îlot ou du périmètre, il prend la même orientation et se colle à sa façade. Un parc, une pelouse ou un plan d'eau est lissé. Maintenez Maj en lâchant pour garder une forme libre (seulement simplifiée), par exemple un bâtiment en biais. Pendant le trait, la carte ne bouge pas. Si le résultat ne va pas, Ctrl+Z et recommencez. C'est fait pour esquisser vite. Pour décalquer une faisabilité au mètre près, les points restent plus précis.
 </li><li>
-Clic sur une forme : elle passe en bleu. Glisse-la pour la déplacer. Le rond ⟳ au-dessus la fait tourner autour de son centre, comme dans PowerPoint (avec Maj, par pas de 15°). Clic à côté ou Échap pour la lâcher.
+Clic sur une forme : elle passe en bleu. Glissez-la pour la déplacer. Le rond ⟳ au-dessus la fait tourner autour de son centre, comme dans PowerPoint (avec Maj, par pas de 15°). Clic à côté ou Échap pour la lâcher.
 </li><li>
-Déplacer un angle : sur la forme choisie, un rond est à chaque angle. Glisse-le : il s'accroche aux angles, aux façades et aux alignements des formes voisines, et les longueurs des deux côtés et l'angle s'affichent. Avec Maj, il glisse le long d'un des deux côtés (pour allonger un côté sans casser l'équerre). Clic droit sur un rond : l'angle est supprimé. Double-clic sur un carré (voir ci-dessous) : un angle est ajouté au milieu du côté.
+Déplacer un angle : sur la forme choisie, un rond est à chaque angle. Glissez-le : il s'accroche aux angles, aux façades et aux alignements des formes voisines, et les longueurs des deux côtés et l'angle s'affichent. Avec Maj, il glisse le long d'un des deux côtés (pour allonger un côté sans casser l'équerre). Clic droit sur un rond : l'angle est supprimé. Double-clic sur un carré (voir ci-dessous) : un angle est ajouté au milieu du côté.
 </li><li>
 Alt + clic : choisit la forme en dessous (par exemple le socle sous un bâtiment). Chaque Alt + clic passe à la suivante.
 </li><li>
-Étirer une façade : sur la forme choisie, un petit carré bleu est au milieu de chaque côté. Glisse-le pour avancer ou reculer ce côté, par pas de 10 cm. Les côtés voisins gardent leur direction, donc un bâtiment d'équerre reste d'équerre. Le décalage et la longueur des côtés voisins s'affichent pendant le geste, et le côté s'aligne tout seul sur une façade parallèle proche. Si un patio se retrouve coupé par le contour, il devient une encoche.
+Étirer une façade : sur la forme choisie, un petit carré bleu est au milieu de chaque côté. Glissez-le pour avancer ou reculer ce côté, par pas de 10 cm. Les côtés voisins gardent leur direction, donc un bâtiment d'équerre reste d'équerre. Le décalage et la longueur des côtés voisins s'affichent pendant le geste, et le côté s'aligne tout seul sur une façade parallèle proche. Si un patio se retrouve coupé par le contour, il devient une encoche.
 </li><li>
-Sommets. Pour retoucher plusieurs formes à la suite. Les longueurs des deux côtés et l'angle s'affichent pendant que tu déplaces un sommet. N'agit que sur les formes de l'étape en cours : les îlots à l'étape 3, les espaces verts à l'étape 5, les bâtiments à l'étape 6. Déplace un angle en le faisant glisser, ajoute un angle en cliquant au milieu d'un côté, supprime-le d'un clic droit.
+Sommets. Pour retoucher plusieurs formes à la suite. Les longueurs des deux côtés et l'angle s'affichent pendant que vous déplacez un sommet. N'agit que sur les formes de l'étape en cours : les îlots à l'étape 3, les espaces verts à l'étape 5, les bâtiments à l'étape 6. Déplacez un angle en le faisant glisser, ajoutez un angle en cliquant au milieu d'un côté, supprimez-le d'un clic droit.
 </li><li>
 Effacer. Clic sur la forme à supprimer (là aussi, seulement les formes de l'étape en cours).
 </li><li>
 Annuler (ou Ctrl+Z). Revient en arrière. Rétablir (ou Ctrl+Y) refait ce qui vient d'être annulé.
 </li></ul>
-<p>Reclique sur le bouton, ou appuie sur Échap, pour sortir d'un mode.</p>
-<p>Formes types (étape 6) : choisis rectangle, bâtiment à patio, L, U, T ou cercle. Le croquis montre à quoi correspondent la longueur, la largeur et l'épaisseur des ailes (pour un cercle, seulement le diamètre). Remplis-les en mètres, puis « Placer au centre de la carte ». Tu la places ensuite en la faisant glisser, et tu la tournes avec le rond ⟳.</p>
+<p>Recliquez sur le bouton, ou appuyez sur Échap, pour sortir d'un mode.</p>
+<p>Formes types (étape 6) : choisissez rectangle, bâtiment à patio, L, U, T ou cercle. Le croquis montre à quoi correspondent la longueur, la largeur et l'épaisseur des ailes (pour un cercle, seulement le diamètre). Remplissez-les en mètres, puis « Placer au centre de la carte ». Vous la placez ensuite en la faisant glisser, et vous la tournez avec le rond ⟳.</p>
 <p>Quelques conseils :</p>
 <ul><li>
-Un socle et le bâtiment posé dessus, ce sont deux formes. Dessine d'abord le socle (« Volume simple »), puis le bâtiment par-dessus avec « Posé sur » égal à la hauteur du socle.
+Un socle et le bâtiment posé dessus, ce sont deux formes. Dessinez d'abord le socle (« Volume simple »), puis le bâtiment par-dessus avec « Posé sur » égal à la hauteur du socle.
 </li><li>
 Un attique ou un bâtiment en gradins se fait de la même façon, avec plusieurs formes posées les unes sur les autres.
 </li><li>
-Pour une série de bâtiments identiques, dessine le premier et duplique-le.
+Pour une série de bâtiments identiques, dessinez le premier et dupliquez-le.
 </li></ul>
 <h3 id="bibliotheque-de-typologies">Bibliothèque de typologies</h3>
-<p>Pour réutiliser un bâtiment type d'une opération à l'autre (un plot R+5 en logements, une barre de bureaux…). Clique le bâtiment, puis « ＋ Typologie » (étape 6) et donne-lui un nom. L'outil garde sa forme, ses patios, sa hauteur, son attique, sa façade, sa couleur et ses usages. La typologie apparaît dans « Forme type », sous « Mes typologies », avec son croquis. « Placer au centre de la carte » la pose dans la phase affichée, à déplacer et tourner ensuite. « Retirer » l'enlève de la bibliothèque.</p>
-<p>La bibliothèque est gardée dans Chrome, sur ton poste. « Exporter » en fait un fichier (« ADU - Typologies.json ») à ranger sur le serveur ou à envoyer à l'équipe. « Importer » ajoute les typologies d'un fichier à ta bibliothèque (une typologie du même nom est remplacée).</p>
+<p>Pour réutiliser un bâtiment type d'une opération à l'autre (un plot R+5 en logements, une barre de bureaux…). Cliquez le bâtiment, puis « ＋ Typologie » (étape 6) et donnez-lui un nom. L'outil garde sa forme, ses patios, sa hauteur, son attique, sa façade, sa couleur et ses usages. La typologie apparaît dans « Forme type », sous « Mes typologies », avec son croquis. « Placer au centre de la carte » la pose dans la phase affichée, à déplacer et tourner ensuite. « Retirer » l'enlève de la bibliothèque.</p>
+<p>La bibliothèque est gardée dans Chrome, sur votre poste. « Exporter » en fait un fichier (« ADU - Typologies.json ») à ranger sur le serveur ou à envoyer à l'équipe. « Importer » ajoute les typologies d'un fichier à votre bibliothèque (une typologie du même nom est remplacée).</p>
 <h3 id="depuis-google-earth">Depuis Google Earth</h3>
-<p>Tu peux aussi dessiner dans Google Earth et importer le KML. Chaque forme arrive avec son nom, il faut ensuite compléter les fiches. Pour gagner du temps, mets les infos dans le nom de la forme, séparées par des barres : « A1 | R+6 | violet | phase 2 ». Les formes dont le nom commence par « Îlot », « Parc », « Pelouse » ou « Bassin » sont reconnues toutes seules.</p>
+<p>Vous pouvez aussi dessiner dans Google Earth et importer le KML. Chaque forme arrive avec son nom, il faut ensuite compléter les fiches. Pour gagner du temps, mettez les infos dans le nom de la forme, séparées par des barres : « A1 | R+6 | violet | phase 2 ». Les formes dont le nom commence par « Îlot », « Parc », « Pelouse » ou « Bassin » sont reconnues toutes seules.</p>
 <h3 id="importer-un-plan-ou-un-fichier-sig">Importer un plan ou un fichier SIG</h3>
 <p>« Importer un fichier » (étape 1) lit aussi :</p>
 <ul><li>
@@ -1356,17 +1356,17 @@ un DXF d'architecte (plan masse exporté d'AutoCAD ou d'ArchiCAD, en texte) : le
 </li><li>
 un GeoJSON ou un shapefile (le zip avec au moins les fichiers .shp, .dbf et .prj), par exemple un export QGIS ou un fichier de la collectivité.
 </li></ul>
-<p>Une fenêtre s'ouvre. Elle indique le nombre de polygones et ce qui est ignoré. Vérifie les coordonnées : l'outil reconnaît le Lambert-93, les coniques CC42 à CC50 et le WGS84 (longitude, latitude). Un DXF dessiné sans géoréférencement est en « Local ». Choisis ensuite, couche par couche, ce que deviennent les formes (bâtiment, volume simple, îlot, parc, périmètre…) ou « Ignorer ». Pour un GeoJSON ou un shapefile, « Couches selon » regroupe les formes par la valeur d'un attribut (par exemple le type) et « Nom pris dans » donne l'attribut du nom.</p>
-<p>En « Local », les formes sont posées au centre de la carte et l'outil passe au calage, comme pour un plan : clique un point reconnaissable des formes importées (un angle de bâtiment), puis le même point sur la photo. Deux fois, avec des points éloignés. Les formes se mettent en place, à la bonne échelle et dans le bon sens. Échap abandonne le calage.</p>
-<p>Après l'import, complète les fiches : hauteur, phase, couleur.</p>
+<p>Une fenêtre s'ouvre. Elle indique le nombre de polygones et ce qui est ignoré. Vérifiez les coordonnées : l'outil reconnaît le Lambert-93, les coniques CC42 à CC50 et le WGS84 (longitude, latitude). Un DXF dessiné sans géoréférencement est en « Local ». Choisissez ensuite, couche par couche, ce que deviennent les formes (bâtiment, volume simple, îlot, parc, périmètre…) ou « Ignorer ». Pour un GeoJSON ou un shapefile, « Couches selon » regroupe les formes par la valeur d'un attribut (par exemple le type) et « Nom pris dans » donne l'attribut du nom.</p>
+<p>En « Local », les formes sont posées au centre de la carte et l'outil passe au calage, comme pour un plan : cliquez un point reconnaissable des formes importées (un angle de bâtiment), puis le même point sur la photo. Deux fois, avec des points éloignés. Les formes se mettent en place, à la bonne échelle et dans le bon sens. Échap abandonne le calage.</p>
+<p>Après l'import, complétez les fiches : hauteur, phase, couleur.</p>
 <h2 id="mesurer-sur-la-carte">Mesurer sur la carte</h2>
 <p>Les boutons 📏 et 📐, en haut à gauche de la carte, sous le zoom, marchent à toutes les étapes.</p>
 <ul><li>
-📏 Distance : clique chaque point de la ligne, la longueur cumulée s'affiche au dernier point.
+📏 Distance : cliquez chaque point de la ligne, la longueur cumulée s'affiche au dernier point.
 </li><li>
-📐 Surface : clique chaque angle, la surface et le contour s'affichent.
+📐 Surface : cliquez chaque angle, la surface et le contour s'affichent.
 </li></ul>
-<p>Double-clic pour finir : le résultat reste sur la carte et va dans le journal. Échap, ou un nouveau clic sur le bouton, efface la mesure. Les mesures sont en Lambert-93, au sol, à l'horizontale.</p>
+<p>Double-clic pour finir : le résultat reste sur la carte et allez dans le journal. Échap, ou un nouveau clic sur le bouton, efface la mesure. Les mesures sont en Lambert-93, au sol, à l'horizontale.</p>
 <h2 id="scenarios">Scénarios</h2>
 <p>Un scénario est une variante complète du projet : formes, hauteurs, démolitions, phases, légende et étiquettes. Le site, les données publiques et la vue sont les mêmes pour tous. Tous les scénarios sont dans la même scène et dans le même fichier.</p>
 <ul><li>
@@ -1380,28 +1380,28 @@ Supprimer : « Supprimer » enlève le scénario affiché, après confirmation. 
 </li></ul>
 <h2 id="ilots-cadastre-et-plan-de-faisabilite">Îlots : cadastre et plan de faisabilité</h2>
 <h3 id="contour-depuis-le-cadastre">Contour depuis le cadastre</h3>
-<p>Pour le contour d'un îlot ou du site, sans le dessiner à la main. Dans l'étape 1 (« Cadastre ») ou 3 (« Parcelles du cadastre »), clique, puis sur les parcelles à réunir (re-clique pour en retirer une). Ensuite « Créer un îlot » ou « Créer le périmètre ». L'outil réunit les parcelles en un seul contour. C'est le terrain de l'îlot, pas un bâtiment : les bâtiments se dessinent dedans, avec leurs retraits.</p>
+<p>Pour le contour d'un îlot ou du site, sans le dessiner à la main. Dans l'étape 1 (« Cadastre ») ou 3 (« Parcelles du cadastre »), cliquez, puis sur les parcelles à réunir (re-clique pour en retirer une). Ensuite « Créer un îlot » ou « Créer le périmètre ». L'outil réunit les parcelles en un seul contour. C'est le terrain de l'îlot, pas un bâtiment : les bâtiments se dessinent dedans, avec leurs retraits.</p>
 <h3 id="caler-un-plan-de-faisabilite">Caler un plan de faisabilité</h3>
 <p>Pour décalquer les emprises d'une faisabilité. Le plan peut être une image (PNG ou JPG) ou directement le PDF de l'architecte.</p>
 <ol><li>
-Dans l'étape 3, « Plan de faisabilité » et choisis l'image ou le PDF. Si le PDF a plusieurs pages, une fenêtre les montre en petit : clique sur celle du plan. Le plan apparaît au centre de la carte, en transparence.
+Dans l'étape 3, « Plan de faisabilité » et choisissez l'image ou le PDF. Si le PDF a plusieurs pages, une fenêtre les montre en petit : cliquez sur celle du plan. Le plan apparaît au centre de la carte, en transparence.
 </li><li>
-Place-la à peu près : glisse la poignée ✥ pour la déplacer, règle la largeur en mètres et la rotation. L'opacité se règle aussi.
+Placez-la à peu près : glissez la poignée ✥ pour la déplacer, réglez la largeur en mètres et la rotation. L'opacité se règle aussi.
 </li><li>
-« Caler sur 3 points » : clique un point bien reconnaissable sur le plan (un angle de bâtiment existant, un carrefour), puis le même point sur la carte. Trois fois, avec des points éloignés les uns des autres. Le plan se met en place.
+« Caler sur 3 points » : cliquez un point bien reconnaissable sur le plan (un angle de bâtiment existant, un carrefour), puis le même point sur la carte. Trois fois, avec des points éloignés les uns des autres. Le plan se met en place.
 </li><li>
-« Fixer le plan » : la barre du plan se ferme, la poignée ✥ disparaît, le plan reste affiché et ne bouge plus. Dessine les emprises par-dessus avec « Polygone » ou « Rectangle ». Pour le déplacer ou le recaler, « Modifier le calage » (étape 3, à côté de « Plan de faisabilité »). La scène garde le plan fixé.
- Avec un PDF exporté d'un logiciel de dessin (pas un scan), « Lire les formes » dans la barre du plan fait une partie du travail. L'outil lit les contours fermés du dessin, leur couleur et leur calque, et les textes posés dedans (« R+5 » donne la hauteur, « A1 » le nom). Une fenêtre les liste par calque et par couleur, et la carte les montre en orange. Coche ceux que tu veux garder (la case du groupe coche tout le groupe), corrige la hauteur ou le nom, puis « Créer les bâtiments cochés ». Ils arrivent dans la phase affichée (la phase 1 si tu es sur « Site actuel »). Rien n'est créé sans ton accord, et chaque bâtiment se corrige ensuite dans sa fiche. Les formes trop petites (moins de 15 m²) ou trop grandes (le cadre de la page) ne sont pas proposées. Avec un PDF scanné, il n'y a pas de dessin à lire : l'outil te le dit, et tu dessines à la main sur le plan calé.
+« Fixer le plan » : la barre du plan se ferme, la poignée ✥ disparaît, le plan reste affiché et ne bouge plus. Dessinez les emprises par-dessus avec « Polygone » ou « Rectangle ». Pour le déplacer ou le recaler, « Modifier le calage » (étape 3, à côté de « Plan de faisabilité »). La scène garde le plan fixé.
+ Avec un PDF exporté d'un logiciel de dessin (pas un scan), « Lire les formes » dans la barre du plan fait une partie du travail. L'outil lit les contours fermés du dessin, leur couleur et leur calque, et les textes posés dedans (« R+5 » donne la hauteur, « A1 » le nom). Une fenêtre les liste par calque et par couleur, et la carte les montre en orange. Cochez ceux que vous voulez garder (la case du groupe coche tout le groupe), corrigez la hauteur ou le nom, puis « Créer les bâtiments cochés ». Ils arrivent dans la phase affichée (la phase 1 si vous êtes sur « Site actuel »). Rien n'est créé sans votre accord, et chaque bâtiment se corrige ensuite dans sa fiche. Les formes trop petites (moins de 15 m²) ou trop grandes (le cadre de la page) ne sont pas proposées. Avec un PDF scanné, il n'y a pas de dessin à lire : l'outil vous le dit, et vous dessinez à la main sur le plan calé.
 </li><li>
-« Retirer » enlève le plan quand tu as fini.
+« Retirer » enlève le plan quand vous avez fini.
 </li></ol>
-<p>Le plan peut aussi apparaître dans l'image, comme sur nos anciennes axonométries. Dans l'étape 9, coche « Plan de faisabilité au sol dans l'image » et règle son opacité (100 % par défaut). Dans le périmètre, on voit au sol le plan de l'architecte (pelouses, allées, voiries, parkings), avec les bâtiments du projet posés dessus et leurs ombres. Hors du périmètre, rien ne change : photo IGN en gris clair et bâtiments existants gris. Ça marche avec la photo comme avec le Plan IGN. Le plan n'apparaît jamais dans « Site actuel ». Choisis dans « dès la phase » la première phase où il se voit (la phase 1 par défaut), par exemple celle des premiers travaux. Si la case est cochée sans plan calé, le journal le signale.</p>
+<p>Le plan peut aussi apparaître dans l'image, comme sur nos anciennes axonométries. Dans l'étape 9, cochez « Plan de faisabilité au sol dans l'image » et réglez son opacité (100 % par défaut). Dans le périmètre, on voit au sol le plan de l'architecte (pelouses, allées, voiries, parkings), avec les bâtiments du projet posés dessus et leurs ombres. Hors du périmètre, rien ne change : photo IGN en gris clair et bâtiments existants gris. Ça marche avec la photo comme avec le Plan IGN. Le plan n'apparaît jamais dans « Site actuel ». Choisissez dans « dès la phase » la première phase où il se voit (la phase 1 par défaut), par exemple celle des premiers travaux. Si la case est cochée sans plan calé, le journal le signale.</p>
 <p>Le plan se pose là où il est calé. Plus le calage est précis, plus les bâtiments tombent sur leurs emprises dessinées.</p>
-<p>La scène garde le calage, la case et l'opacité. Si tu rouvres la scène, recharge le même fichier (pour un PDF, la même page) et il se remet au bon endroit. Le journal te rappelle le nom du fichier et la page. Pour ne plus avoir à le recharger, coche « Enregistrer l'image du plan dans la scène » (étape 10) avant « Enregistrer la scène » : l'image est mise dans le fichier de la scène, qui grossit d'autant (environ 500 Ko pour un plan d'une page en image, souvent 1 à 3 Mo pour une page de PDF). À la réouverture, le plan revient tout seul, déjà calé.</p>
+<p>La scène garde le calage, la case et l'opacité. Si vous rouvrez la scène, rechargez le même fichier (pour un PDF, la même page) et il se remet au bon endroit. Le journal vous rappelle le nom du fichier et la page. Pour ne plus avoir à le recharger, cochez « Enregistrer l'image du plan dans la scène » (étape 10) avant « Enregistrer la scène » : l'image est mise dans le fichier de la scène, qui grossit d'autant (environ 500 Ko pour un plan d'une page en image, souvent 1 à 3 Mo pour une page de PDF). À la réouverture, le plan revient tout seul, déjà calé.</p>
 <h2 id="le-panneau-de-gauche">Le panneau de gauche</h2>
 <h3 id="scenario-phase-par-phase">Scénario, phase par phase</h3>
-<p>La liste de toutes les formes, rangées par phase. Pour chaque phase : d'abord ce qui est démoli ou mis en couleur, puis ce qui apparaît. Chaque forme a sa fiche (voir l'étape 6 pour les bâtiments). Glisse une fiche par la poignée ⠿ sur une autre phase pour changer sa phase. Clic sur une fiche pour choisir la forme sur la carte, ⌖ pour zoomer dessus. Le titre de chaque phase indique le nombre d'éléments.</p>
-<p>Les fiches sont compactes : une ligne par forme, avec sa hauteur et son emprise (« sans hauteur » en rouge s'il en manque une). La fiche de la forme choisie est détaillée. ▸ ouvre ou ferme une autre fiche. « ▤ Détailler » ouvre toutes les fiches, « ▤ Compacter » les replie (le choix est gardé sur ton poste).</p>
+<p>La liste de toutes les formes, rangées par phase. Pour chaque phase : d'abord ce qui est démoli ou mis en couleur, puis ce qui apparaît. Chaque forme a sa fiche (voir l'étape 6 pour les bâtiments). Glissez une fiche par la poignée ⠿ sur une autre phase pour changer sa phase. Clic sur une fiche pour choisir la forme sur la carte, ⌖ pour zoomer dessus. Le titre de chaque phase indique le nombre d'éléments.</p>
+<p>Les fiches sont compactes : une ligne par forme, avec sa hauteur et son emprise (« sans hauteur » en rouge s'il en manque une). La fiche de la forme choisie est détaillée. ▸ ouvre ou ferme une autre fiche. « ▤ Détailler » ouvre toutes les fiches, « ▤ Compacter » les replie (le choix est gardé sur votre poste).</p>
 <h3 id="etiquettes-et-fleches">Étiquettes et flèches</h3>
 <p>Une fiche par étiquette ou flèche posée à l'étape 8 : le texte (Entrée pour aller à la ligne), la couleur, les phases où elle apparaît, et pour une flèche la courbure et ⇄ pour inverser son sens. ✕ la supprime.</p>
 <h3 id="fiche-plu">Fiche PLU</h3>
@@ -1421,7 +1421,7 @@ Les transports : les gares, stations et arrêts de la BD TOPO à moins de la dis
 <h3 id="prix-dvf">Prix DVF</h3>
 <p>Rempli par « Prix DVF » (étape 2). Voir l'étape 2 : ventes des cinq dernières années autour du site, prix au m² par année et par type de bien.</p>
 <h3 id="legende">Légende</h3>
-<p>Les libellés de la légende de l'image, un par bâtiment ou par groupe. Donne le même libellé à plusieurs bâtiments de la même couleur pour qu'ils fassent une seule ligne (par exemple « Logements »). La légende s'affiche dans l'image si la case « Légende » de l'étape 9 est cochée.</p>
+<p>Les libellés de la légende de l'image, un par bâtiment ou par groupe. Donnez le même libellé à plusieurs bâtiments de la même couleur pour qu'ils fassent une seule ligne (par exemple « Logements »). La légende s'affiche dans l'image si la case « Légende » de l'étape 9 est cochée.</p>
 <h3 id="journal">Journal</h3>
 <p>Ce que fait l'outil, dans l'ordre : chargements, imports, exports, avertissements (⚠) et erreurs (✘). Les sources des données téléchargées y sont écrites, avec leur date : c'est la source à reprendre sous une image dans un document.</p>
 <h3 id="sol-et-stationnement-par-phase">Sol et stationnement par phase</h3>
@@ -1432,7 +1432,7 @@ Les transports : les gares, stations et arrêts de la BD TOPO à moins de la dis
 <p>Attention, la SDP est un ordre de grandeur : emprise × nombre de niveaux, sans rien déduire (murs, circulations, locaux techniques). Elle ne remplace pas les surfaces de l'architecte.</p>
 <h2 id="dans-powerpoint">Dans PowerPoint</h2>
 <p>Avec les cases « Légende » et « Échelle », l'image a sa légende en haut à gauche et son échelle en bas à gauche. Les libellés se changent à gauche, dans « Légende ». La case « Nord » ajoute la flèche du nord. « PowerPoint » (étape 10) fait directement les diapositives dans le modèle Altarea.</p>
-<p>La source à mettre est celle qui s'affiche dans le journal, par exemple « IGN BD ORTHO et BD TOPO, Géoplateforme, téléchargées le 19/11/2026 ». Avec le Plan IGN en fond, écris « Plan IGN » à la place de « BD ORTHO ».</p>
+<p>La source à mettre est celle qui s'affiche dans le journal, par exemple « IGN BD ORTHO et BD TOPO, Géoplateforme, téléchargées le 19/11/2026 ». Avec le Plan IGN en fond, écrivez « Plan IGN » à la place de « BD ORTHO ».</p>
 <h2 id="limites">Limites</h2>
 <p>L'outil sert à illustrer un projet, pas à le vérifier. Ce qu'il faut savoir :</p>
 <ul><li>
@@ -1448,19 +1448,19 @@ Dans Google Earth, un parking recouvert en partie est tracé dans son état de l
 </li><li>
 Tous les niveaux font 3 m. Un rez-de-chaussée commercial plus haut se fait avec un socle.
 </li><li>
-Les hauteurs des bâtiments existants sont celles de la BD TOPO de l'IGN. Elles peuvent être fausses ou manquer (le bâtiment n'est alors pas dessiné). Si un bâtiment existant compte pour le propos, vérifie sa hauteur.
+Les hauteurs des bâtiments existants sont celles de la BD TOPO de l'IGN. Elles peuvent être fausses ou manquer (le bâtiment n'est alors pas dessiné). Si un bâtiment existant compte pour le propos, vérifiez sa hauteur.
 </li><li>
-Un bâtiment existant est retiré tout seul quand un bâtiment du projet le recouvre au moins à 30 %. Regarde quand même le résultat, surtout en limite de projet.
+Un bâtiment existant est retiré tout seul quand un bâtiment du projet le recouvre au moins à 30 %. Regardez quand même le résultat, surtout en limite de projet.
 </li><li>
-La photo est la plus récente que l'IGN a pour le département. Elle peut avoir quelques années et l'outil n'affiche pas sa date. Si c'est important, vérifie-la sur Géoportail.
+La photo est la plus récente que l'IGN a pour le département. Elle peut avoir quelques années et l'outil n'affiche pas sa date. Si c'est important, vérifiez-la sur Géoportail.
 </li><li>
 L'ombre « Position du soleil » est calculée pour le centre du site, à un degré près. Elle montre où tombent les ombres, ce n'est pas une étude d'ensoleillement.
 </li><li>
 La SDP est approchée (voir « Surfaces »).
 </li><li>
-Les noms de rues viennent de la BD TOPO. Il peut en manquer, ou il peut y en avoir trop sur un site très dense : décoche la case dans ce cas.
+Les noms de rues viennent de la BD TOPO. Il peut en manquer, ou il peut y en avoir trop sur un site très dense : décochez la case dans ce cas.
 </li><li>
-Si Chrome bloque WebGL sur ton poste, la rotation à la souris se fait par à-coups, pas en continu.
+Si Chrome bloque WebGL sur votre poste, la rotation à la souris se fait par à-coups, pas en continu.
 </li><li>
 La carte de dessin reste toujours nord en haut. La rotation se voit seulement dans l'onglet « Axonométrie ».
 </li><li>
@@ -1470,9 +1470,9 @@ Un site de plus de 3 km est refusé (formes sans doute sur deux sites). Pour un 
 </li><li>
 L'outil dépend des services de l'IGN. S'ils sont lents ou en panne, il faut attendre et relancer.
 </li><li>
-La scène garde les formes et les réglages, pas la photo ni les bâtiments IGN. Ils sont rechargés à chaque fois et peuvent changer si l'IGN met à jour ses données. L'image du plan calé n'est dans la scène que si tu coches « Enregistrer l'image du plan dans la scène ».
+La scène garde les formes et les réglages, pas la photo ni les bâtiments IGN. Ils sont rechargés à chaque fois et peuvent changer si l'IGN met à jour ses données. L'image du plan calé n'est dans la scène que si vous cochez « Enregistrer l'image du plan dans la scène ».
 </li><li>
-L'export PowerPoint ne garde pas la scène : si tu changes une phase, refais l'export. Les images y sont en JPEG (qualité 92 %) pour garder un fichier léger.
+L'export PowerPoint ne garde pas la scène : si vous changez une phase, refaites l'export. Les images y sont en JPEG (qualité 92 %) pour garder un fichier léger.
 </li><li>
 Les étiquettes et flèches ne vont pas dans Google Earth.
 </li><li>
@@ -1480,11 +1480,11 @@ La fiche PLU ne remplace ni la lecture du règlement ni un certificat d'urbanism
 </li><li>
 Les prix DVF sont des prix de vente passés, pas des prix de sortie. Les ventes récentes peuvent manquer (publication deux fois par an).
 </li><li>
-Copilot ne voit que le texte copié. Vérifie ce qu'il propose avant de coller son tableau.
+Copilot ne voit que le texte copié. Vérifiez ce qu'il propose avant de coller son tableau.
 </li><li>
 Import DXF : seules les polylignes fermées sont reprises, pas les blocs, hachures ni arcs. Un DXF binaire ou un DWG doit d'abord être enregistré en DXF texte. Le calage sur 2 points suppose un plan à l'échelle (pas de déformation).
 </li><li>
-PDF de faisabilité : un PDF protégé par un mot de passe ne s'ouvre pas, demande une version sans mot de passe. La page est lue comme une image de 4 000 pixels sur son grand côté, assez pour caler et décalquer. Pour un très grand plan (A0) où les détails comptent, exporte plutôt la zone utile en image.
+PDF de faisabilité : un PDF protégé par un mot de passe ne s'ouvre pas, demandez une version sans mot de passe. La page est lue comme une image de 4 000 pixels sur son grand côté, assez pour caler et décalquer. Pour un très grand plan (A0) où les détails comptent, exportez plutôt la zone utile en image.
 </li><li>
 Import GeoJSON et shapefile : seuls les polygones sont repris. Un système de coordonnées autre que ceux listés n'est pas reconnu : réexporte le fichier en Lambert-93.
 </li><li>
@@ -1494,33 +1494,33 @@ La vidéo s'enregistre en temps réel : ne change pas d'onglet pendant l'enregis
 </li><li>
 Le contexte du site ne remplace ni l'état des risques (ERP) ni une étude de mobilité. Les distances aux arrêts sont à vol d'oiseau.
 </li><li>
-La bibliothèque de typologies est propre à chaque poste et à chaque navigateur : exporte-la pour la garder ou la partager.
+La bibliothèque de typologies est propre à chaque poste et à chaque navigateur : exportez-la pour la garder ou la partager.
 </li></ul>
 <h2 id="quand-ca-coince">Quand ça coince</h2>
 <ul><li>
 Erreur IGN (502, 503, 504 ou délai dépassé). Le service de l'IGN est saturé ou en panne, il suffit de recliquer sur « Charger les données IGN » un peu plus tard. Quand rien ne répond, le message arrive en quelques secondes, pas besoin d'attendre.
 </li><li>
-« Les formes couvrent … km ». Il y a des formes sur deux sites différents, par exemple un ancien dessin repris. Supprime celles qui ne sont pas sur le site, ou recharge la page (F5) et clique « Ignorer ».
+« Les formes couvrent … km ». Il y a des formes sur deux sites différents, par exemple un ancien dessin repris. Supprimez celles qui ne sont pas sur le site, ou rechargez la page (F5) et cliquez « Ignorer ».
 </li><li>
-La recherche d'adresse tombe ailleurs. Remplis d'abord la commune, puis l'adresse.
+La recherche d'adresse tombe ailleurs. Remplissez d'abord la commune, puis l'adresse.
 </li><li>
-Le sol est blanc sur les bords. L'outil recharge normalement tout seul. Si le service IGN n'a pas répondu, relance « Charger les données IGN ». Pendant Ctrl + glisser, des bords blancs peuvent apparaître un instant : l'image se recalcule en lâchant.
+Le sol est blanc sur les bords. L'outil recharge normalement tout seul. Si le service IGN n'a pas répondu, relancez « Charger les données IGN ». Pendant Ctrl + glisser, des bords blancs peuvent apparaître un instant : l'image se recalcule en lâchant.
 </li><li>
 Pendant Ctrl + glisser, la vue rapide ne montre ni ombres, ni arbres, ni textes, ni trait du PLU. Seule l'image recalculée au lâcher compte pour les exports.
 </li><li>
-Je n'arrive pas à cliquer sur un bâtiment existant. Choisis « Démolir » ou « Couleur » dans l'étape 4.
+Je n'arrive pas à cliquer sur un bâtiment existant. Choisissez « Démolir » ou « Couleur » dans l'étape 4.
 </li><li>
-Chrome dit « Une tentative de téléchargement automatique de plusieurs fichiers… ». C'est Chrome qui bloque les téléchargements en série. L'outil évite ce cas : il enregistre les images dans un dossier que tu choisis. Si le choix du dossier n'est pas possible sur ton poste, l'outil affiche un bouton par image, à cliquer un par un. Pour autoriser quand même les téléchargements multiples : clic sur l'icône à droite de la barre d'adresse, puis « Toujours autoriser ». Sur un poste géré par l'informatique, ce réglage peut être bloqué.
+Chrome dit « Une tentative de téléchargement automatique de plusieurs fichiers… ». C'est Chrome qui bloque les téléchargements en série. L'outil évite ce cas : il enregistre les images dans un dossier que vous choisissez. Si le choix du dossier n'est pas possible sur votre poste, l'outil affiche un bouton par image, à cliquer un par un. Pour autoriser quand même les téléchargements multiples : clic sur l'icône à droite de la barre d'adresse, puis « Toujours autoriser ». Sur un poste géré par l'informatique, ce réglage peut être bloqué.
 </li><li>
 « Le soleil est sous l'horizon ». L'heure choisie est trop tôt ou trop tard pour cette date.
 </li><li>
-L'import d'un DXF ne donne aucune forme. Les contours ne sont pas des polylignes fermées : dans AutoCAD, ferme-les (PEDIT, Fermer) ou dessine-les avec POLYLIGN, puis réexporte.
+L'import d'un DXF ne donne aucune forme. Les contours ne sont pas des polylignes fermées : dans AutoCAD, fermez-les (PEDIT, Fermer) ou dessinez-les avec POLYLIGN, puis réexporte.
 </li><li>
-La vidéo ne se télécharge pas. Le navigateur doit être Chrome ou Edge à jour. Laisse l'onglet de l'outil affiché pendant l'enregistrement.
+La vidéo ne se télécharge pas. Le navigateur doit être Chrome ou Edge à jour. Laissez l'onglet de l'outil affiché pendant l'enregistrement.
 </li><li>
-Une version ancienne de l'outil s'ouvre. Supprime les vieux fichiers « ADU - Axonométries de site » de Téléchargements avant d'ouvrir le nouveau.
+Une version ancienne de l'outil s'ouvre. Supprimez les vieux fichiers « ADU - Axonométries de site » de Téléchargements avant d'ouvrir le nouveau.
 </li><li>
-Changer une couleur, la hauteur d'étage ou l'angle par défaut. Ouvre le fichier HTML avec le Bloc-notes et cherche « 1. RÉGLAGES ». Tout est regroupé là. Copilot peut aider à faire la modification.
+Changer une couleur, la hauteur d'étage ou l'angle par défaut. Ouvrez le fichier HTML avec le Bloc-notes et cherchez « 1. RÉGLAGES ». Tout est regroupé là. Copilot peut aider à faire la modification.
 </li></ul>
 <h2 id="versions">Versions</h2>
 <ul><li>
@@ -2836,7 +2836,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  "note": "Projet fictif, pour apprendre l'outil. Périmètre : parcelles du cadastre (PCI Express, IGN). Bâtiments existants : BD TOPO (IGN), Géoplateforme, 26/11/2026."
 };</script>
 <script>// =====================================================================
-// AXONOMÉTRIES DE SITE – ADU – version 1.20 du 09/12/2026
+// AXONOMÉTRIES DE SITE – ADU – version 1.22 du 11/12/2026
 // Fichiers sources (assemblés dans un seul HTML par build.py) :
 // 01 réglages · 02 géométrie · 03 IGN · 04 état et historique · 05 carte et dessin · 06 objets et fiches
 // 07 soleil · 08 rendu · 09 import/export · 10 calage de plan · 11 interface
@@ -3362,7 +3362,7 @@ function creerPatio(l93, couche) {
   if (couche) carte.removeLayer(couche); outil(null);
   const c = centroide(l93), hotes = ETAT.objets.filter(b => estVolume(b) && dansPoly(c, b.l93) && l93.every(q => dansPoly(q, b.l93))).sort((a, b) => surface(a.l93) - surface(b.l93));
   const o = hotes.find(b => b.id === ETAT.selection) || hotes[0];   // le bâtiment choisi, sinon le plus petit qui contient le patio
-  if (!o) return journal('⚠ Patio : dessine-le entièrement à l\'intérieur d\'un bâtiment', 'ko');
+  if (!o) return journal('⚠ Patio : dessinez-le entièrement à l\'intérieur d\'un bâtiment', 'ko');
   o.trous = [...(o.trous || []), l93]; if (o._couche) carte.removeLayer(o._couche); dessinerCouche(o); ETAT.selection = o.id; changement();
   journal(`✔ Patio de ${m2(surface(l93))} ajouté à ${o.nom}. Emprise : ${m2(empriseSol(o))}.`, 'ok');
 }
@@ -3377,7 +3377,7 @@ function verrouPerimetre(o) {
 function modifierPerimetre(actif) {
   ETAT.periEdition = actif; libererForme(); ETAT.objets.filter(o => o.type === 'perimetre').forEach(verrouPerimetre);
   const b = $('btnModifPeri'); b.classList.toggle('actif', actif); b.firstChild.textContent = actif ? '🔓' : '🔒';
-  journal(actif ? 'Périmètre débloqué : déplace ses sommets, puis reclique « Modifier » pour le verrouiller.' : '✔ Périmètre verrouillé', 'info');
+  journal(actif ? 'Périmètre débloqué : déplacez ses sommets, puis recliquez « Modifier » pour le verrouiller.' : '✔ Périmètre verrouillé', 'info');
 }
 
 // Forme sélectionnée : on la fait glisser pour la déplacer, et le rond ⟳ au-dessus la fait tourner (comme dans PowerPoint)
@@ -3419,7 +3419,7 @@ function actionExistants(action) {
   ETAT.actionEx = ETAT.actionEx === action ? null : action; libererForme(); outil(null);
   carte.getContainer().classList.toggle('modeExistants', !!ETAT.actionEx);
   document.querySelectorAll('.actionExistant').forEach(b => b.classList.toggle('actif', b.dataset.action === ETAT.actionEx));
-  if (ETAT.actionEx && !ETAT.existants.length) journal('⚠ Charge d\'abord les données IGN (étape 2)', 'ko');
+  if (ETAT.actionEx && !ETAT.existants.length) journal('⚠ Chargez d\'abord les données IGN (étape 2)', 'ko');
 }
 function appliquerActionExistant(b) {
   const s = ETAT.surcharges[b.id];
@@ -3428,8 +3428,8 @@ function appliquerActionExistant(b) {
   afficherExistants(); changement();
 }
 function demolirTout(zoneId, phase) {
-  const z = ETAT.objets.find(o => o.id === +zoneId); if (!z) return journal('Choisis une zone (périmètre ou îlot)', 'ko');
-  if (!ETAT.existants.length) return journal('⚠ Charge d\'abord les données IGN (étape 2)', 'ko');
+  const z = ETAT.objets.find(o => o.id === +zoneId); if (!z) return journal('Choisissez une zone (périmètre ou îlot)', 'ko');
+  if (!ETAT.existants.length) return journal('⚠ Chargez d\'abord les données IGN (étape 2)', 'ko');
   let n = 0;
   for (const b of ETAT.existants) { const s = ETAT.surcharges[b.id]; if (s && s.etat === 'couleur') continue; if (dansPoly(centroide(b.l93), z.l93)) { ETAT.surcharges[b.id] = { etat: 'retire', phase }; n++; } }
   afficherExistants(); changement(); journal(`✔ ${n} bâtiment(s) démoli(s) dans « ${z.nom} » en phase ${phase}`, 'ok');
@@ -3471,13 +3471,13 @@ function mainLevee() {
   el.addEventListener('pointerdown', bas, true); el.addEventListener('pointermove', bouge, true); el.addEventListener('pointerup', haut, true); el.addEventListener('click', clic, true);
   ETAT.finMainLevee = () => { el.removeEventListener('pointerdown', bas, true); el.removeEventListener('pointermove', bouge, true); el.removeEventListener('pointerup', haut, true);
     setTimeout(() => el.removeEventListener('click', clic, true), 0); if (trait) carte.removeLayer(trait); carte.dragging.enable(); el.classList.remove('enMainLevee'); };
-  journal('✍ Garde le clic enfoncé et dessine la forme, puis lâche. Maj en lâchant : forme libre. Échap pour sortir.', 'info');
+  journal('✍ Gardez le clic enfoncé et dessinez la forme, puis lâchez. Maj en lâchant : forme libre. Échap pour sortir.', 'info');
 }
 function finirMainLevee(pts, libre) {
   const type = ETAT.typeDessin || 'batiment', brut = latlngsVersL93(pts);
-  if (brut.length < 6 || surface(brut) < 4) return journal('⚠ Trait trop court : garde le clic enfoncé et fais le tour de la forme.', 'ko');
+  if (brut.length < 6 || surface(brut) < 4) return journal('⚠ Trait trop court : gardez le clic enfoncé et faites le tour de la forme.', 'ko');
   const l93 = harmoniser(type, brut, libre);
-  if (l93.length < 3 || surface(l93) < 2) return journal('⚠ Forme non reconnue, recommence le trait.', 'ko');
+  if (l93.length < 3 || surface(l93) < 2) return journal('⚠ Forme non reconnue, recommencez le trait.', 'ko');
   creerDessin(type, l93, L.polygon(l93VersLatlngs(l93)).addTo(carte));
   journal(`✔ Forme ${libre ? 'libre' : ['parc', 'pelouse', 'eau'].includes(type) ? 'lissée' : ['batiment', 'volume', 'ilot', 'perimetre', 'parking'].includes(type) ? "mise d'équerre" : 'simplifiée'} : ${l93.length} sommets, ${Math.round(surface(l93))} m². Ctrl+Z pour annuler.`, 'ok');
 }
@@ -3536,7 +3536,7 @@ function placerFormeType(cle, L_, l, e) {
   const c = carte.getCenter(), [cx, cy] = versL93(c.lng, c.lat), f = FORMES_TYPES[cle];
   const l93 = f.f(L_, l, e).map(p => [cx + p[0], cy + p[1]]), trous = f.t ? f.t(L_, l, e).map(r => r.map(p => [cx + p[0], cy + p[1]])) : [], o = nouvelObjet({ nom: nomBatiment(l93), l93, ...(trous.length ? { trous } : {}) });
   ETAT.objets.push(o); dessinerCouche(o); ETAT.selection = o.id; changement();
-  journal(`✔ Forme posée au centre de la carte. Utilise « Déplacer » et « Tourner » pour l'ajuster.`, 'ok');
+  journal(`✔ Forme posée au centre de la carte. Utilisez « Déplacer » et « Tourner » pour l'ajuster.`, 'ok');
 }
 
 // Sélection de parcelles cadastrales pour créer un contour d'îlot ou de périmètre
@@ -3562,7 +3562,7 @@ async function clicCarte(ll) {
   } catch (x) { journal('✘ Cadastre : ' + x.message, 'ko'); }
 }
 function creerDepuisParcelles(type) {
-  if (!ETAT.parcelles.size) return journal('Clique d\'abord sur des parcelles', 'ko');
+  if (!ETAT.parcelles.size) return journal('Cliquez d\'abord sur des parcelles', 'ko');
   const contours = unionContours([...ETAT.parcelles.values()].map(p => p.l93));
   contours.forEach((r, i) => { const o = nouvelObjet({ type, couleur: 'jaune', nom: type === 'perimetre' ? 'Site' : nomIlot(), phase: 0, l93: r }); ETAT.objets.push(o); dessinerCouche(o); });
   journal(`✔ ${contours.length} contour(s) créé(s) à partir de ${ETAT.parcelles.size} parcelle(s)`, 'ok');
@@ -3686,8 +3686,8 @@ function traceur(mode) {
   // mousemove lu sur le conteneur : Leaflet ne transmet pas toujours l'événement à la carte quand une forme est sous la souris
   T.domMove = e => T.bouge({ latlng: carte.mouseEventToLatLng(e), originalEvent: e });
   carte.getContainer().addEventListener('mousemove', T.domMove, true); carte.on('moveend', T.recharge); carte.on('dblclick', T.dbl); document.addEventListener('keydown', T.touche, true);
-  journal(mode === 'rectangle' ? 'Rectangle : clic sur un coin, puis sur le coin opposé. Ou tape « 40x15 » puis Entrée. Il suit la façade du premier coin s\'il est accroché à un bâtiment.'
-    : 'Clic sur chaque angle. Tape une longueur puis Entrée pour la fixer. Maj : angles droits. ⌫ retire le dernier point. Entrée, double-clic ou clic sur le premier point pour fermer.', 'info');
+  journal(mode === 'rectangle' ? 'Rectangle : clic sur un coin, puis sur le coin opposé. Ou tapez « 40x15 » puis Entrée. Il suit la façade du premier coin s\'il est accroché à un bâtiment.'
+    : 'Clic sur chaque angle. Tapez une longueur puis Entrée pour la fixer. Maj : angles droits. ⌫ retire le dernier point. Entrée, double-clic ou clic sur le premier point pour fermer.', 'info');
 }
 function finirTrace() {
   const T = ETAT.trace; if (!T) return;
@@ -3769,10 +3769,10 @@ function toucheTrace(e) {
     stop();
     if (!T.saisie) { if (T.mode === 'polygone' && T.pts.length >= 3) fermerTrace(); return; }
     const n = T.saisie.replace(/,/g, '.').split('x').map(parseFloat); T.saisie = '';
-    if (!T.pts.length) { journal('⚠ Clique d\'abord le premier point, puis tape la longueur', 'ko'); afficherTrace(); return; }
+    if (!T.pts.length) { journal('⚠ Cliquez d\'abord le premier point, puis tapez la longueur', 'ko'); afficherTrace(); return; }
     const P = T.pts[T.pts.length - 1], vise = T.courant ? sous(T.courant.p, P) : [0, 0];
     if (T.mode === 'rectangle') {
-      if (n.length < 2 || !(n[0] > 0) || !(n[1] > 0)) { journal('⚠ Rectangle : tape largeur x profondeur, par exemple 40x15', 'ko'); afficherTrace(); return; }
+      if (n.length < 2 || !(n[0] > 0) || !(n[1] > 0)) { journal('⚠ Rectangle : tapez largeur x profondeur, par exemple 40x15', 'ko'); afficherTrace(); return; }
       const u = T.orient, v = [-u[1], u[0]], sx = scal(vise, u) < 0 ? -1 : 1, sy = scal(vise, v) < 0 ? -1 : 1;
       return ajouterPointTrace(plus(plus(P, fois(u, sx * n[0])), fois(v, sy * n[1])));
     }
@@ -3806,7 +3806,7 @@ function placerCotes() {
       const m = plus(m0, fois(n, d)); mk.setLatLng(ll1(m)); const j = (i + 1) % r.length;
       tip.setLatLng(ll1(m)).setContent(`${d >= 0 ? '+' : ''}${nb1(d)} m · côtés ${nb1(norme(sous(r[i], r[(i - 1 + r.length) % r.length])))} et ${nb1(norme(sous(r[(j + 1) % r.length], r[j])))} m${aligne ? ' <i>aligné</i>' : ''}`);
     });
-    mk.on('dblclick', e => { L.DomEvent.stop(e); const p = o.l93.slice(); p.splice(i + 1, 0, fois(plus(a, b), 0.5)); o.l93 = p; o._couche.setLatLngs(o.trous && o.trous.length ? [p.map(ll1), ...o.trous.map(t => t.map(ll1))] : p.map(ll1)); changement(); placerPoignee(); journal('Angle ajouté au milieu du côté : glisse-le'); });
+    mk.on('dblclick', e => { L.DomEvent.stop(e); const p = o.l93.slice(); p.splice(i + 1, 0, fois(plus(a, b), 0.5)); o.l93 = p; o._couche.setLatLngs(o.trous && o.trous.length ? [p.map(ll1), ...o.trous.map(t => t.map(ll1))] : p.map(ll1)); changement(); placerPoignee(); journal('Angle ajouté au milieu du côté : glissez-le'); });
     mk.on('dragend', () => { tip.remove(); carte.dragging.enable(); if (o.trous) { normaliserPatios(o); o._couche.setLatLngs(o.trous ? [o.l93.map(ll1), ...o.trous.map(t => t.map(ll1))] : o.l93.map(ll1)); } changement(); placerPoignee(); });
   });
 }
@@ -4102,7 +4102,7 @@ function copierSurfaces() {
   l.push([], ['SDP approchée par usage (m²)', ...ilots, 'Total'], ...s.usages.map(u => [u.nom, ...ilots.map(i => Math.round(u.ilots[i] || 0)), Math.round(u.sdp)]));
   l.push([], ['SDP approchée par usage, cumulée (m²)', ...phases.map(p => 'Phase ' + p)], ...s.usages.map(u => [u.nom, ...phases.map(p => Math.round(Object.entries(u.phases).filter(([q]) => +q <= p).reduce((a, [, v]) => a + v, 0)))]));
   l.push([], ['Calcul approché : emprise × niveaux, sans déduction. RDC compté dans « Usage du RDC » s\'il est renseigné.']);
-  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Surfaces copiées : colle-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
+  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Surfaces copiées : collez-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
 }
 
 // Légende : une ligne par bâtiment (son nom par défaut, modifiable). Même libellé et même couleur = une seule ligne dans l'image.
@@ -4130,7 +4130,7 @@ function phaseVide(p) {
 }
 function supprimerPhase(p) {
   if (p === 0) return journal('La phase 0 (site actuel) ne se supprime pas', 'ko');
-  if (!phaseVide(p)) return journal(`La phase ${p} n'est pas vide : déplace ou supprime d'abord ses éléments`, 'ko');
+  if (!phaseVide(p)) return journal(`La phase ${p} n'est pas vide : déplacez ou supprimez d'abord ses éléments`, 'ko');
   const recule = v => (typeof v === 'number' || /^\d+$/.test(String(v))) && +v > p ? +v - 1 : v;
   ETAT.objets.forEach(o => { if (o.phase !== 'ilot') o.phase = recule(+o.phase); if (o.construction != null) o.construction = recule(+o.construction); });
   Object.values(ETAT.surcharges).forEach(s => { if (s.phase != null) s.phase = recule(+s.phase); });
@@ -4279,7 +4279,7 @@ const ecartFr = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)
 function afficherSol() {
   const z = $('solPhases'); if (!z) return;
   const sols = ETAT.objets.filter(o => occupeSol(o) || estParkingBati(o));
-  if (!sols.length) { z.innerHTML = '<div class="petit">Dessine des parkings, parcs, plans d\'eau ou voiries (étape 5) pour suivre le sol phase par phase.</div>'; return; }
+  if (!sols.length) { z.innerHTML = '<div class="petit">Dessinez des parkings, parcs, plans d\'eau ou voiries (étape 5) pour suivre le sol phase par phase.</div>'; return; }
   let T; try { T = tableauSol(); } catch (e) { z.innerHTML = `<div class="alerte">Calcul impossible : ${echapper(e.message)}</div>`; return; }
   const { phases, cles, noms, choisie, val, site } = T, p0 = phases[0];
   const tete = `<tr><th>Sol (m² visibles)</th>${phases.map(p => `<th title="${echapper(nomPhase(p))}">Ph. ${p}</th>`).join('')}<th>Écart ${p0}→${choisie}</th></tr>`;
@@ -4311,7 +4311,7 @@ function texteSolExcel() {
 }
 function copierSol() {
   let t; try { t = texteSolExcel(); } catch (e) { return journal('✘ ' + e.message, 'ko'); }
-  navigator.clipboard.writeText(t).then(() => journal('✔ Sol et stationnement copiés : colle-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
+  navigator.clipboard.writeText(t).then(() => journal('✔ Sol et stationnement copiés : collez-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
 }
 
 // ---------------------------------------------------------------------
@@ -4343,7 +4343,7 @@ function lumiere(r, cam) {
 // x, y sont d'abord tournés autour du centre des objets selon la rotation choisie.
 // ---------------------------------------------------------------------
 function camera(r) {
-  if (!ETAT.objets.length) throw new Error('rien n\'est dessiné : trace d\'abord le périmètre du site (étape 1)');
+  if (!ETAT.objets.length) throw new Error('rien n\'est dessiné : tracez d\'abord le périmètre du site (étape 1)');
   // Cadre : le périmètre du site s'il existe (centre et étendue de l'image), sinon toutes les formes
   const peri = ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3), tous = peri ? peri.l93 : ETAT.objets.flatMap(o => o.l93), b = boite(tous), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
   const th = (r.rotation || 0) * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
@@ -4352,7 +4352,7 @@ function camera(r) {
   const detourne = q => [c[0] + q[0] * co + q[1] * si, c[1] - q[0] * si + q[1] * co];
   const bt = boite(tous.map(tourne)), cam = { centre: c, tourne, tourneVecteur, detourne, xmin: bt[0] - r.marge, xmax: bt[2] + r.marge, ymin: bt[1] - r.marge, ymax: bt[3] + r.marge };
   const l = Math.max(cam.xmax - cam.xmin, cam.ymax - cam.ymin);
-  if (l > REGLAGES.ZONE_MAX) throw new Error(`les formes couvrent ${(l / 1000).toFixed(1)} km. Elles sont sans doute sur plusieurs sites : supprime celles qui ne sont pas sur ce site, ou recharge la page (F5) pour repartir de zéro`);
+  if (l > REGLAGES.ZONE_MAX) throw new Error(`les formes couvrent ${(l / 1000).toFixed(1)} km. Elles sont sans doute sur plusieurs sites : supprimez celles qui ne sont pas sur ce site, ou rechargez la page (F5) pour repartir de zéro`);
   return cam;
 }
 function zoneDonnees(r) { // zone à demander à l'IGN : couvre toutes les rotations
@@ -4387,7 +4387,7 @@ function rendre(phase, K, r, fond = 'photo') {
   const cam = camera(r), EL = r.angle * Math.PI / 180, sinE = Math.sin(EL), cosE = Math.cos(EL);
   const S = REGLAGES.QUALITE[r.qualite || 'standard'].px_par_m * K;
   const W = Math.round(S * (cam.xmax - cam.xmin)), H = Math.round(S * sinE * (cam.ymax - cam.ymin));
-  if (W > IMAGE_MAX.cote || H > IMAGE_MAX.cote || W * H > IMAGE_MAX.aire) throw new Error(`image trop grande (${W} × ${H} px) : ` + (r.qualite === 'haute' ? 'passe en qualité standard ou réduis la marge' : 'réduis la marge ou le périmètre du site'));
+  if (W > IMAGE_MAX.cote || H > IMAGE_MAX.cote || W * H > IMAGE_MAX.aire) throw new Error(`image trop grande (${W} × ${H} px) : ` + (r.qualite === 'haute' ? 'passez en qualité standard ou réduisez la marge' : 'réduisez la marge ou le périmètre du site'));
   const scr = (x, y, z = 0) => [S * (x - cam.xmin), S * sinE * (cam.ymax - y) - S * cosE * z];
   const T = cam.tourne, C = REGLAGES.COULEURS, lum = lumiere(r, cam);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
@@ -5037,7 +5037,7 @@ async function exporterImages(phases) {
         return journal(`✔ ${fichiers.length} images enregistrées dans le dossier « ${ETAT.dossier.name} »`, 'ok');
       } catch (e) {
         if (e.name === 'AbortError') return journal('Export annulé');
-        ETAT.dossier = null; majDossier(); journal(`⚠ Enregistrement dans un dossier impossible (${e.message}) : télécharge les images une par une`, 'ko');
+        ETAT.dossier = null; majDossier(); journal(`⚠ Enregistrement dans un dossier impossible (${e.message}) : téléchargez les images une par une`, 'ko');
       }
     }
     listeTelechargement(fichiers, image);
@@ -5045,7 +5045,7 @@ async function exporterImages(phases) {
 }
 function listeTelechargement(fichiers, image) {
   const b = $('listeTelech'); b.style.display = 'flex';
-  b.innerHTML = '<span>Télécharge chaque image :</span>' + fichiers.map((x, i) => `<button class="sec" data-i="${i}">Phase ${x.p}${fondsChoisis().length > 1 ? ' ' + (x.f === 'plan' ? 'Plan' : 'Photo') : ''}</button>`).join('') + '<button class="sec" data-fermer>Fermer</button>';
+  b.innerHTML = '<span>Téléchargez chaque image :</span>' + fichiers.map((x, i) => `<button class="sec" data-i="${i}">Phase ${x.p}${fondsChoisis().length > 1 ? ' ' + (x.f === 'plan' ? 'Plan' : 'Photo') : ''}</button>`).join('') + '<button class="sec" data-fermer>Fermer</button>';
   b.querySelectorAll('[data-i]').forEach(bt => bt.onclick = async () => { const x = fichiers[+bt.dataset.i]; telecharger(await image(x), x.nom); bt.textContent = '✔ ' + bt.textContent; });
   b.querySelector('[data-fermer]').onclick = () => b.style.display = 'none';
 }
@@ -5083,12 +5083,12 @@ async function ouvrirPdfPlan(fichier) {
     // isEvalSupported false : les polices ne sont jamais compilées en code (correctif de sécurité de pdf.js 3)
     doc = await pdfjsPret().getDocument({ data: new Uint8Array(await fichier.arrayBuffer()), isEvalSupported: false }).promise;
   } catch (x) {
-    if (x && x.name === 'PasswordException') return journal(`✘ ${fichier.name} est protégé par un mot de passe. Demande à l'architecte une version sans mot de passe, ou exporte la page en image.`, 'ko');
-    return journal(`✘ ${fichier.name} n'est pas un PDF lisible (fichier abîmé ou incomplet). Essaie de le réenregistrer, ou exporte la page en image.`, 'ko');
+    if (x && x.name === 'PasswordException') return journal(`✘ ${fichier.name} est protégé par un mot de passe. Demandez à l'architecte une version sans mot de passe, ou exportez la page en image.`, 'ko');
+    return journal(`✘ ${fichier.name} n'est pas un PDF lisible (fichier abîmé ou incomplet). Essayez de le réenregistrer, ou exportez la page en image.`, 'ko');
   }
   if (doc.numPages === 1) return rendrePagePdf(doc, 1, fichier.name);
   $('modaleTitre').textContent = `Plan de faisabilité : ${fichier.name}`;
-  $('modaleTexte').innerHTML = `<div>${doc.numPages} pages. Clique sur la page du plan à caler.</div><div id="pdfPages" class="pdfPages"></div>`;
+  $('modaleTexte').innerHTML = `<div>${doc.numPages} pages. Cliquez sur la page du plan à caler.</div><div id="pdfPages" class="pdfPages"></div>`;
   $('modaleZone').style.display = 'none'; $('modaleOk').style.display = 'none'; $('modale').style.display = 'flex';
   const grille = $('pdfPages');
   for (let n = 1; n <= doc.numPages; n++) {
@@ -5116,7 +5116,7 @@ async function rendrePagePdf(doc, n, nom) {
     await page.render({ canvasContext: cx, viewport: v }).promise;
     await ouvrirPlan(cv.toDataURL('image/jpeg', 0.92), nom, null, n);
     if (ETAT.plan) { ETAT.plan.source = { doc, page, transform: v.transform }; $('btnLirePlan').style.display = ''; }   // pour « Lire les formes » (10p_lecture_plan.js)
-    journal(`✔ Page ${n} de ${nom} ouverte (${cv.width} × ${cv.height} px). Règle la taille et la rotation, ou « Caler sur 3 points ».`, 'ok');
+    journal(`✔ Page ${n} de ${nom} ouverte (${cv.width} × ${cv.height} px). Réglez la taille et la rotation, ou « Caler sur 3 points ».`, 'ok');
   } catch (x) { journal(`✘ Page ${n} de ${nom} illisible : ${x.message || x}`, 'ko'); }
 }
 
@@ -5162,7 +5162,7 @@ function fixerPlan(oui) {
   P.fixe = !!oui; ETAT.calage = null; couchePoints.clearLayers();
   $('barrePlan').style.display = oui ? 'none' : 'flex'; $('btnModifierPlan').style.display = oui ? '' : 'none';
   placerPlan(); changement(false);
-  if (oui) journal('✔ Plan fixé : il reste affiché et tu dessines par-dessus. Pour le déplacer ou le recaler : « Modifier le calage » (étape 3).', 'ok');
+  if (oui) journal('✔ Plan fixé : il reste affiché et vous dessinez par-dessus. Pour le déplacer ou le recaler : « Modifier le calage » (étape 3).', 'ok');
 }
 function majCurseursPlan() { const { largeur, rot } = parametresPlan(); $('rTaillePlan').value = Math.round(largeur); $('rRotPlan').value = Math.round(rot); }
 function reglerPlan() { const { c } = parametresPlan(); poserPlan(c[0], c[1], +$('rTaillePlan').value || 100, +$('rRotPlan').value || 0); placerPlan(); }
@@ -5171,17 +5171,17 @@ function retirerPlan() { ETAT.plan = null; imgPlan.style.display = 'none'; if (p
 // Calage sur 3 points
 function lancerCalage() {
   if (!ETAT.plan) return; outil(null); ETAT.calage = { paires: [], attente: 'plan' }; couchePoints.clearLayers();
-  journal('Calage : clique un point reconnaissable SUR LE PLAN (angle de bâtiment, carrefour…), puis le même point sur la carte. Trois fois.', 'info');
+  journal('Calage : cliquez un point reconnaissable SUR LE PLAN (angle de bâtiment, carrefour…), puis le même point sur la carte. Trois fois.', 'info');
 }
 function clicCalage(ll) {
   const K_ = ETAT.calage, q = versL93(ll.lng, ll.lat), n = K_.paires.length + 1;
   const marque = (cl) => L.marker(ll, { pmIgnore: true, interactive: false, icon: L.divIcon({ className: 'pointCalage ' + cl, html: n, iconSize: [20, 20] }) }).addTo(couchePoints);
-  if (K_.attente === 'plan') { K_.px = appliquer(inverser(ETAT.plan.M), q); K_.attente = 'carte'; marque('surPlan'); journal(`  point ${n} du plan noté, clique maintenant le même point sur la carte`); return; }
+  if (K_.attente === 'plan') { K_.px = appliquer(inverser(ETAT.plan.M), q); K_.attente = 'carte'; marque('surPlan'); journal(`  point ${n} du plan noté, cliquez maintenant le même point sur la carte`); return; }
   K_.paires.push([K_.px, q]); K_.attente = 'plan'; marque('surCarte');
-  if (K_.paires.length < 3) return journal(`  point ${n} calé, clique le point ${n + 1} sur le plan`);
+  if (K_.paires.length < 3) return journal(`  point ${n} calé, cliquez le point ${n + 1} sur le plan`);
   ETAT.plan.M = affine(K_.paires.map(p => p[0]), K_.paires.map(p => p[1])); ETAT.plan.cale = true; ETAT.calage = null;
   placerPlan(); majCurseursPlan(); setTimeout(() => couchePoints.clearLayers(), 1500);
-  journal('✔ Plan calé sur 3 points. « Fixer le plan » ferme la barre et te laisse décalquer les emprises par-dessus.', 'ok');
+  journal('✔ Plan calé sur 3 points. « Fixer le plan » ferme la barre et vous laisse décalquer les emprises par-dessus.', 'ok');
 }
 
 // ---------------------------------------------------------------------
@@ -5216,7 +5216,7 @@ function clicNote(ll) {
   if (!e.a) { e.a = p; $('barreNoteTxt').textContent = e.type === 'etiquette' ? 'Clic là où va le texte.' : 'Clic au point d\'arrivée.'; return; }
   const n = nouvelleNote({ type: e.type, a: e.a, b: p, texte: e.type === 'etiquette' ? 'Texte' : '', couleur: e.type === 'etiquette' ? 'violet' : 'rouge' });
   ETAT.notes.push(n); finirNote(); changement();
-  journal(`✔ ${e.type === 'etiquette' ? 'Étiquette' : 'Flèche'} ajoutée en phase ${ETAT.phase}. Écris son texte et coche ses phases dans « Étiquettes et flèches », à gauche.`, 'ok');
+  journal(`✔ ${e.type === 'etiquette' ? 'Étiquette' : 'Flèche'} ajoutée en phase ${ETAT.phase}. Écrivez son texte et cochez ses phases dans « Étiquettes et flèches », à gauche.`, 'ok');
   setTimeout(() => { const t = document.querySelector(`#note${n.id} textarea`); if (t) { t.focus(); t.select(); } }, 50);
 }
 
@@ -5461,8 +5461,8 @@ function tableauBatiments() {
 }
 function copierTableau() {
   const t = tableauBatiments();
-  navigator.clipboard.writeText(t).then(() => journal(`✔ Tableau de ${ETAT.objets.filter(estVolume).length} bâtiment(s) copié : colle-le dans Excel ou dans Copilot`, 'ok'),
-    () => ouvrirModale({ titre: 'Tableau des bâtiments', texte: 'Copie impossible automatiquement : sélectionne le texte (Ctrl+A) et copie-le (Ctrl+C).', valeur: t, ok: 'Fermer', action: () => true }));
+  navigator.clipboard.writeText(t).then(() => journal(`✔ Tableau de ${ETAT.objets.filter(estVolume).length} bâtiment(s) copié : collez-le dans Excel ou dans Copilot`, 'ok'),
+    () => ouvrirModale({ titre: 'Tableau des bâtiments', texte: 'Copie impossible automatiquement : sélectionnez le texte (Ctrl+A) et copiez-le (Ctrl+C).', valeur: t, ok: 'Fermer', action: () => true }));
 }
 
 // Lecture d'un tableau collé : tabulations (Excel), barres verticales (tableau Copilot) ou points-virgules (CSV)
@@ -5536,16 +5536,16 @@ SI TU PROPOSES DE MODIFIER DES BÂTIMENTS
 Rends un tableau avec ces colonnes, dans cet ordre : ${COLONNES.slice(0, 13).map(c => c[1]).join(', ')}. Garde les noms des bâtiments tels quels (le tableau ne crée pas de bâtiment). Unité : R+n, R+n+A ou m. Phase : un numéro ou « Comme l'îlot ». Je le collerai dans l'outil avec « Coller un tableau » (étape 6).
 
 MA QUESTION
-${q.trim() || '(écris ta question ici)'}`;
+${q.trim() || '(écrivez votre question ici)'}`;
 }
 function demanderCopilot() {
   ouvrirModale({
     titre: 'Demander à Copilot', ok: 'Copier pour Copilot',
-    texte: 'Écris ta question. « Copier pour Copilot » met la question et l\'état de ta scène dans le presse-papier : colle-les dans Copilot (Ctrl+V). Si Copilot te rend un tableau des bâtiments, copie-le et utilise « Coller un tableau » (étape 6).',
+    texte: 'Écrivez votre question. « Copier pour Copilot » met la question et l\'état de votre scène dans le presse-papier : collez-les dans Copilot (Ctrl+V). Si Copilot vous rend un tableau des bâtiments, copiez-le et utilisez « Coller un tableau » (étape 6).',
     action: q => {
       const t = questionCopilot(q);
-      navigator.clipboard.writeText(t).then(() => journal('✔ Question copiée : colle-la dans Copilot (Ctrl+V)', 'ok'),
-        () => setTimeout(() => ouvrirModale({ titre: 'Question pour Copilot', texte: 'Copie automatique impossible : sélectionne le texte (Ctrl+A) et copie-le (Ctrl+C).', valeur: t, ok: 'Fermer', action: () => true }), 0));
+      navigator.clipboard.writeText(t).then(() => journal('✔ Question copiée : collez-la dans Copilot (Ctrl+V)', 'ok'),
+        () => setTimeout(() => ouvrirModale({ titre: 'Question pour Copilot', texte: 'Copie automatique impossible : sélectionnez le texte (Ctrl+A) et copiez-le (Ctrl+C).', valeur: t, ok: 'Fermer', action: () => true }), 0));
     }
   });
 }
@@ -5626,8 +5626,8 @@ async function chercherPlu() {
     const z = fiche.zones.map(z => z.libelle).join(', ');
     journal(`✔ PLU : ${fiche.document ? fiche.document.titre + ' (' + fiche.document.type + ')' : 'document non trouvé'}, zone(s) ${z || '?'}, ${fiche.prescriptions.length} prescription(s), ${fiche.sup.length} servitude(s)`, 'ok');
     const pre = Object.values(fiche.regles).filter(r => r.source && r.source.startsWith('GPU')).length;
-    journal(pre ? `${pre} règle(s) préremplie(s) depuis les prescriptions : à vérifier dans le règlement.` : 'Aucune valeur chiffrée dans les prescriptions : lis les règles dans le règlement (lien dans la fiche) et remplis-les.', 'info');
-  } catch (x) { journal('✘ Géoportail de l\'urbanisme : ' + x.message + '. Remplis la fiche à la main depuis geoportail-urbanisme.gouv.fr.', 'ko'); if (!ETAT.plu) { ETAT.plu = nouvelleFiche(); afficherFiche(); } }
+    journal(pre ? `${pre} règle(s) préremplie(s) depuis les prescriptions : à vérifier dans le règlement.` : 'Aucune valeur chiffrée dans les prescriptions : lisez les règles dans le règlement (lien dans la fiche) et remplissez-les.', 'info');
+  } catch (x) { journal('✘ Géoportail de l\'urbanisme : ' + x.message + '. Remplissez la fiche à la main depuis geoportail-urbanisme.gouv.fr.', 'ko'); if (!ETAT.plu) { ETAT.plu = nouvelleFiche(); afficherFiche(); } }
   finally { b.disabled = false; }
 }
 
@@ -5673,8 +5673,8 @@ function afficherFiche() {
     <table class="regles"><tr><th>Règle du PLU</th><th>Valeur</th><th>Source</th><th>Statut</th></tr>${REGLES_PLU.map(r => ligneRegle(r, f.regles)).join('')}
       <tr><th colspan="4">Hypothèse de programme (pas une règle du PLU)</th></tr>${HYPOTHESES.map(r => ligneRegle(r, f.hypotheses)).join('').replace(/<td><select[\s\S]*?<\/select><\/td>/, '<td></td>')}</table>
     <div class="rangee"><button class="sec mini" id="btnPluVue" title="Reporter la hauteur maximale dans « PLU max » (étape 9)">Hauteur → vue</button><button class="sec mini" id="btnCopierFiche">Copier la fiche</button></div>
-    <div class="controles">${c.lignes.map(l => `<div class="${l.ok ? 'ok' : 'ko'}">${l.ok ? '✔' : '✘'} ${echapper(l.t)}</div>`).join('') || '<div class="petit">Remplis des règles pour contrôler les bâtiments.</div>'}</div>
-    ${p.logements != null ? `<div class="petit"><b>Programme [C]</b> : ${p.logements} logements (SDP logements ${m2(c.sLog)} / ${c.taille} m²)${p.lls != null ? `, dont ${p.lls} sociaux` : ''}${p.places_logements != null ? ` · ${p.places_logements} places logements` : ''}${p.places_bureaux != null ? ` · ${p.places_bureaux} places bureaux` : ''}</div>` : c.sLog ? '<div class="petit">Programme : renseigne la surface moyenne d\'un logement.</div>' : ''}`;
+    <div class="controles">${c.lignes.map(l => `<div class="${l.ok ? 'ok' : 'ko'}">${l.ok ? '✔' : '✘'} ${echapper(l.t)}</div>`).join('') || '<div class="petit">Remplissez des règles pour contrôler les bâtiments.</div>'}</div>
+    ${p.logements != null ? `<div class="petit"><b>Programme [C]</b> : ${p.logements} logements (SDP logements ${m2(c.sLog)} / ${c.taille} m²)${p.lls != null ? `, dont ${p.lls} sociaux` : ''}${p.places_logements != null ? ` · ${p.places_logements} places logements` : ''}${p.places_bureaux != null ? ` · ${p.places_bureaux} places bureaux` : ''}</div>` : c.sLog ? '<div class="petit">Programme : renseignez la surface moyenne d\'un logement.</div>' : ''}`;
   z.querySelectorAll('tr[data-r]').forEach(tr => tr.querySelectorAll('[data-c]').forEach(el => el.onchange = () => {
     const k = tr.dataset.r, dico = HYPOTHESES.some(h => h[0] === k) ? f.hypotheses : f.regles, r = dico[k] = dico[k] || { valeur: null, source: '', statut: 'à vérifier' };
     r[el.dataset.c] = el.dataset.c === 'valeur' ? (el.value === '' ? null : +el.value) : el.value; changement(true);
@@ -5692,7 +5692,7 @@ function copierFiche() {
     ...HYPOTHESES.map(([k, n, u]) => { const r = f.hypotheses[k] || {}; return [n + ' (hypothèse)', r.valeur ?? '', u, r.source || '', '']; }), [],
     ['Contrôles'], ...c.lignes.map(x => [x.ok ? 'OK' : 'NON', x.t]), [],
     ['Programme approché', p.logements != null ? `${p.logements} logements` : '', p.lls != null ? `${p.lls} sociaux` : '', p.places_logements != null ? `${p.places_logements} places logements` : '', p.places_bureaux != null ? `${p.places_bureaux} places bureaux` : '']];
-  navigator.clipboard.writeText(l.map(r => r.map(x => String(x ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n')).then(() => journal('✔ Fiche PLU copiée : colle-la dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
+  navigator.clipboard.writeText(l.map(r => r.map(x => String(x ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n')).then(() => journal('✔ Fiche PLU copiée : collez-la dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
 }
 
 // ---------------------------------------------------------------------
@@ -5753,7 +5753,7 @@ async function chercherDvf() {
     if (manquants.length) journal(`⚠ DVF : fichiers non lus : ${manquants.join(', ')}`, 'ko');
     ETAT.dvf = { date: new Date().toLocaleDateString('fr-FR'), rayon, communes: [...codes.values()], lignes, source: 'DVF géolocalisées (DGFiP, Etalab), files.data.gouv.fr/geo-dvf' };
     changement(true); journal(`✔ DVF : ${lignes.length} ventes exploitables à moins de ${rayon} m`, 'ok');
-  } catch (x) { journal('✘ DVF : ' + x.message + '. Tu peux charger le fichier CSV d\'une commune à la main (« Fichier DVF… »).', 'ko'); }
+  } catch (x) { journal('✘ DVF : ' + x.message + '. Vous pouvez charger le fichier CSV d\'une commune à la main (« Fichier DVF… »).', 'ko'); }
   finally { b.disabled = false; }
 }
 async function chargerFichierDvf(fichiers) {
@@ -5790,7 +5790,7 @@ function copierDvf() {
   const d = ETAT.dvf; if (!d) return;
   const l = [['Prix DVF', `${d.rayon} m autour du site`, d.communes.join(', '), `consulté le ${d.date}`], ['Catégorie', 'Année', 'Ventes', 'Médiane €/m²', '1er quartile €/m²', '3e quartile €/m²'],
     ...statsDvf().map(x => [x.cat, x.an, x.n, x.n >= 5 ? Math.round(x.med) : '', x.n >= 5 ? Math.round(x.q1) : '', x.n >= 5 ? Math.round(x.q3) : '']), [], ['Source', d.source], ['Méthode', 'valeur foncière / surface réelle bâtie, ventes d\'un seul logement ou local, médiane à partir de 5 ventes']];
-  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Prix DVF copiés : colle-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
+  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Prix DVF copiés : collez-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
 }
 
 // ---------------------------------------------------------------------
@@ -5802,7 +5802,7 @@ ETAT.parcelles_site = null;   // { date, liste: [{ idu, commune, insee, section,
 let coucheParcSite = null, voirParc = true;
 
 async function chercherParcellesSite() {
-  const peri = ETAT.objets.find(o => o.type === 'perimetre'); if (!peri) return journal('⚠ Trace d\'abord le périmètre (étape 1)', 'ko');
+  const peri = ETAT.objets.find(o => o.type === 'perimetre'); if (!peri) return journal('⚠ Tracez d\'abord le périmètre (étape 1)', 'ko');
   const b = $('btnParcSite'); b.disabled = true;
   try {
     const bb = boite(peri.l93), feats = await wfsZone('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle', [bb[0] - 5, bb[1] - 5, bb[2] + 5, bb[3] + 5], 'parcelles');
@@ -5850,7 +5850,7 @@ function copierParcellesSite() {
   const d = ETAT.parcelles_site; if (!d) return;
   const l = [['Parcelles du site', $('operation').value, `cadastre (IGN Parcellaire Express) consulté le ${d.date}`], ['Commune', 'Code INSEE', 'Section', 'Numéro', 'Référence (IDU)', 'Contenance cadastrale (m²)', 'Surface dans le site (m²)', 'Part dans le site'],
     ...d.liste.map(x => [x.commune, x.insee, x.section, x.numero, x.idu, x.contenance ?? '', Math.round(x.dedans), (x.dedans / x.surface).toFixed(2).replace('.', ',')])];
-  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Parcelles copiées : colle-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
+  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Parcelles copiées : collez-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
 }
 
 // ---------------------------------------------------------------------
@@ -5914,7 +5914,7 @@ function copierContexte() {
   const c = ETAT.contexte; if (!c) return; const m = c.commune || {}, l = [['Contexte du site', $('operation').value, `consulté le ${c.date}`], ['Commune', m.nom || '', m.insee || '', m.population != null ? m.population + ' habitants' : '', m.epci || '', m.departement || ''], [],
     ['Risque', 'Type', 'Statut commune', 'Statut adresse'], ...(c.risques ? c.risques.naturels.map(r => [r.libelle, 'naturel', r.commune, r.adresse, r.present]).concat(c.risques.technologiques.map(r => [r.libelle, 'technologique', r.commune, r.adresse, r.present])).filter(r => r[4]).map(r => r.slice(0, 4)) : []), [],
     ['Transport', 'Nom', `Distance au périmètre (m, à vol d'oiseau)`], ...(c.transports || []).map(t => [t.nature, t.nom, Math.round(t.dist)]), [], ['Sources', 'geo.api.gouv.fr (INSEE), Géorisques (rapport de risques), IGN BD TOPO (équipements de transport)']];
-  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Contexte copié : colle-le dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
+  navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Contexte copié : collez-le dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
 }
 
 // ---------------------------------------------------------------------
@@ -6038,7 +6038,7 @@ function fenetreImport() {
     <div class="rangee"><label class="mini">Coordonnées <select id="impSys">${Object.entries(SYSTEMES).map(([k, v]) => opt(k, v, I.sys)).join('')}</select></label>
     ${attributs.length > 1 || I.ext !== 'dxf' ? `<label class="mini">Nom pris dans <select id="impNom">${opt('', '(numéro)', '')}${attributs.map(a => opt(a, a, /^(nom|name|libelle|lib|id|calque)$/i.test(a) ? a : '')).join('')}</select></label>` : ''}
     ${I.ext !== 'dxf' && attributs.length ? `<label class="mini">Couches selon <select id="impPar">${opt('', '(fichier)', '')}${attributs.map(a => opt(a, a, '')).join('')}</select></label>` : ''}</div>
-    <div id="impCouches"></div><div class="petit">Choisis le type de chaque couche. « Local » : les formes sont posées au centre de la carte, puis tu les cales sur 2 points.</div>`;
+    <div id="impCouches"></div><div class="petit">Choisissez le type de chaque couche. « Local » : les formes sont posées au centre de la carte, puis vous les calez sur 2 points.</div>`;
   $('modaleZone').style.display = 'none'; $('modaleOk').textContent = 'Importer'; $('modale').style.display = 'flex';
   dessiner(); if ($('impPar')) $('impPar').onchange = dessiner;
   $('modaleOk').onclick = () => {
@@ -6067,7 +6067,7 @@ function fenetreImport() {
     });
     fermerModale(); $('modaleZone').style.display = ''; changement(); cadrerCarte();
     journal(`✔ ${crees.length} forme(s) importée(s) de ${I.nom} (${Object.entries(compte).map(([k, n]) => `${n} ${TYPES[k].split(' (')[0].toLowerCase()}`).join(', ')})`, 'ok');
-    if (sys === 'local') { ETAT.calageImport = { objets: crees, paires: [] }; journal('Calage : clique un point reconnaissable des formes importées, puis le même point sur la photo. Deux fois, loin l\'un de l\'autre.', 'info'); $('barreNote').style.display = 'flex'; $('barreNoteTxt').textContent = 'Calage de l\'import : point 1 sur les formes importées.'; }
+    if (sys === 'local') { ETAT.calageImport = { objets: crees, paires: [] }; journal('Calage : cliquez un point reconnaissable des formes importées, puis le même point sur la photo. Deux fois, loin l\'un de l\'autre.', 'info'); $('barreNote').style.display = 'flex'; $('barreNoteTxt').textContent = 'Calage de l\'import : point 1 sur les formes importées.'; }
     ETAT.importEnCours = null;
   };
 }
@@ -6078,7 +6078,7 @@ function clicCalageImport(ll) {
   const n = c.paires.length;
   if (n < 4) { $('barreNoteTxt').textContent = ['Calage de l\'import : le même point sur la photo.', 'Calage de l\'import : point 2 sur les formes importées.', 'Calage de l\'import : le même point sur la photo.'][n - 1]; return; }
   const [a1, b1, a2, b2] = c.paires, za = [a2[0] - a1[0], a2[1] - a1[1]], zb = [b2[0] - b1[0], b2[1] - b1[1]], d = za[0] ** 2 + za[1] ** 2;
-  if (d < 1e-6) { journal('⚠ Points trop proches, recommence le calage', 'ko'); c.paires = []; return; }
+  if (d < 1e-6) { journal('⚠ Points trop proches, recommencez le calage', 'ko'); c.paires = []; return; }
   const re = (zb[0] * za[0] + zb[1] * za[1]) / d, im = (zb[1] * za[0] - zb[0] * za[1]) / d;   // zb = (re + i·im) · za
   const f = ([x, y]) => { const u = x - a1[0], v = y - a1[1]; return [b1[0] + re * u - im * v, b1[1] + im * u + re * v]; };
   for (const o of c.objets) { o.l93 = o.l93.map(f); if (o.trous) o.trous = o.trous.map(r => r.map(f)); if (o._couche) carte.removeLayer(o._couche); dessinerCouche(o); }
@@ -6097,7 +6097,7 @@ function outilMesure(type) {
   ETAT.mesure = { type, pts: [] }; carte.doubleClickZoom.disable(); carte.getContainer().style.cursor = 'crosshair';
   if (!coucheMesure) coucheMesure = L.layerGroup().addTo(carte); effacerMesure();
   document.querySelectorAll('.btnMesure').forEach(b => b.classList.toggle('actif', b.dataset.m === type));
-  journal(type === 'distance' ? '📏 Clique les points de la ligne, double-clic ou Échap pour finir.' : '📐 Clique les angles de la surface, double-clic ou Échap pour finir.', 'info');
+  journal(type === 'distance' ? '📏 Cliquez les points de la ligne, double-clic ou Échap pour finir.' : '📐 Cliquez les angles de la surface, double-clic ou Échap pour finir.', 'info');
 }
 function finirMesure(effacer = false) {
   if (!ETAT.mesure) { if (effacer) effacerMesure(); return; }
@@ -6130,7 +6130,7 @@ new ControleMesure().addTo(carte);
 carte.on('dblclick', () => { if (ETAT.mesure) { const r = ETAT.mesure.dernier; finirMesure(false); if (r) journal(`Mesure : ${r.texte}`, 'ok'); } });
 // Présentation : les images des phases en plein écran, ← → pour changer de phase, Échap pour sortir
 function presentation() {
-  if (!ETAT.dateIgn) return journal('⚠ Charge d\'abord les données IGN (étape 2)', 'ko');
+  if (!ETAT.dateIgn) return journal('⚠ Chargez d\'abord les données IGN (étape 2)', 'ko');
   const ph = phasesExistantes(), fond = fondsChoisis()[0], cache = {}; let i = Math.max(0, ph.indexOf(ETAT.phase));
   const d = document.createElement('div'); d.id = 'presentation';
   d.innerHTML = `<img><div class="barrePres"><button class="sec" data-d="-1">←</button><span></span><button class="sec" data-d="1">→</button><button class="sec" data-q="1">Quitter (Échap)</button></div>`;
@@ -6152,7 +6152,7 @@ function presentation() {
 // Gardée dans le navigateur. « Exporter » en fait un fichier à partager avec l'équipe, « Importer » l'ajoute à la sienne.
 const CLE_TYPOS = 'axonometries_adu_typologies', CHAMPS_TYPO = ['type', 'hauteur', 'unite', 'socle', 'retrait', 'facade', 'couleur', 'usage', 'usage_rdc', 'legende'];
 const lireTypos = () => { try { return JSON.parse(localStorage.getItem(CLE_TYPOS)) || []; } catch (e) { return []; } };
-const ecrireTypos = l => { try { localStorage.setItem(CLE_TYPOS, JSON.stringify(l)); } catch (e) { journal('⚠ Bibliothèque non enregistrée dans le navigateur : exporte-la en fichier', 'ko'); } };
+const ecrireTypos = l => { try { localStorage.setItem(CLE_TYPOS, JSON.stringify(l)); } catch (e) { journal('⚠ Bibliothèque non enregistrée dans le navigateur : exportez-la en fichier', 'ko'); } };
 function listeFormesTypes(choix) {
   const t = lireTypos(), s = $('formeType');
   s.innerHTML = `<optgroup label="Formes">${Object.entries(FORMES_TYPES).map(([k, f]) => `<option value="${k}">${f.nom}</option>`).join('')}</optgroup>`
@@ -6169,7 +6169,7 @@ function majTypologie(i) {
 // Enregistre la forme choisie (coordonnées relatives à son centre) avec sa fiche
 function enregistrerTypologie() {
   const o = ETAT.objets.find(x => x.id === ETAT.selection);
-  if (!o || !estVolume(o)) return journal('⚠ Choisis d\'abord un bâtiment (clic sur la carte ou dans la liste)', 'ko');
+  if (!o || !estVolume(o)) return journal('⚠ Choisissez d\'abord un bâtiment (clic sur la carte ou dans la liste)', 'ko');
   ouvrirModale({ titre: 'Enregistrer comme typologie', texte: `Nom de la typologie (forme, patios, hauteur, façade, couleur et usage de « ${echapper(o.nom)} ») :`, valeur: `${o.nom} – ${texteHauteur(o)}`, ok: 'Enregistrer', action: v => {
     const nom = v.trim(); if (!nom) return false;
     const c = centroide(o.l93), rel = r => r.map(p => [+(p[0] - c[0]).toFixed(3), +(p[1] - c[1]).toFixed(3)]);
@@ -6225,7 +6225,7 @@ function basculerScenario(i) {
 function dupliquerScenario() {
   ETAT.scenarios[ETAT.scenarioActif].etat = etatEditable();
   ETAT.scenarios.push({ nom: lettreLibre(), etat: etatEditable() }); basculerScenario(ETAT.scenarios.length - 1);
-  journal(`✔ ${ETAT.scenarios[ETAT.scenarioActif].nom} créé, copie du scénario précédent. Modifie-le librement.`, 'ok');
+  journal(`✔ ${ETAT.scenarios[ETAT.scenarioActif].nom} créé, copie du scénario précédent. Modifiez-le librement.`, 'ok');
 }
 function renommerScenario() {
   const s = ETAT.scenarios[ETAT.scenarioActif];
@@ -6262,17 +6262,17 @@ function syntheseScenario(i) {
   });
 }
 function copierComparaison() {
-  if (ETAT.scenarios.length < 2) return journal('⚠ Un seul scénario : duplique-le pour comparer', 'ko');
+  if (ETAT.scenarios.length < 2) return journal('⚠ Un seul scénario : dupliquez-le pour comparer', 'ko');
   ETAT.scenarios[ETAT.scenarioActif].etat = etatEditable();
   const l = ETAT.scenarios.map((_, i) => syntheseScenario(i)), usages = [...new Set(l.flatMap(x => Object.keys(x.usages)))], n = v => Math.round(v);
   const t = [['', ...l.map(x => x.nom)], ['Bâtiments', ...l.map(x => x.batiments)], ['Emprise bâtie (m²)', ...l.map(x => n(x.emprise))], ['CES', ...l.map(x => x.site ? Math.round(100 * x.emprise / x.site) + ' %' : '')],
     ['SDP approchée (m²)', ...l.map(x => n(x.sdp))], ...usages.map(u => [`  dont ${u} (m²)`, ...l.map(x => n(x.usages[u] || 0))]), ['Hauteur max (m)', ...l.map(x => x.hmax.toFixed(1).replace('.', ','))], ['Phases', ...l.map(x => x.phases)],
     [], ['Calcul approché [C] : emprise × niveaux, sans déduction. CES = emprise / surface du périmètre.']];
-  navigator.clipboard.writeText(t.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Comparaison des scénarios copiée : colle-la dans Excel', 'ok'), () => journal('✘ Copie refusée par le navigateur', 'ko'));
+  navigator.clipboard.writeText(t.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Comparaison des scénarios copiée : collez-la dans Excel', 'ok'), () => journal('✘ Copie refusée par le navigateur', 'ko'));
 }
 // PowerPoint de comparaison : une diapositive par scénario (dernière phase), transition Morphose entre scénarios
 async function pptxScenarios() {
-  if (ETAT.scenarios.length < 2) return journal('⚠ Un seul scénario : duplique-le pour comparer', 'ko');
+  if (ETAT.scenarios.length < 2) return journal('⚠ Un seul scénario : dupliquez-le pour comparer', 'ko');
   ETAT.scenarios[ETAT.scenarioActif].etat = etatEditable();
   const fond = fondsChoisis()[0];
   await exporterPptx({ bouton: $('btnPptxScen'), nomFichier: `${nomOperation()} - Comparaison des scénarios.pptx`, diapos: ETAT.scenarios.map((s, i) => [{ nom: s.nom, rendu: () => avecScenario(i, () => { const ph = phasesExistantes(); return imageFinale(ph[ph.length - 1], fond); }) }]) });
@@ -6286,7 +6286,7 @@ const FORMATS_VIDEO = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42
 function formatVideo() { if (typeof MediaRecorder === 'undefined') return null; return FORMATS_VIDEO.find(t => MediaRecorder.isTypeSupported(t)) || null; }
 async function exporterVideo() {
   const bouton = $('btnVideo'); if (ETAT.videoEnCours) { ETAT.videoEnCours.arreter = true; return; }
-  const type = formatVideo(); if (!type) return journal('✘ Ce navigateur ne sait pas enregistrer de vidéo (utilise Chrome ou Edge)', 'ko');
+  const type = formatVideo(); if (!type) return journal('✘ Ce navigateur ne sait pas enregistrer de vidéo (utilisez Chrome ou Edge)', 'ko');
   const pause = Math.max(0.5, +$('rVideoPause').value || 3), fondu = Math.max(0, +$('rVideoFondu').value || 1), largeur = +$('rVideoTaille').value || 1920, noms = $('rVideoNoms').checked;
   const etat = ETAT.videoEnCours = { arreter: false }; bouton.textContent = '■ Arrêter la vidéo';
   try {
@@ -6343,7 +6343,7 @@ function cadrePlanMasse(format, echelle, cadre = 'site') {
   const peri = ETAT.objets.find(o => o.type === 'perimetre'), ilot = ETAT.objets.find(o => o.type === 'ilot' && String(o.id) === String(cadre));
   const projet = ETAT.objets.filter(o => o.type !== 'perimetre' && o.l93.length >= 3).flatMap(o => o.l93);
   const base = ilot ? ilot.l93 : cadre === 'projet' && projet.length ? projet : peri ? peri.l93 : ETAT.objets.flatMap(o => o.l93);
-  if (!base.length) throw new Error('trace d\'abord le périmètre du site');
+  if (!base.length) throw new Error('tracez d\'abord le périmètre du site');
   const b = boite(base), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], besoin = [(b[2] - b[0]) * 1.15 + 20, (b[3] - b[1]) * 1.15 + 20];   // m
   const ech = echelle === 'auto' ? (ECHELLES.find(e => besoin[0] * 1000 / e <= zone[0] && besoin[1] * 1000 / e <= zone[1]) || 5000) : +echelle;
   const lm = zone[0] * ech / 1000, hm = zone[1] * ech / 1000;   // emprise couverte, en m
@@ -6429,7 +6429,7 @@ async function exporterPdf() {
     texte('Altarea Développement Urbain', [cx + cl - 4 * MM - largeurTexte('Altarea Développement Urbain', 8, true), cy + 4 * MM], 8, { gras: true, centre: false, coul: [75, 11, 97] });
     const octets = ecrirePdf(F.fl * MM, F.fh * MM, ops.join('\n'), image);
     telecharger(new Blob([octets], { type: 'application/pdf' }), `${nomOperation()} - Plan masse phase ${phase}.pdf`);
-    journal(`✔ Plan masse PDF : phase ${phase}, échelle 1/${F.ech}, ${format}${F.horsCadre ? ' ⚠ le site dépasse le cadre à cette échelle : choisis « auto » ou une échelle plus petite' : ''}`, F.horsCadre ? 'info' : 'ok');
+    journal(`✔ Plan masse PDF : phase ${phase}, échelle 1/${F.ech}, ${format}${F.horsCadre ? ' ⚠ le site dépasse le cadre à cette échelle : choisissez « auto » ou une échelle plus petite' : ''}`, F.horsCadre ? 'info' : 'ok');
   } catch (x) { journal('✘ Plan masse PDF : ' + x.message, 'ko'); console.error(x); }
   finally { bouton.disabled = false; }
 }
@@ -6474,7 +6474,7 @@ function controlesScene() {
   for (let i = 0; i < vols.length; i++) for (let j = i + 1; j < vols.length; j++) {
     const a = vols[i], b = vols[j]; if (empile(a, b)) continue;
     const ba = boite(a.l93), bb = boite(b.l93); if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) continue;
-    try { const s = polygonClipping.intersection([a.l93], [b.l93]).reduce((t, p) => t + surface(p[0].slice(0, -1)), 0); if (s > 2) pb.push({ o: b, t: `se superpose à ${a.nom} sur ${m2(s)} (s'il est posé dessus, remplis « Posé sur »)` }); } catch (e) { }
+    try { const s = polygonClipping.intersection([a.l93], [b.l93]).reduce((t, p) => t + surface(p[0].slice(0, -1)), 0); if (s > 2) pb.push({ o: b, t: `se superpose à ${a.nom} sur ${m2(s)} (s'il est posé dessus, remplissez « Posé sur »)` }); } catch (e) { }
   }
   return pb;
 }
@@ -6503,7 +6503,7 @@ function fenetreControles(pb, suite = null) {
 // À la lecture, la géométrie WGS84 fait foi. Le dernier périmètre de cet outil est gardé dans localStorage « adu_perimetre_axonometries »,
 // celui de l'outil Cartes est proposé (Reprendre ou Ignorer, jamais imposé) s'il est plus récent que le dernier proposé.
 // ---------------------------------------------------------------------
-const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 1.20' };
+const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 1.22' };
 const perimetreSite = () => ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3);
 
 function perimetreGeojson() {
@@ -6534,7 +6534,7 @@ function poserPerimetrePartage(P, message) {
   if (P.commune && !$('commune').value.trim()) $('commune').value = P.commune;
   if (P.adresse && !$('adresse').value.trim()) $('adresse').value = P.adresse;
   cadrerCarte(); changement();
-  journal(`✔ ${message} ${Math.round(surface(l93)).toLocaleString('fr-FR')} m². Charge les données IGN.`, 'ok');
+  journal(`✔ ${message} ${Math.round(surface(l93)).toLocaleString('fr-FR')} m². Chargez les données IGN.`, 'ok');
 }
 // Import par « Importer un fichier » : appelé par importerFichier, vrai si le fichier était au format partagé
 function importerPerimetrePartage(texte, nom) {
@@ -6546,7 +6546,7 @@ function importerPerimetrePartage(texte, nom) {
 
 $('btnExportPeri').onclick = () => {
   const j = perimetreGeojson();
-  if (!j) return journal('⚠ Aucun périmètre à exporter : trace d\'abord le périmètre du site (étape 1).', 'ko');
+  if (!j) return journal('⚠ Aucun périmètre à exporter : tracez d\'abord le périmètre du site (étape 1).', 'ko');
   telecharger(new Blob([JSON.stringify(j, null, 1)], { type: 'application/geo+json' }), nomOperation() + ' - Périmètre.geojson');
   journal('✔ Périmètre exporté (GeoJSON, WGS84 et Lambert-93). L\'outil Cartes le lit avec son import de fichier.', 'ok');
 };
@@ -6674,9 +6674,9 @@ async function lireFormesPlan() {
   let lu;
   try { lu = await contoursPdf(P.source); } catch (x) { return journal(`✘ Lecture des formes du PDF impossible : ${x.message || x}`, 'ko'); }
   const coins = [[0, 0], [P.w, 0], [P.w, P.h], [0, P.h]].map(q => appliquer(P.M, q));
-  if (!lu.formes.length) return journal('ⓘ Cette page ne contient aucun dessin vectoriel (PDF scanné ou image) : pas de lecture automatique. Dessine les bâtiments à la main sur le plan calé (étape 6).', 'info');
+  if (!lu.formes.length) return journal('ⓘ Cette page ne contient aucun dessin vectoriel (PDF scanné ou image) : pas de lecture automatique. Dessinez les bâtiments à la main sur le plan calé (étape 6).', 'info');
   const cands = candidatsPlan(lu.formes, lu.textes, P.M, surface(coins));
-  if (!cands.length) return journal(`ⓘ ${lu.formes.length} contour(s) fermé(s) lus, aucun de la taille d'un bâtiment (${LECTURE.surfMin} à ${LECTURE.surfMax.toLocaleString('fr-FR')} m²). Vérifie le calage du plan.`, 'info');
+  if (!cands.length) return journal(`ⓘ ${lu.formes.length} contour(s) fermé(s) lus, aucun de la taille d'un bâtiment (${LECTURE.surfMin} à ${LECTURE.surfMax.toLocaleString('fr-FR')} m²). Vérifiez le calage du plan.`, 'info');
   fenetreCandidats(cands);
 }
 
@@ -6686,7 +6686,7 @@ function fenetreCandidats(cands) {
   cands.forEach((k, i) => { k.couche = L.polygon(l93VersLatlngs(k.l93), { color: '#e07000', weight: 2, dashArray: '5 4', fillOpacity: 0.05, pmIgnore: true, interactive: false }).addTo(coucheCandidats); });
   const groupes = [...new Set(cands.map(k => k.calque + '|' + k.couleur))];
   $('modaleTitre').textContent = `Formes lues sur le plan : ${cands.length} contour(s)`;
-  $('modaleTexte').innerHTML = `<div>Coche les bâtiments à créer (en orange sur la carte), corrige la hauteur et le nom si besoin. Rien n'est créé sans ton accord.</div>
+  $('modaleTexte').innerHTML = `<div>Cochez les bâtiments à créer (en orange sur la carte), corrigez la hauteur et le nom si besoin. Rien n'est créé sans votre accord.</div>
     <div class="listeCandidats">${groupes.map(g => { const [calque, couleur] = g.split('|'), ks = cands.map((k, i) => [k, i]).filter(([k]) => k.calque + '|' + k.couleur === g);
       return `<div class="groupeCand"><label><input type="checkbox" class="candGroupe" data-g="${echapper(g)}"><span class="pastille" style="background:${couleur}"></span><b>${echapper(calque || 'Sans calque')}</b> · ${ks.length} contour(s)</label>
       <table class="regles">${ks.map(([k, i]) => `<tr data-i="${i}"><td><input type="checkbox" class="cand" data-i="${i}" data-g="${echapper(g)}"></td><td>${Math.round(k.s).toLocaleString('fr-FR')} m²</td><td>R+<input class="candH" data-i="${i}" type="number" min="0" max="60" value="${k.hauteur ?? ''}" placeholder="?"></td><td><input class="candNom" data-i="${i}" value="${echapper(k.nom)}" placeholder="nom"></td></tr>`).join('')}</table></div>`; }).join('')}</div>`;
@@ -6706,7 +6706,7 @@ function fenetreCandidats(cands) {
     }
     coucheCandidats.clearLayers(); ETAT.candidats = null; $('modaleFermer').onclick = fermerModale; fermerModale(); changement();
     const sansH = crees.filter(o => o.hauteur === '').length;
-    journal(`✔ ${crees.length} bâtiment(s) créé(s) depuis le plan, en phase ${phase}${sansH ? `, ${sansH} sans hauteur (à compléter dans leur fiche)` : ''}. Vérifie chacun.`, 'ok');
+    journal(`✔ ${crees.length} bâtiment(s) créé(s) depuis le plan, en phase ${phase}${sansH ? `, ${sansH} sans hauteur (à compléter dans leur fiche)` : ''}. Vérifiez chacun.`, 'ok');
   };
 }
 $('btnLirePlan').onclick = lireFormesPlan;
@@ -6779,7 +6779,7 @@ document.querySelectorAll('.actionExistant').forEach(b => b.onclick = () => { mo
 $('exCouleur').innerHTML = Object.keys(REGLAGES.COULEURS).map(c => `<option${c === 'rouge' ? ' selected' : ''}>${c}</option>`).join('');
 function majZonesDemolition() {
   const z = $('exZone'), v = z.value, zones = ETAT.objets.filter(o => o.type === 'perimetre' || o.type === 'ilot');
-  z.innerHTML = zones.map(o => `<option value="${o.id}">${echapper(o.type === 'perimetre' ? 'Tout le périmètre' : o.nom)}</option>`).join('') || '<option value="">(dessine un îlot)</option>';
+  z.innerHTML = zones.map(o => `<option value="${o.id}">${echapper(o.type === 'perimetre' ? 'Tout le périmètre' : o.nom)}</option>`).join('') || '<option value="">(dessinez un îlot)</option>';
   if ([...z.options].some(o => o.value === v)) z.value = v;
 }
 $('btnDemolirTout').onclick = () => demolirTout($('exZone').value, Math.max(1, +$('exPhaseTout').value || 1));
@@ -6803,12 +6803,12 @@ $('btnKml').onclick = () => $('fichierKml').click(); $('btnOuvrir').onclick = ()
 $('fichierKml').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; e.target.value = '';
   const ext = f.name.split('.').pop().toLowerCase(); if (!['kml', 'kmz'].includes(ext)) return importerFichier(f);
-  try { const l = lireKml(ext === 'kmz' ? await (async () => { const z = await JSZip.loadAsync(await f.arrayBuffer()), k = Object.keys(z.files).find(n => /\.kml$/i.test(n)); if (!k) throw new Error('aucun KML dans le KMZ'); return z.file(k).async('string'); })() : await f.text()); l.forEach(o => { ETAT.objets.push(o); dessinerCouche(o); }); cadrerCarte(); changement(); journal(`✔ KML : ${l.length} formes importées. Vérifie le type, la hauteur et la phase de chacune.`, 'ok'); }
+  try { const l = lireKml(ext === 'kmz' ? await (async () => { const z = await JSZip.loadAsync(await f.arrayBuffer()), k = Object.keys(z.files).find(n => /\.kml$/i.test(n)); if (!k) throw new Error('aucun KML dans le KMZ'); return z.file(k).async('string'); })() : await f.text()); l.forEach(o => { ETAT.objets.push(o); dessinerCouche(o); }); cadrerCarte(); changement(); journal(`✔ KML : ${l.length} formes importées. Vérifiez le type, la hauteur et la phase de chacune.`, 'ok'); }
   catch (x) { journal('✘ KML illisible : ' + x.message, 'ko'); }
 };
 $('fichierJson').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; e.target.value = '';
-  try { chargerScene(JSON.parse(await f.text())); journal('✔ Scène ouverte. Charge les données IGN avant l\'aperçu.', 'ok'); if (ETAT.planAttendu) journal(`Cette scène utilise le plan « ${ETAT.planAttendu.nom} »${ETAT.planAttendu.page ? ` (page ${ETAT.planAttendu.page})` : ''} : recharge-le avec « Plan de faisabilité » pour le retrouver calé.`, 'info'); }
+  try { chargerScene(JSON.parse(await f.text())); journal('✔ Scène ouverte. Chargez les données IGN avant l\'aperçu.', 'ok'); if (ETAT.planAttendu) journal(`Cette scène utilise le plan « ${ETAT.planAttendu.nom} »${ETAT.planAttendu.page ? ` (page ${ETAT.planAttendu.page})` : ''} : rechargez-le avec « Plan de faisabilité » pour le retrouver calé.`, 'info'); }
   catch (x) { journal('✘ JSON illisible : ' + x.message, 'ko'); }
 };
 
@@ -6840,7 +6840,7 @@ async function chargerDonnees_() {
     journal('… Noms des rues (BD TOPO)'); try { ETAT.rues = await chargerRues(z); journal(`✔ ${new Set(ETAT.rues.map(x => x.nom)).size} rues`, 'ok'); } catch (e) { journal('⚠ Rues non chargées : ' + e.message, 'ko'); }
     ETAT.zoneIgn = z; ETAT.qualiteIgn = r.qualite; ETAT.dateIgn = new Date().toLocaleDateString('fr-FR'); afficherExistants(); afficherSol(); ok = true;
     journal(`Sources : IGN BD ORTHO (ou Plan IGN) et BD TOPO, Géoplateforme, téléchargées le ${ETAT.dateIgn}`, 'info');
-  } catch (e) { journal('✘ Données IGN : ' + e.message + (/^HTTP 5|abort|illisible/i.test(e.message) ? '. Le service IGN est saturé : relance le bouton dans un moment.' : ''), 'ko'); }
+  } catch (e) { journal('✘ Données IGN : ' + e.message + (/^HTTP 5|abort|illisible/i.test(e.message) ? '. Le service IGN est saturé : relancez le bouton dans un moment.' : ''), 'ko'); }
   bt.disabled = false; return ok;
 }
 
@@ -6848,7 +6848,7 @@ async function chargerDonnees_() {
 function avertissements() {
   const r = lireReglages(), manque = ETAT.objets.filter(o => estVolume(o) && hauteurTotale(o) === null);
   if (manque.length) journal('⚠ Sans hauteur, non dessinés : ' + manque.map(o => o.nom).join(', '), 'ko');
-  fondsChoisis().forEach(f => { if (!ETAT.fonds[f]) journal(`⚠ ${FONDS[f].nom} non chargé : sol blanc (charge les données IGN)`, 'ko'); });
+  fondsChoisis().forEach(f => { if (!ETAT.fonds[f]) journal(`⚠ ${FONDS[f].nom} non chargé : sol blanc (chargez les données IGN)`, 'ko'); });
   const trop = ETAT.objets.filter(o => estVolume(o) && r.plu > 0 && hauteurTotale(o) > r.plu);
   if (trop.length) journal(`⚠ Au-dessus de la hauteur max du PLU (${r.plu} m) : ${trop.map(o => o.nom).join(', ')}`, 'ko');
   if (r.soleil.mode === 'date') try { const cam = camera(r), [lon, lat] = depuisL93(...cam.centre), s = positionSoleil(lon, lat, new Date(`${r.soleil.date}T${r.soleil.heure}`)); journal(`Soleil : azimut ${s.azimut.toFixed(0)}°, hauteur ${s.hauteur.toFixed(0)}°`); } catch (e) { }
@@ -6901,7 +6901,7 @@ $('btnPhasePlus').onclick = () => { const p = Math.max(...phasesExistantes()) + 
 $('btnPng').onclick = avantExport(() => exporterImages([ETAT.phase]));
 $('btnPngTout').onclick = avantExport(() => exporterImages(phasesExistantes()));
 $('btnJson').onclick = () => { telecharger(new Blob([JSON.stringify(sceneJson(), null, 1)], { type: 'application/json' }), `${nomOperation()} - Axonométrie - Scène.json`); journal('✔ Scène enregistrée', 'ok'); };
-$('btnKmlOut').onclick = () => { if (!ETAT.objets.length) return journal("⚠ Rien à exporter : trace d'abord le périmètre du site (étape 1).", "ko"); telecharger(new Blob([exporterKml()], { type: 'application/vnd.google-earth.kml+xml' }), `${nomOperation()} - Axonométrie - Google Earth.kml`); journal('✔ KML Google Earth téléchargé', 'ok'); };
+$('btnKmlOut').onclick = () => { if (!ETAT.objets.length) return journal("⚠ Rien à exporter : tracez d'abord le périmètre du site (étape 1).", "ko"); telecharger(new Blob([exporterKml()], { type: 'application/vnd.google-earth.kml+xml' }), `${nomOperation()} - Axonométrie - Google Earth.kml`); journal('✔ KML Google Earth téléchargé', 'ok'); };
 $('btnCopierSurf').onclick = copierSurfaces; $('btnCopierSol').onclick = copierSol;
 // Étiquettes et flèches, PowerPoint, tableau des bâtiments, Copilot
 $('btnEtiquette').onclick = () => outilNote('etiquette'); $('btnFleche').onclick = () => outilNote('fleche'); $('btnNoteFin').onclick = () => { finirNote(); annulerCalageImport(); };
@@ -6909,7 +6909,7 @@ $('btnPptx').onclick = avantExport(() => exporterPptx());
 $('btnModele').onclick = () => $('fichierModele').click();
 $('fichierModele').onchange = async e => { const f = e.target.files[0]; if (!f) return; ETAT.modelePptx = { nom: f.name, octets: new Uint8Array(await f.arrayBuffer()) }; $('modeleTxt').textContent = 'Modèle : ' + f.name; journal(`✔ Modèle PowerPoint : ${f.name} (pour cette session)`, 'ok'); e.target.value = ''; };
 $('btnCopierTableau').onclick = copierTableau;
-$('btnCollerTableau').onclick = () => ouvrirModale({ titre: 'Coller un tableau des bâtiments', ok: 'Appliquer', texte: 'Colle ici (Ctrl+V) un tableau copié depuis Excel ou rendu par Copilot, avec sa ligne de titres. Les bâtiments sont retrouvés par leur nom. Seules les colonnes présentes sont modifiées. Ctrl+Z pour revenir en arrière.', action: collerTableau });
+$('btnCollerTableau').onclick = () => ouvrirModale({ titre: 'Coller un tableau des bâtiments', ok: 'Appliquer', texte: 'Collez ici (Ctrl+V) un tableau copié depuis Excel ou rendu par Copilot, avec sa ligne de titres. Les bâtiments sont retrouvés par leur nom. Seules les colonnes présentes sont modifiées. Ctrl+Z pour revenir en arrière.', action: collerTableau });
 $('btnCopilot').onclick = demanderCopilot;
 // Modules facultatifs (fiche PLU, prix DVF, parcelles, contexte) : préférence de ce poste, gardée dans le navigateur
 const CLE_MODULES = 'axonometries_adu_modules', MODULES = { plu: ['modPlu', 'sansPlu'], dvf: ['modDvf', 'sansDvf'], parc: ['modParc', 'sansParc'], ctx: ['modCtx', 'sansCtx'] };
@@ -6944,7 +6944,7 @@ const b0 = brouillon();
 ecrireReglages({}); changement(false);
 if (b0 && b0.objets && b0.objets.length) {
   $('reprise').style.display = 'block'; $('repriseTxt').textContent = `Dessin en cours trouvé (${b0.operation || 'sans nom'}, ${b0.objets.length} formes, ${new Date(b0.date).toLocaleString('fr-FR')}).`;
-  $('btnReprendre').onclick = () => { chargerScene(b0); $('reprise').style.display = 'none'; if (partagePropose) proposerPerimetrePartage(); journal('✔ Dessin repris. Charge les données IGN avant l\'aperçu.', 'ok'); };
+  $('btnReprendre').onclick = () => { chargerScene(b0); $('reprise').style.display = 'none'; if (partagePropose) proposerPerimetrePartage(); journal('✔ Dessin repris. Chargez les données IGN avant l\'aperçu.', 'ok'); };
   $('btnIgnorer').onclick = () => { $('reprise').style.display = 'none'; };
 }
 setTimeout(proposerPerimetrePartage, 0);   // périmètre plus récent de l'outil Cartes (10o_perimetre.js)
@@ -7043,14 +7043,14 @@ try { const m = JSON.parse(localStorage.getItem(CLE_MANUEL) || '{}'); if (m.suiv
 // Exemple : « Les Ateliers Kléber », projet fictif à Montreuil sur données publiques (outils/exemple_kleber.py), pour apprendre sans toucher à une vraie opération
 $('btnExemple').onclick = () => {
   if (!SCENE_EXEMPLE) return journal('Exemple non disponible dans cette version', 'ko');
-  if (ETAT.objets.length && !confirm('Charger l\'exemple remplace le dessin en cours. Enregistre d\'abord ta scène si besoin. Continuer ?')) return;
+  if (ETAT.objets.length && !confirm('Charger l\'exemple remplace le dessin en cours. Enregistrez d\'abord votre scène si besoin. Continuer ?')) return;
   chargerScene(JSON.parse(JSON.stringify(SCENE_EXEMPLE)));
   journal('✔ Exemple chargé (Les Ateliers Kléber, Montreuil, projet fictif). Étape 2 : « Charger les données IGN » pour voir l\'axonométrie.', 'ok');
 };
 
 // v1.20 (décision de Sean du 09/12/2026, comme dans Cartes 1.23) : « Signaler un problème ». La messagerie s'ouvre vers Sean, objet et corps
 // préremplis. Un lien mailto a une longueur limitée : dernières lignes du journal dans le corps, journal complet copié dans le presse-papiers.
-const VERSION_AXO = '1.20';
+const VERSION_AXO = '1.22';
 function texteSignalement() {
   const lignes = [...document.querySelectorAll('#journal > *')].map(x => x.textContent.trim()).filter(Boolean);
   const op = ($('operation') && $('operation').value) || 'sans opération';

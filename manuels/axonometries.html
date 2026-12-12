@@ -22,7 +22,7 @@ article img.capture{display:block;width:100%;height:auto;aspect-ratio:16/9;objec
 article .corps{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 article h2{margin:0;font-size:var(--t-titre);color:var(--violet)}
 article p{margin:0}
-.version{font-size:var(--t-petit);color:var(--texte-3)}
+.version{font-size:var(--t-petit);color:var(--texte-2)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .bouton{display:inline-block;padding:7px 14px;border-radius:4px;font-size:var(--t-texte);text-decoration:none;cursor:pointer;border:1px solid var(--violet);background:var(--blanc);color:var(--violet);font-family:inherit}
 .bouton:hover{background:var(--violet-survol)}
@@ -31,9 +31,9 @@ article p{margin:0}
 details.nouveautes summary{cursor:pointer;color:var(--violet);font-size:var(--t-texte)}
 details.nouveautes ul{margin:6px 0 0;padding-left:18px;font-size:var(--t-petit);color:var(--texte-2);max-height:220px;overflow-y:auto}
 .donnees{max-width:980px;margin:0 auto;padding:0 20px;font-size:var(--t-texte);color:var(--texte-2)}
-p.precedentes{max-width:980px;margin:6px auto 0;padding:0 20px;font-size:var(--t-petit);color:var(--texte-3)}
-p.precedentes a{color:var(--texte-3)}
-footer{max-width:980px;margin:28px auto 30px;padding:14px 20px 0;border-top:1px solid var(--bord-leger);font-size:var(--t-petit);color:var(--texte-3)}
+p.precedentes{max-width:980px;margin:6px auto 0;padding:0 20px;font-size:var(--t-petit);color:var(--texte-2)}
+p.precedentes a{color:var(--texte-2)}
+footer{max-width:980px;margin:28px auto 30px;padding:14px 20px 0;border-top:1px solid var(--bord-leger);font-size:var(--t-petit);color:var(--texte-2)}
 footer p{margin:0 0 6px}
 .manuel{max-width:820px;margin:0 auto;padding:10px 20px 40px;background:var(--blanc)}
 .manuel h1{color:var(--violet);font-size:var(--t-titre)}
@@ -43,8 +43,70 @@ footer p{margin:0 0 6px}
 .manuel th,.manuel td{border:1px solid var(--bord-leger);padding:4px 8px;text-align:left;vertical-align:top}
 .manuel code{background:var(--violet-pale);padding:0 3px;border-radius:2px}
 .manuel img{max-width:100%}
+/* 10/12/2026 : animations et grille des sources, règles dans portail/Proposition_design.md */
+:root{--d-court:180ms;--d-moyen:450ms;--courbe:cubic-bezier(.2,.7,.2,1)}
+.bouton{transition:background-color 150ms ease}
+article{transition:transform var(--d-court) ease-out,box-shadow var(--d-court) ease-out}
+article:hover,article:focus-within{transform:translateY(-3px);box-shadow:0 10px 24px var(--ombre-2)}
+.js .revele{opacity:0;transform:translateY(12px);transition:opacity var(--d-moyen) var(--courbe),transform var(--d-moyen) var(--courbe);transition-delay:calc(var(--i,0) * 80ms)}
+.js .revele.vu{opacity:1;transform:none}
+section.sources{max-width:980px;margin:30px auto 24px;padding:0 20px}
+section.sources h2{margin:0 0 4px;font-size:var(--t-sous-titre);color:var(--violet)}
+section.sources > p{margin:0 0 14px;font-size:var(--t-texte);color:var(--texte-2)}
+ul.grille{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
+ul.grille li{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+ul.grille .picto{width:44px;height:44px;border-radius:10px;background:var(--violet-pale);color:var(--violet);display:flex;align-items:center;justify-content:center;transition:transform var(--d-court) ease-out,box-shadow var(--d-court) ease-out}
+ul.grille li:hover .picto{transform:translateY(-2px);box-shadow:0 6px 14px var(--ombre-1)}
+ul.grille .picto svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ul.grille b{font-size:var(--t-texte);line-height:1.25}
+ul.grille span{font-size:var(--t-petit);color:var(--texte-2);line-height:1.3}
+@media (prefers-reduced-motion:reduce){
+ .js .revele{opacity:1;transform:none;transition:none}
+ article,ul.grille .picto,.bouton{transition:none}
+ article:hover,article:focus-within,ul.grille li:hover .picto{transform:none}
+}
+/* 11/12/2026, choix de Sean (c1 « Bandeau », texte de c3) : haut de page violet, captures superposées, un outil par rangée */
+:root{--t-bandeau:clamp(24px,3.4vw,36px)}
+.bandeau{background:var(--violet);color:var(--blanc);overflow:hidden}
+.bandeau .dedans{max-width:1080px;margin:0 auto;padding:44px 20px 52px;display:grid;grid-template-columns:1fr 1.1fr;gap:36px;align-items:center}
+.bandeau h2{margin:0 0 14px;font-size:var(--t-bandeau);line-height:1.15}
+.bandeau p{margin:0 0 22px;font-size:var(--t-sous-titre);color:var(--violet-trait);max-width:440px}
+.bandeau .actions{margin:0;padding:0}
+.bandeau .bouton{border-color:var(--blanc);background:transparent;color:var(--blanc)}
+.bandeau .bouton:hover{background:var(--blanc-survol)}
+.bandeau .bouton.principal{background:var(--blanc);color:var(--violet)}
+.bandeau .bouton.principal:hover{background:var(--violet-survol)}
+.visuels{position:relative;aspect-ratio:16/11}
+.visuels img{position:absolute;width:78%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;box-shadow:0 14px 34px var(--ombre-4);background:var(--blanc)}
+.visuels .v1{left:0;top:0}
+.visuels .v2{right:0;bottom:0}
+.js .visuels img.revele{transform:translateX(36px)}
+.js .visuels img.v1.revele{transform:translateX(-36px)}
+.js .visuels img.revele.vu{transform:none}
+main.rangees{max-width:1080px;margin:34px auto 0;display:flex;flex-direction:column;gap:26px}
+main.rangees article{display:grid;grid-template-columns:1.25fr 1fr;flex-direction:initial}
+main.rangees article:nth-child(even) > a{order:2}
+main.rangees article > a{display:block;min-height:250px}
+main.rangees article img.capture{height:100%;aspect-ratio:auto;border-bottom:0;object-position:center}
+main.rangees article .corps{padding:22px 26px}
+section.sources{max-width:1080px}
+ul.grille{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+ul.grille .picto{width:56px;height:56px;border-radius:12px}
+ul.grille .picto svg{width:30px;height:30px}
+.donnees,p.precedentes,footer{max-width:1080px}
+@media (prefers-reduced-motion:reduce){
+ .js .visuels img.revele,.js .visuels img.v1.revele{transform:none}
+}
+@media (max-width:760px){
+ .bandeau .dedans{grid-template-columns:1fr;padding:28px 14px 32px;gap:22px}
+ main.rangees article{grid-template-columns:1fr}
+ main.rangees article:nth-child(even) > a{order:0}
+ main.rangees article > a{min-height:0}
+ main.rangees article img.capture{height:auto;aspect-ratio:16/9}
+}
 @media (max-width:600px){
  header{padding:12px 14px;flex-wrap:wrap}
+ section.sources{padding:0 12px}
  header .signaler{margin-left:0}
  main{grid-template-columns:1fr;padding:0 12px}
  .intro,.donnees,p.precedentes,footer{padding-left:12px;padding-right:12px}
@@ -52,6 +114,7 @@ footer p{margin:0 0 6px}
  .manuel table{display:block;overflow-x:auto}
 }
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <header>
@@ -61,22 +124,22 @@ footer p{margin:0 0 6px}
 </header>
 <p class="intro"><a href="../index.html">← Outils ADU</a> · <a class="bouton principal" href="../axonometries/index.html">Ouvrir l'outil</a></p>
 <div class="manuel"><h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.20 du 09/12/2026. « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
+<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.22 du 11/12/2026. Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
 <h2 id="a-quoi-ca-sert">À quoi ça sert</h2>
-<p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Tu dessines les emprises, tu donnes les hauteurs, et il fait les images, phase par phase.</p>
-<p>Il n'y a rien à installer. Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
+<p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Vous dessinez les emprises, vous donnez les hauteurs, et il fait les images, phase par phase.</p>
+<p>Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
 <h2 id="premiers-pas">Premiers pas</h2>
-<p>Une vidéo de prise en main de 3 minutes, « ADU - Axonométries de site - Tutoriel.mp4 », montre les étapes dans l'ordre : regarde-la avant de commencer.</p>
-<p>Pour apprendre sans risque, clique « Exemple » dans l'étape 1. L'outil charge « Les Ateliers Kléber », un projet inventé à Montreuil, rue Kléber, sur de vraies données publiques (parcelles du cadastre, bâtiments de l'IGN) : périmètre, trois îlots, démolitions en trois phases, un parc avec un bassin, des logements, une école sur socle, des bureaux, un immeuble d'angle avec attique, des étiquettes et des flèches. Ce n'est pas une opération d'Altarea. Va à l'étape 2 et clique « Charger les données IGN », puis « Aperçu ». Ensuite, essaie chaque étape dans l'ordre en gardant ce manuel ouvert.</p>
-<p>Pour un vrai projet, l'ordre habituel est : 1 le site et son périmètre, 2 les données IGN, 3 les îlots, 4 les démolitions, 5 les espaces verts, 6 les bâtiments, 7 les noms des phases, 8 les étiquettes, 9 la vue, 10 l'export. Enregistre la scène régulièrement (étape 10).</p>
+<p>Une vidéo de prise en main de 3 minutes, « ADU - Axonométries de site - Tutoriel.mp4 », montre les étapes dans l'ordre : regardez-la avant de commencer.</p>
+<p>Pour apprendre sans risque, cliquez « Exemple » dans l'étape 1. L'outil charge « Les Ateliers Kléber », un projet inventé à Montreuil, rue Kléber, sur de vraies données publiques (parcelles du cadastre, bâtiments de l'IGN) : périmètre, trois îlots, démolitions en trois phases, un parc avec un bassin, des logements, une école sur socle, des bureaux, un immeuble d'angle avec attique, des étiquettes et des flèches. Ce n'est pas une opération d'Altarea. Allez à l'étape 2 et cliquez « Charger les données IGN », puis « Aperçu ». Ensuite, essayez chaque étape dans l'ordre en gardant ce manuel ouvert.</p>
+<p>Pour un vrai projet, l'ordre habituel est : 1 le site et son périmètre, 2 les données IGN, 3 les îlots, 4 les démolitions, 5 les espaces verts, 6 les bâtiments, 7 les noms des phases, 8 les étiquettes, 9 la vue, 10 l'export. Enregistrez la scène régulièrement (étape 10).</p>
 <h2 id="le-manuel-dans-loutil">Le manuel dans l'outil</h2>
 <p>Ce manuel est dans l'outil. Trois façons de l'ouvrir :</p>
 <ul>
-<li>« 📖 Manuel » en haut à droite (ou la touche F1) : il s'ouvre à droite de l'écran, à côté de la carte. Tu peux travailler en le gardant ouvert.</li>
+<li>« 📖 Manuel » en haut à droite (ou la touche F1) : il s'ouvre à droite de l'écran, à côté de la carte. Vous pouvez travailler en le gardant ouvert.</li>
 <li>« 📖 Manuel de l'étape », en bas de chaque étape : il s'ouvre directement au bon passage.</li>
 <li>Le « ? » à côté du titre de chaque partie du panneau de gauche (Fiche PLU, Surfaces, Légende…).</li>
 </ul>
-<p>Dans le manuel, le sommaire mène à chaque partie et la case de recherche surligne le mot cherché (Entrée pour passer au suivant). « Suivre l'étape » fait défiler le manuel quand tu changes d'étape. « Fenêtre » l'ouvre dans une fenêtre à part, pratique avec deux écrans.</p>
+<p>Dans le manuel, le sommaire mène à chaque partie et la case de recherche surligne le mot cherché (Entrée pour passer au suivant). « Suivre l'étape » fait défiler le manuel quand vous changez d'étape. « Fenêtre » l'ouvre dans une fenêtre à part, pratique avec deux écrans.</p>
 <h2 id="lecran">L'écran</h2>
 <ul>
 <li>En haut, la barre de menu : les étapes dans l'ordre, de 1 à 10. Chaque étape a une phrase qui dit quoi faire, le bouton « Manuel de l'étape » et un bouton « Étape suivante ».</li>
@@ -84,7 +147,7 @@ footer p{margin:0 0 6px}
 <li>Au centre, deux onglets : « Carte » pour dessiner, « Axonométrie » pour voir le résultat. À côté, le scénario affiché (quand il y en a plusieurs), la frise des phases et le bouton « Aperçu ».</li>
 <li>Sur la carte, en haut à gauche sous le zoom : 📏 pour mesurer une distance et 📐 pour une surface (voir « Mesurer sur la carte »).</li>
 </ul>
-<p>L'ordre des étapes sert à guider. Ce qui décide quand une chose apparaît dans les images, c'est sa phase. Pour changer la phase d'une forme, glisse sa fiche (par la poignée ⠿ à gauche de son nom) sur une autre phase du scénario, ou change-la dans la fiche.</p>
+<p>L'ordre des étapes sert à guider. Ce qui décide quand une chose apparaît dans les images, c'est sa phase. Pour changer la phase d'une forme, glissez sa fiche (par la poignée ⠿ à gauche de son nom) sur une autre phase du scénario, ou changez-la dans la fiche.</p>
 <h2 id="raccourcis-et-gestes">Raccourcis et gestes</h2>
 <ul>
 <li>Clic sur une forme : la choisir (ronds aux angles, carrés aux côtés, ⟳ pour tourner).</li>
@@ -98,44 +161,44 @@ footer p{margin:0 0 6px}
 </ul>
 <h2 id="les-etapes">Les étapes</h2>
 <h3 id="1-site-et-perimetre">1. Site et périmètre</h3>
-<p>Mets le nom de l'opération, il sert à nommer les fichiers. Tape la commune, puis l'adresse : des suggestions apparaissent pendant que tu écris, clique sur la bonne. La carte se place sur le site.</p>
-<p>Trace ensuite le périmètre du site avec « Dessiner » (ou « Cadastre » pour le faire à partir des parcelles). C'est lui qui fixe le centre et le cadrage de l'image, avec la marge autour. Une fois tracé, il est verrouillé : il ne bouge pas quand tu déplaces les autres formes, et les clics passent aux bâtiments à l'intérieur. Pour le corriger, « Modifier » (le cadenas s'ouvre), déplace ses sommets, puis reclique « Modifier ».</p>
+<p>Mettez le nom de l'opération, il sert à nommer les fichiers. Tapez la commune, puis l'adresse : des suggestions apparaissent pendant que vous écrivez, cliquez sur la bonne. La carte se place sur le site.</p>
+<p>Tracez ensuite le périmètre du site avec « Dessiner » (ou « Cadastre » pour le faire à partir des parcelles). C'est lui qui fixe le centre et le cadrage de l'image, avec la marge autour. Une fois tracé, il est verrouillé : il ne bouge pas quand vous déplacez les autres formes, et les clics passent aux bâtiments à l'intérieur. Pour le corriger, « Modifier » (le cadenas s'ouvre), déplacez ses sommets, puis recliquez « Modifier ».</p>
 <p>Pour reprendre un travail, « Ouvrir une scène ». Pour partir d'un fichier existant, « Importer un fichier » : formes dessinées dans Google Earth (KML ou KMZ), plan d'architecte (DXF) ou fichier SIG (GeoJSON, shapefile en zip). Voir « Importer un plan ou un fichier SIG ». « Exemple » charge le projet fictif des Ateliers Kléber pour apprendre.</p>
-<p>Le périmètre passe d'un outil à l'autre avec l'outil Cartes de site. « Exporter » (à côté de « Modifier ») enregistre un fichier <code>&lt;opération&gt; - Périmètre.geojson</code> que Cartes sait lire. Dans l'autre sens, le fichier exporté par Cartes s'ouvre avec « Importer un fichier » : il devient le périmètre, sans rien demander, et le reste du dessin ne bouge pas. Encore plus simple : si tu as tracé un périmètre dans Cartes, dans le même navigateur, l'outil te le propose en haut à gauche (« Reprendre » ou « Ignorer »). Rien ne change tant que tu ne cliques pas sur « Reprendre ». Ça marche dans Chrome comme dans Edge, mais pas de l'un à l'autre.</p>
-<p>En haut à droite de la carte, tu peux afficher le cadastre ou passer sur le Plan IGN. Ça ne change que la carte de dessin, pas l'image finale.</p>
+<p>Le périmètre passe d'un outil à l'autre avec l'outil Cartes de site. « Exporter » (à côté de « Modifier ») enregistre un fichier <code>&lt;opération&gt; - Périmètre.geojson</code> que Cartes sait lire. Dans l'autre sens, le fichier exporté par Cartes s'ouvre avec « Importer un fichier » : il devient le périmètre, sans rien demander, et le reste du dessin ne bouge pas. Encore plus simple : si vous avez tracé un périmètre dans Cartes, dans le même navigateur, l'outil vous le propose en haut à gauche (« Reprendre » ou « Ignorer »). Rien ne change tant que vous ne cliquez pas sur « Reprendre ». Ça marche dans Chrome comme dans Edge, mais pas de l'un à l'autre.</p>
+<p>En haut à droite de la carte, vous pouvez afficher le cadastre ou passer sur le Plan IGN. Ça ne change que la carte de dessin, pas l'image finale.</p>
 <h3 id="2-donnees-publiques">2. Données publiques</h3>
-<p>Clique sur « Charger les données IGN ». Ça prend entre 20 secondes et deux minutes. L'outil récupère, sur un carré autour du périmètre assez grand pour toutes les rotations : la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Tu n'as rien à télécharger toi-même. « Haute » qualité donne une photo plus nette mais c'est plus long.</p>
-<p>Si tu agrandis la marge, changes le périmètre ou passes en qualité haute, l'outil le voit et recharge tout seul au moment de l'aperçu ou de l'export. Pour une marge de 60 m autour d'un site d'environ 1 km, le carré fait environ 1,1 km de côté (photo à 0,2 m par pixel). Pour 500 m de marge, environ 2 km, et la photo passe à 0,4 m par pixel.</p>
-<p>Le contexte du site, les parcelles, la fiche PLU et les prix DVF sont facultatifs. Dans « Modules », décoche ceux dont tu n'as pas besoin pour les masquer (boutons et tableaux de gauche). Le choix est gardé sur ton poste.</p>
+<p>Cliquez sur « Charger les données IGN ». Ça prend entre 20 secondes et deux minutes. L'outil récupère, sur un carré autour du périmètre assez grand pour toutes les rotations : la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Vous n'avez rien à télécharger vous-même. « Haute » qualité donne une photo plus nette mais c'est plus long.</p>
+<p>Si vous agrandissez la marge, changez le périmètre ou passez en qualité haute, l'outil le voit et recharge tout seul au moment de l'aperçu ou de l'export. Pour une marge de 60 m autour d'un site d'environ 1 km, le carré fait environ 1,1 km de côté (photo à 0,2 m par pixel). Pour 500 m de marge, environ 2 km, et la photo passe à 0,4 m par pixel.</p>
+<p>Le contexte du site, les parcelles, la fiche PLU et les prix DVF sont facultatifs. Dans « Modules », décochez ceux dont vous n'avez pas besoin pour les masquer (boutons et tableaux de gauche). Le choix est gardé sur votre poste.</p>
 <p>« Contexte du site » donne la commune (population, surface, densité, intercommunalité, lien vers le dossier INSEE), les risques connus à l'adresse du centre du site (Géorisques) et les arrêts de transport en commun à moins de la distance choisie (BD TOPO). Voir « Contexte du site » plus bas.</p>
 <p>« Parcelles du site » liste les parcelles du cadastre qui touchent le périmètre, avec la part de chacune dans le site. Voir « Parcelles du site » plus bas.</p>
-<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (service public de l'État, via l'IGN) sur le périmètre. La fiche PLU, à gauche, donne le document (PLU ou PLUi), la ou les zones avec la part du site dans chacune, la date d'entrée en vigueur, le lien vers le règlement, les prescriptions, les informations et les servitudes. Dessous, le tableau des règles : hauteur maximale, emprise au sol (CES), pleine terre, reculs, stationnement, logements sociaux. Le Géoportail donne rarement ces valeurs : quand une prescription en donne une, elle est préremplie avec sa source et le statut « à vérifier ». Sinon, ouvre le règlement, lis la règle de ta zone et remplis la valeur, la source (article, page) et passe le statut à « vérifié ». Une nouvelle recherche ne remplace pas ce que tu as saisi. La surface moyenne d'un logement est une hypothèse de programme, pas une règle du PLU.</p>
+<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (service public de l'État, via l'IGN) sur le périmètre. La fiche PLU, à gauche, donne le document (PLU ou PLUi), la ou les zones avec la part du site dans chacune, la date d'entrée en vigueur, le lien vers le règlement, les prescriptions, les informations et les servitudes. Dessous, le tableau des règles : hauteur maximale, emprise au sol (CES), pleine terre, reculs, stationnement, logements sociaux. Le Géoportail donne rarement ces valeurs : quand une prescription en donne une, elle est préremplie avec sa source et le statut « à vérifier ». Sinon, ouvrez le règlement, lisez la règle de votre zone et remplissez la valeur, la source (article, page) et passez le statut à « vérifié ». Une nouvelle recherche ne remplace pas ce que vous avez saisi. La surface moyenne d'un logement est une hypothèse de programme, pas une règle du PLU.</p>
 <p>La fiche contrôle ensuite les bâtiments : hauteur de chaque bâtiment, CES et part non bâtie de chaque îlot (en rouge si la règle n'est pas respectée). Avec la surface moyenne d'un logement, elle donne le nombre de logements, de logements sociaux et de places de stationnement. « Hauteur → vue » reporte la hauteur maximale dans « PLU max » (étape 9). « Copier la fiche » la met dans le presse-papier pour Excel.</p>
-<p>« Prix DVF » cherche les ventes des cinq dernières années publiées (demandes de valeurs foncières, DGFiP, données publiques) dans le rayon choisi autour du site, sur toutes les communes que le cercle touche. Le tableau donne, par année, le nombre de ventes et le prix au m² (médiane et quartiles) des appartements, des maisons et des locaux d'activité, avec le neuf vendu sur plan (VEFA) à part. Seules les ventes d'un seul logement ou local comptent, et la médiane n'est affichée qu'à partir de 5 ventes. Si le téléchargement est bloqué sur ton poste, télécharge le fichier de la commune sur data.gouv.fr (« DVF géolocalisées ») et charge-le avec « Fichier DVF… ».</p>
+<p>« Prix DVF » cherche les ventes des cinq dernières années publiées (demandes de valeurs foncières, DGFiP, données publiques) dans le rayon choisi autour du site, sur toutes les communes que le cercle touche. Le tableau donne, par année, le nombre de ventes et le prix au m² (médiane et quartiles) des appartements, des maisons et des locaux d'activité, avec le neuf vendu sur plan (VEFA) à part. Seules les ventes d'un seul logement ou local comptent, et la médiane n'est affichée qu'à partir de 5 ventes. Si le téléchargement est bloqué sur votre poste, téléchargez le fichier de la commune sur data.gouv.fr (« DVF géolocalisées ») et chargez-le avec « Fichier DVF… ».</p>
 <h3 id="3-ilots">3. Îlots</h3>
-<p>Trace le contour de chaque îlot, à la main, à partir des parcelles du cadastre ou en décalquant un plan de faisabilité (voir « Îlots : cadastre et plan de faisabilité » plus bas). Les îlots prennent les lettres A, B, C… dans l'ordre. Dans l'image, le nom de chaque îlot est écrit en petit, souligné de sa couleur, sous le coin inférieur droit de l'îlot tel qu'on le voit (il suit la rotation de la vue).</p>
-<p>Un îlot a deux phases : celle où son contour apparaît (souvent 0) et « Construit en phase ». Si tu mets « Construit en phase 3 », tous ses bâtiments réglés sur « Comme l'îlot » apparaissent ensemble en phase 3.</p>
+<p>Tracez le contour de chaque îlot, à la main, à partir des parcelles du cadastre ou en décalquant un plan de faisabilité (voir « Îlots : cadastre et plan de faisabilité » plus bas). Les îlots prennent les lettres A, B, C… dans l'ordre. Dans l'image, le nom de chaque îlot est écrit en petit, souligné de sa couleur, sous le coin inférieur droit de l'îlot tel qu'on le voit (il suit la rotation de la vue).</p>
+<p>Un îlot a deux phases : celle où son contour apparaît (souvent 0) et « Construit en phase ». Si vous mettez « Construit en phase 3 », tous ses bâtiments réglés sur « Comme l'îlot » apparaissent ensemble en phase 3.</p>
 <h3 id="4-demolitions">4. Démolitions</h3>
-<p>Choisis une action, puis clique sur les bâtiments existants (gris) de la carte. Les formes du projet laissent passer les clics, même dans un îlot.</p>
+<p>Choisissez une action, puis cliquez sur les bâtiments existants (gris) de la carte. Les formes du projet laissent passer les clics, même dans un îlot.</p>
 <ul>
 <li>« Démolir » : le bâtiment disparaît à partir de la phase indiquée à côté. Re-clic pour annuler.</li>
-<li>« Couleur » : le bâtiment est mis en couleur dans toutes les images (un commerce à relocaliser par exemple). Choisis la couleur et écris le libellé qui ira dans la légende. Re-clic pour annuler.</li>
-<li>« Démolir tout » : choisis l'îlot (ou tout le périmètre) et la phase, puis le bouton. Tous les bâtiments existants de la zone sont démolis d'un coup, sauf ceux mis en couleur.</li>
+<li>« Couleur » : le bâtiment est mis en couleur dans toutes les images (un commerce à relocaliser par exemple). Choisissez la couleur et écrivez le libellé qui ira dans la légende. Re-clic pour annuler.</li>
+<li>« Démolir tout » : choisissez l'îlot (ou tout le périmètre) et la phase, puis le bouton. Tous les bâtiments existants de la zone sont démolis d'un coup, sauf ceux mis en couleur.</li>
 </ul>
 <p>Les bâtiments existants qui sont sous un bâtiment du projet sont de toute façon enlevés tout seuls à la phase du projet. Dans le scénario à gauche, chaque phase affiche ses démolitions (« Démolition : 12 bâtiments – Îlot A 8, hors îlot 4 »).</p>
-<p>Reclique sur l'action, ou Échap, pour en sortir.</p>
+<p>Recliquez sur l'action, ou Échap, pour en sortir.</p>
 <h3 id="5-espaces-verts-et-eau">5. Espaces verts et eau</h3>
-<p>Parc (herbe avec des arbres), pelouse (herbe), plan d'eau (dégradé et reflets), ou autre tracé au sol. Un tracé au sol (« Autre ») a un style au choix : contour, tirets, remplissage, hachures ou hachures croisées, dans la couleur choisie. C'est utile pour montrer une zone à part (une emprise sous contrat, une zone non constructible…). Les îlots ont le même choix de style dans leur fiche. Leur nom sert dans la liste et dans Google Earth, il n'est pas écrit sur l'image. Seuls les îlots ont leur nom au sol. Souvent à la place de ce qui a été démoli : dessine-les après les démolitions et donne-leur la bonne phase dans leur fiche.</p>
+<p>Parc (herbe avec des arbres), pelouse (herbe), plan d'eau (dégradé et reflets), ou autre tracé au sol. Un tracé au sol (« Autre ») a un style au choix : contour, tirets, remplissage, hachures ou hachures croisées, dans la couleur choisie. C'est utile pour montrer une zone à part (une emprise sous contrat, une zone non constructible…). Les îlots ont le même choix de style dans leur fiche. Leur nom sert dans la liste et dans Google Earth, il n'est pas écrit sur l'image. Seuls les îlots ont leur nom au sol. Souvent à la place de ce qui a été démoli : dessinez-les après les démolitions et donnez-leur la bonne phase dans leur fiche.</p>
 <p><strong>Parking.</strong> Les deux boutons « Parking » dessinent un parking au sol (polygone ou rectangle, ou à main levée). Dans sa fiche :
-- « Rattaché à » : à qui sert le parking (« Hypermarché et galerie », « Strip mall », « Logements »…). La liste propose ce que tu as déjà tapé. C'est ce qui regroupe les parkings dans le tableau et dans la légende.
-- « Places » : « Estimées » par défaut (surface visible divisée par 25 m², circulations comprises), ou « Comptées » si tu connais le vrai nombre.
+- « Rattaché à » : à qui sert le parking (« Hypermarché et galerie », « Strip mall », « Logements »…). La liste propose ce que vous avez déjà tapé. C'est ce qui regroupe les parkings dans le tableau et dans la légende.
+- « Places » : « Estimées » par défaut (surface visible divisée par 25 m², circulations comprises), ou « Comptées » si vous connaissez le vrai nombre.
 - « Jusqu'à la phase » : pour un parking qui disparaît sans que rien ne soit construit dessus. Vide, il reste jusqu'à la fin. Ce champ existe aussi pour les parcs, l'eau et les tracés au sol.
 - « Marquage des places » : des traits fins tous les 2,5 m, en rangées.</p>
-<p>Pour un parking dans un bâtiment (silo, parking en rez-de-chaussée sous des logements) : mets « Parking » en usage ou en usage du RDC dans la fiche du bâtiment, les champs « Rattaché à » et « Places » apparaissent.</p>
+<p>Pour un parking dans un bâtiment (silo, parking en rez-de-chaussée sous des logements) : mettez « Parking » en usage ou en usage du RDC dans la fiche du bâtiment, les champs « Rattaché à » et « Places » apparaissent.</p>
 <p><strong>Ce qui est dessiné par-dessus gagne.</strong> Une surface au sol n'a qu'un usage par phase. Quand deux formes se chevauchent, celle du dessus garde la partie commune, dans cet ordre : bâtiments (du projet et existants gardés), plan d'eau, parc et pelouse, tracé au sol en remplissage (voirie, place), parking. À égalité, la dernière dessinée gagne. L'îlot, le périmètre, les bâtiments à venir en pointillé et les tracés en contour, tirets ou hachures ne coupent rien.</p>
-<p>Rien n'est effacé : ton contour reste entier, l'outil recalcule la partie visible à chaque image. Si tu enlèves le bâtiment ou que tu changes de scénario, le parking revient tout seul. Quand un parking aux places comptées est en partie recouvert, l'outil garde la part de places qui correspond à la surface restante et l'écrit « estimé (prorata) » : ce n'est plus un comptage.</p>
+<p>Rien n'est effacé : votre contour reste entier, l'outil recalcule la partie visible à chaque image. Si vous enlevez le bâtiment ou que vous changez de scénario, le parking revient tout seul. Quand un parking aux places comptées est en partie recouvert, l'outil garde la part de places qui correspond à la surface restante et l'écrit « estimé (prorata) » : ce n'est plus un comptage.</p>
 <h3 id="6-batiments">6. Bâtiments</h3>
-<p>Dessine chaque bâtiment (« Polygone » ou « Rectangle »), ou pose une forme type (voir « Créer les formes »). Un bâtiment dans l'îlot A s'appelle A1, A2… Hors îlot, Bât 1, Bât 2… Tu peux le renommer.</p>
+<p>Dessinez chaque bâtiment (« Polygone » ou « Rectangle »), ou posez une forme type (voir « Créer les formes »). Un bâtiment dans l'îlot A s'appelle A1, A2… Hors îlot, Bât 1, Bât 2… Vous pouvez le renommer.</p>
 <p>Sa fiche à gauche :</p>
 <ul>
 <li>Type. « Bâtiment » pour un volume avec les étages marqués. « Volume simple » pour un socle commercial ou un parking.</li>
@@ -144,101 +207,101 @@ footer p{margin:0 0 6px}
 <li>Façade. Simple (étages marqués), Logements (fenêtres régulières), Logements avec balcons (un balcon de 1,2 m sur deux travées, garde-corps vitré), Bureaux (bandeaux vitrés) ou Commerce en rez-de-chaussée (vitrine en bas, fenêtres au-dessus).</li>
 <li>Îlot. Rattaché tout seul à l'îlot dans lequel il se trouve (« Auto »), ou choisi à la main.</li>
 <li>Phase. Le numéro de la phase où il apparaît, ou « Comme l'îlot ».</li>
-<li>Usage et Usage du RDC. Pour la SDP par usage (voir « Surfaces »). « Usage du RDC » sert aux immeubles mixtes : des logements sur des commerces, par exemple. Laisse « Même usage » sinon.</li>
+<li>Usage et Usage du RDC. Pour la SDP par usage (voir « Surfaces »). « Usage du RDC » sert aux immeubles mixtes : des logements sur des commerces, par exemple. Laissez « Même usage » sinon.</li>
 <li>Couleur.</li>
-<li>Dimensions et orientation. La longueur et la largeur du rectangle qui entoure la forme, et l'angle de son grand côté avec l'axe est-ouest. Change une valeur : la forme est étirée ou tournée autour de son centre (patios compris). Pour un rectangle, ce sont ses vraies dimensions. Pour une forme en L ou en U, elle est étirée en proportion. Ces champs sont dans la fiche de chaque forme, pas seulement des bâtiments.</li>
-<li>Emprise en pointillé avant sa phase. Coche-la pour montrer l'emprise au sol du bâtiment, en pointillé, dans les phases avant sa construction, dès la phase 0 (le site actuel). Pour le faire pour tous les bâtiments d'un coup : « Bâtiments à venir en pointillé » dans l'étape 9.</li>
+<li>Dimensions et orientation. La longueur et la largeur du rectangle qui entoure la forme, et l'angle de son grand côté avec l'axe est-ouest. Changez une valeur : la forme est étirée ou tournée autour de son centre (patios compris). Pour un rectangle, ce sont ses vraies dimensions. Pour une forme en L ou en U, elle est étirée en proportion. Ces champs sont dans la fiche de chaque forme, pas seulement des bâtiments.</li>
+<li>Emprise en pointillé avant sa phase. Cochez-la pour montrer l'emprise au sol du bâtiment, en pointillé, dans les phases avant sa construction, dès la phase 0 (le site actuel). Pour le faire pour tous les bâtiments d'un coup : « Bâtiments à venir en pointillé » dans l'étape 9.</li>
 <li>Opacité. De 0 à 100 %. À 100 % la forme est pleine. Plus bas, on voit à travers (pratique pour un socle, un bâtiment à l'étude ou un plan d'eau). Le réglage existe dans la fiche de chaque forme, pas seulement des bâtiments.</li>
 </ul>
-<p>Patio. Pour une cour fermée au milieu d'un bâtiment : clique le bâtiment, puis « Patio » et dessine le contour de la cour à l'intérieur (polygone ou à main levée). Le bâtiment est creusé sur toute sa hauteur : l'image montre le vide et les murs intérieurs, l'emprise et la SDP sont réduites d'autant, le patio part dans Google Earth et dans le plan masse PDF. La fiche indique le nombre de patios, « retirer » enlève le dernier dessiné. La forme type « Bâtiment à patio » fait un bâtiment rectangulaire avec sa cour (l'épaisseur des ailes est la largeur du bâtiment autour de la cour).</p>
+<p>Patio. Pour une cour fermée au milieu d'un bâtiment : cliquez le bâtiment, puis « Patio » et dessinez le contour de la cour à l'intérieur (polygone ou à main levée). Le bâtiment est creusé sur toute sa hauteur : l'image montre le vide et les murs intérieurs, l'emprise et la SDP sont réduites d'autant, le patio part dans Google Earth et dans le plan masse PDF. La fiche indique le nombre de patios, « retirer » enlève le dernier dessiné. La forme type « Bâtiment à patio » fait un bâtiment rectangulaire avec sa cour (l'épaisseur des ailes est la largeur du bâtiment autour de la cour).</p>
 <p>Tant qu'un bâtiment n'a pas de hauteur, il n'est pas dessiné. La fiche le signale en rouge. Elle signale aussi un bâtiment plus haut que la hauteur max du PLU.</p>
 <p>Les boutons de la fiche : ⌖ zoome sur la forme, ⧉ la duplique (la copie est posée 15 m à côté), ✕ la supprime.</p>
-<p>Tableau des bâtiments. « Copier le tableau » met tous les bâtiments dans le presse-papier (nom, îlot, hauteur, unité, socle, phase, couleur, façade, usage, légende, emprise, SDP). Colle-le dans Excel, modifie ce que tu veux, recopie-le et « Coller un tableau » : les bâtiments sont mis à jour par leur nom. Seules les colonnes présentes changent. Le tableau ne crée pas de bâtiment (il faut une forme dessinée). Les valeurs inconnues sont signalées dans le journal. Ctrl+Z annule le collage.</p>
+<p>Tableau des bâtiments. « Copier le tableau » met tous les bâtiments dans le presse-papier (nom, îlot, hauteur, unité, socle, phase, couleur, façade, usage, légende, emprise, SDP). Collez-le dans Excel, modifiez ce que vous voulez, recopiez-le et « Coller un tableau » : les bâtiments sont mis à jour par leur nom. Seules les colonnes présentes changent. Le tableau ne crée pas de bâtiment (il faut une forme dessinée). Les valeurs inconnues sont signalées dans le journal. Ctrl+Z annule le collage.</p>
 <h3 id="7-phasage">7. Phasage</h3>
-<p>La frise au-dessus de la carte montre les phases. Clic sur une phase pour l'afficher, puis donne-lui un nom dans l'étape 7 (ou double-clic sur la phase). Le nom apparaît dans la frise, dans la légende et dans le KML. « + phase » ajoute une phase. « Supprimer la phase » enlève la phase affichée si elle est vide, et les phases suivantes reculent d'un numéro.</p>
-<p>Scénarios. Pour comparer des variantes du même projet (une version dense et une version basse, deux implantations…). « ＋ Dupliquer » crée le scénario B, copie de celui qui est affiché. Modifie-le librement : formes, hauteurs, démolitions, phases, étiquettes. Le menu de l'étape 7, ou celui au-dessus de la carte, passe d'un scénario à l'autre. « Renommer » et « Supprimer » agissent sur le scénario affiché. Le site, les données publiques et les réglages de vue sont communs. Voir « Scénarios ».</p>
+<p>La frise au-dessus de la carte montre les phases. Clic sur une phase pour l'afficher, puis donnez-lui un nom dans l'étape 7 (ou double-clic sur la phase). Le nom apparaît dans la frise, dans la légende et dans le KML. « + phase » ajoute une phase. « Supprimer la phase » enlève la phase affichée si elle est vide, et les phases suivantes reculent d'un numéro.</p>
+<p>Scénarios. Pour comparer des variantes du même projet (une version dense et une version basse, deux implantations…). « ＋ Dupliquer » crée le scénario B, copie de celui qui est affiché. Modifiez-le librement : formes, hauteurs, démolitions, phases, étiquettes. Le menu de l'étape 7, ou celui au-dessus de la carte, passe d'un scénario à l'autre. « Renommer » et « Supprimer » agissent sur le scénario affiché. Le site, les données publiques et les réglages de vue sont communs. Voir « Scénarios ».</p>
 <h3 id="8-etiquettes-et-fleches">8. Étiquettes et flèches</h3>
 <p>Pour nommer un commerce, un équipement ou montrer un transfert dans l'image.</p>
 <ul>
 <li>Étiquette : clic sur le point visé, puis clic là où va le texte. Le texte est relié au point par un trait. Si le point est sur un bâtiment, le trait va sur son toit (au sol si le bâtiment n'est pas encore construit dans cette phase).</li>
 <li>Flèche : clic au départ, puis clic à l'arrivée. Une flèche courbe est tracée au sol. Son texte (facultatif) se met au milieu.</li>
 </ul>
-<p>Elles apparaissent dans la phase affichée dans la frise. Ensuite, dans « Étiquettes et flèches » à gauche, chaque étiquette ou flèche a sa fiche : le texte (Entrée pour aller à la ligne), la couleur, les phases où elle apparaît (coche une ou plusieurs phases, ou « toutes »), et pour une flèche la courbure et ⇄ pour inverser le sens. Sur la carte, glisse ses points pour la déplacer. Celles qui ne sont pas dans la phase affichée sont pâles.</p>
+<p>Elles apparaissent dans la phase affichée dans la frise. Ensuite, dans « Étiquettes et flèches » à gauche, chaque étiquette ou flèche a sa fiche : le texte (Entrée pour aller à la ligne), la couleur, les phases où elle apparaît (cochez une ou plusieurs phases, ou « toutes »), et pour une flèche la courbure et ⇄ pour inverser le sens. Sur la carte, glissez ses points pour la déplacer. Celles qui ne sont pas dans la phase affichée sont pâles.</p>
 <h3 id="9-vue">9. Vue</h3>
 <ul>
 <li>Vues toutes prêtes : depuis le sud, l'ouest, le nord ou l'est, et un angle rasant (30°), standard (40°) ou plongeant (55°). Un clic et l'aperçu se met à jour.</li>
-<li>Angle et rotation à la main avec les curseurs. Le plus rapide : dans l'onglet « Axonométrie », maintiens Ctrl ou Maj et glisse sur l'image (de gauche à droite ça tourne, de haut en bas ça incline). Pendant le geste, une vue simplifiée suit la souris sans à-coups : la photo ou le Plan IGN, les bâtiments avec leurs couleurs et leurs étages, sans ombres, arbres ni textes. Quand tu lâches, l'image complète se recalcule. Si ton poste ne permet pas cette vue rapide, l'image suit en basse définition comme avant. Ce n'est pas tout à fait Google Earth : l'axonométrie n'a pas de point de vue (pas de perspective), donc « regarder depuis un point fixe » n'existe pas. Ctrl et Maj font la même chose : la vue tourne autour du centre du périmètre, qui reste au centre de l'image.</li>
+<li>Angle et rotation à la main avec les curseurs. Le plus rapide : dans l'onglet « Axonométrie », maintenez Ctrl ou Maj et glissez sur l'image (de gauche à droite ça tourne, de haut en bas ça incline). Pendant le geste, une vue simplifiée suit la souris sans à-coups : la photo ou le Plan IGN, les bâtiments avec leurs couleurs et leurs étages, sans ombres, arbres ni textes. Quand vous lâchez, l'image complète se recalcule. Si votre poste ne permet pas cette vue rapide, l'image suit en basse définition comme avant. Ce n'est pas tout à fait Google Earth : l'axonométrie n'a pas de point de vue (pas de perspective), donc « regarder depuis un point fixe » n'existe pas. Ctrl et Maj font la même chose : la vue tourne autour du centre du périmètre, qui reste au centre de l'image.</li>
 <li>Marge. Les mètres ajoutés autour du périmètre. C'est elle qui décide combien de quartier on voit.</li>
 <li>PLU max. La hauteur maximale du PLU du site, en trait orange sur les bâtiments. À changer à chaque site.</li>
 <li>Fond : photo aérienne, Plan IGN ou les deux (deux images par phase).</li>
 <li>Soleil. « Ombre standard » donne une ombre qui rend bien. « Position du soleil » calcule l'ombre pour une date et une heure sur ce site.</li>
 <li>Cases à cocher : légende en haut à gauche, échelle en bas à gauche, nord en haut à droite (la flèche suit la rotation de la vue), bâtiments à venir en pointillé (l'emprise au sol des bâtiments des phases suivantes, dans leur couleur, avec une ligne « Bâtiments à venir » dans la légende), textes sur les toits, noms des rues, toits en rouge pour les bâtiments trop hauts.</li>
 </ul>
-<p>La légende reprend par défaut le nom de chaque bâtiment. Pour regrouper, donne le même libellé à plusieurs bâtiments dans « Légende », à gauche (par exemple « Logements ») : s'ils ont la même couleur, ils font une seule ligne.</p>
+<p>La légende reprend par défaut le nom de chaque bâtiment. Pour regrouper, donnez le même libellé à plusieurs bâtiments dans « Légende », à gauche (par exemple « Logements ») : s'ils ont la même couleur, ils font une seule ligne.</p>
 <p>L'échelle vaut pour les longueurs mesurées au sol, à l'horizontale (parallèles au bas de l'image). En profondeur et en hauteur, les distances sont raccourcies par l'inclinaison.</p>
 <h3 id="10-exporter">10. Exporter</h3>
 <ul>
-<li>« Image de la phase affichée » ou « Images de toutes les phases ». Quand il y a plusieurs images, l'outil te demande une fois dans quel dossier les enregistrer et les y met toutes. Le cadrage est le même pour toutes les phases, ce qui permet la transition Morphose dans PowerPoint.</li>
+<li>« Image de la phase affichée » ou « Images de toutes les phases ». Quand il y a plusieurs images, l'outil vous demande une fois dans quel dossier les enregistrer et les y met toutes. Le cadrage est le même pour toutes les phases, ce qui permet la transition Morphose dans PowerPoint.</li>
 <li>« PowerPoint » : les images dans le modèle Altarea, sans titre ni sources, avec le numéro de page du modèle. Deux choix :</li>
 <li>« Une phase par diapositive (Morphose) » : une diapositive par phase (deux par phase si le fond est « Les deux »), même cadrage partout, transition Morphose entre les phases.</li>
 <li>« Tout le phasage sur une diapositive (au clic) » : toutes les phases sur une seule diapositive, empilées au même endroit. En diaporama, chaque clic fait apparaître la phase suivante en fondu par-dessus la précédente. Dans le volet Sélection, les images portent le nom de leur phase. Avec « Les deux », une diapositive par fond. Le modèle Altarea est dans l'outil. « Autre modèle… » permet d'en prendre un autre (.potx ou .pptx) pour la session : l'outil utilise sa disposition « Boxes », sinon « Titre seul ».</li>
 <li>« Google Earth » pour voir les volumes dans Google Earth Pro ou Web, un dossier par phase. Clic sur un bâtiment : fiche avec hauteur (R+n et en mètres), niveaux, emprise au sol, SDP approchée, façade, îlot, phase, légende. L'attique est un volume à part. Clic sur un îlot : surface, nombre de bâtiments, emprise bâtie, CES (part de l'îlot couverte par les bâtiments) et SDP. Le fichier s'ouvre sur une vue inclinée du site.</li>
-<li>« Plan masse PDF » : le plan de la phase affichée, vu de dessus, nord en haut, à l'échelle (A3 ou A4 paysage). Le cadrage montre tout le site, seulement la zone du projet (îlots, bâtiments, espaces verts) ou un îlot : sur un grand site, « cadré sur le projet » ou sur un îlot donne une échelle plus grande et des noms lisibles. « échelle auto » prend la plus grande échelle où tout le site tient (1/500, 1/1000, 1/2000…), ou choisis-la. Bâtiments existants conservés en gris, bâtiments du projet dans leur couleur avec leurs patios, îlots, espaces verts, périmètre en tirets, nom et hauteur des bâtiments (quand ils sont assez grands sur le papier), nord, barre d'échelle et cartouche (opération, phase, échelle, date, emprise, CES, SDP approchée, sources). « Photo IGN en fond » ajoute la photo aérienne sous les tracés. Pour imprimer à l'échelle, choisis « Taille réelle » (100 %) dans la fenêtre d'impression.</li>
-<li>« 🎬 Vidéo du phasage » : les phases l'une après l'autre, avec un fondu. Règle la pause sur chaque phase et la durée du fondu en secondes, la largeur de l'image, et coche « Nom des phases dans la vidéo » pour l'écrire en bas à gauche. La vidéo s'enregistre en temps réel (5 phases avec 3 s de pause et 1 s de fondu : environ 20 secondes). Le fichier est en MP4 dans Chrome récent, sinon en WebM. Un second clic sur le bouton arrête l'enregistrement. Dans PowerPoint : Insertion, Vidéo, Ce périphérique.</li>
+<li>« Plan masse PDF » : le plan de la phase affichée, vu de dessus, nord en haut, à l'échelle (A3 ou A4 paysage). Le cadrage montre tout le site, seulement la zone du projet (îlots, bâtiments, espaces verts) ou un îlot : sur un grand site, « cadré sur le projet » ou sur un îlot donne une échelle plus grande et des noms lisibles. « échelle auto » prend la plus grande échelle où tout le site tient (1/500, 1/1000, 1/2000…), ou choisissez-la. Bâtiments existants conservés en gris, bâtiments du projet dans leur couleur avec leurs patios, îlots, espaces verts, périmètre en tirets, nom et hauteur des bâtiments (quand ils sont assez grands sur le papier), nord, barre d'échelle et cartouche (opération, phase, échelle, date, emprise, CES, SDP approchée, sources). « Photo IGN en fond » ajoute la photo aérienne sous les tracés. Pour imprimer à l'échelle, choisissez « Taille réelle » (100 %) dans la fenêtre d'impression.</li>
+<li>« 🎬 Vidéo du phasage » : les phases l'une après l'autre, avec un fondu. Réglez la pause sur chaque phase et la durée du fondu en secondes, la largeur de l'image, et cochez « Nom des phases dans la vidéo » pour l'écrire en bas à gauche. La vidéo s'enregistre en temps réel (5 phases avec 3 s de pause et 1 s de fondu : environ 20 secondes). Le fichier est en MP4 dans Chrome récent, sinon en WebM. Un second clic sur le bouton arrête l'enregistrement. Dans PowerPoint : Insertion, Vidéo, Ce périphérique.</li>
 <li>« ▶ Présentation plein écran » : les images des phases en plein écran, pour une réunion sans PowerPoint. Flèches du clavier, espace ou clic sur l'image pour passer à la phase suivante, Échap pour sortir.</li>
 <li>Avec plusieurs scénarios, la colonne « Scénarios » apparaît. « PowerPoint de comparaison » fait une diapositive par scénario (sa dernière phase), avec la transition Morphose entre les scénarios. « Copier la comparaison » met dans le presse-papier, pour Excel, le nombre de bâtiments, l'emprise, le CES, la SDP approchée par usage, la hauteur maximale et le nombre de phases de chaque scénario.</li>
 <li>« ✓ Contrôler la scène » : la liste des bâtiments sans hauteur, qui dépassent du périmètre, qui se superposent (sauf un bâtiment « Posé sur » un socle) ou réglés « comme l'îlot » hors de tout îlot. Clic sur un nom pour aller au bâtiment. Ce contrôle s'affiche aussi avant le premier export s'il trouve quelque chose : « Exporter quand même » ne le redemande plus jusqu'à la fermeture de la page.</li>
-<li>« Enregistrer la scène » : le fichier de travail. Il garde les formes, les réglages, les phases, la légende, les scénarios et ce que tu as fait des bâtiments existants. Range-le dans le dossier de l'opération.</li>
+<li>« Enregistrer la scène » : le fichier de travail. Il garde les formes, les réglages, les phases, la légende, les scénarios et ce que vous avez fait des bâtiments existants. Rangez-le dans le dossier de l'opération.</li>
 </ul>
-<p>« Demander à Copilot » : écris ta question, puis « Copier pour Copilot ». L'outil met dans le presse-papier ta question avec un résumé de l'outil, l'état de ta scène et le tableau des bâtiments. Colle tout dans Copilot (Ctrl+V). Copilot ne voit ni la page ni la carte, seulement ce texte. S'il te rend un tableau des bâtiments, copie-le et utilise « Coller un tableau » (étape 6).</p>
-<p>L'outil garde aussi le dessin en cours dans Chrome. Si tu fermes la page par erreur, en la rouvrant il te propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
+<p>« Demander à Copilot » : écrivez votre question, puis « Copier pour Copilot ». L'outil met dans le presse-papier votre question avec un résumé de l'outil, l'état de votre scène et le tableau des bâtiments. Collez tout dans Copilot (Ctrl+V). Copilot ne voit ni la page ni la carte, seulement ce texte. S'il vous rend un tableau des bâtiments, copiez-le et utilisez « Coller un tableau » (étape 6).</p>
+<p>L'outil garde aussi le dessin en cours dans Chrome. Si vous fermez la page par erreur, en la rouvrant il vous propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
 <h2 id="creer-les-formes">Créer les formes</h2>
 <p>Les boutons de dessin sont dans les étapes 1 (périmètre), 3 (îlots), 5 (espaces verts) et 6 (bâtiments), avec les boutons « Corriger » :</p>
 <ul>
-<li>Polygone (ou Périmètre, Îlot, Parc…). Clique sur chaque angle, dans l'ordre. Pendant le tracé, la longueur du côté en cours, l'angle avec le côté précédent et la surface s'affichent à côté du curseur, et chaque côté déjà tracé porte sa longueur. Pour fermer : clic sur le premier point, double-clic ou Entrée.</li>
-<li>Longueur exacte : après un clic, tape la longueur au clavier (par exemple 32,5) puis Entrée. Le point est posé à cette distance, dans la direction du curseur.</li>
-<li>Angles droits : maintiens Maj. Le côté en cours reste d'équerre ou parallèle au côté précédent (pour le premier côté, à la façade la plus proche). Avec Maj, il s'arrête aussi tout seul dans l'alignement d'un angle ou d'une façade voisine.</li>
+<li>Polygone (ou Périmètre, Îlot, Parc…). Cliquez sur chaque angle, dans l'ordre. Pendant le tracé, la longueur du côté en cours, l'angle avec le côté précédent et la surface s'affichent à côté du curseur, et chaque côté déjà tracé porte sa longueur. Pour fermer : clic sur le premier point, double-clic ou Entrée.</li>
+<li>Longueur exacte : après un clic, tapez la longueur au clavier (par exemple 32,5) puis Entrée. Le point est posé à cette distance, dans la direction du curseur.</li>
+<li>Angles droits : maintenez Maj. Le côté en cours reste d'équerre ou parallèle au côté précédent (pour le premier côté, à la façade la plus proche). Avec Maj, il s'arrête aussi tout seul dans l'alignement d'un angle ou d'une façade voisine.</li>
 <li>Accroche : le curseur s'accroche aux angles des formes et des bâtiments existants, le long de leurs façades et dans le prolongement d'une façade voisine (un trait orange en pointillé montre l'alignement). Le petit texte orange dit à quoi il est accroché (angle, sur la façade, aligné).</li>
 <li>⌫ retire le dernier point. Échap abandonne le tracé.</li>
-<li>Rectangle. Clic sur un coin, puis sur le coin opposé, ou tape largeur x profondeur (par exemple 40x15) puis Entrée. Si le premier coin est accroché à une façade, le rectangle prend l'orientation de cette façade, sinon il est nord-sud.</li>
-<li>À main levée (étapes 3, 5 et 6). Coche « ✍ à main levée », puis clique le bouton de dessin (Polygone, Îlot, Parc…). Garde le clic enfoncé, fais le tour de la forme, lâche. L'outil la remet au propre : un bâtiment ou un îlot est mis d'équerre (angles droits, petits décrochés du trait supprimés), et s'il passe tout près d'un bâtiment, d'un îlot ou du périmètre, il prend la même orientation et se colle à sa façade. Un parc, une pelouse ou un plan d'eau est lissé. Maintiens Maj en lâchant pour garder une forme libre (seulement simplifiée), par exemple un bâtiment en biais. Pendant le trait, la carte ne bouge pas. Si le résultat ne va pas, Ctrl+Z et recommence. C'est fait pour esquisser vite. Pour décalquer une faisabilité au mètre près, les points restent plus précis.</li>
-<li>Clic sur une forme : elle passe en bleu. Glisse-la pour la déplacer. Le rond ⟳ au-dessus la fait tourner autour de son centre, comme dans PowerPoint (avec Maj, par pas de 15°). Clic à côté ou Échap pour la lâcher.</li>
-<li>Déplacer un angle : sur la forme choisie, un rond est à chaque angle. Glisse-le : il s'accroche aux angles, aux façades et aux alignements des formes voisines, et les longueurs des deux côtés et l'angle s'affichent. Avec Maj, il glisse le long d'un des deux côtés (pour allonger un côté sans casser l'équerre). Clic droit sur un rond : l'angle est supprimé. Double-clic sur un carré (voir ci-dessous) : un angle est ajouté au milieu du côté.</li>
+<li>Rectangle. Clic sur un coin, puis sur le coin opposé, ou tapez largeur x profondeur (par exemple 40x15) puis Entrée. Si le premier coin est accroché à une façade, le rectangle prend l'orientation de cette façade, sinon il est nord-sud.</li>
+<li>À main levée (étapes 3, 5 et 6). Cochez « ✍ à main levée », puis cliquez le bouton de dessin (Polygone, Îlot, Parc…). Gardez le clic enfoncé, faites le tour de la forme, lâchez. L'outil la remet au propre : un bâtiment ou un îlot est mis d'équerre (angles droits, petits décrochés du trait supprimés), et s'il passe tout près d'un bâtiment, d'un îlot ou du périmètre, il prend la même orientation et se colle à sa façade. Un parc, une pelouse ou un plan d'eau est lissé. Maintenez Maj en lâchant pour garder une forme libre (seulement simplifiée), par exemple un bâtiment en biais. Pendant le trait, la carte ne bouge pas. Si le résultat ne va pas, Ctrl+Z et recommencez. C'est fait pour esquisser vite. Pour décalquer une faisabilité au mètre près, les points restent plus précis.</li>
+<li>Clic sur une forme : elle passe en bleu. Glissez-la pour la déplacer. Le rond ⟳ au-dessus la fait tourner autour de son centre, comme dans PowerPoint (avec Maj, par pas de 15°). Clic à côté ou Échap pour la lâcher.</li>
+<li>Déplacer un angle : sur la forme choisie, un rond est à chaque angle. Glissez-le : il s'accroche aux angles, aux façades et aux alignements des formes voisines, et les longueurs des deux côtés et l'angle s'affichent. Avec Maj, il glisse le long d'un des deux côtés (pour allonger un côté sans casser l'équerre). Clic droit sur un rond : l'angle est supprimé. Double-clic sur un carré (voir ci-dessous) : un angle est ajouté au milieu du côté.</li>
 <li>Alt + clic : choisit la forme en dessous (par exemple le socle sous un bâtiment). Chaque Alt + clic passe à la suivante.</li>
-<li>Étirer une façade : sur la forme choisie, un petit carré bleu est au milieu de chaque côté. Glisse-le pour avancer ou reculer ce côté, par pas de 10 cm. Les côtés voisins gardent leur direction, donc un bâtiment d'équerre reste d'équerre. Le décalage et la longueur des côtés voisins s'affichent pendant le geste, et le côté s'aligne tout seul sur une façade parallèle proche. Si un patio se retrouve coupé par le contour, il devient une encoche.</li>
-<li>Sommets. Pour retoucher plusieurs formes à la suite. Les longueurs des deux côtés et l'angle s'affichent pendant que tu déplaces un sommet. N'agit que sur les formes de l'étape en cours : les îlots à l'étape 3, les espaces verts à l'étape 5, les bâtiments à l'étape 6. Déplace un angle en le faisant glisser, ajoute un angle en cliquant au milieu d'un côté, supprime-le d'un clic droit.</li>
+<li>Étirer une façade : sur la forme choisie, un petit carré bleu est au milieu de chaque côté. Glissez-le pour avancer ou reculer ce côté, par pas de 10 cm. Les côtés voisins gardent leur direction, donc un bâtiment d'équerre reste d'équerre. Le décalage et la longueur des côtés voisins s'affichent pendant le geste, et le côté s'aligne tout seul sur une façade parallèle proche. Si un patio se retrouve coupé par le contour, il devient une encoche.</li>
+<li>Sommets. Pour retoucher plusieurs formes à la suite. Les longueurs des deux côtés et l'angle s'affichent pendant que vous déplacez un sommet. N'agit que sur les formes de l'étape en cours : les îlots à l'étape 3, les espaces verts à l'étape 5, les bâtiments à l'étape 6. Déplacez un angle en le faisant glisser, ajoutez un angle en cliquant au milieu d'un côté, supprimez-le d'un clic droit.</li>
 <li>Effacer. Clic sur la forme à supprimer (là aussi, seulement les formes de l'étape en cours).</li>
 <li>Annuler (ou Ctrl+Z). Revient en arrière. Rétablir (ou Ctrl+Y) refait ce qui vient d'être annulé.</li>
 </ul>
-<p>Reclique sur le bouton, ou appuie sur Échap, pour sortir d'un mode.</p>
-<p>Formes types (étape 6) : choisis rectangle, bâtiment à patio, L, U, T ou cercle. Le croquis montre à quoi correspondent la longueur, la largeur et l'épaisseur des ailes (pour un cercle, seulement le diamètre). Remplis-les en mètres, puis « Placer au centre de la carte ». Tu la places ensuite en la faisant glisser, et tu la tournes avec le rond ⟳.</p>
+<p>Recliquez sur le bouton, ou appuyez sur Échap, pour sortir d'un mode.</p>
+<p>Formes types (étape 6) : choisissez rectangle, bâtiment à patio, L, U, T ou cercle. Le croquis montre à quoi correspondent la longueur, la largeur et l'épaisseur des ailes (pour un cercle, seulement le diamètre). Remplissez-les en mètres, puis « Placer au centre de la carte ». Vous la placez ensuite en la faisant glisser, et vous la tournez avec le rond ⟳.</p>
 <p>Quelques conseils :</p>
 <ul>
-<li>Un socle et le bâtiment posé dessus, ce sont deux formes. Dessine d'abord le socle (« Volume simple »), puis le bâtiment par-dessus avec « Posé sur » égal à la hauteur du socle.</li>
+<li>Un socle et le bâtiment posé dessus, ce sont deux formes. Dessinez d'abord le socle (« Volume simple »), puis le bâtiment par-dessus avec « Posé sur » égal à la hauteur du socle.</li>
 <li>Un attique ou un bâtiment en gradins se fait de la même façon, avec plusieurs formes posées les unes sur les autres.</li>
-<li>Pour une série de bâtiments identiques, dessine le premier et duplique-le.</li>
+<li>Pour une série de bâtiments identiques, dessinez le premier et dupliquez-le.</li>
 </ul>
 <h3 id="bibliotheque-de-typologies">Bibliothèque de typologies</h3>
-<p>Pour réutiliser un bâtiment type d'une opération à l'autre (un plot R+5 en logements, une barre de bureaux…). Clique le bâtiment, puis « ＋ Typologie » (étape 6) et donne-lui un nom. L'outil garde sa forme, ses patios, sa hauteur, son attique, sa façade, sa couleur et ses usages. La typologie apparaît dans « Forme type », sous « Mes typologies », avec son croquis. « Placer au centre de la carte » la pose dans la phase affichée, à déplacer et tourner ensuite. « Retirer » l'enlève de la bibliothèque.</p>
-<p>La bibliothèque est gardée dans Chrome, sur ton poste. « Exporter » en fait un fichier (« ADU - Typologies.json ») à ranger sur le serveur ou à envoyer à l'équipe. « Importer » ajoute les typologies d'un fichier à ta bibliothèque (une typologie du même nom est remplacée).</p>
+<p>Pour réutiliser un bâtiment type d'une opération à l'autre (un plot R+5 en logements, une barre de bureaux…). Cliquez le bâtiment, puis « ＋ Typologie » (étape 6) et donnez-lui un nom. L'outil garde sa forme, ses patios, sa hauteur, son attique, sa façade, sa couleur et ses usages. La typologie apparaît dans « Forme type », sous « Mes typologies », avec son croquis. « Placer au centre de la carte » la pose dans la phase affichée, à déplacer et tourner ensuite. « Retirer » l'enlève de la bibliothèque.</p>
+<p>La bibliothèque est gardée dans Chrome, sur votre poste. « Exporter » en fait un fichier (« ADU - Typologies.json ») à ranger sur le serveur ou à envoyer à l'équipe. « Importer » ajoute les typologies d'un fichier à votre bibliothèque (une typologie du même nom est remplacée).</p>
 <h3 id="depuis-google-earth">Depuis Google Earth</h3>
-<p>Tu peux aussi dessiner dans Google Earth et importer le KML. Chaque forme arrive avec son nom, il faut ensuite compléter les fiches. Pour gagner du temps, mets les infos dans le nom de la forme, séparées par des barres : « A1 | R+6 | violet | phase 2 ». Les formes dont le nom commence par « Îlot », « Parc », « Pelouse » ou « Bassin » sont reconnues toutes seules.</p>
+<p>Vous pouvez aussi dessiner dans Google Earth et importer le KML. Chaque forme arrive avec son nom, il faut ensuite compléter les fiches. Pour gagner du temps, mettez les infos dans le nom de la forme, séparées par des barres : « A1 | R+6 | violet | phase 2 ». Les formes dont le nom commence par « Îlot », « Parc », « Pelouse » ou « Bassin » sont reconnues toutes seules.</p>
 <h3 id="importer-un-plan-ou-un-fichier-sig">Importer un plan ou un fichier SIG</h3>
 <p>« Importer un fichier » (étape 1) lit aussi :</p>
 <ul>
 <li>un DXF d'architecte (plan masse exporté d'AutoCAD ou d'ArchiCAD, en texte) : les polylignes fermées, par calque. Les lignes, arcs, textes, cotes et blocs sont comptés et ignorés. Les unités du fichier (mm, cm, m) sont prises en compte. Un contour fermé dessiné à l'intérieur d'un bâtiment, sur le même calque, devient un patio.</li>
 <li>un GeoJSON ou un shapefile (le zip avec au moins les fichiers .shp, .dbf et .prj), par exemple un export QGIS ou un fichier de la collectivité.</li>
 </ul>
-<p>Une fenêtre s'ouvre. Elle indique le nombre de polygones et ce qui est ignoré. Vérifie les coordonnées : l'outil reconnaît le Lambert-93, les coniques CC42 à CC50 et le WGS84 (longitude, latitude). Un DXF dessiné sans géoréférencement est en « Local ». Choisis ensuite, couche par couche, ce que deviennent les formes (bâtiment, volume simple, îlot, parc, périmètre…) ou « Ignorer ». Pour un GeoJSON ou un shapefile, « Couches selon » regroupe les formes par la valeur d'un attribut (par exemple le type) et « Nom pris dans » donne l'attribut du nom.</p>
-<p>En « Local », les formes sont posées au centre de la carte et l'outil passe au calage, comme pour un plan : clique un point reconnaissable des formes importées (un angle de bâtiment), puis le même point sur la photo. Deux fois, avec des points éloignés. Les formes se mettent en place, à la bonne échelle et dans le bon sens. Échap abandonne le calage.</p>
-<p>Après l'import, complète les fiches : hauteur, phase, couleur.</p>
+<p>Une fenêtre s'ouvre. Elle indique le nombre de polygones et ce qui est ignoré. Vérifiez les coordonnées : l'outil reconnaît le Lambert-93, les coniques CC42 à CC50 et le WGS84 (longitude, latitude). Un DXF dessiné sans géoréférencement est en « Local ». Choisissez ensuite, couche par couche, ce que deviennent les formes (bâtiment, volume simple, îlot, parc, périmètre…) ou « Ignorer ». Pour un GeoJSON ou un shapefile, « Couches selon » regroupe les formes par la valeur d'un attribut (par exemple le type) et « Nom pris dans » donne l'attribut du nom.</p>
+<p>En « Local », les formes sont posées au centre de la carte et l'outil passe au calage, comme pour un plan : cliquez un point reconnaissable des formes importées (un angle de bâtiment), puis le même point sur la photo. Deux fois, avec des points éloignés. Les formes se mettent en place, à la bonne échelle et dans le bon sens. Échap abandonne le calage.</p>
+<p>Après l'import, complétez les fiches : hauteur, phase, couleur.</p>
 <h2 id="mesurer-sur-la-carte">Mesurer sur la carte</h2>
 <p>Les boutons 📏 et 📐, en haut à gauche de la carte, sous le zoom, marchent à toutes les étapes.</p>
 <ul>
-<li>📏 Distance : clique chaque point de la ligne, la longueur cumulée s'affiche au dernier point.</li>
-<li>📐 Surface : clique chaque angle, la surface et le contour s'affichent.</li>
+<li>📏 Distance : cliquez chaque point de la ligne, la longueur cumulée s'affiche au dernier point.</li>
+<li>📐 Surface : cliquez chaque angle, la surface et le contour s'affichent.</li>
 </ul>
-<p>Double-clic pour finir : le résultat reste sur la carte et va dans le journal. Échap, ou un nouveau clic sur le bouton, efface la mesure. Les mesures sont en Lambert-93, au sol, à l'horizontale.</p>
+<p>Double-clic pour finir : le résultat reste sur la carte et allez dans le journal. Échap, ou un nouveau clic sur le bouton, efface la mesure. Les mesures sont en Lambert-93, au sol, à l'horizontale.</p>
 <h2 id="scenarios">Scénarios</h2>
 <p>Un scénario est une variante complète du projet : formes, hauteurs, démolitions, phases, légende et étiquettes. Le site, les données publiques et la vue sont les mêmes pour tous. Tous les scénarios sont dans la même scène et dans le même fichier.</p>
 <ul>
@@ -249,24 +312,24 @@ footer p{margin:0 0 6px}
 </ul>
 <h2 id="ilots-cadastre-et-plan-de-faisabilite">Îlots : cadastre et plan de faisabilité</h2>
 <h3 id="contour-depuis-le-cadastre">Contour depuis le cadastre</h3>
-<p>Pour le contour d'un îlot ou du site, sans le dessiner à la main. Dans l'étape 1 (« Cadastre ») ou 3 (« Parcelles du cadastre »), clique, puis sur les parcelles à réunir (re-clique pour en retirer une). Ensuite « Créer un îlot » ou « Créer le périmètre ». L'outil réunit les parcelles en un seul contour. C'est le terrain de l'îlot, pas un bâtiment : les bâtiments se dessinent dedans, avec leurs retraits.</p>
+<p>Pour le contour d'un îlot ou du site, sans le dessiner à la main. Dans l'étape 1 (« Cadastre ») ou 3 (« Parcelles du cadastre »), cliquez, puis sur les parcelles à réunir (re-clique pour en retirer une). Ensuite « Créer un îlot » ou « Créer le périmètre ». L'outil réunit les parcelles en un seul contour. C'est le terrain de l'îlot, pas un bâtiment : les bâtiments se dessinent dedans, avec leurs retraits.</p>
 <h3 id="caler-un-plan-de-faisabilite">Caler un plan de faisabilité</h3>
 <p>Pour décalquer les emprises d'une faisabilité. Le plan peut être une image (PNG ou JPG) ou directement le PDF de l'architecte.</p>
 <ol>
-<li>Dans l'étape 3, « Plan de faisabilité » et choisis l'image ou le PDF. Si le PDF a plusieurs pages, une fenêtre les montre en petit : clique sur celle du plan. Le plan apparaît au centre de la carte, en transparence.</li>
-<li>Place-la à peu près : glisse la poignée ✥ pour la déplacer, règle la largeur en mètres et la rotation. L'opacité se règle aussi.</li>
-<li>« Caler sur 3 points » : clique un point bien reconnaissable sur le plan (un angle de bâtiment existant, un carrefour), puis le même point sur la carte. Trois fois, avec des points éloignés les uns des autres. Le plan se met en place.</li>
-<li>« Fixer le plan » : la barre du plan se ferme, la poignée ✥ disparaît, le plan reste affiché et ne bouge plus. Dessine les emprises par-dessus avec « Polygone » ou « Rectangle ». Pour le déplacer ou le recaler, « Modifier le calage » (étape 3, à côté de « Plan de faisabilité »). La scène garde le plan fixé.
-   Avec un PDF exporté d'un logiciel de dessin (pas un scan), « Lire les formes » dans la barre du plan fait une partie du travail. L'outil lit les contours fermés du dessin, leur couleur et leur calque, et les textes posés dedans (« R+5 » donne la hauteur, « A1 » le nom). Une fenêtre les liste par calque et par couleur, et la carte les montre en orange. Coche ceux que tu veux garder (la case du groupe coche tout le groupe), corrige la hauteur ou le nom, puis « Créer les bâtiments cochés ». Ils arrivent dans la phase affichée (la phase 1 si tu es sur « Site actuel »). Rien n'est créé sans ton accord, et chaque bâtiment se corrige ensuite dans sa fiche. Les formes trop petites (moins de 15 m²) ou trop grandes (le cadre de la page) ne sont pas proposées. Avec un PDF scanné, il n'y a pas de dessin à lire : l'outil te le dit, et tu dessines à la main sur le plan calé.</li>
-<li>« Retirer » enlève le plan quand tu as fini.</li>
+<li>Dans l'étape 3, « Plan de faisabilité » et choisissez l'image ou le PDF. Si le PDF a plusieurs pages, une fenêtre les montre en petit : cliquez sur celle du plan. Le plan apparaît au centre de la carte, en transparence.</li>
+<li>Placez-la à peu près : glissez la poignée ✥ pour la déplacer, réglez la largeur en mètres et la rotation. L'opacité se règle aussi.</li>
+<li>« Caler sur 3 points » : cliquez un point bien reconnaissable sur le plan (un angle de bâtiment existant, un carrefour), puis le même point sur la carte. Trois fois, avec des points éloignés les uns des autres. Le plan se met en place.</li>
+<li>« Fixer le plan » : la barre du plan se ferme, la poignée ✥ disparaît, le plan reste affiché et ne bouge plus. Dessinez les emprises par-dessus avec « Polygone » ou « Rectangle ». Pour le déplacer ou le recaler, « Modifier le calage » (étape 3, à côté de « Plan de faisabilité »). La scène garde le plan fixé.
+   Avec un PDF exporté d'un logiciel de dessin (pas un scan), « Lire les formes » dans la barre du plan fait une partie du travail. L'outil lit les contours fermés du dessin, leur couleur et leur calque, et les textes posés dedans (« R+5 » donne la hauteur, « A1 » le nom). Une fenêtre les liste par calque et par couleur, et la carte les montre en orange. Cochez ceux que vous voulez garder (la case du groupe coche tout le groupe), corrigez la hauteur ou le nom, puis « Créer les bâtiments cochés ». Ils arrivent dans la phase affichée (la phase 1 si vous êtes sur « Site actuel »). Rien n'est créé sans votre accord, et chaque bâtiment se corrige ensuite dans sa fiche. Les formes trop petites (moins de 15 m²) ou trop grandes (le cadre de la page) ne sont pas proposées. Avec un PDF scanné, il n'y a pas de dessin à lire : l'outil vous le dit, et vous dessinez à la main sur le plan calé.</li>
+<li>« Retirer » enlève le plan quand vous avez fini.</li>
 </ol>
-<p>Le plan peut aussi apparaître dans l'image, comme sur nos anciennes axonométries. Dans l'étape 9, coche « Plan de faisabilité au sol dans l'image » et règle son opacité (100 % par défaut). Dans le périmètre, on voit au sol le plan de l'architecte (pelouses, allées, voiries, parkings), avec les bâtiments du projet posés dessus et leurs ombres. Hors du périmètre, rien ne change : photo IGN en gris clair et bâtiments existants gris. Ça marche avec la photo comme avec le Plan IGN. Le plan n'apparaît jamais dans « Site actuel ». Choisis dans « dès la phase » la première phase où il se voit (la phase 1 par défaut), par exemple celle des premiers travaux. Si la case est cochée sans plan calé, le journal le signale.</p>
+<p>Le plan peut aussi apparaître dans l'image, comme sur nos anciennes axonométries. Dans l'étape 9, cochez « Plan de faisabilité au sol dans l'image » et réglez son opacité (100 % par défaut). Dans le périmètre, on voit au sol le plan de l'architecte (pelouses, allées, voiries, parkings), avec les bâtiments du projet posés dessus et leurs ombres. Hors du périmètre, rien ne change : photo IGN en gris clair et bâtiments existants gris. Ça marche avec la photo comme avec le Plan IGN. Le plan n'apparaît jamais dans « Site actuel ». Choisissez dans « dès la phase » la première phase où il se voit (la phase 1 par défaut), par exemple celle des premiers travaux. Si la case est cochée sans plan calé, le journal le signale.</p>
 <p>Le plan se pose là où il est calé. Plus le calage est précis, plus les bâtiments tombent sur leurs emprises dessinées.</p>
-<p>La scène garde le calage, la case et l'opacité. Si tu rouvres la scène, recharge le même fichier (pour un PDF, la même page) et il se remet au bon endroit. Le journal te rappelle le nom du fichier et la page. Pour ne plus avoir à le recharger, coche « Enregistrer l'image du plan dans la scène » (étape 10) avant « Enregistrer la scène » : l'image est mise dans le fichier de la scène, qui grossit d'autant (environ 500 Ko pour un plan d'une page en image, souvent 1 à 3 Mo pour une page de PDF). À la réouverture, le plan revient tout seul, déjà calé.</p>
+<p>La scène garde le calage, la case et l'opacité. Si vous rouvrez la scène, rechargez le même fichier (pour un PDF, la même page) et il se remet au bon endroit. Le journal vous rappelle le nom du fichier et la page. Pour ne plus avoir à le recharger, cochez « Enregistrer l'image du plan dans la scène » (étape 10) avant « Enregistrer la scène » : l'image est mise dans le fichier de la scène, qui grossit d'autant (environ 500 Ko pour un plan d'une page en image, souvent 1 à 3 Mo pour une page de PDF). À la réouverture, le plan revient tout seul, déjà calé.</p>
 <h2 id="le-panneau-de-gauche">Le panneau de gauche</h2>
 <h3 id="scenario-phase-par-phase">Scénario, phase par phase</h3>
-<p>La liste de toutes les formes, rangées par phase. Pour chaque phase : d'abord ce qui est démoli ou mis en couleur, puis ce qui apparaît. Chaque forme a sa fiche (voir l'étape 6 pour les bâtiments). Glisse une fiche par la poignée ⠿ sur une autre phase pour changer sa phase. Clic sur une fiche pour choisir la forme sur la carte, ⌖ pour zoomer dessus. Le titre de chaque phase indique le nombre d'éléments.</p>
-<p>Les fiches sont compactes : une ligne par forme, avec sa hauteur et son emprise (« sans hauteur » en rouge s'il en manque une). La fiche de la forme choisie est détaillée. ▸ ouvre ou ferme une autre fiche. « ▤ Détailler » ouvre toutes les fiches, « ▤ Compacter » les replie (le choix est gardé sur ton poste).</p>
+<p>La liste de toutes les formes, rangées par phase. Pour chaque phase : d'abord ce qui est démoli ou mis en couleur, puis ce qui apparaît. Chaque forme a sa fiche (voir l'étape 6 pour les bâtiments). Glissez une fiche par la poignée ⠿ sur une autre phase pour changer sa phase. Clic sur une fiche pour choisir la forme sur la carte, ⌖ pour zoomer dessus. Le titre de chaque phase indique le nombre d'éléments.</p>
+<p>Les fiches sont compactes : une ligne par forme, avec sa hauteur et son emprise (« sans hauteur » en rouge s'il en manque une). La fiche de la forme choisie est détaillée. ▸ ouvre ou ferme une autre fiche. « ▤ Détailler » ouvre toutes les fiches, « ▤ Compacter » les replie (le choix est gardé sur votre poste).</p>
 <h3 id="etiquettes-et-fleches">Étiquettes et flèches</h3>
 <p>Une fiche par étiquette ou flèche posée à l'étape 8 : le texte (Entrée pour aller à la ligne), la couleur, les phases où elle apparaît, et pour une flèche la courbure et ⇄ pour inverser son sens. ✕ la supprime.</p>
 <h3 id="fiche-plu">Fiche PLU</h3>
@@ -284,7 +347,7 @@ footer p{margin:0 0 6px}
 <h3 id="prix-dvf">Prix DVF</h3>
 <p>Rempli par « Prix DVF » (étape 2). Voir l'étape 2 : ventes des cinq dernières années autour du site, prix au m² par année et par type de bien.</p>
 <h3 id="legende">Légende</h3>
-<p>Les libellés de la légende de l'image, un par bâtiment ou par groupe. Donne le même libellé à plusieurs bâtiments de la même couleur pour qu'ils fassent une seule ligne (par exemple « Logements »). La légende s'affiche dans l'image si la case « Légende » de l'étape 9 est cochée.</p>
+<p>Les libellés de la légende de l'image, un par bâtiment ou par groupe. Donnez le même libellé à plusieurs bâtiments de la même couleur pour qu'ils fassent une seule ligne (par exemple « Logements »). La légende s'affiche dans l'image si la case « Légende » de l'étape 9 est cochée.</p>
 <h3 id="journal">Journal</h3>
 <p>Ce que fait l'outil, dans l'ordre : chargements, imports, exports, avertissements (⚠) et erreurs (✘). Les sources des données téléchargées y sont écrites, avec leur date : c'est la source à reprendre sous une image dans un document.</p>
 <h3 id="sol-et-stationnement-par-phase">Sol et stationnement par phase</h3>
@@ -295,7 +358,7 @@ footer p{margin:0 0 6px}
 <p>Attention, la SDP est un ordre de grandeur : emprise × nombre de niveaux, sans rien déduire (murs, circulations, locaux techniques). Elle ne remplace pas les surfaces de l'architecte.</p>
 <h2 id="dans-powerpoint">Dans PowerPoint</h2>
 <p>Avec les cases « Légende » et « Échelle », l'image a sa légende en haut à gauche et son échelle en bas à gauche. Les libellés se changent à gauche, dans « Légende ». La case « Nord » ajoute la flèche du nord. « PowerPoint » (étape 10) fait directement les diapositives dans le modèle Altarea.</p>
-<p>La source à mettre est celle qui s'affiche dans le journal, par exemple « IGN BD ORTHO et BD TOPO, Géoplateforme, téléchargées le 19/11/2026 ». Avec le Plan IGN en fond, écris « Plan IGN » à la place de « BD ORTHO ».</p>
+<p>La source à mettre est celle qui s'affiche dans le journal, par exemple « IGN BD ORTHO et BD TOPO, Géoplateforme, téléchargées le 19/11/2026 ». Avec le Plan IGN en fond, écrivez « Plan IGN » à la place de « BD ORTHO ».</p>
 <h2 id="limites">Limites</h2>
 <p>L'outil sert à illustrer un projet, pas à le vérifier. Ce qu'il faut savoir :</p>
 <ul>
@@ -305,45 +368,45 @@ footer p{margin:0 0 6px}
 <li>Les places estimées sont un ordre de grandeur (25 m² par place, modifiable dans <code>REGLAGES.M2_PAR_PLACE</code>), pas un plan de stationnement. Pour un parking dans un bâtiment, l'estimation prend la surface des niveaux en « Parking ».</li>
 <li>Dans Google Earth, un parking recouvert en partie est tracé dans son état de la dernière phase où il existe. Les surfaces de chaque phase sont dans sa fiche.</li>
 <li>Tous les niveaux font 3 m. Un rez-de-chaussée commercial plus haut se fait avec un socle.</li>
-<li>Les hauteurs des bâtiments existants sont celles de la BD TOPO de l'IGN. Elles peuvent être fausses ou manquer (le bâtiment n'est alors pas dessiné). Si un bâtiment existant compte pour le propos, vérifie sa hauteur.</li>
-<li>Un bâtiment existant est retiré tout seul quand un bâtiment du projet le recouvre au moins à 30 %. Regarde quand même le résultat, surtout en limite de projet.</li>
-<li>La photo est la plus récente que l'IGN a pour le département. Elle peut avoir quelques années et l'outil n'affiche pas sa date. Si c'est important, vérifie-la sur Géoportail.</li>
+<li>Les hauteurs des bâtiments existants sont celles de la BD TOPO de l'IGN. Elles peuvent être fausses ou manquer (le bâtiment n'est alors pas dessiné). Si un bâtiment existant compte pour le propos, vérifiez sa hauteur.</li>
+<li>Un bâtiment existant est retiré tout seul quand un bâtiment du projet le recouvre au moins à 30 %. Regardez quand même le résultat, surtout en limite de projet.</li>
+<li>La photo est la plus récente que l'IGN a pour le département. Elle peut avoir quelques années et l'outil n'affiche pas sa date. Si c'est important, vérifiez-la sur Géoportail.</li>
 <li>L'ombre « Position du soleil » est calculée pour le centre du site, à un degré près. Elle montre où tombent les ombres, ce n'est pas une étude d'ensoleillement.</li>
 <li>La SDP est approchée (voir « Surfaces »).</li>
-<li>Les noms de rues viennent de la BD TOPO. Il peut en manquer, ou il peut y en avoir trop sur un site très dense : décoche la case dans ce cas.</li>
-<li>Si Chrome bloque WebGL sur ton poste, la rotation à la souris se fait par à-coups, pas en continu.</li>
+<li>Les noms de rues viennent de la BD TOPO. Il peut en manquer, ou il peut y en avoir trop sur un site très dense : décochez la case dans ce cas.</li>
+<li>Si Chrome bloque WebGL sur votre poste, la rotation à la souris se fait par à-coups, pas en continu.</li>
 <li>La carte de dessin reste toujours nord en haut. La rotation se voit seulement dans l'onglet « Axonométrie ».</li>
 <li>Plus la marge est grande, plus le chargement est long et plus la photo est grossière. Au-delà de 300 m environ, l'image devient très grande et la légende très petite à l'écran (elle reste lisible dans le fichier).</li>
 <li>Un site de plus de 3 km est refusé (formes sans doute sur deux sites). Pour un grand site (2 km ou plus), surtout en qualité haute ou avec une rotation en biais, l'outil lisse un peu moins les traits pour que l'image passe. Elle garde sa taille, c'est presque invisible.</li>
 <li>L'outil dépend des services de l'IGN. S'ils sont lents ou en panne, il faut attendre et relancer.</li>
-<li>La scène garde les formes et les réglages, pas la photo ni les bâtiments IGN. Ils sont rechargés à chaque fois et peuvent changer si l'IGN met à jour ses données. L'image du plan calé n'est dans la scène que si tu coches « Enregistrer l'image du plan dans la scène ».</li>
-<li>L'export PowerPoint ne garde pas la scène : si tu changes une phase, refais l'export. Les images y sont en JPEG (qualité 92 %) pour garder un fichier léger.</li>
+<li>La scène garde les formes et les réglages, pas la photo ni les bâtiments IGN. Ils sont rechargés à chaque fois et peuvent changer si l'IGN met à jour ses données. L'image du plan calé n'est dans la scène que si vous cochez « Enregistrer l'image du plan dans la scène ».</li>
+<li>L'export PowerPoint ne garde pas la scène : si vous changez une phase, refaites l'export. Les images y sont en JPEG (qualité 92 %) pour garder un fichier léger.</li>
 <li>Les étiquettes et flèches ne vont pas dans Google Earth.</li>
 <li>La fiche PLU ne remplace ni la lecture du règlement ni un certificat d'urbanisme. Les contrôles sont simples : hauteur au sommet du volume (pas à l'égout ni au faîtage), CES par îlot, part non bâtie (les voiries et parkings ne sont pas déduits de la pleine terre). Les reculs ne sont pas contrôlés.</li>
 <li>Les prix DVF sont des prix de vente passés, pas des prix de sortie. Les ventes récentes peuvent manquer (publication deux fois par an).</li>
-<li>Copilot ne voit que le texte copié. Vérifie ce qu'il propose avant de coller son tableau.</li>
+<li>Copilot ne voit que le texte copié. Vérifiez ce qu'il propose avant de coller son tableau.</li>
 <li>Import DXF : seules les polylignes fermées sont reprises, pas les blocs, hachures ni arcs. Un DXF binaire ou un DWG doit d'abord être enregistré en DXF texte. Le calage sur 2 points suppose un plan à l'échelle (pas de déformation).</li>
-<li>PDF de faisabilité : un PDF protégé par un mot de passe ne s'ouvre pas, demande une version sans mot de passe. La page est lue comme une image de 4 000 pixels sur son grand côté, assez pour caler et décalquer. Pour un très grand plan (A0) où les détails comptent, exporte plutôt la zone utile en image.</li>
+<li>PDF de faisabilité : un PDF protégé par un mot de passe ne s'ouvre pas, demandez une version sans mot de passe. La page est lue comme une image de 4 000 pixels sur son grand côté, assez pour caler et décalquer. Pour un très grand plan (A0) où les détails comptent, exportez plutôt la zone utile en image.</li>
 <li>Import GeoJSON et shapefile : seuls les polygones sont repris. Un système de coordonnées autre que ceux listés n'est pas reconnu : réexporte le fichier en Lambert-93.</li>
 <li>Le plan masse PDF est à l'échelle sur le papier si on l'imprime à 100 %. Les bâtiments existants sont ceux de la BD TOPO, pas ceux du cadastre.</li>
 <li>La vidéo s'enregistre en temps réel : ne change pas d'onglet pendant l'enregistrement, Chrome ralentit les onglets cachés.</li>
 <li>Le contexte du site ne remplace ni l'état des risques (ERP) ni une étude de mobilité. Les distances aux arrêts sont à vol d'oiseau.</li>
-<li>La bibliothèque de typologies est propre à chaque poste et à chaque navigateur : exporte-la pour la garder ou la partager.</li>
+<li>La bibliothèque de typologies est propre à chaque poste et à chaque navigateur : exportez-la pour la garder ou la partager.</li>
 </ul>
 <h2 id="quand-ca-coince">Quand ça coince</h2>
 <ul>
 <li>Erreur IGN (502, 503, 504 ou délai dépassé). Le service de l'IGN est saturé ou en panne, il suffit de recliquer sur « Charger les données IGN » un peu plus tard. Quand rien ne répond, le message arrive en quelques secondes, pas besoin d'attendre.</li>
-<li>« Les formes couvrent … km ». Il y a des formes sur deux sites différents, par exemple un ancien dessin repris. Supprime celles qui ne sont pas sur le site, ou recharge la page (F5) et clique « Ignorer ».</li>
-<li>La recherche d'adresse tombe ailleurs. Remplis d'abord la commune, puis l'adresse.</li>
-<li>Le sol est blanc sur les bords. L'outil recharge normalement tout seul. Si le service IGN n'a pas répondu, relance « Charger les données IGN ». Pendant Ctrl + glisser, des bords blancs peuvent apparaître un instant : l'image se recalcule en lâchant.</li>
+<li>« Les formes couvrent … km ». Il y a des formes sur deux sites différents, par exemple un ancien dessin repris. Supprimez celles qui ne sont pas sur le site, ou rechargez la page (F5) et cliquez « Ignorer ».</li>
+<li>La recherche d'adresse tombe ailleurs. Remplissez d'abord la commune, puis l'adresse.</li>
+<li>Le sol est blanc sur les bords. L'outil recharge normalement tout seul. Si le service IGN n'a pas répondu, relancez « Charger les données IGN ». Pendant Ctrl + glisser, des bords blancs peuvent apparaître un instant : l'image se recalcule en lâchant.</li>
 <li>Pendant Ctrl + glisser, la vue rapide ne montre ni ombres, ni arbres, ni textes, ni trait du PLU. Seule l'image recalculée au lâcher compte pour les exports.</li>
-<li>Je n'arrive pas à cliquer sur un bâtiment existant. Choisis « Démolir » ou « Couleur » dans l'étape 4.</li>
-<li>Chrome dit « Une tentative de téléchargement automatique de plusieurs fichiers… ». C'est Chrome qui bloque les téléchargements en série. L'outil évite ce cas : il enregistre les images dans un dossier que tu choisis. Si le choix du dossier n'est pas possible sur ton poste, l'outil affiche un bouton par image, à cliquer un par un. Pour autoriser quand même les téléchargements multiples : clic sur l'icône à droite de la barre d'adresse, puis « Toujours autoriser ». Sur un poste géré par l'informatique, ce réglage peut être bloqué.</li>
+<li>Je n'arrive pas à cliquer sur un bâtiment existant. Choisissez « Démolir » ou « Couleur » dans l'étape 4.</li>
+<li>Chrome dit « Une tentative de téléchargement automatique de plusieurs fichiers… ». C'est Chrome qui bloque les téléchargements en série. L'outil évite ce cas : il enregistre les images dans un dossier que vous choisissez. Si le choix du dossier n'est pas possible sur votre poste, l'outil affiche un bouton par image, à cliquer un par un. Pour autoriser quand même les téléchargements multiples : clic sur l'icône à droite de la barre d'adresse, puis « Toujours autoriser ». Sur un poste géré par l'informatique, ce réglage peut être bloqué.</li>
 <li>« Le soleil est sous l'horizon ». L'heure choisie est trop tôt ou trop tard pour cette date.</li>
-<li>L'import d'un DXF ne donne aucune forme. Les contours ne sont pas des polylignes fermées : dans AutoCAD, ferme-les (PEDIT, Fermer) ou dessine-les avec POLYLIGN, puis réexporte.</li>
-<li>La vidéo ne se télécharge pas. Le navigateur doit être Chrome ou Edge à jour. Laisse l'onglet de l'outil affiché pendant l'enregistrement.</li>
-<li>Une version ancienne de l'outil s'ouvre. Supprime les vieux fichiers « ADU - Axonométries de site » de Téléchargements avant d'ouvrir le nouveau.</li>
-<li>Changer une couleur, la hauteur d'étage ou l'angle par défaut. Ouvre le fichier HTML avec le Bloc-notes et cherche « 1. RÉGLAGES ». Tout est regroupé là. Copilot peut aider à faire la modification.</li>
+<li>L'import d'un DXF ne donne aucune forme. Les contours ne sont pas des polylignes fermées : dans AutoCAD, fermez-les (PEDIT, Fermer) ou dessinez-les avec POLYLIGN, puis réexporte.</li>
+<li>La vidéo ne se télécharge pas. Le navigateur doit être Chrome ou Edge à jour. Laissez l'onglet de l'outil affiché pendant l'enregistrement.</li>
+<li>Une version ancienne de l'outil s'ouvre. Supprimez les vieux fichiers « ADU - Axonométries de site » de Téléchargements avant d'ouvrir le nouveau.</li>
+<li>Changer une couleur, la hauteur d'étage ou l'angle par défaut. Ouvrez le fichier HTML avec le Bloc-notes et cherchez « 1. RÉGLAGES ». Tout est regroupé là. Copilot peut aider à faire la modification.</li>
 </ul>
 <h2 id="versions">Versions</h2>
 <ul>
