@@ -1296,9 +1296,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.39',
+  VERSION: '1.40',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.40', 'Les cartes prédéfinies (sauf la 5 Parcellaire) sont centrées sur la diapositive : le bord gauche de la carte est aligné sur le bord gauche du titre et la marge à droite est la même (21,8 cm de large au lieu de 23,3 cm). L\'échelle en mètres par centimètre ne change pas, la zone montrée est un peu moins large qu\'en 1.39.'],
     ['1.39', 'Les cartes prédéfinies (sauf la 5 Parcellaire) occupent toute la largeur de la diapositive (23,27 cm), à la même échelle en mètres par centimètre qu\'avant : la zone montrée est 1,48 fois plus large. Les noms gardent leur valeur d\'origine (6 km, 1 km) et la description donne la largeur réelle. Choisir une carte est plus rapide (le fond n\'est plus demandé plusieurs fois), l\'aperçu ne revient plus à la carte précédente pendant les vignettes ou le PowerPoint, et la barre de progression reste jusqu\'au dessin de l\'aperçu.'],
     ['1.38', 'Étude de marché : nouvelle carte prédéfinie 10, les prix DVF par quartier IRIS de l\'INSEE. Chaque quartier est coloré selon la médiane au m² des logements anciens, avec dans le quartier les médianes de l\'ancien, du neuf (VEFA) et des locaux d\'activité, séparées, et le nombre de ventes. Moins de 5 ventes : « pas assez de ventes ». Pas de DVF en Alsace-Moselle ni à Mayotte.'],
     ['1.37', 'Fiche du site : une diapositive sans carte, à cocher à l\'étape PowerPoint. La commune et l\'intercommunalité côte à côte (l\'EPT en Île-de-France), le site et ses accès, les prix DVF des appartements à moins de 500 m, l\'urbanisme et les risques. Chaque chiffre avec sa source et son année, « non trouvé » sinon. Les valeurs se lisent dans l\'outil avant l\'export.'],
@@ -1340,7 +1341,9 @@ const REGLAGES = {
     // 1.39 (Sean, 11/12/2026) : « Carte pleine largeur » = le format par défaut, mesuré sur une de ses exportations (4:3, 25,4 x 19,05 cm) : fond de carte
     // à x 1,07 y 2,29 cm, 23,27 x 12,57 cm, légende et échelle en bas à gauche sur la carte, ligne des sources à y 14,93 cm (carte + 2 pt), pleine largeur de la carte.
     // Toutes les cartes prédéfinies y reviennent sauf la 5 (foncier). Remplace « Carte centrée » (ZE0i), qui reste au choix dans « Mise en page ».
-    large: { x: 1.07 / 25.4, y: 2.29 / 19.05, w: 23.27 / 25.4, h: 12.57 / 19.05 },
+    // 1.40 (Sean, 12/12/2026, mise en page validée) : alignement titre. Bord gauche de la carte = bord gauche du titre du masque des deux modèles (x 1,799 cm,
+    // lIns = 0, mesuré dans modele_altarea.pptx et modele_altarea_cogedim.pptx), carte symétrique : largeur 25,4 - 2 x 1,799 = 21,802 cm. y et h inchangés.
+    large: { x: 1.799 / 25.4, y: 2.29 / 19.05, w: 21.802 / 25.4, h: 12.57 / 19.05 },
     // 1.34.2 (Sean, 11/12/2026) : carte des cartes prédéfinies (sauf la 5), même taille que « texte » (62 % de la largeur), centrée, sans colonne vide
     centre: { x: 0.19, y: 0.12, w: 0.62, h: 0.66 },
     // 1.31 (carte 5, diapositive de référence de Sean « La maîtrise foncière », 4:3, 25,4 x 19,05 cm) : carte à x 1,07 y 2,29 cm, 12,95 x 12,57 cm,
@@ -1421,42 +1424,42 @@ const REGLAGES = {
       return [
         // 1.28 (Sean, 10/12/2026, section V) : communes et intercommunalités, Admin Express de l'IGN (vérifié le 10/12/2026 : MGP et EPT dans la couche EPCI).
         // [?] cadre de 30 km de côté (largeur de la carte), noms des communes de plus de 20 000 habitants, la commune du site toujours nommée.
-        { nom: '7 – Communes et intercommunalités (30 km)', titre: 'COMMUNES ET INTERCOMMUNALITÉS', reglages: { largeur: 44329, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
+        { nom: '7 – Communes et intercommunalités (30 km)', titre: 'COMMUNES ET INTERCOMMUNALITÉS', reglages: { largeur: 41533, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cCommunes: true, cEpci: true, cNomsLimites: true, cCommuneSite: true }, champs: { ...sans, popNoms: '20000' } } },
-        { nom: '1 – Localisation (10 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 14776, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
+        { nom: '1 – Localisation (10 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 13844, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: false, cNomsM_rer: false, cNomsM_tram: false, cNomsM_gare: true, cFerre: true, cRoutes: true, cNomsRoutes: false,
             cMairie: true, cNomsMairie: true, cCommunes: true, cNomsLimites: true },
           champs: { ...sans, cercles: '2500' } } },
-        { nom: '2 – Le site et ses abords (1 km)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
+        { nom: '2 – Le site et ses abords (1 km)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1384, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
           cases: { ...rien, ...tc, cNoms: true, cNomsM_metro: true, cNomsM_rer: true, cNomsM_tram: true, cNomsM_gare: true, cQpv: true, cNomsQpv: true, cEquip: true, ...Object.fromEntries(Object.entries(eq('')).filter(([k]) => /^[en]_/.test(k))) },
           champs: { ...sans, arretsRayon: '500', ...Object.fromEntries(Object.entries(eq('500')).filter(([k]) => /^rn?_/.test(k))) } } },
-        { nom: '3 – Ce qui entoure le site (zones du PLU)', titre: 'CE QUI ENTOURE LE SITE', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
+        { nom: '3 – Ce qui entoure le site (zones du PLU)', titre: 'CE QUI ENTOURE LE SITE', reglages: { largeur: 1384, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cPlu: true }, champs: { ...sans } } },
-        { nom: '4 – TVA réduite', titre: 'L\'ACCESSION À TVA RÉDUITE', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
+        { nom: '4 – TVA réduite', titre: 'L\'ACCESSION À TVA RÉDUITE', reglages: { largeur: 1384, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
           cases: { ...rien, cQpv: true, cNomsQpv: true, cTva: true, cTvaHach: true }, champs: { ...sans, opaSite: '0' } } },   // 1.31 : partie dans le QPV ou la bande hachurée (ancienne carte 8), surfaces en légende
         { nom: '5 – Parcellaire', titre: 'LE PARCELLAIRE', reglages: { largeur: 400, format: 'foncier', fond: 'photo', attenuer: 20,
           cases: { ...rien, cParcellaire: true }, champs: { ...sans, opaSite: '0' } } },   // site sans remplissage : les couleurs des parcelles se voient
-        { nom: '6 – Intérêt écologique (2 km)', titre: 'INTÉRÊT ÉCOLOGIQUE', reglages: { largeur: 2955, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
+        { nom: '6 – Intérêt écologique (2 km)', titre: 'INTÉRÊT ÉCOLOGIQUE', reglages: { largeur: 2769, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cEco: true, cEco_znieff1: true, cEco_znieff2: true, cEco_bois: true, cEco_ebc: true }, champs: { ...sans } } },
         // 1.29 (Sean, 10/12/2026, section W) : friches (Cartofriches), anciens sites industriels (CASIAS, 1 200 m au plus), installations classées
         // et industrie chimique (ICPE, code NAF 20), plus SIS et BASOL. 1 km pour que les anciens sites industriels soient dessinés.
-        { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1478, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
+        { nom: '9 – Anciens usages (1 km)', titre: 'ANCIENS USAGES', reglages: { largeur: 1384, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cPollu: true, cAnciens: true }, champs: { ...sans } } },
         // 1.38 (Sean, 09/12/2026, groupe E4) : étude de marché, prix DVF par quartier IRIS de l'INSEE, 2 km
-        { nom: '10 – Étude de marché, prix DVF par quartier (2 km)', titre: 'PRIX DE VENTE PAR QUARTIER', reglages: { largeur: 2955, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
+        { nom: '10 – Étude de marché, prix DVF par quartier (2 km)', titre: 'PRIX DE VENTE PAR QUARTIER', reglages: { largeur: 2769, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
           cases: { ...rien, cDvfIris: true, cCommunes: true }, champs: { ...sans } } },
       ];
     })(),
     // v1.11 : les trois cartes validées par Sean le 25/11/2026, après celles du dossier d'ouverture depuis la 1.31
-    { nom: 'Localisation (6 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 8866, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
+    { nom: 'Localisation (6 km)', titre: 'LOCALISATION DU SITE', reglages: { largeur: 8307, format: 'large', coinLegende: 'bg', fond: 'plan_gris', attenuer: 0,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: false, cBus: false, cStations: true, cNoms: false, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: true, cNomsRoutes: true, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: false, cCommunes: true, cEpci: false, cNomsLimites: true, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '', isochrones: '', popNoms: '' } } },
-    { nom: 'Quartier (2 km)', titre: 'LE SITE DANS SON QUARTIER', reglages: { largeur: 2955, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
+    { nom: 'Quartier (2 km)', titre: 'LE SITE DANS SON QUARTIER', reglages: { largeur: 2769, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
       champs: { cercles: '500, 1000', isochrones: '', popNoms: '' } } },
-    { nom: 'Abords (800 m)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1182, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
+    { nom: 'Abords (800 m)', titre: 'LE SITE ET SES ABORDS', reglages: { largeur: 1108, format: 'large', coinLegende: 'bg', fond: 'photo', attenuer: 20,
       cases: { cTransports: true, cMetro: true, cRer: true, cTram: true, cBus: false, cStations: true, cNoms: true, cNum_metro: true, cNum_rer: true, cNum_transilien: true, cNum_tram: true, cTransilien: true, cProjets: true,
         cFerre: true, cRoutes: false, cMairie: true, cNomsMairie: true, cEquip: true, e_ecole: true, n_ecole: true, e_sport: true, n_sport: true, e_sante: true, n_sante: true,
         e_parc: true, n_parc: true, e_commerce: true, n_commerce: true, e_univ: false, n_univ: false, cQpv: true, cNomsQpv: true, cCommunes: false, cEpci: false, cLegende: true, cCommuneSite: false, cTvaHach: false, cAnciens: false },
@@ -1616,7 +1619,7 @@ function surfaceEtCentre(pts) {
 }
 
 // 1.39 : largeur « de référence » (m) pour les seuils qui dépendent de l'échelle sur la diapositive (taille des symboles, CASIAS, noms).
-// Les cartes prédéfinies du format « large » (23,27 cm de large) montrent 1,48 fois plus de mètres que celles de la 1.38 (format « centre », 62 %)
+// Les cartes prédéfinies du format « large » (21,802 cm de large depuis la 1.40, 23,27 cm en 1.39) montrent 1,38 fois plus de mètres que celles de la 1.38 (format « centre », 62 %)
 // avec la même échelle en m/cm : ramenées à ce format, les seuils et tailles restent ceux de la 1.38.
 const largeurRef = (l, format) => format === 'large' ? l * REGLAGES.FORMATS.texte.w / REGLAGES.FORMATS.large.w : l;
 // Cadre : centre [lon,lat], largeur au sol (m), rapport largeur/hauteur → boîte en 3857 et en degrés
