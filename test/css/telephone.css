@@ -1,0 +1,27 @@
+@media (max-width:879px){
+ html,body{overflow:auto;height:auto}
+ .portail{min-width:0;height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:visible}
+ .decor,.rail{display:none}
+ .entete{position:static;height:auto;flex-wrap:wrap;gap:8px 20px;padding:18px 20px 6px}
+ .marque{gap:12px}.marque img{width:40px;height:34px}
+ .navigation{flex-wrap:wrap;gap:0 20px}
+ .outils{position:static;flex:1;padding:22px 20px;gap:34px;justify-content:flex-start}
+ .outil{align-self:stretch}
+ .outil-tete{flex-wrap:wrap;gap:2px 14px}
+ .outil h2,.outil p{white-space:normal;color:var(--blanc)}
+ .outil p{margin:4px 0 14px}
+ .actions{flex-wrap:wrap;gap:8px 22px}
+ .actions [data-galerie]{display:none}
+ .lien,.version{min-height:44px}.ouvrir{--h-bouton:48px}
+ .etat{padding:4px 12px 4px 9px;gap:8px}
+ .pied{position:static;flex-direction:column;align-items:flex-start;gap:4px;padding:0 20px 20px}
+ .panneau{left:0;right:0;width:auto;min-width:0}
+}
+@media (max-width:879px){
+ .panneau{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+ .panneau-tete{padding:18px 20px 14px}
+ .sommaire{flex-direction:row;overflow-x:auto;padding:8px 14px;border-right:0;border-bottom:1px solid var(--filet)}
+ .sommaire button{flex:none}
+ .defile{padding-left:20px;padding-right:20px}
+ .jour,.source{grid-template-columns:minmax(0,1fr);gap:4px}
+}

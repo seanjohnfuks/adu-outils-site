@@ -1,0 +1,543 @@
+/* Écrit par portail/construire.py : ne pas modifier ici. */
+window.CONTENU = {
+ "outils": [
+  {
+   "id": "cartes",
+   "nom": "Cartes",
+   "version": "1.43",
+   "date": "17/12/2026",
+   "journal": [
+    {
+     "date": "17 décembre 2026",
+     "versions": [
+      {
+       "v": "1.43",
+       "resume": "L'outil a une nouvelle apparence et charge ses données plus vite, y compris quand le fichier est ouvert par double-clic.",
+       "detail": "L'interface reprend le style du portail (polices Sora et Lexend, icônes au trait). Le chargement est plus rapide : même ouvert en fichier ou depuis un autre site, l'outil lit les données OpenStreetMap préparées d'avance pour chaque département, au lieu d'interroger les serveurs OpenStreetMap, plus lents. Les couches qui ne dépendent pas les unes des autres (voies ferrées, grands axes, QPV, zonage PLU, risques, limites) se chargent quatre à la fois, et une couche lente ne retient plus les autres. Le journal indique la durée de chaque étape et la durée totale. Si les données d'avance sont inaccessibles, l'outil revient aux serveurs OpenStreetMap et le journal en donne la raison. La légende se place en bas à gauche et passe ailleurs si elle cache le site. Une opération enregistrée est reconnue par son nom et par son site : deux sites sous le même nom sont conservés. La carte des prix de vente (DVF, demandes de valeurs foncières, le registre public des ventes) s'arrête après 120 secondes avec un message clair, et un PowerPoint de plusieurs cartes signale la carte manquante dans le nom du fichier."
+      }
+     ]
+    },
+    {
+     "date": "12 décembre 2026",
+     "versions": [
+      {
+       "v": "1.42",
+       "resume": "La diapositive des interlocuteurs est allégée : plus aucun texte propre à une opération.",
+       "detail": "Dans la diapositive « Nos interlocuteurs et les chiffres clés », les cinq repères du haut sont retirés. Plus aucun texte n'y provient d'une opération précise. Le tableau et la source descendent de 0,6 cm. Le pied de page reprend uniquement le texte saisi dans le champ « Pied de page »."
+      },
+      {
+       "v": "1.41",
+       "resume": "Une diapositive présente les élus et compare la commune à son intercommunalité. Les réglages d'une carte peuvent aussi se demander par écrit.",
+       "detail": "La diapositive « Nos interlocuteurs et les chiffres clés » se coche à l'étape PowerPoint et remplace la Fiche du site. Elle présente le maire, le président et le vice-président de l'intercommunalité, avec des photos à remplacer. Elle compare ensuite la commune à l'intercommunalité et indique l'écart : habitants, niveau de vie, pauvreté, chômage, HLM, logements sociaux au sens de la loi SRU (solidarité et renouvellement urbains) et logements à produire. Chaque valeur est accompagnée de son année et de sa source. À défaut, la diapositive indique « non disponible » ou « à saisir ». Un aperçu dans l'outil permet de modifier chaque texte d'un clic. En haut des réglages d'une carte, une demande peut aussi s'écrire en une phrase, par exemple « carte de 2 km, fond photo, seulement métro et RER ». L'outil indique ce qu'il a compris, puis vous choisissez « Appliquer » ou « Annuler ». Lorsqu'un nom est raccourci, le nom complet s'affiche dans l'aperçu au passage de la souris."
+      },
+      {
+       "v": "1.40",
+       "resume": "Les cartes sont centrées sur la diapositive et alignées sur le titre.",
+       "detail": "Toutes les cartes prédéfinies, sauf la carte 5 (parcellaire), sont centrées sur la diapositive. Leur bord gauche est aligné sur celui du titre et la marge de droite est identique. Elles mesurent 21,8 cm de large au lieu de 23,3 cm. L'échelle ne change pas, la zone montrée est donc un peu moins large qu'en version 1.39."
+      }
+     ]
+    },
+    {
+     "date": "11 décembre 2026",
+     "versions": [
+      {
+       "v": "1.39",
+       "resume": "Les cartes occupent toute la largeur de la diapositive et s'affichent plus vite.",
+       "detail": "Toutes les cartes prédéfinies, sauf la carte 5 (parcellaire), occupent la largeur de la diapositive (23,27 cm). L'échelle ne change pas, la zone montrée est donc 1,48 fois plus large. Les noms des cartes gardent leur valeur d'origine (6 km, 1 km) et la description indique la largeur réelle. Le choix d'une carte est plus rapide, car son fond n'est plus demandé plusieurs fois. L'aperçu ne revient plus à la carte précédente pendant la préparation des vignettes ou du PowerPoint. La barre de progression reste visible jusqu'à l'affichage de l'aperçu."
+      },
+      {
+       "v": "1.38",
+       "resume": "Nouvelle carte d'étude de marché : les prix de vente quartier par quartier.",
+       "detail": "La carte prédéfinie 10 présente les prix de vente par quartier, à partir des DVF (demandes de valeurs foncières, le registre public des ventes). Les quartiers sont les IRIS, le découpage statistique de l'INSEE. Leur couleur dépend du prix médian au m² des logements anciens. Chaque quartier indique séparément les prix médians de l'ancien, du neuf (VEFA, vente en l'état futur d'achèvement) et des locaux d'activité, ainsi que le nombre de ventes. En dessous de 5 ventes, la carte affiche « pas assez de ventes ». Ces données n'existent pas en Alsace-Moselle ni à Mayotte."
+      },
+      {
+       "v": "1.37",
+       "resume": "Nouvelle fiche du site : commune, accès, prix, urbanisme et risques sur une seule diapositive.",
+       "detail": "Cette diapositive sans carte se coche à l'étape PowerPoint. Elle présente côte à côte la commune et son intercommunalité (l'établissement public territorial, EPT, en Île-de-France). Elle décrit ensuite le site et ses accès, les prix des appartements vendus à moins de 500 m selon les DVF (demandes de valeurs foncières, le registre public des ventes), l'urbanisme et les risques. Chaque chiffre est accompagné de sa source et de son année, ou de la mention « non trouvé ». Les valeurs se consultent dans l'outil avant l'export."
+      },
+      {
+       "v": "1.36.1",
+       "resume": "Les cartes prédéfinies sont centrées, sans colonne vide.",
+       "detail": "Toutes les cartes prédéfinies, sauf la carte 5 (parcellaire), sont centrées sur la diapositive. Elles reprennent leur taille d'avant la version 1.31, soit 62 % de la largeur. Le format « Carte centrée » est ajouté dans « Mise en page »."
+      },
+      {
+       "v": "1.36",
+       "resume": "La carte des risques montre les zones inondables réglementées, là où elles sont publiées.",
+       "detail": "La carte affiche les zones rouges et bleues des PPR (plans de prévention des risques) inondation, là où l'État ou la Ville les publient : Paris, Seine-et-Marne, Yvelines, Essonne et sept départements hors Île-de-France. La source et sa date sont indiquées. Ailleurs, la ligne des sources précise « zonage non disponible pour ce département »."
+      },
+      {
+       "v": "1.35",
+       "resume": "Une référence cadastrale ambiguë affiche la liste des parcelles possibles.",
+       "detail": "Lorsqu'une référence cadastrale existe dans plusieurs arrondissements (par exemple 75056 AB 12), l'outil affiche les parcelles trouvées avec leur arrondissement et vous choisissez la bonne. La plus proche de l'adresse cherchée est déjà cochée. L'outil vouvoie désormais l'utilisateur partout. Les ZAC (zones d'aménagement concerté) ne sont plus cochées par défaut sur les cartes."
+      },
+      {
+       "v": "1.34.1",
+       "resume": "Chaque carte retrouve la mise en page prévue pour le dossier d'ouverture.",
+       "detail": "Chaque carte prédéfinie retrouve la mise en page de son usage dans le dossier d'ouverture. Les cartes 1, 6, 7 (30 km) et 9 sont en pleine largeur. Les cartes 2, 3, 4 et les trois cartes de la version 1.11 placent la carte à gauche et le texte à droite. La carte 5 associe une carte et un tableau. Ce choix reste modifiable dans « Mise en page »."
+      },
+      {
+       "v": "1.34",
+       "resume": "Nouvelle disposition de l'écran : les étapes en haut, les réglages dans un volet à droite.",
+       "detail": "Les étapes sont en haut de l'écran, le panneau est à gauche et les réglages de la carte sont dans un volet à droite. Le panneau et le volet se replient avec un bouton placé sur leur bord. Chaque partie est présentée dans un bloc blanc. Les cartes occupent de nouveau toute la diapositive. Le format avec tableau à droite reste en place pour la carte 5 et se choisit dans les réglages. La pastille « Exemple » est plus discrète."
+      },
+      {
+       "v": "1.33",
+       "resume": "De vraies miniatures illustrent chaque carte avant même de charger un site.",
+       "detail": "Dans l'onglet « Cartes », les miniatures de chaque carte sont réalisées sur un projet fictif à Montreuil et portent la mention « Exemple » tant que votre site n'est pas chargé. Le bouton « Faire les vignettes sur ce site » les refait ensuite sur votre site. Le portail présente de vraies captures des deux outils."
+      },
+      {
+       "v": "1.32",
+       "resume": "Les zones d'aménagement concerté (ZAC) peuvent figurer sur les cartes.",
+       "detail": "En Île-de-France, les ZAC (zones d'aménagement concerté) proviennent des données publiques des DDT (directions départementales des territoires) de Seine-et-Marne, de l'Essonne et du Val-d'Oise, de la Ville de Paris et de Grand-Orly Seine Bièvre. Ailleurs, elles proviennent du Géoportail de l'urbanisme, dont la liste est incomplète. Partout, une ZAC peut être ajoutée à la main, par un fichier ou un dessin, avec son nom et sa source."
+      },
+      {
+       "v": "1.31.1",
+       "resume": "Le tableau des parcelles apparaît aussi dans l'aperçu.",
+       "detail": "Sur la carte 5, le tableau des parcelles apparaît dans l'aperçu à droite de la carte, comme dans le PowerPoint. Le total et le nombre de parcelles tiennent sur une ligne."
+      },
+      {
+       "v": "1.31",
+       "resume": "Les cartes suivent l'ordre du dossier d'ouverture, au modèle Altarea ou Altarea + Cogedim.",
+       "detail": "Les cartes suivent l'ordre du dossier d'ouverture. La carte 4 signale par des hachures la partie du site située en QPV (quartier prioritaire de la politique de la ville) ou dans la bande qui l'entoure. La carte 8 est retirée. Vous choisissez le modèle Altarea ou Altarea + Cogedim, et un affichage Simple ou Personnalisé. Les fonctions de dépannage sont placées à part. Les noms longs peuvent être raccourcis avec une case à cocher, ou remplacés avec « Nom affiché ». Le tableau de la carte 5 est un véritable tableau PowerPoint, placé à droite."
+      },
+      {
+       "v": "1.30",
+       "resume": "Cocher une carte l'affiche aussitôt. Une seule barre cherche une adresse ou une parcelle.",
+       "detail": "Une même barre permet de chercher une adresse ou une référence cadastrale. La distance maximale des équipements se lit en entier. Le logo ramène au portail. Le guide ne s'ouvre plus au démarrage, seule la « Visite complète » est proposée. Lorsque le service des friches ou des installations classées ne répond pas, la couche n'est pas dessinée et la ligne des sources l'indique."
+      }
+     ]
+    },
+    {
+     "date": "10 décembre 2026",
+     "versions": [
+      {
+       "v": "1.29",
+       "resume": "Nouvelle carte des anciens usages : friches, installations classées et sites pollués.",
+       "detail": "La carte 9, « Anciens usages », réunit les friches recensées par le Cerema, les installations classées et l'industrie chimique recensées par Géorisques, les sites pollués et les anciens sites industriels."
+      },
+      {
+       "v": "1.28",
+       "resume": "Deux nouvelles cartes et une distance réglable pour les équipements.",
+       "detail": "La distance maximale des équipements se règle sur la carte. La carte 7 présente les communes et les intercommunalités sur 30 km. La carte 8 montre par des hachures les QPV (quartier prioritaire de la politique de la ville) et la bande de 300 m qui les entoure. Les vignettes présentent un exemple avant le choix du site."
+      },
+      {
+       "v": "1.27",
+       "resume": "Le tri des équipements est amélioré et les navettes sont tracées comme le métro.",
+       "detail": "Les cliniques privées ne figurent plus sur la carte. Les supérettes ne sont plus listées dans « Lieux à vérifier ». Les navettes automatiques CDGVAL et ORLYVAL sont tracées comme le métro."
+      },
+      {
+       "v": "1.26.1",
+       "resume": "Une sélection de parcelles peut être reprise sans repartir de zéro.",
+       "detail": "Lorsque vous rouvrez « Par parcelles » après avoir cliqué sur « Terminer », les parcelles déjà choisies sont conservées. Vous pouvez en ajouter ou en retirer."
+      }
+     ]
+    },
+    {
+     "date": "9 décembre 2026",
+     "versions": [
+      {
+       "v": "1.26",
+       "resume": "Le parcours passe à quatre onglets : Site, Cartes, Vérifier, PowerPoint.",
+       "detail": "Les vignettes des cartes sont réalisées sur votre site. Une liste « À compléter ou corriger » et une fonction « Reprendre une opération » sont disponibles. Tous les réglages restent accessibles dans « Personnaliser cette carte »."
+      },
+      {
+       "v": "1.25",
+       "resume": "Les données se chargent toutes seules une fois le site posé.",
+       "detail": "Les données se chargent une seconde après le choix du site ou la modification du cadre. Une barre de progression indique l'avancement. Le menu « Dépannage » est replié. Les boutons et les couleurs sont harmonisés."
+      },
+      {
+       "v": "1.24",
+       "resume": "Six cartes prédéfinies couvrent les besoins courants.",
+       "detail": "Les cartes 1 à 6 couvrent la localisation, les abords, les zones du PLU (plan local d'urbanisme), la TVA réduite, le parcellaire et l'intérêt écologique. L'outil indique la partie du site en TVA réduite avec ses surfaces, ainsi que les parcelles du site et leur tableau. La carte écologique montre les ZNIEFF (zones naturelles d'intérêt écologique, faunistique et floristique), les bois et les espaces boisés classés."
+      },
+      {
+       "v": "1.23",
+       "resume": "La sélection des parcelles est plus souple. Un bouton permet de signaler un problème.",
+       "detail": "Les parcelles voisines sont réunies même si un très léger écart les sépare. Une référence cadastrale peut être ajoutée à la sélection avant de cliquer sur « Terminer ». Les noms des arrêts se règlent par mode de transport. Les boutons « Signaler un problème » et « Nouveautés » sont ajoutés."
+      }
+     ]
+    },
+    {
+     "date": "4 décembre 2026",
+     "versions": [
+      {
+       "v": "1.22",
+       "resume": "La carte arrive dans PowerPoint en plusieurs calques, avec une légende en un seul bloc.",
+       "detail": "Les calques sont posés directement sur la diapositive. Les bus affichés sont limités aux lignes ayant un arrêt à 150 m du site. Les grands axes peuvent être tracés à partir de 0,05 pt d'épaisseur."
+      }
+     ]
+    },
+    {
+     "date": "3 décembre 2026",
+     "versions": [
+      {
+       "v": "1.21",
+       "resume": "Dans PowerPoint, les textes passent toujours au-dessus des tracés.",
+       "detail": "Dans le PowerPoint, tous les tracés sont placés sous les textes et les pictogrammes."
+      },
+      {
+       "v": "1.20",
+       "resume": "Le repère du site passe au-dessus de tout et les grands axes sont mieux dessinés.",
+       "detail": "La mer est représentée en blanc. Les axes isolés sont retirés, les échangeurs sont dessinés et l'épaisseur des axes est libre."
+      },
+      {
+       "v": "1.19",
+       "resume": "Le repère du site est au choix et les icônes sont revues.",
+       "detail": "Le journal de l'outil est en couleurs. Les zones situées en mer ou dans un pays voisin sont ignorées lors du chargement des données OpenStreetMap."
+      },
+      {
+       "v": "1.18",
+       "resume": "Les données OpenStreetMap sont préparées d'avance pour toute la France.",
+       "detail": "Les données OpenStreetMap de toute la France sont téléchargées d'avance chaque mois. Les serveurs utilisés ont été revus."
+      }
+     ]
+    },
+    {
+     "date": "2 décembre 2026",
+     "versions": [
+      {
+       "v": "1.17",
+       "resume": "Le cadre de la carte se déplace par rapport au site."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "axonometries",
+   "nom": "Axonométries",
+   "version": "1.22",
+   "date": "11/12/2026",
+   "journal": [
+    {
+     "date": "11 décembre 2026",
+     "versions": [
+      {
+       "v": "1.22",
+       "resume": "L'interface et le manuel vouvoient l'utilisateur."
+      },
+      {
+       "v": "1.21.1",
+       "resume": "Le manuel est retouché."
+      },
+      {
+       "v": "1.21",
+       "resume": "Le logo ramène au portail."
+      }
+     ]
+    },
+    {
+     "date": "9 décembre 2026",
+     "versions": [
+      {
+       "v": "1.20",
+       "resume": "Un bouton permet de signaler un problème."
+      }
+     ]
+    },
+    {
+     "date": "8 décembre 2026",
+     "versions": [
+      {
+       "v": "1.19",
+       "resume": "Le sol et le stationnement sont suivis phase par phase."
+      }
+     ]
+    },
+    {
+     "date": "2 décembre 2026",
+     "versions": [
+      {
+       "v": "1.18",
+       "resume": "Un projet fictif complet, « Les Ateliers Kléber », sert d'exemple pour apprendre.",
+       "detail": "Le plan de faisabilité peut être fixé."
+      }
+     ]
+    },
+    {
+     "date": "Avant le 2 décembre 2026",
+     "versions": [
+      {
+       "v": "1.17",
+       "resume": "L'outil résiste mieux aux situations inhabituelles.",
+       "detail": "Trois situations sont concernées : une panne du service de l'IGN, une scène vide et un périmètre de seulement 10 m."
+      },
+      {
+       "v": "1.16",
+       "resume": "Les grands sites s'exportent sans dépasser les limites du navigateur."
+      },
+      {
+       "v": "1.15",
+       "resume": "Plan de faisabilité en PDF, rotation fluide et périmètre partagé avec Cartes.",
+       "detail": "Le plan de faisabilité est pris en charge au format PDF. La vue tourne de façon fluide à la souris. Le plan au sol peut apparaître à partir d'une phase choisie. Le périmètre est partagé avec l'outil Cartes."
+      },
+      {
+       "v": "1.13",
+       "resume": "Le tracé gagne en précision."
+      },
+      {
+       "v": "1.11",
+       "resume": "La fiche PLU (plan local d'urbanisme) et les prix de vente sont intégrés."
+      },
+      {
+       "v": "1.7",
+       "resume": "Le dessin à main levée est disponible."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "auteur",
+   "titre": "Conception et développement",
+   "note": "Outils développés à partir de données publiques.",
+   "lignes": [
+    {
+     "nom": "Sean John Fuks",
+     "role": "Conception et développement des outils, pour l'équipe Altarea Développement Urbain"
+    }
+   ]
+  },
+  {
+   "id": "base",
+   "titre": "Fournisseurs de données",
+   "note": "Organismes qui produisent les données affichées.",
+   "lignes": [
+    {
+     "nom": "Contributeurs OpenStreetMap",
+     "role": "Lignes, gares, équipements",
+     "plus": "Cartes"
+    },
+    {
+     "nom": "IGN",
+     "role": "Fonds de carte, photos aériennes, bâtiments, limites (BD TOPO, BD ORTHO, Plan IGN, Admin Express)",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "IGN Parcellaire Express",
+     "role": "Parcelles cadastrales",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "Base Adresse Nationale",
+     "role": "Adresses",
+     "plus": "Cartes"
+    },
+    {
+     "nom": "Île-de-France Mobilités",
+     "role": "Lignes, arrêts et couleurs officielles",
+     "plus": "Cartes"
+    },
+    {
+     "nom": "Géoportail de l'urbanisme",
+     "role": "Zones et prescriptions du PLU (plan local d'urbanisme)",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "Géorisques",
+     "role": "Inondation, bruit, sols pollués, installations classées",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "INPN, PatriNat",
+     "role": "ZNIEFF (zones naturelles d'intérêt écologique, faunistique et floristique)",
+     "plus": "Cartes"
+    },
+    {
+     "nom": "ANCT, par la Caisse des Dépôts",
+     "role": "Quartiers prioritaires de la politique de la ville",
+     "plus": "Cartes"
+    },
+    {
+     "nom": "DVF",
+     "role": "Demandes de valeurs foncières : prix des ventes immobilières",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "INSEE",
+     "role": "Population et chiffres clés des communes",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "Cerema",
+     "role": "Friches",
+     "plus": "Cartes"
+    },
+    {
+     "nom": "Ville de Paris",
+     "role": "PLU et données ouvertes de Paris",
+     "plus": "Cartes"
+    },
+    {
+     "nom": "DDT",
+     "role": "Directions départementales des territoires : risques et zones d'aménagement",
+     "plus": "Cartes"
+    }
+   ]
+  },
+  {
+   "id": "prise",
+   "titre": "Services et API",
+   "note": "API : interface qu'un outil interroge pour obtenir une donnée.",
+   "lignes": [
+    {
+     "nom": "Géoplateforme IGN",
+     "role": "Cartes, données et géocodage",
+     "plus": "data.geopf.fr"
+    },
+    {
+     "nom": "API Carto IGN",
+     "role": "Zonage d'urbanisme",
+     "plus": "apicarto.ign.fr"
+    },
+    {
+     "nom": "Overpass",
+     "role": "Interrogation d'OpenStreetMap",
+     "plus": "overpass-api.de"
+    },
+    {
+     "nom": "Nominatim",
+     "role": "Recherche d'adresse, en secours",
+     "plus": "nominatim.openstreetmap.org"
+    },
+    {
+     "nom": "API Adresse",
+     "role": "Recherche d'adresse, en secours",
+     "plus": "api-adresse.data.gouv.fr"
+    },
+    {
+     "nom": "API Découpage administratif",
+     "role": "Communes et intercommunalités",
+     "plus": "geo.api.gouv.fr"
+    },
+    {
+     "nom": "Île-de-France Mobilités",
+     "role": "Données ouvertes des transports",
+     "plus": "data.iledefrance-mobilites.fr"
+    },
+    {
+     "nom": "Géorisques",
+     "role": "Risques naturels et technologiques",
+     "plus": "georisques.gouv.fr"
+    },
+    {
+     "nom": "API du Cerema",
+     "role": "Ventes immobilières",
+     "plus": "apidf-preprod.cerema.fr"
+    },
+    {
+     "nom": "API INSEE Mélodi",
+     "role": "Statistiques communales",
+     "plus": "api.insee.fr"
+    },
+    {
+     "nom": "Paris Data",
+     "role": "PLU de Paris",
+     "plus": "opendata.paris.fr"
+    },
+    {
+     "nom": "Géo-IDE",
+     "role": "Données des DDT",
+     "plus": "ogc.geo-ide.developpement-durable.gouv.fr"
+    },
+    {
+     "nom": "Geofabrik",
+     "role": "Extraits OpenStreetMap téléchargés d'avance"
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "titre": "Technologies et bibliothèques",
+   "note": "Composants intégrés aux outils.",
+   "lignes": [
+    {
+     "nom": "Leaflet 1.9.4",
+     "role": "Affichage des cartes",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "Leaflet-Geoman",
+     "role": "Dessin des périmètres",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "JSZip 3.10.1",
+     "role": "Assemblage des fichiers PowerPoint",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "polygon-clipping 0.15.7",
+     "role": "Calcul des surfaces",
+     "plus": "Cartes et Axonométries"
+    },
+    {
+     "nom": "Proj4js 2.12.1",
+     "role": "Projections cartographiques",
+     "plus": "Axonométries"
+    },
+    {
+     "nom": "PDF.js",
+     "role": "Lecture des plans en PDF",
+     "plus": "Axonométries"
+    },
+    {
+     "nom": "Sora et Lexend",
+     "role": "Polices du portail, licence SIL Open Font License",
+     "plus": "Portail"
+    }
+   ]
+  },
+  {
+   "id": "serveur",
+   "titre": "Hébergement",
+   "note": "",
+   "lignes": [
+    {
+     "nom": "GitHub Pages",
+     "role": "Publication du portail et des outils"
+    },
+    {
+     "nom": "GitHub Releases",
+     "role": "Stockage des données téléchargées d'avance",
+     "donnees": true
+    }
+   ]
+  },
+  {
+   "id": "licence",
+   "titre": "Licences et mentions légales",
+   "note": "",
+   "lignes": [
+    {
+     "nom": "ODbL",
+     "role": "Open Database License : données OpenStreetMap"
+    },
+    {
+     "nom": "Licence Ouverte Etalab 2.0",
+     "role": "Données IGN et Base Adresse Nationale"
+    },
+    {
+     "nom": "Autres sources",
+     "role": "Les conditions de chaque source s'appliquent aux cartes et aux PowerPoint produits. La ligne de sources de chaque carte les rappelle."
+    },
+    {
+     "nom": "Bibliothèques",
+     "role": "Licences libres, rappelées dans l'en-tête de chaque composant."
+    }
+   ]
+  }
+ ],
+ "archives": [
+  {
+   "nom": "Cartes 1.42",
+   "lien": "archives/cartes-1.42/index.html"
+  },
+  {
+   "nom": "Axonométries 1.20",
+   "lien": "archives/axonometries-1.20/index.html"
+  }
+ ]
+};

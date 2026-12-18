@@ -1,0 +1,47 @@
+/* Variables de design B5. Une seule unité, --u : 1 px à 1440 × 860, proportionnelle à la fenêtre. */
+@font-face{font-family:Sora;font-weight:100 800;font-display:swap;src:url(../polices/Sora-latin-var.woff2) format("woff2")}
+@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(../polices/Lexend-latin-var.woff2) format("woff2")}
+:root{
+  --u:clamp(.66px,min(100vw / 1440,100vh / 860),1.8px);
+
+  /* Violets */
+  --violet-fond:#3A0A4B;      /* fond du portail et de la maquette */
+  --violet-nuit:#1D0427;      /* voile */
+  --violet-galerie:#17031F;   /* fond de la galerie */
+  --violet:#4B0B61;           /* violet Altarea : titres sur blanc, case fléchée */
+  --violet-vif:#7A3A96;       /* remplissage au survol */
+  --violet-trait:#C7A9D4;     /* contour des boutons au repos */
+  --violet-texte:#E3D2EC;     /* texte secondaire sur violet */
+  --violet-pale:#F3EDF7;      /* fonds d'icône */
+  --violet-selection:#EFE6F4; /* ligne active */
+  --filet:#E6DDEB;            /* séparateurs sur blanc */
+  --sommaire:#FBF9FC;
+  --blanc:#FFFFFF;
+  --encre:#221C26;            /* texte sur blanc */
+  --encre-2:#4A4052;          /* texte secondaire sur blanc */
+  --encre-3:#665A6E;          /* note sur blanc */
+
+  /* Typographie : plancher en px, puis proportionnel */
+  --police-titre:Sora,"Segoe UI",Arial,sans-serif;
+  --police:Lexend,"Segoe UI",Arial,sans-serif;
+  --t-outil:max(29px,calc(44 * var(--u)));
+  --t-volet:max(25px,calc(34 * var(--u)));
+  --t-section:max(18px,calc(20 * var(--u)));
+  --t-corps:max(15px,calc(17 * var(--u)));
+  --t-courant:max(15px,calc(15.5 * var(--u)));
+  --t-petit:max(14px,calc(14.5 * var(--u)));
+  --t-note:max(13px,calc(13 * var(--u)));
+
+  /* Formes */
+  --r-bouton:max(7px,calc(9 * var(--u)));
+  --r-case:max(5px,calc(6 * var(--u)));
+  --r-petit:max(4px,calc(5 * var(--u)));
+  --h-bouton:max(42px,calc(50 * var(--u)));
+  --h-cible:max(36px,calc(44 * var(--u)));
+
+  /* Mouvement */
+  --courbe:cubic-bezier(.2,.75,.15,1);
+  --d-bref:180ms;
+  --d-moyen:380ms;
+  --d-long:560ms;
+}
