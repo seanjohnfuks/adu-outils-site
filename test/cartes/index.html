@@ -1381,6 +1381,21 @@ label.ranger{display:none}
   #barreCarte .barreLien{padding:4px 4px}
   .segments button,#barreCarte .vues button{padding:2px 8px}
 }
+/* 1.45 (AF3) : fenêtre étroite avec les deux volets ouverts, la barre passe sur deux lignes au lieu de déborder. Mêmes commandes, mêmes textes.
+   Première ligne : panneau, cadastre ou nom de la carte, Plus, Réglages. Deuxième ligne : fonds, ou case PowerPoint et vues. */
+@media (max-width:1365px){
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) main{grid-template-rows:96px minmax(0,1fr) 32px}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte{flex-wrap:wrap;gap:6px;align-content:center;padding:8px}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir)[data-etape=site] #barreCarte .outilsTravail{display:contents}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte .plusBloc{margin-left:auto}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte #ongletReglages{margin-left:0}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte .fondTravail{order:3;flex:1 0 100%;justify-content:space-between}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte .fondTravail button{flex:1 1 auto}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte::after{content:"";order:1;flex:1 0 100%;height:0;margin-top:-6px}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte #caseBarrePpt{order:2}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte .vues{order:3;margin-left:auto}
+  body.avecReglages:not(.sansPanneau):not(.toutVoir) #barreCarte .vues button{padding:2px 6px}
+}
 /* mode de contrôle des suites (toutVoir) : le menu « Plus » reste ouvert, rangé en bas du volet de gauche pour ne rien couvrir */
 body.toutVoir #voletGauche #menuPlus{position:static;width:auto;max-height:none;margin:12px 0;border:1px dashed var(--violet-trait)}
 /* étape 3 : réglages par rubriques */
@@ -1881,9 +1896,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>// Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '1.44',
+  VERSION: '1.45',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['1.45', 'L\'étape Vérifier dit maintenant quand un nom très long n\'est pas écrit sur la carte, et quand une partie du fond « Plan sans texte » n\'a pas répondu. La barre au-dessus de la carte ne déborde plus sur un écran étroit avec les réglages ouverts.'],
     ['1.44', 'Nouveaux écrans et nouveau dessin des cartes. En-tête avec les quatre étapes et un seul bouton d\'action, menu Aide, barre de la carte (case PowerPoint, menu Plus, deuxième fenêtre), réglages en rubriques avec une recherche, menu d\'un nom au clic (raccourcir, masquer, renommer) et Annuler, écran Parcelles, cartes habituelles cochées d\'office, un seul compte de points à l\'étape Vérifier, planche des diapositives. Les cartes prédéfinies prennent le plan IGN sans texte redessiné par l\'outil, une légende en bas à gauche qui contient l\'échelle et le nord, une échelle ronde exacte, les noms de stations à 500 m du site, et des règles de dessin propres à chaque carte (PLU, TVA, parcellaire sur plusieurs diapositives, intérêt écologique, intercommunalités, anciens usages, prix). Nouveaux réglages : Ville principale (calculée, modifiable par opération) et Contour de la commune du site.'],
     ['1.43', 'Nouvelle interface au style du portail (polices Sora et Lexend, icônes au trait). Le chargement des données est plus rapide : ouvert en fichier ou depuis un autre site, l\'outil lit aussi les données OpenStreetMap préparées d\'avance, et les couches se chargent quatre à la fois. Le journal donne la durée de chaque étape et la durée totale. La légende se place en bas à gauche et passe ailleurs si elle cache le site. Une opération est reconnue par son nom et son site. La carte des prix de vente s\'arrête après 120 s avec un message clair.'],
     ['1.42', 'Diapositive « Nos interlocuteurs et les chiffres clés » : les cinq repères du haut sont retirés (rien de la diapositive d\'une opération précise ne reste écrit), le tableau et la source descendent de 0,6 cm, le pied de page vient seulement du champ « Pied de page ».'],
@@ -1950,6 +1966,8 @@ const REGLAGES = {
   IMAGE_PX: 2400,
   // Export : fond d'au moins 200 points par pouce à la taille de la carte dans la diapositive, image JPEG de moins de 8 Mo
   PPP_EXPORT: 200, JPEG_MAX: 8e6,
+  // 1.45 : un nom d'équipement plus long que cela et non écrit sur la carte est signalé dans « Vérifier » (AF1)
+  NOM_TRES_LONG: 50,
   // Épaisseur des lignes (points) et tirets par type
   TRAIT: { route: 2.75, metro: 2.5, rer: 3, transilien: 2.5, tram: 2.5, train: 1.75, ter: 2, gl: 2.25, bus: 1.25 },
   TIRETS: { bus: 'dash' },
@@ -2982,13 +3000,14 @@ async function fondDeCarte(cadre, fond, largeurPx) {
   const cv = document.createElement('canvas'); cv.width = largeurPx; cv.height = hauteurPx;
   const ctx = cv.getContext('2d', { willReadFrequently: true });   // v1.20 : fond blanc mis à la fin, sous l'image (tuiles ratées : transparentes jusque-là)
   // vides (v1.10) : couches dont aucune tuile n'est arrivée, pour ne pas les nommer dans la ligne de sources
-  let rates = 0; const sources = [], vides = [];
+  let rates = 0, secours = false; const sources = [], vides = [];   // secours (1.45, AF2) : plan gris à la place du plan sans texte
   for (const couche of (FONDS[fond] || FONDS.photo).couches) {
     if (COUCHES[couche].vecteur) {   // nouveau dessin : plan sans texte. Aucune tuile reçue : plan gris de la 1.43 (secours), dit dans le journal
       const v = await dessinerPlanVecteur(ctx, cadre, largeurPx, hauteurPx);
       PLAN_ADU.derniere = { ...v, px: largeurPx };
-      if (v.recues) { sources.push(COUCHES[couche].source); if (typeof journal === 'function') journal(`✔ Fond « Plan IGN sans texte » : ${v.recues} tuiles vectorielles (zoom ${v.z}) en ${(v.ms / 1000).toFixed(1)} s (téléchargement ${(v.msReseau / 1000).toFixed(1)} s, dessin ${((v.ms - v.msReseau) / 1000).toFixed(1)} s, image de ${largeurPx} pixels)` + (v.ratees ? `, ${v.ratees} manquantes` : ''), v.ratees ? 'ko' : 'ok'); continue; }
+      if (v.recues) { rates += v.ratees; sources.push(COUCHES[couche].source); if (typeof journal === 'function') journal(`✔ Fond « Plan IGN sans texte » : ${v.recues} tuiles vectorielles (zoom ${v.z}) en ${(v.ms / 1000).toFixed(1)} s (téléchargement ${(v.msReseau / 1000).toFixed(1)} s, dessin ${((v.ms - v.msReseau) / 1000).toFixed(1)} s, image de ${largeurPx} pixels)` + (v.ratees ? `, ${v.ratees} manquantes` : ''), v.ratees ? 'ko' : 'ok'); continue; }
       if (typeof journal === 'function') journal('✘ Fond « Plan IGN sans texte » : ' + (v.trop ? 'cadre trop grand' : 'aucune tuile vectorielle reçue') + ', plan gris de la 1.43 à la place', 'ko');
+      secours = true;
       const r2 = await dessinerCouche(ctx, cadre, 'plan', largeurPx, hauteurPx); rates += r2.rates;
       if (r2.vide) vides.push(couche); else { sources.push(COUCHES.plan.source); filtrerFond(ctx, largeurPx, hauteurPx, 'gris'); }
       continue;
@@ -2999,7 +3018,7 @@ async function fondDeCarte(cadre, fond, largeurPx) {
   }
   ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, largeurPx, hauteurPx); ctx.globalCompositeOperation = 'source-over';
   filtrerFond(ctx, largeurPx, hauteurPx, (FONDS[fond] || {}).filtre);
-  return { canvas: cv, tuilesRatees: rates, vides, source: sources.join(' et ') };
+  return { canvas: cv, tuilesRatees: rates, secours, vides, source: sources.join(' et ') };
 }
 // v1.20 (Sean, 03/12/2026) : mer au large. Hors de la couverture de la photo aérienne, l'IGN renvoie des tuiles toutes blanches
 // (255, 255, 255 sur toute la tuile, WMTS comme WMS, vérifié le 03/12/2026 devant Marseille). Les zones blanches pures (tuiles reçues, pas
@@ -5916,7 +5935,7 @@ function construireDessin(E) {
     poser.meta = NV ? { cle: 'equip', groupe: q.groupe ? boiteDe(q.groupe.map(m => m.e)) : null } : null;   // règle 5 : un groupe d'écoles, nom dessous d'abord
     if (poser(icE, q.e, d, NV ? q.nomNv || q.nom : q.nom, 'equip', 'Équipements', REGLAGES.EQUIP[q.cat].couleur, q.p, NV ? !!q.nomNv && (!o.nomsEquipCat || !!o.nomsEquipCat[q.cat]) : o.nomsEquipCat ? !!o.nomsEquipCat[q.cat] : undefined,
     Math.min(rayonNom[q.cat] || Infinity, rayonEq[q.cat] || Infinity) === Infinity ? 0 : Math.min(rayonNom[q.cat] || Infinity, rayonEq[q.cat] || Infinity))) {
-    dessines.add('eq:' + q.cat);
+    dessines.add('eq:' + q.cat); q.pose = true;
     const sgE = paquets.get('equip').items[paquets.get('equip').items.length - 1]; sgE.cat = q.cat;   // v1.21 : groupes par type dans le PowerPoint
     if (q.n > 1) {   // pastille du nombre, en haut à droite de l'icône
       // chiffre d'au moins 5 pt (v1.10 : 4 pt avant, illisible à l'impression)
@@ -5925,6 +5944,9 @@ function construireDessin(E) {
       occupe.push({ x: bx - db / 2, y: by - db / 2, w: db, h: db });
     }
   } }
+  // 1.45 (AF1) : nom très long d'un équipement dessiné en symbole seul (règle 5 du nouveau dessin, ou lieu sous la légende) : dit dans « Vérifier »
+  const nomsLongsTus = NV ? [...new Set(equipPoses.filter(q => q.pose && q.nom && q.nom.length > REGLAGES.NOM_TRES_LONG && (!o.nomsEquipCat || o.nomsEquipCat[q.cat]) && dSite(q.p) <= Math.min(rayonNom[q.cat] || Infinity, rayonEq[q.cat] || Infinity)
+    && !etiquettes.some(x => x.cle === 'equip' && x.nom === (q.nomNv || q.nom)) && !equipPoses.some(g => g.groupe && g.groupe.includes(q))).map(q => q.nom))] : [];
   // Légende : seulement ce qui est réellement dessiné (un pictogramme caché sous la légende n'y figure plus). Même coin, elle ne peut que rétrécir.
   if (leg && leg.nv) {
     specNv.e = entreesNv().filter(x => x.k !== 'icone' || dessines.has(x.icone === 'equip' ? 'eq:' + x.cat : x.icone));
@@ -6275,7 +6297,7 @@ function construireDessin(E) {
   const poses = [...paquets.keys()].filter(k => paquets.get(k).items.length);
   const sources = sourcesUtilisees(E, [...morceaux.keys()], { qpv: qpvPoses.length > 0, iso: poses.includes('iso'), limites: poses.some(k => /^lim[ce]:/.test(k)),
     ferre: poses.includes('ferre'), routes: poses.some(k => /^route/.test(k)), rues: ruesPosees > 0, villePrincipale: LOIN && !!D.villePrincipale && !D.villePrincipale.idf && !D.villePrincipale.choisie && mairies.length > 1, lieux: st.concat(mairies, equip), plu: [...pluDocs], eco: ecoPoses, dvfIris: irisPoses.length > 0, risques: risquesPoses, parcellaire: parcelles.length > 0, tva: !!tva });
-  return { zone: Z, nomsOmis, risques: risquesPoses, tva, tableauPpt, pagesParcelles: pagesP.length, parcelles: parcelles.map(p => ({ ref: p.ref, idu: p.idu, contenance: p.contenance, dansSite: p.dansSite })), groupe: { t: 'groupe', nom: 'Carte – ' + (E.titre || 'site'), plat: true, items: carte },   // v1.22 : plat = calques posés sur la diapositive
+  return { zone: Z, nomsOmis, nomsLongsTus, risques: risquesPoses, tva, tableauPpt, pagesParcelles: pagesP.length, parcelles: parcelles.map(p => ({ ref: p.ref, idu: p.idu, contenance: p.contenance, dansSite: p.dansSite })), groupe: { t: 'groupe', nom: 'Carte – ' + (E.titre || 'site'), plat: true, items: carte },   // v1.22 : plat = calques posés sur la diapositive
            source: { t: 'texte', nom: 'Sources', x: Z.x, y: Z.y + Z.h + 2 * PT, w: Z.w, h: 16 * PT, s: sources, pt: REGLAGES.TAILLE.source, c: '595959', italique: true, align: 'l', retour: true } };
 }
 
@@ -8392,11 +8414,11 @@ async function imageFond(c, px = REGLAGES.IMAGE_PX, rapide = false) {
     if (!ETAT.fondAttendu.has(cle)) { ETAT.fondAttendu.add(cle);
       ETAT.cacheFond[cle].then(() => { ETAT.fondPret.add(cle); if (!$('apercu').hidden) apercuDiffere(); }, () => { ETAT.fondAttendu.delete(cle); }); }
     const kg = cle + '|gris'; if (!ETAT.cacheGris || ETAT.cacheGris.cle !== kg) ETAT.cacheGris = { cle: kg, p: fondDeCarte(c, 'plan_gris', px) };
-    const g = await ETAT.cacheGris.p; ETAT.fondRates = g.tuilesRatees; ETAT.fondVides = g.vides || [];
+    const g = await ETAT.cacheGris.p; ETAT.fondRates = g.tuilesRatees; ETAT.fondSecours = false; ETAT.fondVides = g.vides || [];
     return fondAttenue(g.canvas, ETAT.fond === 'plan_adu' ? 0 : ETAT.attenuer);   // plan sans texte : le voile blanc est natif (dessin)
   }
   const f = await ETAT.cacheFond[cle];
-  ETAT.fondRates = f.tuilesRatees;   // pour le contrôle avant export
+  ETAT.fondRates = f.tuilesRatees; ETAT.fondSecours = !!f.secours;   // pour le contrôle avant export
   ETAT.fondVides = f.vides || [];   // couches sans aucune tuile, absentes de la ligne de sources
   return fondAttenue(f.canvas, ETAT.fond === 'plan_adu' ? 0 : ETAT.attenuer);   // plan sans texte : le voile blanc est natif (dessin)
 }
@@ -8539,9 +8561,12 @@ function controleExport(E, dessin) {
   if ((o.inond || o.pollu) && GEORISQUES_TRONQUES.size) out.push(`Géorisques : réponse limitée à 500 objets (${liste8([...GEORISQUES_TRONQUES])}), couche peut-être incomplète. Réduire la largeur de la carte.`);
   const seuls = lieuxAVerifier(D, o, E.cadre && E.cadre.deg).filter(({ x }) => !(o.masques || []).includes(cleLieu(x)));
   if (seuls.length) out.push(`${seuls.length} lieu(x) d'une seule source : voir « Lieux à vérifier » à l'étape 3.`);
-  if (ETAT.fondRates) out.push(`Fond de carte : ${ETAT.fondRates} tuile(s) de l'IGN manquante(s), zones blanches. Réessayer plus tard ou changer de fond.`);
+  if (ETAT.fondSecours) out.push('Fond de carte : « Plan sans texte » indisponible, plan gris de l\'IGN (avec ses textes) à la place. Réessayer plus tard ou changer de fond.');   // 1.45 (AF2)
+  if (ETAT.fondRates) out.push(`Fond de carte : ${ETAT.fondRates} tuile(s) de l'IGN manquante(s), zones ${E.fond === 'plan_adu' && !ETAT.fondSecours ? 'sans dessin' : 'blanches'}. Réessayer plus tard ou changer de fond.`);
   const omis = [...new Set((dessin && dessin.nomsOmis) || [])];
   if (omis.length) out.push(`${omis.length} nom(s) non posé(s) faute de place : ${liste8(omis)}. Les déplacer à la souris ou réduire les noms affichés.`);
+  const tus = (dessin && dessin.nomsLongsTus) || [];   // 1.45 (AF1)
+  if (tus.length) out.push(`${tus.length} nom(s) très long(s) non écrit(s), symbole seul sur la carte : ${liste8(tus)}. La carte n'écrit que les noms des établissements d'enseignement, du sport et du parc les plus proches.`);
   const sansSource = cartouchesDessines(E).filter(c => (c.tc && !(c.source || '').trim()) || (c.pied && c.pied.ign === false && !(c.source || '').trim())).map(c => c.libelle || 'Point');
   if (sansSource.length) out.push(`Cartouche(s) sans source pour un temps saisi : ${liste8(sansSource)}.`);
   return out;

@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "1.44",
-   "date": "19/12/2026",
+   "version": "1.45",
+   "date": "22/12/2026",
    "journal": [
+    {
+     "date": "22 décembre 2026",
+     "versions": [
+      {
+       "v": "1.45",
+       "resume": "L'étape Vérifier signale les noms trop longs et les fonds de plan incomplets.",
+       "detail": "Un nom très long qui n'est pas écrit sur la carte est maintenant signalé à l'étape Vérifier, comme les parties du fond « Plan sans texte » qui n'ont pas répondu. La barre au-dessus de la carte ne déborde plus sur un écran étroit quand les réglages sont ouverts."
+      }
+     ]
+    },
     {
      "date": "19 décembre 2026",
      "versions": [
@@ -216,9 +226,19 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "1.22",
-   "date": "11/12/2026",
+   "version": "1.23",
+   "date": "22/12/2026",
    "journal": [
+    {
+     "date": "22 décembre 2026",
+     "versions": [
+      {
+       "v": "1.23",
+       "resume": "Les images sont plus nettes et le PowerPoint a le même format que celui de Cartes, avec une légende modifiable.",
+       "detail": "La largeur des images se choisit, 1920, 2560 ou 3840 pixels, et les textes, les traits et la légende gardent la même proportion. Les noms d'îlots ne sont plus écrits sur les bâtiments. Les étiquettes et les flèches sont masquées au départ : une case les montre, et chaque texte se déplace en le glissant sur l'image. Le PowerPoint prend les deux modèles de l'outil Cartes, Altarea et Altarea + Cogedim, avec le titre, la commune, les sources utilisées, et une légende faite de textes et de formes modifiables. La vidéo sort à la largeur choisie et montre la dernière phase en entier."
+      }
+     ]
+    },
     {
      "date": "11 décembre 2026",
      "versions": [

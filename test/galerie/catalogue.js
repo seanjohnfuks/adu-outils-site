@@ -55,7 +55,7 @@ window.GALERIE = {
 
           phases: [
             {
-              nom: "État initial",
+              nom: "Site actuel",
               titre: "",
               texte: "Le site avant travaux. Les commerces à conserver sont déjà repérés en orange.",
               image: "galerie/axonometries/Plan_V2_0.png"
