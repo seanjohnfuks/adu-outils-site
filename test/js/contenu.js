@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "1.43",
-   "date": "17/12/2026",
+   "version": "1.44",
+   "date": "19/12/2026",
    "journal": [
+    {
+     "date": "19 décembre 2026",
+     "versions": [
+      {
+       "v": "1.44",
+       "resume": "L'outil a de nouveaux écrans et les cartes un nouveau dessin, plus lisible, avec l'échelle et le nord dans la légende.",
+       "detail": "Les écrans suivent quatre étapes, Site, Cartes, Vérifier et PowerPoint, avec un seul bouton d'action dans l'en-tête et un menu Aide. Au-dessus de la carte, une barre regroupe la case PowerPoint, le passage de la carte à l'aperçu, un menu Plus (actualiser, fonds, deuxième fenêtre) et les réglages, rangés en rubriques avec une recherche. Un clic sur un nom de l'aperçu permet de le raccourcir, le masquer ou le renommer, et Annuler défait la dernière action. Les parcelles se choisissent sur un écran à part, avec le total en hectares. Les cartes habituelles sont cochées d'office sur un nouveau site, l'étape Vérifier donne un seul compte de points pour toutes les cartes, et l'étape PowerPoint montre la planche des diapositives. Les cartes prédéfinies prennent un plan de l'IGN (Institut national de l'information géographique et forestière) sans aucun texte, redessiné par l'outil. La légende, en bas à gauche, contient l'échelle et le nord, et l'échelle correspond exactement à sa barre. Les noms des stations ne sont écrits qu'à 500 m du site ou moins. Chaque carte suit ses propres règles de dessin : couleurs du PLU (plan local d'urbanisme), bande de 300 m de la TVA (taxe sur la valeur ajoutée) réduite, parcellaire sur plusieurs diapositives au-delà de 20 parcelles, ZNIEFF (zones naturelles d'intérêt écologique, faunistique et floristique) hachurées, limite d'intercommunalité, anciens usages, prix exact par quartier. Deux réglages s'ajoutent : la ville principale de la carte de localisation, calculée par l'outil et modifiable pour chaque opération, et le contour de la commune du site, désactivé par défaut."
+      }
+     ]
+    },
     {
      "date": "17 décembre 2026",
      "versions": [
