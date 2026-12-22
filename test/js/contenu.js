@@ -226,12 +226,17 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "1.23",
+   "version": "1.24",
    "date": "22/12/2026",
    "journal": [
     {
      "date": "22 décembre 2026",
      "versions": [
+      {
+       "v": "1.24",
+       "resume": "L'outil a une nouvelle interface, plus claire, dans le style de Cartes et du portail.",
+       "detail": "Les dix étapes sont en haut et un seul bouton mène à la suivante. Le dessin prend plus de place. À gauche, vous voyez les commandes de l'étape, puis le scénario phase par phase. Les commandes rares sont repliées : un clic sur leur titre les ouvre. Pour un bâtiment, la fiche montre d'abord la hauteur, la phase et l'usage, avec l'alerte si la hauteur du PLU (plan local d'urbanisme) est dépassée. Corriger, effacer, annuler et rétablir sont au-dessus du dessin à toutes les étapes. Aucune commande n'a été retirée, et les images exportées ne changent pas."
+      },
       {
        "v": "1.23",
        "resume": "Les images sont plus nettes et le PowerPoint a le même format que celui de Cartes, avec une légende modifiable.",

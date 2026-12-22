@@ -124,8 +124,8 @@ ul.grille .picto svg{width:30px;height:30px}
 </header>
 <p class="intro"><a href="../index.html">← Outils ADU</a> · <a class="bouton principal" href="../axonometries/index.html">Ouvrir l'outil</a></p>
 <div class="manuel"><h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 1.23 du 22/12/2026.</p>
-<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
+<p>Version 1.24 du 22/12/2026.</p>
+<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). Le menu « Aide », en haut à droite, contient ce manuel et « Signaler un problème », qui ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
 <h2 id="a-quoi-ca-sert">À quoi ça sert</h2>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Vous dessinez les emprises, vous donnez les hauteurs, et il fait les images, phase par phase.</p>
 <p>Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
@@ -136,19 +136,21 @@ ul.grille .picto svg{width:30px;height:30px}
 <h2 id="le-manuel-dans-loutil">Le manuel dans l'outil</h2>
 <p>Ce manuel est dans l'outil. Trois façons de l'ouvrir :</p>
 <ul>
-<li>« 📖 Manuel » en haut à droite (ou la touche F1) : il s'ouvre à droite de l'écran, à côté de la carte. Vous pouvez travailler en le gardant ouvert.</li>
-<li>« 📖 Manuel de l'étape », en bas de chaque étape : il s'ouvre directement au bon passage.</li>
+<li>Le menu « Aide », en haut à droite, puis « Manuel » (ou la touche F1) : il s'ouvre à droite de l'écran, à côté de la carte. Vous pouvez travailler en le gardant ouvert.</li>
+<li>« Manuel », à côté du titre de chaque étape : il s'ouvre directement au bon passage.</li>
 <li>Le « ? » à côté du titre de chaque partie du panneau de gauche (Fiche PLU, Surfaces, Légende…).</li>
 </ul>
 <p>Dans le manuel, le sommaire mène à chaque partie et la case de recherche surligne le mot cherché (Entrée pour passer au suivant). « Suivre l'étape » fait défiler le manuel quand vous changez d'étape. « Fenêtre » l'ouvre dans une fenêtre à part, pratique avec deux écrans.</p>
 <h2 id="lecran">L'écran</h2>
 <ul>
-<li>En haut, la barre de menu : les étapes dans l'ordre, de 1 à 10. Chaque étape a une phrase qui dit quoi faire, le bouton « Manuel de l'étape » et un bouton « Étape suivante ».</li>
-<li>À gauche, le scénario phase par phase : pour chaque phase, ce qui est démoli puis ce qui apparaît, avec la fiche de chaque forme. En dessous, les étiquettes, les données publiques, les surfaces, la légende et le journal (ce que fait l'outil, les erreurs). Clic sur le titre d'une partie pour la replier ou la déplier (le choix est gardé).</li>
-<li>Au centre, deux onglets : « Carte » pour dessiner, « Axonométrie » pour voir le résultat. À côté, le scénario affiché (quand il y en a plusieurs), la frise des phases et le bouton « Aperçu ».</li>
-<li>Sur la carte, en haut à gauche sous le zoom : 📏 pour mesurer une distance et 📐 pour une surface (voir « Mesurer sur la carte »).</li>
+<li>En haut, les dix étapes dans l'ordre. Une étape est cochée quand elle contient quelque chose. Le grand bouton blanc mène à l'étape suivante. À l'étape 10, il devient « Télécharger le PowerPoint ».</li>
+<li>À gauche, l'étape ouverte : ses commandes, puis le scénario phase par phase. Les commandes rares sont repliées, un clic sur leur titre les ouvre.</li>
+<li>En bas à gauche, « Fiches et tableaux » contient la fiche PLU, le contexte, les parcelles, les prix, les surfaces, la légende et le journal (ce que fait l'outil, les erreurs). Une recherche l'ouvre au bon endroit.</li>
+<li>Au centre, le dessin, avec deux vues : « Carte » pour dessiner, « Axonométrie » pour voir le résultat. Au-dessus : la frise des phases, puis les icônes pour corriger les sommets, effacer, annuler et rétablir, à toutes les étapes.</li>
+<li>Sur la carte, en haut à gauche : le zoom, les fonds de carte, la règle pour mesurer une distance et le carré pour une surface (voir « Mesurer sur la carte »).</li>
+<li>Tout en bas, le nombre de phases et de formes, le dernier message de l'outil et le journal.</li>
 </ul>
-<p>L'ordre des étapes sert à guider. Ce qui décide quand une chose apparaît dans les images, c'est sa phase. Pour changer la phase d'une forme, glissez sa fiche (par la poignée ⠿ à gauche de son nom) sur une autre phase du scénario, ou changez-la dans la fiche.</p>
+<p>L'ordre des étapes sert à guider. Ce qui décide quand une chose apparaît dans les images, c'est sa phase. Pour changer la phase d'une forme, glissez sa fiche (par la poignée à gauche de son nom) sur une autre phase du scénario, ou changez-la dans la fiche.</p>
 <h2 id="raccourcis-et-gestes">Raccourcis et gestes</h2>
 <ul>
 <li>Clic sur une forme : la choisir (ronds aux angles, carrés aux côtés, ⟳ pour tourner).</li>
@@ -163,10 +165,10 @@ ul.grille .picto svg{width:30px;height:30px}
 <h2 id="les-etapes">Les étapes</h2>
 <h3 id="1-site-et-perimetre">1. Site et périmètre</h3>
 <p>Mettez le nom de l'opération, il sert à nommer les fichiers. Tapez la commune, puis l'adresse : des suggestions apparaissent pendant que vous écrivez, cliquez sur la bonne. La carte se place sur le site.</p>
-<p>Tracez ensuite le périmètre du site avec « Dessiner » (ou « Cadastre » pour le faire à partir des parcelles). C'est lui qui fixe le centre et le cadrage de l'image, avec la marge autour. Une fois tracé, il est verrouillé : il ne bouge pas quand vous déplacez les autres formes, et les clics passent aux bâtiments à l'intérieur. Pour le corriger, « Modifier » (le cadenas s'ouvre), déplacez ses sommets, puis recliquez « Modifier ».</p>
+<p>Tracez ensuite le périmètre du site avec « Dessiner » (ou « Parcelles » pour le faire à partir du cadastre). C'est lui qui fixe le centre et le cadrage de l'image, avec la marge autour. Une fois tracé, il est verrouillé : il ne bouge pas quand vous déplacez les autres formes, et les clics passent aux bâtiments à l'intérieur. Pour le corriger, « Modifier » (le cadenas s'ouvre), déplacez ses sommets, puis recliquez « Modifier ».</p>
 <p>Pour reprendre un travail, « Ouvrir une scène ». Pour partir d'un fichier existant, « Importer un fichier » : formes dessinées dans Google Earth (KML ou KMZ), plan d'architecte (DXF) ou fichier SIG (GeoJSON, shapefile en zip). Voir « Importer un plan ou un fichier SIG ». « Exemple » charge le projet fictif des Ateliers Kléber pour apprendre.</p>
 <p>Le périmètre passe d'un outil à l'autre avec l'outil Cartes de site. « Exporter » (à côté de « Modifier ») enregistre un fichier <code>&lt;opération&gt; - Périmètre.geojson</code> que Cartes sait lire. Dans l'autre sens, le fichier exporté par Cartes s'ouvre avec « Importer un fichier » : il devient le périmètre, sans rien demander, et le reste du dessin ne bouge pas. Encore plus simple : si vous avez tracé un périmètre dans Cartes, dans le même navigateur, l'outil vous le propose en haut à gauche (« Reprendre » ou « Ignorer »). Rien ne change tant que vous ne cliquez pas sur « Reprendre ». Ça marche dans Chrome comme dans Edge, mais pas de l'un à l'autre.</p>
-<p>En haut à droite de la carte, vous pouvez afficher le cadastre ou passer sur le Plan IGN. Ça ne change que la carte de dessin, pas l'image finale.</p>
+<p>Avec le bouton des fonds, en haut à gauche de la carte, vous pouvez afficher le cadastre ou passer sur le Plan IGN. Ça ne change que la carte de dessin, pas l'image finale.</p>
 <h3 id="2-donnees-publiques">2. Données publiques</h3>
 <p>Cliquez sur « Charger les données IGN ». Ça prend entre 20 secondes et deux minutes. L'outil récupère, sur un carré autour du périmètre assez grand pour toutes les rotations : la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Vous n'avez rien à télécharger vous-même.</p>
 <p>Si vous agrandissez la marge, ou changez le périmètre, l'outil le voit et recharge tout seul au moment de l'aperçu ou de l'export. Pour une marge de 60 m autour d'un site d'environ 1 km, le carré fait environ 1,1 km de côté (photo à 0,2 m par pixel). Pour 500 m de marge, environ 2 km, et la photo passe à 0,4 m par pixel.</p>
@@ -200,7 +202,7 @@ ul.grille .picto svg{width:30px;height:30px}
 <p>Rien n'est effacé : votre contour reste entier, l'outil recalcule la partie visible à chaque image. Si vous enlevez le bâtiment ou que vous changez de scénario, le parking revient tout seul. Quand un parking aux places comptées est en partie recouvert, l'outil garde la part de places qui correspond à la surface restante et l'écrit « estimé (prorata) » : ce n'est plus un comptage.</p>
 <h3 id="6-batiments">6. Bâtiments</h3>
 <p>Dessinez chaque bâtiment (« Polygone » ou « Rectangle »), ou posez une forme type (voir « Créer les formes »). Un bâtiment dans l'îlot A s'appelle A1, A2… Hors îlot, Bât 1, Bât 2… Vous pouvez le renommer.</p>
-<p>Sa fiche à gauche :</p>
+<p>Sa fiche à gauche montre d'abord la hauteur, la phase et l'usage. Le reste est dans « Façade, couleur et position » :</p>
 <ul>
 <li>Type. « Bâtiment » pour un volume avec les étages marqués. « Volume simple » pour un socle commercial ou un parking.</li>
 <li>Hauteur et unité. En R+n, l'outil compte 3 m par niveau, rez-de-chaussée compris. R+7 fait donc 24 m. En R+n+A, il ajoute un niveau d'attique : même forme que le bâtiment, en retrait de la façade du nombre de mètres indiqué dans « Retrait attique » (2 m par défaut). Ou directement en mètres.</li>
@@ -216,7 +218,7 @@ ul.grille .picto svg{width:30px;height:30px}
 </ul>
 <p>Patio. Pour une cour fermée au milieu d'un bâtiment : cliquez le bâtiment, puis « Patio » et dessinez le contour de la cour à l'intérieur (polygone ou à main levée). Le bâtiment est creusé sur toute sa hauteur : l'image montre le vide et les murs intérieurs, l'emprise et la SDP sont réduites d'autant, le patio part dans Google Earth et dans le plan masse PDF. La fiche indique le nombre de patios, « retirer » enlève le dernier dessiné. La forme type « Bâtiment à patio » fait un bâtiment rectangulaire avec sa cour (l'épaisseur des ailes est la largeur du bâtiment autour de la cour).</p>
 <p>Tant qu'un bâtiment n'a pas de hauteur, il n'est pas dessiné. La fiche le signale en rouge. Elle signale aussi un bâtiment plus haut que la hauteur max du PLU.</p>
-<p>Les boutons de la fiche : ⌖ zoome sur la forme, ⧉ la duplique (la copie est posée 15 m à côté), ✕ la supprime.</p>
+<p>Les boutons de la fiche apparaissent au passage de la souris : la cible zoome sur la forme, les deux feuilles la dupliquent (la copie est posée 15 m à côté), la corbeille la supprime.</p>
 <p>Tableau des bâtiments. « Copier le tableau » met tous les bâtiments dans le presse-papier (nom, îlot, hauteur, unité, socle, phase, couleur, façade, usage, légende, emprise, SDP). Collez-le dans Excel, modifiez ce que vous voulez, recopiez-le et « Coller un tableau » : les bâtiments sont mis à jour par leur nom. Seules les colonnes présentes changent. Le tableau ne crée pas de bâtiment (il faut une forme dessinée). Les valeurs inconnues sont signalées dans le journal. Ctrl+Z annule le collage.</p>
 <h3 id="7-phasage">7. Phasage</h3>
 <p>La frise au-dessus de la carte montre les phases. Clic sur une phase pour l'afficher, puis donnez-lui un nom dans l'étape 7 (ou double-clic sur la phase). Le nom apparaît dans la frise, dans la légende et dans le KML. « + phase » ajoute une phase. « Supprimer la phase » enlève la phase affichée si elle est vide, et les phases suivantes reculent d'un numéro.</p>
@@ -250,7 +252,7 @@ ul.grille .picto svg{width:30px;height:30px}
 <li>« Autre modèle… » prend un autre modèle (.potx ou .pptx) pour la session : l'outil utilise sa disposition « Titre seul », sinon « Titre et Contenu » ou « Boxes ».</li>
 <li>« Google Earth » pour voir les volumes dans Google Earth Pro ou Web, un dossier par phase. Clic sur un bâtiment : fiche avec hauteur (R+n et en mètres), niveaux, emprise au sol, SDP approchée, façade, îlot, phase, légende. L'attique est un volume à part. Clic sur un îlot : surface, nombre de bâtiments, emprise bâtie, CES (part de l'îlot couverte par les bâtiments) et SDP. Le fichier s'ouvre sur une vue inclinée du site.</li>
 <li>« Plan masse PDF » : le plan de la phase affichée, vu de dessus, nord en haut, à l'échelle (A3 ou A4 paysage). Le cadrage montre tout le site, seulement la zone du projet (îlots, bâtiments, espaces verts) ou un îlot : sur un grand site, « cadré sur le projet » ou sur un îlot donne une échelle plus grande et des noms lisibles. « échelle auto » prend la plus grande échelle où tout le site tient (1/500, 1/1000, 1/2000…), ou choisissez-la. Bâtiments existants conservés en gris, bâtiments du projet dans leur couleur avec leurs patios, îlots, espaces verts, périmètre en tirets, nom et hauteur des bâtiments (quand ils sont assez grands sur le papier), nord, barre d'échelle et cartouche (opération, phase, échelle, date, emprise, CES, SDP approchée, sources). « Photo IGN en fond » ajoute la photo aérienne sous les tracés. Pour imprimer à l'échelle, choisissez « Taille réelle » (100 %) dans la fenêtre d'impression.</li>
-<li>« 🎬 Vidéo du phasage » : les phases l'une après l'autre, avec un fondu. Réglez la pause sur chaque phase et la durée du fondu en secondes, la largeur de l'image, et cochez « Nom des phases dans la vidéo » pour l'écrire en bas à gauche. La vidéo s'enregistre en temps réel (5 phases avec 3 s de pause et 1 s de fondu : environ 20 secondes). Le fichier est en MP4 dans Chrome récent, sinon en WebM. Un second clic sur le bouton arrête l'enregistrement. Dans PowerPoint : Insertion, Vidéo, Ce périphérique.</li>
+<li>« Vidéo du phasage » : les phases l'une après l'autre, avec un fondu. Réglez la pause sur chaque phase et la durée du fondu en secondes, la largeur de l'image, et cochez « Nom des phases dans la vidéo » pour l'écrire en bas à gauche. La vidéo s'enregistre en temps réel (5 phases avec 3 s de pause et 1 s de fondu : environ 20 secondes). Le fichier est en MP4 dans Chrome récent, sinon en WebM. Un second clic sur le bouton arrête l'enregistrement. Dans PowerPoint : Insertion, Vidéo, Ce périphérique.</li>
 <li>« ▶ Présentation plein écran » : les images des phases en plein écran, pour une réunion sans PowerPoint. Flèches du clavier, espace ou clic sur l'image pour passer à la phase suivante, Échap pour sortir.</li>
 <li>Avec plusieurs scénarios, la colonne « Scénarios » apparaît. « PowerPoint de comparaison » fait une diapositive par scénario (sa dernière phase), avec la transition Morphose entre les scénarios. « Copier la comparaison » met dans le presse-papier, pour Excel, le nombre de bâtiments, l'emprise, le CES, la SDP approchée par usage, la hauteur maximale et le nombre de phases de chaque scénario.</li>
 <li>« ✓ Contrôler la scène » : la liste des bâtiments sans hauteur, qui dépassent du périmètre, qui se superposent (sauf un bâtiment « Posé sur » un socle) ou réglés « comme l'îlot » hors de tout îlot. Clic sur un nom pour aller au bâtiment. Ce contrôle s'affiche aussi avant le premier export s'il trouve quelque chose : « Exporter quand même » ne le redemande plus jusqu'à la fermeture de la page.</li>
@@ -259,7 +261,7 @@ ul.grille .picto svg{width:30px;height:30px}
 <p>« Demander à Copilot » : écrivez votre question, puis « Copier pour Copilot ». L'outil met dans le presse-papier votre question avec un résumé de l'outil, l'état de votre scène et le tableau des bâtiments. Collez tout dans Copilot (Ctrl+V). Copilot ne voit ni la page ni la carte, seulement ce texte. S'il vous rend un tableau des bâtiments, copiez-le et utilisez « Coller un tableau » (étape 6).</p>
 <p>L'outil garde aussi le dessin en cours dans Chrome. Si vous fermez la page par erreur, en la rouvrant il vous propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
 <h2 id="creer-les-formes">Créer les formes</h2>
-<p>Les boutons de dessin sont dans les étapes 1 (périmètre), 3 (îlots), 5 (espaces verts) et 6 (bâtiments), avec les boutons « Corriger » :</p>
+<p>Les boutons de dessin sont dans les étapes 1 (périmètre), 3 (îlots), 5 (espaces verts) et 6 (bâtiments), et les boutons pour corriger sont au-dessus de la carte :</p>
 <ul>
 <li>Polygone (ou Périmètre, Îlot, Parc…). Cliquez sur chaque angle, dans l'ordre. Pendant le tracé, la longueur du côté en cours, l'angle avec le côté précédent et la surface s'affichent à côté du curseur, et chaque côté déjà tracé porte sa longueur. Pour fermer : clic sur le premier point, double-clic ou Entrée.</li>
 <li>Longueur exacte : après un clic, tapez la longueur au clavier (par exemple 32,5) puis Entrée. Le point est posé à cette distance, dans la direction du curseur.</li>
@@ -299,10 +301,10 @@ ul.grille .picto svg{width:30px;height:30px}
 <p>En « Local », les formes sont posées au centre de la carte et l'outil passe au calage, comme pour un plan : cliquez un point reconnaissable des formes importées (un angle de bâtiment), puis le même point sur la photo. Deux fois, avec des points éloignés. Les formes se mettent en place, à la bonne échelle et dans le bon sens. Échap abandonne le calage.</p>
 <p>Après l'import, complétez les fiches : hauteur, phase, couleur.</p>
 <h2 id="mesurer-sur-la-carte">Mesurer sur la carte</h2>
-<p>Les boutons 📏 et 📐, en haut à gauche de la carte, sous le zoom, marchent à toutes les étapes.</p>
+<p>La règle et le carré, en haut à gauche de la carte, marchent à toutes les étapes.</p>
 <ul>
-<li>📏 Distance : cliquez chaque point de la ligne, la longueur cumulée s'affiche au dernier point.</li>
-<li>📐 Surface : cliquez chaque angle, la surface et le contour s'affichent.</li>
+<li>Distance (la règle) : cliquez chaque point de la ligne, la longueur cumulée s'affiche au dernier point.</li>
+<li>Surface (le carré) : cliquez chaque angle, la surface et le contour s'affichent.</li>
 </ul>
 <p>Double-clic pour finir : le résultat reste sur la carte et allez dans le journal. Échap, ou un nouveau clic sur le bouton, efface la mesure. Les mesures sont en Lambert-93, au sol, à l'horizontale.</p>
 <h2 id="scenarios">Scénarios</h2>
@@ -315,7 +317,7 @@ ul.grille .picto svg{width:30px;height:30px}
 </ul>
 <h2 id="ilots-cadastre-et-plan-de-faisabilite">Îlots : cadastre et plan de faisabilité</h2>
 <h3 id="contour-depuis-le-cadastre">Contour depuis le cadastre</h3>
-<p>Pour le contour d'un îlot ou du site, sans le dessiner à la main. Dans l'étape 1 (« Cadastre ») ou 3 (« Parcelles du cadastre »), cliquez, puis sur les parcelles à réunir (re-clique pour en retirer une). Ensuite « Créer un îlot » ou « Créer le périmètre ». L'outil réunit les parcelles en un seul contour. C'est le terrain de l'îlot, pas un bâtiment : les bâtiments se dessinent dedans, avec leurs retraits.</p>
+<p>Pour le contour d'un îlot ou du site, sans le dessiner à la main. Dans l'étape 1 (« Parcelles ») ou 3 (« Parcelles du cadastre »), cliquez, puis sur les parcelles à réunir (re-clique pour en retirer une). Ensuite « Créer un îlot » ou « Créer le périmètre ». L'outil réunit les parcelles en un seul contour. C'est le terrain de l'îlot, pas un bâtiment : les bâtiments se dessinent dedans, avec leurs retraits.</p>
 <h3 id="caler-un-plan-de-faisabilite">Caler un plan de faisabilité</h3>
 <p>Pour décalquer les emprises d'une faisabilité. Le plan peut être une image (PNG ou JPG) ou directement le PDF de l'architecte.</p>
 <ol>
@@ -330,9 +332,9 @@ ul.grille .picto svg{width:30px;height:30px}
 <p>Le plan se pose là où il est calé. Plus le calage est précis, plus les bâtiments tombent sur leurs emprises dessinées.</p>
 <p>La scène garde le calage, la case et l'opacité. Si vous rouvrez la scène, rechargez le même fichier (pour un PDF, la même page) et il se remet au bon endroit. Le journal vous rappelle le nom du fichier et la page. Pour ne plus avoir à le recharger, cochez « Enregistrer l'image du plan dans la scène » (étape 10) avant « Enregistrer la scène » : l'image est mise dans le fichier de la scène, qui grossit d'autant (environ 500 Ko pour un plan d'une page en image, souvent 1 à 3 Mo pour une page de PDF). À la réouverture, le plan revient tout seul, déjà calé.</p>
 <h2 id="le-panneau-de-gauche">Le panneau de gauche</h2>
-<h3 id="scenario-phase-par-phase">Scénario, phase par phase</h3>
-<p>La liste de toutes les formes, rangées par phase. Pour chaque phase : d'abord ce qui est démoli ou mis en couleur, puis ce qui apparaît. Chaque forme a sa fiche (voir l'étape 6 pour les bâtiments). Glissez une fiche par la poignée ⠿ sur une autre phase pour changer sa phase. Clic sur une fiche pour choisir la forme sur la carte, ⌖ pour zoomer dessus. Le titre de chaque phase indique le nombre d'éléments.</p>
-<p>Les fiches sont compactes : une ligne par forme, avec sa hauteur et son emprise (« sans hauteur » en rouge s'il en manque une). La fiche de la forme choisie est détaillée. ▸ ouvre ou ferme une autre fiche. « ▤ Détailler » ouvre toutes les fiches, « ▤ Compacter » les replie (le choix est gardé sur votre poste).</p>
+<h3 id="scenario">Scénario</h3>
+<p>La liste de toutes les formes, rangées par phase. Pour chaque phase : d'abord ce qui est démoli ou mis en couleur, puis ce qui apparaît. Chaque forme a sa fiche (voir l'étape 6 pour les bâtiments). Glissez une fiche par la poignée sur une autre phase pour changer sa phase. Clic sur une fiche pour choisir la forme sur la carte, ⌖ pour zoomer dessus. Le titre de chaque phase indique le nombre d'éléments.</p>
+<p>Les fiches sont compactes : une ligne par forme, avec sa hauteur et son emprise (« sans hauteur » en rouge s'il en manque une). La fiche de la forme choisie est détaillée. La petite flèche ouvre ou ferme une autre fiche. Un clic sur le titre d'une phase l'ouvre ou la ferme. « Tout détailler » ouvre toutes les fiches, « ▤ Compacter » les replie (le choix est gardé sur votre poste).</p>
 <h3 id="etiquettes-et-fleches">Étiquettes et flèches</h3>
 <p>Une fiche par étiquette ou flèche posée à l'étape 8 : le texte (Entrée pour aller à la ligne), la couleur, les phases où elle apparaît, et pour une flèche la courbure et ⇄ pour inverser son sens. ✕ la supprime.</p>
 <h3 id="fiche-plu">Fiche PLU</h3>
@@ -436,6 +438,7 @@ ul.grille .picto svg{width:30px;height:30px}
 <li>02/12/2026, version 1.18 : « Fixer le plan » ferme la barre du plan de faisabilité une fois calé, pour dessiner par-dessus (« Modifier le calage » pour y revenir). Nouvel « Exemple », « Les Ateliers Kléber », un projet inventé à Montreuil sur de vraies données publiques.</li>
 <li>08/12/2026, version 1.19 : parkings au sol (places comptées ou estimées, « Rattaché à », phase de disparition, marquage des places) et places dans les bâtiments « Parking ». Ce qui est dessiné par-dessus gagne : une surface au sol n'a qu'un usage par phase, partout (image, rotation, PDF, Google Earth, tableaux). Tableau « Sol et stationnement par phase » avec écart et copie pour Excel, places dans la légende de l'image.</li>
 <li>22/12/2026, version 1.23 : images plus nettes, largeur au choix, textes et traits proportionnés. Noms d'îlots placés hors des bâtiments. Étiquettes et flèches masquées par défaut, à montrer d'une case et à glisser sur l'image. PowerPoint au format et aux modèles de Cartes, avec titre, sources et légende modifiable. Vidéo à la largeur choisie, avec sa dernière phase entière.</li>
+<li>22/12/2026, version 1.24 : nouvelle interface dans le style de Cartes et du portail. Étapes en haut avec un seul bouton pour avancer, dessin plus grand, commandes rares repliées, fiche d'un bâtiment en deux niveaux. Aucune commande retirée.</li>
 <li>27/11/2026, version 1.16 : un grand site (2 km) s'exporte aussi en qualité haute et avec une rotation en biais (avant, l'aperçu marchait mais l'export disait « image trop grande »).</li>
 </ul></div>
 <footer>
