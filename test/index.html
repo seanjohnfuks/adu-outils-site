@@ -7,8 +7,8 @@
 <link rel="icon" type="image/png" href="medias/logo.png">
 <title>Outils ADU, Altarea Développement Urbain</title>
 <link rel="stylesheet" href="css/variables.css?v=ed153bc8">
-<link rel="stylesheet" href="css/portail.css?v=8b13feb2">
-<link rel="stylesheet" href="css/telephone.css?v=ec0acddf">
+<link rel="stylesheet" href="css/portail.css?v=051d23ea">
+<link rel="stylesheet" href="css/telephone.css?v=8c53cf2a">
 </head>
 <body>
 <div class="portail" id="portail" data-mode="0">
@@ -29,13 +29,15 @@
       <span><strong>Outils ADU</strong><span>Altarea Développement Urbain</span></span>
     </a>
     <nav class="navigation" aria-label="Navigation du portail">
-      <button class="lien" type="button" data-ouvre="nouveautes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v4l2.6 1.7M3.2 8.2A7 7 0 1 1 3 10.6M3 4.5v3.8h3.8"/></svg><span>Nouveautés</span></button>
+      <button class="lien" type="button" data-ouvre="nouveautes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v4l2.6 1.7M3.2 8.2A7 7 0 1 1 3 10.6M3 4.5v3.8h3.8"/></svg><span>Nouveautés</span><b class="compteur" id="compteur" hidden></b></button>
       <button class="lien" type="button" data-ouvre="sources"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5C4 4 6.7 3 10 3s6 1 6 2.5S13.3 8 10 8 4 7 4 5.5zM4 5.5v9C4 16 6.7 17 10 17s6-1 6-2.5v-9M4 10c0 1.5 2.7 2.5 6 2.5s6-1 6-2.5"/></svg><span>Sources et services</span></button>
       <a class="lien" href="mailto:seanjohnfuks@gmail.com?subject=%5BOutils%20ADU%5D%20Probl%C3%A8me&amp;body=Outil%20concern%C3%A9%20%3A%20%0AAdresse%20de%20la%20page%20%3A%20%0A%0ACe%20qui%20s%27est%20pass%C3%A9%20%3A%20"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17V3.5M5 4c3-1.5 6 1.5 10 0v7.5c-4 1.5-7-1.5-10 0"/></svg><span>Signaler un problème</span></a>
     </nav>
   </header>
 
   <main class="outils">
+    <!-- Dernier travail de ce navigateur, rempli par js/portail.js. Rien d'enregistré : rien d'affiché. -->
+    <a class="reprise" id="reprise" hidden><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 15.5v-11h5l1.8 2.2H17v8.8zM8 11.1h5M10.8 8.9l2.2 2.2-2.2 2.2"/></svg></i><span><small>Reprendre le dernier travail</small><strong></strong></span></a>
     <div class="rail" aria-hidden="true"><i id="curseur-rail"></i></div>
 
     <section class="outil" data-mode="0" aria-labelledby="titre-cartes">
@@ -131,10 +133,10 @@
   </div>
 </dialog>
 
-<script src="js/contenu.js?v=dd9ec724"></script>
-<script src="galerie/catalogue.js?v=9ac40541"></script>
+<script src="js/contenu.js?v=855c071b"></script>
+<script src="galerie/catalogue.js?v=776133a1"></script>
 <script src="js/maquette.js?v=ae628472"></script>
 <script src="js/galerie.js?v=043b46aa"></script>
-<script src="js/portail.js?v=fc0ad90c"></script>
+<script src="js/portail.js?v=3857d77c"></script>
 </body>
 </html>

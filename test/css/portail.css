@@ -77,6 +77,23 @@ svg{display:block;flex:none;width:1.28em;height:1.28em;fill:none;stroke:currentC
 .lien:hover svg{transform:translateY(-2px)}
 .lien:active{opacity:.75}
 
+/* Nouveautés non lues : le nombre, jamais une couleur seule. Même forme que les étiquettes du portail. */
+.compteur{flex:none;min-width:max(20px,calc(22 * var(--u)));padding:0 calc(6 * var(--u));border-radius:var(--r-case);background:var(--blanc);color:var(--violet-fond);font-weight:500;font-size:var(--t-note);line-height:max(20px,calc(22 * var(--u)));text-align:center}
+.compteur[hidden]{display:none}
+.sommaire .compteur{margin-left:auto;background:var(--violet);color:var(--blanc)}
+.livraison h4 span.neuve{background:var(--violet-selection);color:var(--violet)}
+
+/* Dernier travail : au-dessus des outils, sans rail. La case à icône est celle du bouton principal. */
+.reprise{align-self:flex-start;display:flex;align-items:center;gap:calc(16 * var(--u));max-width:calc(560 * var(--u));min-height:var(--h-bouton)}
+.reprise[hidden]{display:none}
+.reprise i{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--h-bouton) - 6px);height:calc(var(--h-bouton) - 6px);border-radius:var(--r-case);background:#FFFFFF26;transition:background-color 280ms ease,color 240ms ease}
+.reprise>span{min-width:0;display:flex;flex-direction:column}
+.reprise small{font-size:var(--t-petit);line-height:1.4;color:var(--violet-texte)}
+.reprise strong{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;line-height:1.45;background:linear-gradient(currentColor,currentColor) 100% 100%/0 1px no-repeat;transition:background-size var(--d-moyen) var(--courbe)}
+.reprise:is(:hover,:focus-visible) i{background:var(--blanc);color:var(--violet-fond)}
+.reprise:is(:hover,:focus-visible) strong{background-position:0 100%;background-size:100% 1px}
+.reprise:active{opacity:.75}
+
 .pied{position:absolute;z-index:1;left:calc(128 * var(--u));right:calc(64 * var(--u));bottom:max(16px,calc(26 * var(--u)));display:flex;justify-content:space-between;align-items:center;font-size:var(--t-petit);color:var(--violet-texte)}
 .mention{padding:calc(3 * var(--u)) calc(10 * var(--u));border-radius:var(--r-petit);background:#2A0538D9}
 

@@ -29,16 +29,16 @@ window.GALERIE = {
       nom: "Cartes",
       productions: [
         {
-          titre: "Le quartier et la ligne 9",
-          texte: "Le site, la ligne 9 du métro et la mairie sur photographie aérienne, avec les distances de 500 m et 1 000 m.",
-          image: "galerie/cartes/Metro.webp",
-          credits: "IGN BD ORTHO (Géoplateforme), Île-de-France Mobilités (tracés, gares, référentiel des lignes), IGN BD TOPO et points d'intérêt, consultés le 15/12/2026. Traitement ADU."
+          titre: "Le site et ses abords",
+          texte: "Le site sur photographie aérienne, avec la ligne 9 du métro, les bus, les écoles, les équipements et les quartiers prioritaires (QPV, quartier prioritaire de la politique de la ville).",
+          image: "galerie/cartes/Quartier.jpg",
+          credits: "IGN BD ORTHO (Géoplateforme), Île-de-France Mobilités (tracés, gares, référentiel des lignes), © contributeurs OpenStreetMap (ODbL), extrait Geofabrik du 01/12/2026, QPV au 1er janvier 2024 (Caisse des Dépôts), consultés le 23/12/2026. Traitement ADU."
         },
         {
           titre: "Les réseaux de transport",
-          texte: "Métro, tramway et RER autour du site, sur un fond de plan clair qui laisse ressortir les lignes.",
-          image: "galerie/cartes/Reseau.webp",
-          credits: "Plan IGN (Géoplateforme), Île-de-France Mobilités (tracés, gares, référentiel des lignes), IGN BD TOPO et points d'intérêt, consultés le 15/12/2026. Traitement ADU."
+          texte: "Métro, tramway et RER dans leurs couleurs officielles, sur un fond de plan sans texte qui laisse ressortir les lignes et la commune du site.",
+          image: "galerie/cartes/Reseau.png",
+          credits: "Plan IGN (Géoplateforme), Île-de-France Mobilités (tracés, gares, référentiel des lignes), IGN Admin Express (limites administratives), consultés le 23/12/2026. Traitement ADU."
         }
       ]
     },

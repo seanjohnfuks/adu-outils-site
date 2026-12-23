@@ -7,6 +7,7 @@
  .navigation{flex-wrap:wrap;gap:0 20px}
  .outils{position:static;flex:1;padding:22px 20px;gap:34px;justify-content:flex-start}
  .outil{align-self:stretch}
+ .reprise{max-width:100%;min-height:48px}
  .outil-tete{flex-wrap:wrap;gap:2px 14px}
  .outil h2,.outil p{white-space:normal;color:var(--blanc)}
  .outil p{margin:4px 0 14px}

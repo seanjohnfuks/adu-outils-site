@@ -4,12 +4,17 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.0",
+   "version": "2.1",
    "date": "23/12/2026",
    "journal": [
     {
      "date": "23 décembre 2026",
      "versions": [
+      {
+       "v": "2.1",
+       "resume": "Tous les réglages se trouvent en deux ou trois clics, les équipements se choisissent sur la carte, et le plan reste lisible sous les zones du PLU (plan local d'urbanisme).",
+       "detail": "« Tous les réglages » s'ouvre sur un sommaire qui montre les valeurs en cours. Une seule rubrique est ouverte à la fois, on passe directement à la suivante et la carte ne bouge plus. La recherche comprend les mots courants, comme « autoroute », « photo » ou « inondation », et un réglage sans effet dit pourquoi. « Choisir », à côté d'Équipements, permet de cliquer sur la carte les lieux à garder, pour cette diapositive seulement. « Masquer » un lieu ne vaut plus que pour sa diapositive. Les zones du PLU laissent voir les rues et les bâtiments, avec des couleurs distinctes des quartiers prioritaires. Le panneau Télécharger peut sortir une seule diapositive sans changer la liste, il annonce la taille de l'image, et l'image pour Word est plus grande et plus légère. Un nouveau site prend toujours le plan sans texte, et une légende placée dans un coin ne cache plus le site."
+      },
       {
        "v": "2.0",
        "resume": "Deux écrans au lieu de quatre, un nouveau dessin des cartes avec la légende dessous, et un outil plus rapide.",

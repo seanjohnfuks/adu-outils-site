@@ -26,6 +26,74 @@
     b.setAttribute('aria-label', `Nouveautés ${/^[AEIOUÉ]/.test(o.nom) ? "d'" : 'de '}${o.nom}, version ${o.version}`);
   });
 
+  /* ---- Mémoire du navigateur : rien ne part sur le réseau ---- */
+  const lireMemoire = (cle) => {
+    try {
+      return JSON.parse(localStorage.getItem(cle) || 'null');
+    } catch (e) {
+      return null;
+    }
+  };
+  const TRAVAUX = {
+    cartes: () => (lireMemoire('cartes_adu_operations') || []).map((o) => ({ nom: o.op, date: o.date, lien: 'cartes/index.html#reprendre' })),
+    axonometries: () => {
+      const a = lireMemoire('axonometries_adu_brouillon');
+      return a && (a.objets || []).length ? [{ nom: a.operation || a.adresse, date: a.date, lien: 'axonometries/index.html' }] : [];
+    },
+  };
+  const travaux = Object.entries(TRAVAUX)
+    .flatMap(([id, lire]) => {
+      try {
+        return lire().map((t) => ({ ...t, id }));
+      } catch (e) {
+        return [];
+      }
+    })
+    .filter((t) => t.nom && !isNaN(new Date(t.date)))
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (travaux[0]) {
+    const t = travaux[0],
+      jours = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t.date).setHours(0, 0, 0, 0)) / 864e5),
+      quand = jours <= 0 ? "aujourd'hui" : jours === 1 ? 'hier' : 'le ' + new Date(t.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }),
+      r = $('reprise');
+    r.href = t.lien;
+    r.querySelector('strong').textContent = t.nom;
+    r.querySelector('small').textContent = `Reprendre le dernier travail, ${C.outils.find((x) => x.id === t.id).nom}, ${quand}`;
+    r.title = t.nom;
+    r.hidden = false;
+  }
+
+  /* Nouveautés non lues : versions sorties depuis la dernière lecture de l'outil dans ce navigateur.
+     Première visite : tout est lu, sauf la version actuelle d'un outil déjà utilisé ici. */
+  const LUES = 'adu_portail_nouveautes_lues',
+    numero = (v) => v.split('.').map(Number),
+    apres = (a, b) => {
+      const x = numero(a),
+        y = numero(b);
+      for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+      return false;
+    },
+    toutes = (o) => o.journal.flatMap((j) => j.versions.map((v) => v.v)),
+    lues = lireMemoire(LUES) || {};
+  C.outils.forEach((o) => {
+    if (!lues[o.id] && toutes(o).length) lues[o.id] = (travaux.some((t) => t.id === o.id) && toutes(o)[1]) || toutes(o)[0];
+  });
+  const nonLues = (o) => toutes(o).filter((v) => lues[o.id] && apres(v, lues[o.id]));
+  const ecrireLues = () => {
+    try {
+      localStorage.setItem(LUES, JSON.stringify(lues));
+    } catch (e) {}
+  };
+  function majCompteur() {
+    const n = C.outils.reduce((t, o) => t + nonLues(o).length, 0),
+      b = $('compteur');
+    b.hidden = !n;
+    b.textContent = n;
+    b.parentElement.setAttribute('aria-label', n ? `Nouveautés, ${n} non ${n > 1 ? 'lues' : 'lue'}` : 'Nouveautés');
+  }
+  ecrireLues();
+  majCompteur();
+
   /* ---- Choix de l'outil ---- */
   const ALT = [
     'Quartier imaginaire vu en plan : terrain, parcelles, transports et accès',
@@ -246,17 +314,23 @@
   /* ---- Contenu des volets ---- */
   const depuis = {};
   function nouveautes(id) {
-    const o = C.outils.find((x) => x.id === id) || C.outils[0];
+    const o = C.outils.find((x) => x.id === id) || C.outils[0],
+      neuves = nonLues(o);
+    if (neuves.length) {
+      lues[o.id] = toutes(o)[0];
+      ecrireLues();
+      majCompteur();
+    }
     $('nouveautes-sommaire').innerHTML = C.outils
       .map(
         (x) =>
-          `<button type="button" data-id="${x.id}" aria-current="${x === o}"><span>${x.nom}<small>Version ${x.version}, ${x.date}</small></span></button>`,
+          `<button type="button" data-id="${x.id}" aria-current="${x === o}"><span>${x.nom}<small>Version ${x.version}, ${x.date}</small></span>${x !== o && nonLues(x).length ? `<b class="compteur">${nonLues(x).length}<span class="masque"> non ${nonLues(x).length > 1 ? 'lues' : 'lue'}</span></b>` : ''}</button>`,
       )
       .join('');
     $('nouveautes-liste').innerHTML = o.journal
       .map(
         (j, a) =>
-          `<section class="jour"><h3>${j.date}</h3><div>${j.versions.map((v, b) => `<article class="livraison${!a && !b ? ' actuelle' : ''}"><h4>${v.v}${!a && !b ? '<span>Version actuelle</span>' : ''}</h4><p>${v.resume}</p>${v.detail ? `<button type="button" class="deplie" aria-expanded="false" aria-controls="d-${o.id}-${v.v}">${icone('chevron')}En savoir plus</button><div class="plis" id="d-${o.id}-${v.v}"><div><p>${v.detail}</p></div></div>` : ''}</article>`).join('')}</div></section>`,
+          `<section class="jour"><h3>${j.date}</h3><div>${j.versions.map((v, b) => `<article class="livraison${!a && !b ? ' actuelle' : ''}"><h4>${v.v}${!a && !b ? '<span>Version actuelle</span>' : ''}${neuves.includes(v.v) ? '<span class="neuve">Nouveau pour vous</span>' : ''}</h4><p>${v.resume}</p>${v.detail ? `<button type="button" class="deplie" aria-expanded="false" aria-controls="d-${o.id}-${v.v}">${icone('chevron')}En savoir plus</button><div class="plis" id="d-${o.id}-${v.v}"><div><p>${v.detail}</p></div></div>` : ''}</article>`).join('')}</div></section>`,
       )
       .join('');
     $('nouveautes-liste').scrollTop = 0;
