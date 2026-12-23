@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "1.45",
-   "date": "22/12/2026",
+   "version": "2.0",
+   "date": "23/12/2026",
    "journal": [
+    {
+     "date": "23 décembre 2026",
+     "versions": [
+      {
+       "v": "2.0",
+       "resume": "Deux écrans au lieu de quatre, un nouveau dessin des cartes avec la légende dessous, et un outil plus rapide.",
+       "detail": "Choisissez le site par commune, code postal ou code INSEE (Institut national de la statistique et des études économiques), puis adresse. Les parcelles répondent au clic et les diapositives se préparent pendant ce temps. L'écran Diapositives réunit la liste, la carte et ses réglages : fond, largeur, repère du site, noms, légende, stations, équipements, transports. La liste signale les points à voir, et « Montrer » mène au réglage. Un clic sur un nom, une rue ou un quartier corrige la carte, avec Annuler et « Toujours faire comme ça ». « Bouger la carte » sert au cadrage. Le fond n'a plus de voile, la légende est sous la carte, les stations portent leur symbole officiel ou un point simple, et les noms des rues se choisissent. Les opérations et les réglages déjà enregistrés s'ouvrent toujours."
+      }
+     ]
+    },
     {
      "date": "22 décembre 2026",
      "versions": [
