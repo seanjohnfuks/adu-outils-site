@@ -1346,7 +1346,7 @@ button.lien{border:0;background:transparent;padding:4px 0;color:var(--violet);fo
 .fonds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:start}.outilsTravail .fonds{width:320px}
 button.fd{display:block;padding:0;border:0;background:transparent;text-align:center;color:var(--encre-2);line-height:1.25}button.fd:hover:not(:disabled){background:transparent;color:var(--violet)}
 .vf{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;background-size:cover;background-position:center;border:2px solid transparent;margin-bottom:5px;box-shadow:inset 0 0 0 1px var(--ombre-1)}
-button.fd.actif,button.fd.actif:hover:not(:disabled){background:transparent;color:var(--violet)}button.fd.actif .vf{border-color:var(--violet);box-shadow:inset 0 0 0 2px var(--blanc)}
+button.fd.actif,button.fd.actif:hover:not(:disabled){background:transparent;color:var(--violet)}button.fd.actif .vf{border-color:var(--violet);box-shadow:inset 0 0 0 2px var(--blanc)}button.fd.gris .vf{background-color:var(--blanc);background-blend-mode:luminosity}
 .outilsTravail .caseBarre{display:flex;margin:4px 0 0;min-height:32px;font-size:var(--t-note);color:var(--encre-2)}
 .bulle{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:950;display:flex;gap:18px;align-items:center;max-width:90%;padding:11px 18px;border-radius:11px;background:var(--encre);color:var(--blanc);white-space:nowrap;box-shadow:0 8px 26px var(--ombre-3)}.bulle[hidden]{display:none}
 .bulle button{border:0;background:transparent;color:var(--violet-texte);font-weight:600;padding:0 2px}.bulle button:hover:not(:disabled){background:transparent;color:var(--blanc)}
@@ -2943,17 +2943,20 @@ const COUCHES = {
   cadastre: { couche: 'CADASTRALPARCELS.PARCELLAIRE_EXPRESS', format: 'image/png', style: 'PCI vecteur', zmax: 19, source: 'IGN Parcellaire Express (PCI)' },
   planv: { vecteur: true, zmax: 18, source: 'Plan IGN' },   // nouveau dessin : tuiles vectorielles PLAN.IGN dessinées par l'outil (03f_plan_vecteur.js)
 };
-// Fonds proposés : couches superposées dans l'ordre
+// Fonds proposés : couches superposées dans l'ordre. Seule liste des sept fonds : `court` est leur nom dans la liste des diapositives, `variante` le bouton
+// de « Cette carte » dont ils sont une variante (les trois autres fonds se choisissent dans « Tous les réglages », ou viennent d'une version d'avant)
 const FONDS = {
-  photo: { couches: ['photo'], nom: 'Photo aérienne IGN', filtre: 'sature' },   // nouveau dessin : saturation × 0,62 (REGLES_CARTES.md, fonds)
-  plan_adu: { couches: ['planv'], nom: 'Plan IGN sans texte' },   // nouveau dessin : fond par défaut des cartes 1 et 2
+  photo: { couches: ['photo'], nom: 'Photo aérienne IGN', court: 'photo', filtre: 'sature' },   // nouveau dessin : saturation × 0,62 (REGLES_CARTES.md, fonds)
+  plan_adu: { couches: ['planv'], nom: 'Plan IGN sans texte', court: 'plan muet' },   // nouveau dessin : fond par défaut des cartes 1 et 2
   // v1.10 : l'IGN ne publie pas de style gris pour ces couches (styles « normal » seulement, vérifié le 25/11/2026) : l'outil les convertit
-  photo_nb: { couches: ['photo'], nom: 'Photo aérienne en noir et blanc', filtre: 'nb' },
-  plan: { couches: ['plan'], nom: 'Plan IGN' },
-  plan_gris: { couches: ['plan'], nom: 'Plan IGN gris clair', filtre: 'gris' },
-  cadastre: { couches: ['cadastre'], nom: 'Plan cadastral' },
-  photo_cadastre: { couches: ['photo', 'cadastre'], nom: 'Photo aérienne et cadastre' },
+  photo_nb: { couches: ['photo'], nom: 'Photo aérienne en noir et blanc', court: 'photo N&B', variante: 'photo', filtre: 'nb' },
+  plan: { couches: ['plan'], nom: 'Plan IGN', court: 'plan' },
+  plan_gris: { couches: ['plan'], nom: 'Plan IGN gris clair', court: 'plan gris', variante: 'plan', filtre: 'gris' },
+  cadastre: { couches: ['cadastre'], nom: 'Plan cadastral', court: 'cadastre' },
+  photo_cadastre: { couches: ['photo', 'cadastre'], nom: 'Photo aérienne et cadastre', court: 'photo et cadastre', variante: 'photo' },
 };
+// Identifiant de fond enregistré que l'outil ne connaît pas : le fond d'origine de la carte, partout (liste, bouton, dessin, PowerPoint)
+const fondConnu = (f, sinon) => Object.hasOwn(FONDS, f) ? f : Object.hasOwn(FONDS, sinon) ? sinon : 'photo';
 function urlTuile(couche, z, x, y, nomCouche) {
   const c = COUCHES[couche];
   return `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${nomCouche || c.couche}&STYLE=${encodeURIComponent(c.style || 'normal')}&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=${c.format}`;
@@ -9178,7 +9181,7 @@ function appliquerReglages(r) {
   majStationsStyle();
   if (!r.cases || !('cNomsM_metro' in r.cases)) nomsTousModes();   // v1.23 : réglages d'avant la 1.23, tous les modes comme la ligne générale
   repereEffectif();
-  Object.assign(ETAT, { format: r.format || ETAT.format, fond: r.fond || ETAT.fond, attenuer: r.attenuer ?? ETAT.attenuer, coinLegende: r.coinLegende || 'auto', coinChoisi: !!r.coinChoisi, legendeSens: r.legendeSens || ETAT.legendeSens || 'v' }); majSens();
+  Object.assign(ETAT, { format: r.format || ETAT.format, fond: fondConnu(r.fond, ETAT.fond), attenuer: r.attenuer ?? ETAT.attenuer, coinLegende: r.coinLegende || 'auto', coinChoisi: !!r.coinChoisi, legendeSens: r.legendeSens || ETAT.legendeSens || 'v' }); majSens();
   $('format').value = ETAT.format; $('fond').value = ETAT.fond; $('attenuer').value = ETAT.attenuer; $('attTxt').textContent = ETAT.attenuer + ' %'; $('opaTxt').textContent = $('opaSite').value + ' %'; $('tailleIconesTxt').textContent = $('tailleIcones').value + ' %'; $('tailleRepereTxt').textContent = $('tailleRepere').value + ' %';
   $('equipChoix').classList.toggle('ouvert', $('cEquip').checked); $('transportsChoix').classList.toggle('ouvert', $('cTransports').checked); majNomsEquip(); majEquipTout(); majCoins(); majModes(); majEco();
   if (coucheSite) coucheSite.setStyle(styleSite());
@@ -9190,7 +9193,7 @@ function brouillonActuel() {
   const textes = {}; CHAMPS_TEXTES.forEach(k => textes[k] = $(k).value);
   return { v: 2, reglages: lireReglages(), textes, point: ETAT.point, site: ETAT.site, corrections: ETAT.corrections,
     bandes: ETAT.bandes, cartouches: ETAT.cartouches, deplacements: ETAT.deplacements, masques: ETAT.masques, nomsAffiches: ETAT.nomsAffiches || {}, zacSaisies: ETAT.zacSaisies || [], ruesChoisies: ETAT.ruesChoisies || [], ruesMasquees: ETAT.ruesMasquees || [], parcellesSite: ETAT.parcellesSite || null, adresse: ETAT.adresse || '', insee: ETAT.insee || '',
-    reglagesCartes: ETAT.reglagesCartes || {}, cadrages: ETAT.cadrages || {}, titres: ETAT.titres || {}, groupesEteints: ETAT.groupesEteints || {}, deplacementsCartes: ETAT.deplacementsCartes || {} };   // 2.0 : ce qui a été réglé sur chaque diapositive de cette opération
+    reglagesCartes: ETAT.reglagesCartes || {}, cadrages: ETAT.cadrages || {}, titres: ETAT.titres || {}, groupesEteints: ETAT.groupesEteints || {}, deplacementsCartes: ETAT.deplacementsCartes || {}, fondsCartes: fondsDesCartes() };   // 2.0 : ce qui a été réglé sur chaque diapositive de cette opération
 }
 function enregistrer() {
   if (ETAT.reglagesTemporaires) return;   // 1.43 : pendant un PowerPoint de plusieurs cartes, les réglages de chaque carte ne sont jamais enregistrés (brouillon, opérations)
@@ -9327,7 +9330,19 @@ $('appliquerImportes').onclick = () => { const c = cartePredef($('importesChoix'
 // Étape 5 : choix des cartes prédéfinies à mettre dans le PowerPoint, et de leurs fonds (une diapositive par carte et par fond)
 // Écrans 1.44 (décision G de Sean, 18/12/2026) : la sélection est enregistrée sous une nouvelle clé. L'ancienne (cartes_adu_selection, lue par la 1.43)
 // n'est jamais modifiée : elle sert seulement de point de départ tant que la nouvelle n'existe pas.
-const lireSelection = () => { try { return JSON.parse(localStorage.getItem('cartes_adu_habituelles') || localStorage.getItem('cartes_adu_selection') || '{}'); } catch (e) { return {}; } };
+const lireSelection = () => { try { return fondsConnus(JSON.parse(localStorage.getItem('cartes_adu_habituelles') || localStorage.getItem('cartes_adu_selection') || '{}')); } catch (e) { return {}; } };
+function fondsConnus(S) {
+  for (const [nom, s] of Object.entries(S)) if (s && (!Array.isArray(s.fonds) || !s.fonds.length || s.fonds.some(f => !Object.hasOwn(FONDS, f)))) { const c = cartePredef(nom), d = c && c.reglages.fond; s.fonds = [...new Set((Array.isArray(s.fonds) && s.fonds.length ? s.fonds : [d]).map(f => fondConnu(f, d)))]; }
+  return S;
+}
+// La sélection est commune au navigateur, les fonds appartiennent à l'opération : gardés avec elle, remis quand on la reprend. Sans eux (opération
+// d'avant), le fond enregistré avec chaque carte. Les cartes cochées ne changent pas.
+const fondsDesCartes = () => Object.fromEntries(Object.entries(lireSelection()).filter(([, s]) => s && s.on).map(([nom, s]) => [nom, s.fonds]));
+function remettreFonds(b) {
+  const S = lireSelection(), F = { ...Object.fromEntries(Object.entries(b.reglagesCartes || {}).filter(([, r]) => r && r.fond).map(([nom, r]) => [nom, [r.fond]])), ...(b.fondsCartes || {}) };
+  for (const [nom, fonds] of Object.entries(F)) if (S[nom] && Array.isArray(fonds) && fonds.length) S[nom].fonds = [...fonds];
+  ecrireSelection(fondsConnus(S)); listePredefPpt();
+}
 const ecrireSelection = S => { try { localStorage.setItem('cartes_adu_habituelles', JSON.stringify(S)); } catch (e) { } };
 function listePredefPpt() {
   const div = $('predefPpt'); if (!div) return;
@@ -9896,7 +9911,7 @@ function reprendreOperation(o) {
   if (!o || !o.brouillon) return;
   noterOperation();   // l'opération ouverte reste dans la liste
   ETAT.carteActive = null;
-  restaurer(o.brouillon); if (!document.body.classList.contains('toutVoir')) montrerAdresse();
+  restaurer(o.brouillon); remettreFonds(o.brouillon); if (!document.body.classList.contains('toutVoir')) montrerAdresse();
   afficherSite(); majCadre(); listeCartouches(); enregistrer();
   majReprendre(); majVignettes(); if (document.activeElement) document.activeElement.blur();
   if (!document.body.classList.contains('toutVoir')) onglet('site');
@@ -10017,8 +10032,7 @@ function nomVisible(n) { return (typeof NOMS_VISIBLES !== 'undefined' && NOMS_VI
   function largeurDiapo(d) { const r = reglagesComplets(d.carte), l = r.largeur || d.carte.reglages.largeur; return l >= 1000 ? fr(l / 1000, 1) + ' km' : fr(l) + ' m'; }
   const avisFiche = () => FICHE.d && FICHE.d.erreurs.length ? [`Chiffres ou noms non reçus. Services sans réponse : ${FICHE.d.erreurs.map(e => e.split(' : ')[0]).join(', ')}.`] : [];
   function pointsDe(d) { if (d.id === 'fiche') return avisFiche(); if (d.carte && ETAT.indispo && ETAT.indispo[d.carte.nom]) return ['indisponible']; const p = d.carte && PARCOURS.siteProblemes === cleSiteVignette() && PARCOURS.problemes[d.carte.nom]; return p ? p.avis : []; }
-  const texteInfo = d => { if (d.carte && ETAT.indispo && ETAT.indispo[d.carte.nom]) return ['Indisponible', 1]; const n = pointsDe(d).length; return [(d.carte ? largeurDiapo(d) + ', ' + FONDS_COURTS[d.fond] : d.info), n]; };
-  const FONDS_COURTS = { photo: 'photo', plan: 'plan', plan_adu: 'plan muet', cadastre: 'cadastre' };
+  const texteInfo = d => { if (d.carte && ETAT.indispo && ETAT.indispo[d.carte.nom]) return ['Indisponible', 1]; const n = pointsDe(d).length; return [(d.carte ? largeurDiapo(d) + ', ' + FONDS[d.fond].court : d.info), n]; };
   // Le nombre de points à regarder est à part : la largeur et le fond ne disparaissent jamais (deuxième regard du 23/12/2026)
   const alerte = n => n ? `<span class="alerte" role="img" title="${n} point${n > 1 ? 's' : ''} à voir" aria-label="${n} point${n > 1 ? 's' : ''} à voir">!${n > 1 ? ' ' + n : ''}</span>` : '';
   function imageDiapo(d, entiere) {
@@ -10036,7 +10050,7 @@ function nomVisible(n) { return (typeof NOMS_VISIBLES !== 'undefined' && NOMS_VI
     const html = D.map((d, i) => { const [t, p] = texteInfo(d); return `<li data-id="${esc(d.id)}" draggable="true"${d.id === ici ? ' class="ici"' : ''}><button type="button" class="un"${d.id === ici ? ' aria-current="true"' : ''} title="Alt et les flèches pour changer l'ordre"><em>${i + 1}</em><span class="miniDiapo">${imageDiapo(d)}${alerte(p)}</span><span><b>${esc(d.nom)}</b><small${t === 'Indisponible' ? ' class="points"' : ''}>${esc(t)}</small></span></button><button type="button" class="croix" aria-label="Retirer ${esc(d.nom)} du PowerPoint" title="Retirer du PowerPoint">×</button></li>`; }).join('')
       || '<li class="rien">Aucune diapositive. Ajoutez une carte.</li>';
     if (html !== derniereListe || FICHE.d !== majListeVraiment.f) { derniereListe = html; majListeVraiment.f = FICHE.d; const f = document.activeElement && document.activeElement.closest && document.activeElement.closest('#listeDiapos li'), id = f && f.dataset.id;
-      $('listeDiapos').innerHTML = html; remplirMiniFiches($('listeDiapos')); if (id) { const li = [...$('listeDiapos').children].find(l => l.dataset.id === id); if (li) li.querySelector('.un').focus({ preventScroll: true }); } }
+      $('listeDiapos').innerHTML = html; remplirMiniFiches($('listeDiapos')); if (id) { const li = [...$('listeDiapos').children].find(l => l.dataset.id === id) || $('listeDiapos').querySelector('li.ici'); if (li) li.querySelector('.un').focus({ preventScroll: true }); } }
     const reste = toutesCartesPredef().length + 1 - new Set(D.filter(d => d.carte || d.id === 'fiche').map(d => d.cle)).size;
     $('ajouterCarte').textContent = '+ Ajouter une carte' + (reste ? ` (${reste})` : '');
     $('nbDiapos').textContent = `${n} diapositive${n > 1 ? 's' : ''}`; $('toutDecocher').disabled = !n;
@@ -10089,7 +10103,7 @@ function nomVisible(n) { return (typeof NOMS_VISIBLES !== 'undefined' && NOMS_VI
     $('titreCarte').textContent = toutes ? `${D.length} diapositive${D.length > 1 ? 's' : ''}` : PARCOURS.fiche ? NOM_FICHE : a ? nomVisible(a.nom) : 'La carte de l\'aperçu';
     $('bougerCarte').hidden = $('modifierTitre').hidden = toutes || !!PARCOURS.fiche; $('vUne').classList.toggle('actif', !toutes); $('vToutes').classList.toggle('actif', toutes);
     $('diapoPrec').disabled = !D.length || i === 0; $('diapoSuiv').disabled = !D.length || i === D.length - 1;
-    const av = $('avisDiapo'), ind = a && ETAT.indispo && ETAT.indispo[a.nom];
+    const av = $('avisDiapo'), tenu = av.contains(document.activeElement), ind = a && ETAT.indispo && ETAT.indispo[a.nom];
     $('avisIndispo').hidden = !ind; $('avisIndispo').textContent = ind ? `« ${nomVisible(a.nom)} » : indisponible, non incluse dans le PowerPoint (${ind}).` : '';
     const vue = PARCOURS.fiche ? 'net' : etatApercu(), attend = vue === 'attente' || vue === 'leger', pts = PARCOURS.fiche ? (FICHE.enCours ? null : avisFiche()) : ind ? ['Indisponible'] : a || ETAT.dernier ? (a ? pointsDe({ carte: a }) : ETAT.controle || []) : [];
     av.className = 'avisDiapo' + (attend || !pts ? '' : pts.length ? ' points' : ' ok');
@@ -10097,7 +10111,10 @@ function nomVisible(n) { return (typeof NOMS_VISIBLES !== 'undefined' && NOMS_VI
     else if (attend || !pts) av.innerHTML = `<span>${vue === 'leger' ? 'Aperçu affiché, la carte se termine…' : 'Se prépare…'}</span>`;
     else if (!pts.length) av.innerHTML = '<span>✓ Prête</span>';
     else { av.innerHTML = `<span title="${esc(pts.join(' '))}">${esc(phraseAvis(pts))}</span><button type="button">${ind ? 'Réessayer' : PARCOURS.fiche ? 'Recalculer' : 'Montrer'}</button>`; av.querySelector('button').onclick = () => ind ? reessayer(a.nom) : PARCOURS.fiche ? $('ficheCalculer').click() : montrerAvis(); }
+    if (tenu) focusAvis();   // la barre est réécrite : le clavier ne repart pas du début de la page
   }
+  // Le bouton de l'avis, sinon (alerte réglée, carte qui se prépare) la diapositive choisie dans la liste, sinon le premier bouton du centre
+  function focusAvis() { const e = [$('avisDiapo').querySelector('button'), $('listeDiapos').querySelector('li.ici .un'), $('vUne')].find(x => x && !x.disabled && x.checkVisibility({ visibilityProperty: true })); if (e) e.focus({ preventScroll: true }); }
   // « Montrer » : un seul point, on va droit à sa correction. Plusieurs, la liste. « Revenir » remet le volet, son défilement et la diapositive d'avant.
   let retour = null;
   function noterRetour() {
@@ -10111,7 +10128,7 @@ function nomVisible(n) { return (typeof NOMS_VISIBLES !== 'undefined' && NOMS_VI
     if (depannageOuvert()) depannage(false); if (!diapos()) onglet('diapos');
     if (courante() !== r.id) aller2(trouver(r.id));
     personnaliser(r.regl); replierReglages(r.sans); montrerPanneau(!r.gauche); $('cetteCarte').scrollTop = r.hautC; $('tousReglages').scrollTop = r.hautR;
-    $('avisDiapo').querySelector('button') && $('avisDiapo').querySelector('button').focus({ preventScroll: true });
+    focusAvis();
   };
   function montrerAvis() { majACorriger(); const L = $('aCorriger').querySelectorAll('li'); if (L.length === 1 && L[0].dataset.cible && L[0].dataset.cible !== 'aVerifier') { L[0].click(); return; } $('detailAvis').hidden = false; if (L.length === 1 && L[0].dataset.cible === 'aVerifier') { L[0].click(); return; } const p = $('detailAvis').querySelector('li.action, button'); if (p) p.focus && p.focus(); }
   $('fermerAvis').onclick = () => { $('detailAvis').hidden = true; };
@@ -11266,7 +11283,7 @@ window.ADU = Object.assign(window.ADU || {}, { comprendreDemande, appliquerDeman
 // Les changements des deux volets sont suivis au même endroit (suivre) : un geste, une entrée dans « Annuler ».
 const CETTE_CARTE = (() => {
   const z = $('cetteCarte'); let dernier = null, genre = '';
-  const FONDS = [['photo', 'Photo'], ['plan', 'Plan'], ['plan_adu', 'Sans texte'], ['cadastre', 'Cadastre']];
+  const CHOIX_FONDS = [['photo', 'Photo'], ['plan', 'Plan'], ['plan_adu', 'Sans texte'], ['cadastre', 'Cadastre']];
   const equip = c => document.querySelector(`[data-equip="${c}"]`);
   const poser = (el, v) => { if (!el || (el.type === 'checkbox' ? el.checked === v : el.value === v)) return; if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
   const changer = el => el.dispatchEvent(new Event('change', { bubbles: true })), reperes = () => $('repereChoisi').value && $('repereSite').value !== 'aucun' ? $('repereSite').value : '';
@@ -11321,7 +11338,7 @@ const CETTE_CARTE = (() => {
       const seg = (k, f, plus) => { const s = SEG[k]; return (f || bloc)(s.t, `<div class="choix" role="group" aria-label="${s.t}">${s.L.map(([v, t]) => `<button type="button" data-seg="${k}" data-v="${v}" data-t="${t}">${t}</button>`).join('')}${plus || ''}</div>`, `<span data-note="${k}"></span>`); };
       const abreger = genre === 'abords' ? '<button type="button" id="abregerNoms" class="aPart" title="Raccourcir les noms longs des équipements" data-t="Abrégés">Abrégés</button>' : '';
       z.innerHTML = '<div class="teteCarte"><h1 class="titreVolet">Cette carte</h1><button type="button" class="lienTexte" id="ouvrirReglages">Tous les réglages</button></div>'
-        + bloc('Fond', `<div class="fonds" id="fondsRapides" role="group" aria-label="Fond">${FONDS.map(([v, t]) => `<button type="button" class="fd" data-fond="${v}"><span class="vf vf-${v}"></span>${t}</button>`).join('')}</div><div class="attLigne"><span>Atténuer</span><input type="range" id="attCurseur" min="0" max="60" step="5" aria-label="Atténuer le fond"><span id="attVal"></span></div>`)
+        + bloc('Fond', `<div class="fonds" id="fondsRapides" role="group" aria-label="Fond">${CHOIX_FONDS.map(([v, t]) => `<button type="button" class="fd" data-fond="${v}"><span class="vf vf-${v}"></span>${t}</button>`).join('')}</div><div class="attLigne"><span>Atténuer</span><input type="range" id="attCurseur" min="0" max="60" step="5" aria-label="Atténuer le fond"><span id="attVal"></span></div>`, '<span id="fondVal"></span>')
         + bloc('Largeur', '<div class="largeurLigne"><button type="button" id="largeurMoins" aria-label="Carte moins large">−</button><input type="range" id="largeurCurseur" min="0" max="1000" aria-label="Largeur de la carte"><button type="button" id="largeurPlus" aria-label="Carte plus large">+</button></div>', '<span id="largeurVal"></span>')
         + seg('reperes') + (genre === 'parcelles' ? '' : seg('noms', court, abreger)) + seg('legende') + (genre === 'loin' || genre === 'abords' ? seg('stations') : '')
         + bloc('<b class="horsVue">Sur la carte</b>', PAR_GENRE[genre].map(k => { const i = INTER[k]; return `<div class="li${i.demi ? ' demi' : ''}"${i.titre ? ` title="${i.titre}"` : ''}><span>${i.t}${i.sous ? `<small data-sous="${k}"></small>` : ''}</span>${i.nb ? `<input class="nb" data-nb="${i.nb}" inputmode="decimal" placeholder="${i.vide || ''}" aria-label="${i.t}, ${i.aide}"><span>${i.unite}</span>` : ''}<button type="button" class="inter" role="switch" data-inter="${k}" aria-label="${i.t}"></button></div>`; }).join(''))
@@ -11331,7 +11348,10 @@ const CETTE_CARTE = (() => {
   }
   function synchro() {
     if (genre === 'fiche') return; if (genre !== typeDe() && !PARCOURS.fiche) return construire();
-    z.querySelectorAll('[data-fond]').forEach(b => { const a = b.dataset.fond === ETAT.fond; b.classList.toggle('actif', a); b.setAttribute('aria-pressed', String(a)); });
+    // une variante (plan gris clair, photo en noir et blanc, photo et cadastre) allume son bouton, et son nom exact est écrit à droite du titre
+    const F = FONDS[ETAT.fond] || {}, base = F.variante || ETAT.fond;
+    z.querySelectorAll('[data-fond]').forEach(b => { const a = b.dataset.fond === base; b.classList.toggle('actif', a); b.setAttribute('aria-pressed', a && F.variante ? 'mixed' : String(a)); b.classList.toggle('gris', a && (F.filtre === 'gris' || F.filtre === 'nb')); });
+    if ($('fondVal')) $('fondVal').textContent = F.variante ? REGLAGES.FONDS_NOMS[ETAT.fond] : '';
     z.querySelectorAll('[data-seg]').forEach(b => { const a = SEG[b.dataset.seg].actif(b.dataset.v); b.classList.toggle('actif', a); b.setAttribute('aria-pressed', String(a)); });
     z.querySelectorAll('[data-note]').forEach(n => { const f = SEG[n.dataset.note].note; n.textContent = f ? f() : ''; });
     z.querySelectorAll('[data-inter]').forEach(b => b.setAttribute('aria-checked', String(!!INTER[b.dataset.inter].lire())));
