@@ -241,9 +241,19 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "1.24",
-   "date": "22/12/2026",
+   "version": "2.0",
+   "date": "24/12/2026",
    "journal": [
+    {
+     "date": "24 décembre 2026",
+     "versions": [
+      {
+       "v": "2.0",
+       "resume": "Un nouveau moteur 3D et quatre espaces à la place des dix étapes : Site, Projet, Phases et Exporter.",
+       "detail": "Vous donnez un contour, un nombre de niveaux et un usage : les façades, les balcons et les vitrines se dessinent seuls. Quatre styles de dessin au choix, sans rien redessiner. Changer un niveau, une emprise ou un usage ouvre un essai, avec l'avant, l'après et l'écart : vous l'annulez, vous l'appliquez ou vous en faites une variante, à comparer côte à côte. Les phases montrent d'abord ce qui est à démolir, puis ce qui se construit, avec la même vue. Vous gardez vos vues, et chacune dit si elle est à jour. De nouvelles images s'ajoutent : vue éclatée, maquette isolée, hauteur étudiée. L'écran, les images, le PowerPoint et la vidéo ont le même dessin, et le fichier PowerPoint est plus léger. Vos scènes enregistrées s'ouvrent avec leurs surfaces, leurs couleurs et leurs phases."
+      }
+     ]
+    },
     {
      "date": "22 décembre 2026",
      "versions": [
@@ -586,8 +596,8 @@ window.CONTENU = {
    "lien": "archives/cartes-1.42/index.html"
   },
   {
-   "nom": "Axonométries 1.20",
-   "lien": "archives/axonometries-1.20/index.html"
+   "nom": "Axonométries 1.22",
+   "lien": "archives/axonometries-1.22/index.html"
   }
  ]
 };
