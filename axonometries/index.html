@@ -1124,7 +1124,7 @@ body.fichesCompactes .objet:not(.sel):not(.ouvert) { padding-bottom: 3px; }
   <div class="teteManuel"><b>📖 Manuel</b><input id="chercheManuel" placeholder="Chercher (Entrée)"><label class="petit" title="Le manuel suit l'étape ouverte en haut"><input type="checkbox" id="suivreManuel" checked>suivre l'étape</label><button class="sec mini" id="btnManuelFenetre" title="Ouvrir le manuel dans une fenêtre à part (pour un second écran)">Fenêtre</button><button class="sec mini" id="btnManuelFermer" title="Fermer le manuel">✕</button></div>
   <div class="sommaireManuel" id="sommaireManuel"></div>
   <div class="corpsManuel" id="corpsManuel"><h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.22 du 11/12/2026. Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
+<p>Mode d'emploi de l'outil « ADU - Axonométries de site.html ». Version 1.22.1 du 23/12/2026. Le logo Altarea, en haut à gauche, ramène au portail des outils (1.21). « Signaler un problème », en haut à droite à côté du Manuel, ouvre votre messagerie vers Sean avec la version et les dernières lignes du journal. Le journal complet est copié : collez-le dans le mail.</p>
 <h2 id="a-quoi-ca-sert">À quoi ça sert</h2>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet qui sortent du sol. Il va chercher la photo aérienne, le Plan IGN et les bâtiments existants (avec leur hauteur) sur le site de l'IGN. Vous dessinez les emprises, vous donnez les hauteurs, et il fait les images, phase par phase.</p>
 <p>Le fichier s'ouvre dans Chrome et il faut juste être connecté à internet.</p>
@@ -2836,7 +2836,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  "note": "Projet fictif, pour apprendre l'outil. Périmètre : parcelles du cadastre (PCI Express, IGN). Bâtiments existants : BD TOPO (IGN), Géoplateforme, 26/11/2026."
 };</script>
 <script>// =====================================================================
-// AXONOMÉTRIES DE SITE – ADU – version 1.22 du 11/12/2026
+// AXONOMÉTRIES DE SITE – ADU – version 1.22.1 du 23/12/2026
 // Fichiers sources (assemblés dans un seul HTML par build.py) :
 // 01 réglages · 02 géométrie · 03 IGN · 04 état et historique · 05 carte et dessin · 06 objets et fiches
 // 07 soleil · 08 rendu · 09 import/export · 10 calage de plan · 11 interface
@@ -4383,6 +4383,115 @@ function listeVolumes(phase, r, T, periT, visibles, dansCadre) {
   return { vols, projetes };
 }
 
+// ---------------------------------------------------------------------
+// Ordre de dessin : qui cache qui (versions 1.22 et avant : une seule profondeur par volume, fausse pour un L ou un U autour d'une tour)
+// Un volume droit cache un autre s'il est devant lui (y plus petit dans la vue) sur une même verticale de l'image, ou posé dessus.
+// L'ordre de départ est gardé partout où il est bon : une image sans mauvais recouvrement ne change pas.
+// ---------------------------------------------------------------------
+const TRI = { x: 0.1, y: 0.2, v: 0.05 };   // tolérances en mètres : murs mitoyens, contours qui se touchent
+// Pièce : anneaux (vus de dessus), pied et tête. v = y·sin + z·cos est la hauteur dans l'image, en mètres.
+function pieceTri(rs, zb, h, sinE, cosE, plus) {
+  const xs = rs.flat().map(q => q[0]), ys = rs.flat().map(q => q[1]);
+  return { rs, zb, h, x0: Math.min(...xs), x1: Math.max(...xs), v0: Math.min(...ys) * sinE + zb * cosE, v1: Math.max(...ys) * sinE + h * cosE, ...plus };
+}
+function coupesTri(a, x) {   // intervalles de y occupés à l'abscisse x
+  if (a.y !== undefined) return [[a.y, a.y]];
+  const ys = []; for (const r of a.rs) for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; if ((p[0] > x) !== (q[0] > x)) ys.push(p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])); }
+  ys.sort((u, w) => u - w); const s = []; for (let i = 0; i + 1 < ys.length; i += 2) s.push([ys[i], ys[i + 1]]); return s;
+}
+// Un intervalle de b tombe dans un vide de a (patio, creux d'un U)
+const dansVide = (a, b) => a.length > 1 && b.some(q => { const m = (q[0] + q[1]) / 2; return a.some((p, i) => i && m > a[i - 1][1] && m < p[0]); });
+// 1 : a se dessine avant b, 2 : b avant a, 3 : les deux (à découper), 0 : sans importance
+function relationTri(a, b, sinE, cosE) {
+  const g = Math.max(a.x0, b.x0), d = Math.min(a.x1, b.x1); if (d - g < TRI.x || Math.min(a.v1, b.v1) - Math.max(a.v0, b.v0) < TRI.v) return 0;
+  const xs = [g, d]; for (const p of [a, b]) for (const r of p.rs) for (const q of r) if (q[0] > g && q[0] < d) xs.push(q[0]);
+  xs.sort((u, w) => u - w); let k = 0;
+  for (let i = 0; i + 1 < xs.length && k !== 3; i++) {
+    if (xs[i + 1] - xs[i] < TRI.x) continue;
+    const x = (xs[i] + xs[i + 1]) / 2, A = coupesTri(a, x), B = coupesTri(b, x);
+    if (dansVide(A, B)) k |= 1; if (dansVide(B, A)) k |= 2;   // dans un patio : le sol du patio est peint avec son bâtiment, donc avant ce qui est dedans
+    for (const p of A) for (const q of B) {
+      if (Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > TRI.y) { if (a.zb >= b.h - 0.1) k |= 2; else if (b.zb >= a.h - 0.1) k |= 1; continue; }   // l'un sur l'autre
+      const aDevant = p[0] + p[1] < q[0] + q[1], va = a.y !== undefined ? [a.v0, a.v1] : [p[0] * sinE + a.zb * cosE, p[1] * sinE + a.h * cosE], vb = b.y !== undefined ? [b.v0, b.v1] : [q[0] * sinE + b.zb * cosE, q[1] * sinE + b.h * cosE];
+      if (Math.min(va[1], vb[1]) - Math.max(va[0], vb[0]) > TRI.v) k |= aDevant ? 2 : 1;
+    }
+  }
+  return k;
+}
+// Ordre qui respecte les relations, le plus proche possible de l'ordre reçu. Renvoie des groupes : plus d'une pièce dans un groupe = relations en cercle.
+function ordonnerTri(ps, sinE, cosE) {
+  const n = ps.length, avant = ps.map(() => []), parX = ps.map((p, i) => i).sort((i, j) => ps[i].x0 - ps[j].x0); let actifs = [];
+  for (const i of parX) {
+    actifs = actifs.filter(j => ps[j].x1 - ps[i].x0 >= TRI.x);
+    for (const j of actifs) if (ps[i].v === undefined || ps[i].v !== ps[j].v) { const k = relationTri(ps[i], ps[j], sinE, cosE); if (k & 1) avant[j].push(i); if (k & 2) avant[i].push(j); }
+    actifs.push(i);
+  }
+  const num = new Array(n).fill(0), bas = new Array(n), pile = [], dans = new Array(n).fill(false), groupes = []; let c = 0;
+  const visite = i => {
+    num[i] = bas[i] = ++c; pile.push(i); dans[i] = true;
+    for (const j of avant[i].sort((u, w) => u - w)) { if (!num[j]) { visite(j); bas[i] = Math.min(bas[i], bas[j]); } else if (dans[j]) bas[i] = Math.min(bas[i], num[j]); }
+    if (bas[i] === num[i]) { const g = []; let j; do { j = pile.pop(); dans[j] = false; g.push(j); } while (j !== i); groupes.push(g.sort((u, w) => u - w).map(k => ps[k])); }
+  };
+  for (let i = 0; i < n; i++) if (!num[i]) visite(i);
+  return groupes;
+}
+// Un volume en L, en U ou à patio pris dans un cercle est coupé en triangles, seulement pour trouver l'ordre
+function trianglesTri(v, sinE, cosE) {
+  const rs = [v.p, ...(v.t || [])], pts = rs.flat(), trous = [], voisin = new Set(); let n = 0;
+  for (const r of rs) { if (n) trous.push(n); r.forEach((q, i) => voisin.add((n + i) + ',' + (n + (i + 1) % r.length))); n += r.length; }
+  const t = earcut(pts.flat(), trous), s = [];
+  for (let i = 0; i < t.length; i += 3) {
+    const k = [t[i], t[i + 1], t[i + 2]], r = k.map(j => pts[j]); if (surface(r) < 0.05) continue;
+    s.push(pieceTri([r], v.zb, v.h, sinE, cosE, { v, bords: k.map((j, m) => voisin.has(j + ',' + k[(m + 1) % 3]) || voisin.has(k[(m + 1) % 3] + ',' + j)) }));
+  }
+  for (const r of v.t || []) s.push(pieceTri([r], 0, 0.05, sinE, cosE, { v, vide: true }));   // sol du patio : sous tout ce qui est dedans
+  return s;
+}
+const estConvexe = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], c = p[(i + 2) % p.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) continue; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); } return true; };
+// Volumes dans l'ordre de dessin : { v } dessine le volume entier, { v, pieces, sur } redessine ces pièces là où « sur » les a recouvertes à tort
+function ordreVolumes(vols, sinE, cosE) {
+  const entiers = vols.map(v => v.arbre ? { v, y: v.arbre[1], rs: [], zb: 2, h: 8, x0: v.arbre[0] - 2.8, x1: v.arbre[0] + 2.8, v0: v.arbre[1] * sinE + 5 * cosE - 2.8, v1: v.arbre[1] * sinE + 5 * cosE + 2.8 } : pieceTri([v.p, ...(v.t || [])], v.zb, v.h, sinE, cosE, { v, entier: true }));
+  let ps = entiers, g = ordonnerTri(ps, sinE, cosE);
+  for (let i = 0; i < 3; i++) {
+    const couper = new Set(g.filter(x => x.length > 1).flat().filter(p => p.entier && ((p.v.t || []).length || !estConvexe(p.v.p)))); if (!couper.size) break;
+    ps = ps.flatMap(p => { if (!couper.has(p)) return [p]; const t = trianglesTri(p.v, sinE, cosE); return t.length ? t : [{ ...p, entier: false }]; }); g = ordonnerTri(ps, sinE, cosE);
+  }
+  const suite = [], premier = new Map(), cadre = new Map(entiers.map(p => [p.v, p])), M = 1.5;   // M : balcons et traits
+  const touche = (p, w) => { const e = cadre.get(w); return e.x0 < p.x1 + M && e.x1 > p.x0 - M && e.v0 < p.v1 + M && e.v1 > p.v0 - M; };
+  for (const p of g.flat()) {
+    const d = suite[suite.length - 1];
+    if (!premier.has(p.v)) { premier.set(p.v, suite.length); suite.push({ v: p.v }); }
+    else if (p.vide) continue;
+    else if (d.v === p.v && !d.pieces) continue;
+    else {
+      const sur = new Set(); for (let i = premier.get(p.v) + 1; i < suite.length; i++) if (suite[i].v !== p.v && touche(p, suite[i].v)) sur.add(suite[i].v);
+      if (!sur.size) continue;   // rien n'a recouvert cette pièce depuis le premier dessin
+      if (d.v === p.v) { d.pieces.push(p); sur.forEach(w => d.sur.add(w)); } else suite.push({ v: p.v, pieces: [p], sur });
+    }
+  }
+  return suite;
+}
+// Silhouette dans l'image (traits et balcons compris), pour limiter un nouveau dessin. Tous les contours tournent dans le même sens : leur union est exacte.
+function silhouetteTri(ctx, liste, scr, K, S) {
+  ctx.beginPath();
+  const poly = q => { if (aire(q) < 0) q = q.slice().reverse(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); };
+  const e = 1.2 * K, trait = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l * e, (b[1] - a[1]) / l * e], n = [-u[1], u[0]]; poly([[a[0] - u[0] + n[0], a[1] - u[1] + n[1]], [b[0] + u[0] + n[0], b[1] + u[1] + n[1]], [b[0] + u[0] - n[0], b[1] + u[1] - n[1]], [a[0] - u[0] - n[0], a[1] - u[1] - n[1]]]); };
+  for (const { v, rs, bords } of liste) {
+    if (v.arbre) { const c = scr(v.arbre[0], v.arbre[1], 5); ctx.moveTo(c[0] + 2.8 * S, c[1]); ctx.arc(c[0], c[1], 2.8 * S, 0, 7); continue; }
+    for (const r of rs || [v.p, ...(v.t || [])]) {
+      const sens = rs ? Math.sign(aire(r)) : 1;   // triangle : dans l'ordre d'earcut, contours : extérieur direct, patios en sens horaire
+      if (rs || r === v.p) poly(r.map(q => scr(...q, v.h)));
+      r.forEach((a, i) => {
+        const b = r[(i + 1) % r.length], A = scr(...a, v.h), B = scr(...b, v.h); poly([scr(...a, v.zb), scr(...b, v.zb), B, A]);
+        if (bords && !bords[i]) return;
+        trait(A, B); trait(scr(...a, v.zb), scr(...b, v.zb)); trait(scr(...a, v.zb), A); trait(scr(...b, v.zb), B);
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / l * sens, -(b[0] - a[0]) / l * sens];
+        if (v.o && v.o.facade === 'balcons' && n[1] < 0) { const m = q => [q[0] + n[0] * 1.2, q[1] + n[1] * 1.2]; poly([scr(...m(a), v.zb), scr(...m(b), v.zb), scr(...m(b), v.h + 1), scr(...m(a), v.h + 1)]); poly([scr(...a, v.h), scr(...b, v.h), scr(...m(b), v.h), scr(...m(a), v.h)]); }
+      });
+    }
+  }
+}
+
 function rendre(phase, K, r, fond = 'photo') {
   const cam = camera(r), EL = r.angle * Math.PI / 180, sinE = Math.sin(EL), cosE = Math.cos(EL);
   const S = REGLAGES.QUALITE[r.qualite || 'standard'].px_par_m * K;
@@ -4484,8 +4593,8 @@ function rendre(phase, K, r, fond = 'photo') {
 
   // 8.5 Volumes : façades visibles, étages, trait PLU, toit
   const NIV = REGLAGES.HAUTEUR_ETAGE, toits = [];
-  for (const v of vols.sort((a, b) => a.sk - b.sk)) {
-    if (v.arbre) { dessinerArbre(ctx, scr(v.arbre[0], v.arbre[1], 5), S, lum.L); continue; }
+  const dessinerVolume = (v, textes) => {
+    if (v.arbre) { dessinerArbre(ctx, scr(v.arbre[0], v.arbre[1], 5), S, lum.L); return; }
     const { p, h, zb, col } = v, nh = v.k === 'V', murs = [], depasse = nh && r.plu > 0 && h > r.plu + 0.1; ctx.globalAlpha = v.alpha ?? 1;
     const mursDe = r => { const m = []; for (let i = 0; i < r.length; i++) {
       const a = r[i], b = r[(i + 1) % r.length], n = [b[1] - a[1], -(b[0] - a[0])], ln = Math.hypot(...n) || 1;
@@ -4497,7 +4606,7 @@ function rendre(phase, K, r, fond = 'photo') {
       murs.push(...trous.flatMap(mursDe));
     }
     murs.push(...mursDe(p));
-    for (const w of murs) {
+    for (const w of ordonnerTri(murs.map(w => pieceTri([[w.a, w.b]], zb, h, sinE, cosE, { w })), sinE, cosE).flat().map(q => q.w)) {
       const kk = 0.64 + 0.2 * Math.max(w.li, 0);
       chemin(ctx, [scr(...w.a, zb), scr(...w.b, zb), scr(...w.b, h), scr(...w.a, h)]);
       if (v.k === 'V' || v.k === 'S') {   // projet : façade un peu plus sombre en pied (lumière d'ambiance)
@@ -4519,7 +4628,11 @@ function rendre(phase, K, r, fond = 'photo') {
     ctx.lineWidth = (depasse && r.signaler_plu ? 3 : nh || v.k === 'hl' ? 2 : 1) * K; ctx.lineJoin = 'round'; ctx.stroke();
     if (nh && surface(p) > 60) { chemin(ctx, offsetInterieur(p, 0.6).map(q => scr(q[0], q[1], h))); ctx.strokeStyle = rgba(teinte(col, 0.9)); ctx.lineWidth = K; ctx.stroke(); }   // acrotère
     ctx.globalAlpha = 1;
-    if (nh && r.textes_toits && !(aAttique(v.o) && !v.attique)) toits.push({ pt: pointInterieur(toit, toitT), l1: v.o.nom, l2: texteHauteur(v.o), s: Math.abs(aire(toit)), toit });
+    if (textes && nh && r.textes_toits && !(aAttique(v.o) && !v.attique)) toits.push({ pt: pointInterieur(toit, toitT), l1: v.o.nom, l2: texteHauteur(v.o), s: Math.abs(aire(toit)), toit });
+  };
+  for (const { v, pieces, sur } of ordreVolumes(vols.sort((a, b) => a.sk - b.sk), sinE, cosE)) {
+    if (!pieces) { dessinerVolume(v, true); continue; }
+    ctx.save(); silhouetteTri(ctx, pieces, scr, K, S); ctx.clip(); silhouetteTri(ctx, [...sur].map(w => ({ v: w })), scr, K, S); ctx.clip(); dessinerVolume(v, false); ctx.restore();
   }
 
   // 8.6 Textes : noms des îlots et des parcs au sol, puis textes des toits, puis légende
@@ -7050,7 +7163,7 @@ $('btnExemple').onclick = () => {
 
 // v1.20 (décision de Sean du 09/12/2026, comme dans Cartes 1.23) : « Signaler un problème ». La messagerie s'ouvre vers Sean, objet et corps
 // préremplis. Un lien mailto a une longueur limitée : dernières lignes du journal dans le corps, journal complet copié dans le presse-papiers.
-const VERSION_AXO = '1.22';
+const VERSION_AXO = '1.22.1';
 function texteSignalement() {
   const lignes = [...document.querySelectorAll('#journal > *')].map(x => x.textContent.trim()).filter(Boolean);
   const op = ($('operation') && $('operation').value) || 'sans opération';
