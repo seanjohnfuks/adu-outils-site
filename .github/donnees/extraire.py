@@ -175,7 +175,10 @@ def construire(noeuds, voies, rels):
             for typ, ref, role in membres:
                 # v1.22 (règle des 150 m) : arrêts de la ligne, nœuds « stop » ou « platform » avec leur position (comme « out geom » d'Overpass)
                 if typ == 'n' and ('platform' in role or 'stop' in role) and ref in noeuds:
-                    ms.append({'type': 'node', 'ref': ref, 'role': role, 'lat': noeuds[ref][1], 'lon': noeuds[ref][0]}); continue
+                    # 2.2 : le nom de l'arrêt quand OpenStreetMap le donne (« nom », lu par construireLignes)
+                    m = {'type': 'node', 'ref': ref, 'role': role, 'lat': noeuds[ref][1], 'lon': noeuds[ref][0]}
+                    if noeuds[ref][2] and noeuds[ref][2].get('name'): m['nom'] = noeuds[ref][2]['name']
+                    ms.append(m); continue
                 if typ != 'w' or 'platform' in role or 'stop' in role: continue   # l'outil ne lit que les voies (construireLignes)
                 g = geometrie(voies, noeuds, ref)
                 if g: ms.append({'type': 'way', 'ref': ref, 'role': role, 'geometry': g})
