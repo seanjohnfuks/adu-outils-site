@@ -4,12 +4,17 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.2",
+   "version": "2.2.1",
    "date": "25/12/2026",
    "journal": [
     {
      "date": "25 décembre 2026",
      "versions": [
+      {
+       "v": "2.2.1",
+       "resume": "Le modèle « Altarea » n'affiche plus le logo COGEDIM.",
+       "detail": "Dans le modèle « Altarea », la diapositive « Interlocuteurs et chiffres clés » n'a plus le logo COGEDIM. Le modèle « Altarea + Cogedim » ne change pas."
+      },
       {
        "v": "2.2",
        "resume": "Une nouvelle interface, vos lignes de bus au choix, le style de chaque ligne, et la mise à jour d'un PowerPoint déjà travaillé.",

@@ -100,7 +100,7 @@
   /* ---- La scène : ce qu'elle montre, ses étapes et ses sources ---- */
   const VUES = {
     '': {
-      alt: 'Le quartier de la Croix de Chavaux, à Montreuil : une carte à gauche, les mêmes rues en volume à droite',
+      alt: 'Le quartier de la Croix de Chavaux, à Montreuil : une carte, et la ville en volume autour du terrain',
       sources: 'IGN, Île-de-France Mobilités, © contributeurs OpenStreetMap',
     },
     cartes: {
@@ -108,7 +108,7 @@
       sources: "IGN, Île-de-France Mobilités, Caisse des Dépôts, Géoportail de l'urbanisme, © contributeurs OpenStreetMap",
     },
     axonometries: { alt: 'Le même quartier en volume : le projet se construit phase par phase, puis se range dans la diapositive', sources: 'Projet fictif. IGN (BD TOPO, Parcellaire Express)' },
-    tri: { alt: 'Le projet se défait en cubes, rangés par couleur sur le terrain', sources: 'Projet fictif. IGN (BD TOPO, Parcellaire Express)' },
+    tri: { alt: 'Le projet se défait en cubes, empilés en une colonne qui se déplie en marches', sources: 'Projet fictif. IGN (BD TOPO, Parcellaire Express)' },
   };
   const listes = {};
   document.querySelectorAll('.etapes').forEach((l) => {
@@ -335,6 +335,9 @@
       Galerie.afficher();
     }),
   );
+
+  /* ?effet=2 et ?effet=3 : les deux autres passages entre la carte et la ville, pour comparer. À retirer avant de publier à l'équipe (portail/BACKLOG.md) */
+  if (P.has('effet')) CHAMP.effet = +P.get('effet');
 
   /* ?3d force la scène en volume, ?3d=0 force les images de repli */
   requestAnimationFrame(() =>

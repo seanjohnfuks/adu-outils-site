@@ -30,6 +30,7 @@ svg{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor
 /* images de repli : cadrées comme la scène (elles couvrent, sauf la diapositive finie) */
 .images img{left:50%;width:max(100%,820px);object-fit:cover;opacity:0;transform:translateX(-50%);transition:opacity var(--d-long) ease}
 .images img.depart,.images img.arrivee{object-position:50% 64%}   /* même cadrage que la scène à l'arrivée (mise.js, bas) */
+.images img.usages{width:100%;object-fit:contain;background:var(--fond-calme)}   /* la forme tient en entier, sur le même fond */
 .images img.la{opacity:1}
 .images img.diapo{width:100%;padding:clamp(12px,2.2vh,40px);object-fit:contain;background:var(--fond-apercu)}
 
