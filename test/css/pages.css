@@ -1,0 +1,56 @@
+/* Pages de lecture du portail : manuels et page introuvable. Même famille que l'accueil, mesures dans variables.css. */
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--h-entete) + 18px)}
+body{margin:0;background:var(--blanc);font-family:var(--police);font-weight:400;font-size:var(--t-section);line-height:1.65;color:var(--encre);-webkit-font-smoothing:antialiased}
+a{color:var(--violet);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:var(--r-case)}
+svg{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.entete{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;height:var(--h-entete);padding:0 14px 0 20px;background:var(--blanc);border-bottom:1px solid var(--filet);font-size:var(--t-courant)}
+.entete a{text-decoration:none}
+.marque{display:flex;align-items:center;gap:12px;height:var(--h-cible);white-space:nowrap}
+.marque img{width:30px;height:25px}
+.marque strong{font-family:var(--police-titre);font-weight:600;font-size:var(--t-section);letter-spacing:-.01em;color:var(--violet)}
+.ou{min-width:0;padding-left:14px;border-left:1px solid var(--filet2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--encre-2)}
+.entete nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.lien,.bouton{display:inline-flex;align-items:center;gap:6px;min-height:var(--h-cible);padding:0 12px;border-radius:var(--r-bouton);white-space:nowrap;text-decoration:none;font-size:var(--t-courant);transition:background-color var(--d-bref) ease}
+.lien{color:var(--violet)}.lien:hover{background:var(--violet-pale)}
+.bouton{padding:0 16px;background:var(--violet);color:var(--blanc);font-weight:600}.bouton:hover{background:var(--violet-fond)}.bouton:active{background:var(--violet-vif)}
+.corps{display:grid;grid-template-columns:292px minmax(0,1fr);max-width:1240px;margin:0 auto}
+.sommaire{position:sticky;top:var(--h-entete);align-self:start;max-height:calc(100vh - var(--h-entete));overflow-y:auto;padding:26px 8px 30px 20px;scrollbar-width:thin;scrollbar-color:var(--violet-trait) transparent;font-size:var(--t-courant);line-height:1.4}
+.sommaire summary{display:none}
+.sommaire ol{margin:0;padding:0;list-style:none}
+.sommaire a{display:block;padding:7px 12px;border-radius:var(--r-bouton);color:var(--encre-2);text-decoration:none;transition:background-color var(--d-bref) ease}
+.sommaire a:hover{background:var(--violet-pale);color:var(--violet)}
+.sommaire a[aria-current]{background:var(--violet-selection);color:var(--violet);font-weight:600}
+.sommaire ol ol{display:none;margin:2px 0 8px 12px;border-left:1px solid var(--filet)}
+.sommaire li.ouverte ol{display:block}
+.sommaire ol ol a{padding:5px 12px;font-size:var(--t-note)}
+.texte{min-width:0;max-width:800px;padding:34px 40px 90px}
+.texte h1,.texte h2,.texte h3{font-family:var(--police-titre);font-weight:600;letter-spacing:-.015em;color:var(--violet);text-wrap:balance}
+.texte h1{margin:0 0 6px;font-size:var(--t-titre);line-height:1.2}
+.texte h2{margin:46px 0 10px;padding-top:26px;border-top:1px solid var(--filet);font-size:var(--t-volet);line-height:1.3}
+.texte h3{margin:28px 0 6px;font-size:var(--t-section);line-height:1.4}
+.texte p,.texte ul,.texte ol{margin:0 0 14px}.texte li{margin:0 0 6px}.texte li::marker{color:var(--encre-3)}
+.texte strong{font-weight:600}
+.texte code{padding:1px 6px;border-radius:var(--r-case);background:var(--violet-pale);font-family:inherit;font-size:.94em;overflow-wrap:anywhere}
+.texte img{max-width:100%}
+.texte table{display:block;overflow-x:auto;margin:6px 0 20px;border-collapse:collapse;font-size:var(--t-courant);line-height:1.5}
+.texte th,.texte td{padding:9px 14px 9px 0;border-bottom:1px solid var(--filet);text-align:left;vertical-align:top}
+.texte th{font-weight:600;color:var(--violet);border-bottom-color:var(--violet-trait)}
+.pied{margin:60px 0 0;padding-top:18px;border-top:1px solid var(--filet);font-size:var(--t-note);line-height:1.6;color:var(--encre-3)}
+.introuvable{max-width:620px;margin:0 auto;padding:16vh 24px 60px;text-align:center}
+.introuvable h1{margin:0 0 10px;font-family:var(--police-titre);font-weight:600;font-size:var(--t-titre);letter-spacing:-.02em;color:var(--violet)}
+.introuvable p{margin:0 0 26px;color:var(--encre-2)}
+@media (max-width:959px){
+ .corps{display:block}
+ .sommaire{position:static;max-height:none;overflow:visible;margin:14px 16px 0;padding:0;border:1px solid var(--filet);border-radius:var(--r-bloc);background:var(--sommaire)}
+ .sommaire summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;cursor:pointer;list-style:none;color:var(--violet);font-weight:600}
+ .sommaire summary::-webkit-details-marker{display:none}
+ .sommaire summary svg{margin-left:auto;transition:transform var(--d-moyen) var(--courbe)}.sommaire [open] summary svg{transform:rotate(180deg)}
+ .sommaire ol{padding:0 6px 10px}.sommaire a{min-height:42px;padding:10px 12px}.sommaire li ol{display:none!important}
+ .texte{padding:24px 16px 70px}
+}
+@media (max-width:620px){.entete{gap:10px;padding:0 10px 0 14px}.marque strong,.entete .lien span,.ou span,.entete .bouton span{display:none}.entete .lien,.bouton,.marque{min-height:44px;min-width:44px;justify-content:center}.ou{padding-left:10px}}
+@media (min-width:960px){.sommaire details::details-content{content-visibility:visible;block-size:auto}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+@media print{.entete,.sommaire{display:none}.corps{display:block}.texte{max-width:none;padding:0}.texte h2{break-after:avoid}}

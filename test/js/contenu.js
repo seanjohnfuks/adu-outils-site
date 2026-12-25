@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.1",
-   "date": "23/12/2026",
+   "version": "2.2",
+   "date": "25/12/2026",
    "journal": [
+    {
+     "date": "25 décembre 2026",
+     "versions": [
+      {
+       "v": "2.2",
+       "resume": "Une nouvelle interface, vos lignes de bus au choix, le style de chaque ligne, et la mise à jour d'un PowerPoint déjà travaillé.",
+       "detail": "« Sur la carte », à droite, est la légende de la diapositive : survolez une rangée pour voir où elle est, cliquez-la pour la régler, fermez son œil pour la cacher. Dans Bus, « Mes lignes » permet de choisir vos lignes sur la carte ou dans une liste. Elles gardent leur couleur, leur numéro et leurs arrêts à toutes les largeurs. Chaque mode, et chaque ligne, a son épaisseur, son atténuation, son bord blanc et sa couleur. Après un réglage, la barre du bas propose de le faire aussi sur les autres cartes. « Mettre à jour un PowerPoint » remplace les cartes d'un fichier que vous avez déjà complété et garde vos textes, vos diapositives et vos retouches, dans une copie. Dans le PowerPoint, une ligne et son bord blanc sont maintenant une seule forme. La carte se tire directement sur la diapositive, et « Nouvelle opération » se trouve dans le menu du nom, en haut à gauche."
+      }
+     ]
+    },
     {
      "date": "23 décembre 2026",
      "versions": [
@@ -352,6 +362,7 @@ window.CONTENU = {
   {
    "id": "auteur",
    "titre": "Conception et développement",
+   "court": "Auteur",
    "note": "Outils développés à partir de données publiques.",
    "lignes": [
     {
@@ -363,6 +374,7 @@ window.CONTENU = {
   {
    "id": "base",
    "titre": "Fournisseurs de données",
+   "court": "Données",
    "note": "Organismes qui produisent les données affichées.",
    "lignes": [
     {
@@ -440,6 +452,7 @@ window.CONTENU = {
   {
    "id": "prise",
    "titre": "Services et API",
+   "court": "Services",
    "note": "API : interface qu'un outil interroge pour obtenir une donnée.",
    "lignes": [
     {
@@ -511,6 +524,7 @@ window.CONTENU = {
   {
    "id": "code",
    "titre": "Technologies et bibliothèques",
+   "court": "Technologies",
    "note": "Composants intégrés aux outils.",
    "lignes": [
     {
@@ -553,6 +567,7 @@ window.CONTENU = {
   {
    "id": "serveur",
    "titre": "Hébergement",
+   "court": "Hébergement",
    "note": "",
    "lignes": [
     {
@@ -569,6 +584,7 @@ window.CONTENU = {
   {
    "id": "licence",
    "titre": "Licences et mentions légales",
+   "court": "Licences",
    "note": "",
    "lignes": [
     {

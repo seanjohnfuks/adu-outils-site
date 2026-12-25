@@ -6,73 +6,74 @@
 <meta name="description" content="Outils de l'équipe Altarea Développement Urbain.">
 <link rel="icon" type="image/png" href="medias/logo.png">
 <title>Outils ADU, Altarea Développement Urbain</title>
-<link rel="stylesheet" href="css/variables.css?v=ed153bc8">
-<link rel="stylesheet" href="css/portail.css?v=051d23ea">
-<link rel="stylesheet" href="css/telephone.css?v=8c53cf2a">
+<link rel="stylesheet" href="css/variables.css?v=045ffde2">
+<link rel="stylesheet" href="css/portail.css?v=520f3950">
+<link rel="stylesheet" href="css/telephone.css?v=25721935">
 </head>
 <body>
-<div class="portail" id="portail" data-mode="0">
-
-  <!-- Décor : maquette WebGL, ou images de repli -->
-  <div class="decor">
-    <div class="repli" id="repli" hidden>
-      <img src="medias/repli/cartes.jpg" alt=""><img src="medias/repli/axonometries.jpg" alt="">
-    </div>
-    <canvas class="maquette" id="maquette" role="img" aria-label="Quartier imaginaire vu en plan"></canvas>
-    <div class="fondu" aria-hidden="true"></div>
-    <div class="reperes" id="reperes" aria-hidden="true"></div>
-  </div>
+<div class="portail" id="portail" data-mode="">
 
   <header class="entete">
-    <a class="marque" href="index.html" aria-label="Outils ADU, accueil">
+    <a class="marque" id="marque" href="index.html" aria-label="Outils ADU, accueil">
       <img src="medias/logo.png" alt="" width="132" height="110">
-      <span><strong>Outils ADU</strong><span>Altarea Développement Urbain</span></span>
+      <strong>Outils ADU</strong><span>Altarea Développement Urbain</span>
     </a>
     <nav class="navigation" aria-label="Navigation du portail">
-      <button class="lien" type="button" data-ouvre="nouveautes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v4l2.6 1.7M3.2 8.2A7 7 0 1 1 3 10.6M3 4.5v3.8h3.8"/></svg><span>Nouveautés</span><b class="compteur" id="compteur" hidden></b></button>
-      <button class="lien" type="button" data-ouvre="sources"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5C4 4 6.7 3 10 3s6 1 6 2.5S13.3 8 10 8 4 7 4 5.5zM4 5.5v9C4 16 6.7 17 10 17s6-1 6-2.5v-9M4 10c0 1.5 2.7 2.5 6 2.5s6-1 6-2.5"/></svg><span>Sources et services</span></button>
-      <a class="lien" href="mailto:seanjohnfuks@gmail.com?subject=%5BOutils%20ADU%5D%20Probl%C3%A8me&amp;body=Outil%20concern%C3%A9%20%3A%20%0AAdresse%20de%20la%20page%20%3A%20%0A%0ACe%20qui%20s%27est%20pass%C3%A9%20%3A%20"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17V3.5M5 4c3-1.5 6 1.5 10 0v7.5c-4 1.5-7-1.5-10 0"/></svg><span>Signaler un problème</span></a>
+      <button class="lien" type="button" data-ouvre="nouveautes" title="Nouveautés"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v4l2.6 1.7M3.2 8.2A7 7 0 1 1 3 10.6M3 4.5v3.8h3.8"/></svg><span>Nouveautés</span><b class="compteur" id="compteur" hidden></b></button>
+      <button class="lien" type="button" data-ouvre="sources" title="Sources et services" aria-label="Sources et services"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5C4 4 6.7 3 10 3s6 1 6 2.5S13.3 8 10 8 4 7 4 5.5zM4 5.5v9C4 16 6.7 17 10 17s6-1 6-2.5v-9M4 10c0 1.5 2.7 2.5 6 2.5s6-1 6-2.5"/></svg><span>Sources</span></button>
+      <a class="lien" href="mailto:seanjohnfuks@gmail.com?subject=%5BOutils%20ADU%5D%20Probl%C3%A8me&amp;body=Outil%20concern%C3%A9%20%3A%20%0AAdresse%20de%20la%20page%20%3A%20%0A%0ACe%20qui%20s%27est%20pass%C3%A9%20%3A%20" title="Signaler un problème" aria-label="Signaler un problème"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17V3.5M5 4c3-1.5 6 1.5 10 0v7.5c-4 1.5-7-1.5-10 0"/></svg><span>Signaler un problème</span></a>
     </nav>
   </header>
 
-  <main class="outils">
-    <!-- Dernier travail de ce navigateur, rempli par js/portail.js. Rien d'enregistré : rien d'affiché. -->
-    <a class="reprise" id="reprise" hidden><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 15.5v-11h5l1.8 2.2H17v8.8zM8 11.1h5M10.8 8.9l2.2 2.2-2.2 2.2"/></svg></i><span><small>Reprendre le dernier travail</small><strong></strong></span></a>
-    <div class="rail" aria-hidden="true"><i id="curseur-rail"></i></div>
+  <!-- La scène : un vrai quartier et le projet fictif de l'exemple. Fond de la diapositive, volumes (WebGL), noms et pictogrammes. Images de repli sans WebGL. -->
+  <div class="scene" id="scene" role="img" aria-label="">
+    <div class="images" aria-hidden="true"><img class="depart la" src="medias/scene/depart.jpg" alt=""></div>
+    <canvas class="fond" aria-hidden="true"></canvas><canvas class="volumes" aria-hidden="true"></canvas><canvas class="noms" aria-hidden="true"></canvas>
+  </div>
 
-    <section class="outil" data-mode="0" aria-labelledby="titre-cartes">
-      <div class="outil-tete"><h2 id="titre-cartes">Cartes de site</h2><button class="version" type="button" data-ouvre="nouveautes" data-outil="cartes"></button></div>
+  <!-- Ce que la scène montre : le lieu à l'arrivée, puis les étapes de l'outil choisi. À droite, les sources. -->
+  <div class="bande">
+    <p class="lieu">Croix de Chavaux, Montreuil. Le projet « Les Ateliers Kléber » est fictif.</p>
+    <ol class="etapes" data-pour="cartes" aria-label="Étapes d'une carte"></ol>
+    <ol class="etapes" data-pour="axonometries" aria-label="Étapes d'une axonométrie"></ol>
+    <p class="mention" id="mention"></p>
+  </div>
+
+  <main class="socle">
+    <section class="outil" data-mode="cartes" aria-labelledby="titre-cartes">
+      <div class="outil-tete">
+        <h2 id="titre-cartes">Cartes de site</h2><button class="version" type="button" data-ouvre="nouveautes" data-outil="cartes"></button>
+        <span class="aides"><button class="lien" type="button" data-galerie="cartes" aria-label="Exemples de Cartes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v11H3zM3 13l4-4 3.5 3.5L13 10l4 3.5M13 7.2v.01"/></svg><span>Exemples</span></button><a class="lien" href="manuels/cartes.html" aria-label="Manuel de Cartes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.5C8.5 4.3 6 4 3 4v11c3 0 5.5.3 7 1.5 1.5-1.2 4-1.5 7-1.5V4c-3 0-5.5.3-7 1.5zM10 5.5v11"/></svg><span>Manuel</span></a></span>
+      </div>
       <p>Situer un terrain, ses accès et les transports à proximité.</p>
       <div class="actions">
-        <a class="ouvrir" href="cartes/index.html"><span>Ouvrir Cartes</span><i aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></i></a>
-        <button class="lien" type="button" data-galerie="cartes" aria-label="Voir un exemple de Cartes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v11H3zM3 13l4-4 3.5 3.5L13 10l4 3.5M13 7.2v.01"/></svg><span>Voir un exemple</span></button>
-        <a class="lien" href="manuels/cartes.html" aria-label="Manuel de Cartes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.5C8.5 4.3 6 4 3 4v11c3 0 5.5.3 7 1.5 1.5-1.2 4-1.5 7-1.5V4c-3 0-5.5.3-7 1.5zM10 5.5v11"/></svg><span>Manuel</span></a>
+        <a class="ouvrir" href="cartes/index.html" aria-label="Ouvrir Cartes"><span>Ouvrir</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></a>
+        <a class="reprendre" data-reprise="cartes" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15.5v-11h5l1.8 2.2H17v8.8zM8 11.1h5M10.8 8.9l2.2 2.2-2.2 2.2"/></svg><span>Reprendre <strong></strong></span></a>
       </div>
     </section>
-
-    <section class="outil" data-mode="1" aria-labelledby="titre-axo">
-      <div class="outil-tete"><h2 id="titre-axo">Axonométries de site</h2><button class="version" type="button" data-ouvre="nouveautes" data-outil="axonometries"></button></div>
+    <section class="outil" data-mode="axonometries" aria-labelledby="titre-axo">
+      <div class="outil-tete">
+        <h2 id="titre-axo">Axonométries de site</h2><button class="version" type="button" data-ouvre="nouveautes" data-outil="axonometries"></button>
+        <span class="aides"><button class="lien" type="button" data-galerie="axonometries" aria-label="Exemples d'Axonométries"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v11H3zM3 13l4-4 3.5 3.5L13 10l4 3.5M13 7.2v.01"/></svg><span>Exemples</span></button><a class="lien" href="manuels/axonometries.html" aria-label="Manuel d'Axonométries"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.5C8.5 4.3 6 4 3 4v11c3 0 5.5.3 7 1.5 1.5-1.2 4-1.5 7-1.5V4c-3 0-5.5.3-7 1.5zM10 5.5v11"/></svg><span>Manuel</span></a></span>
+      </div>
       <p>Montrer les bâtiments du projet et leur évolution phase par phase.</p>
       <div class="actions">
-        <a class="ouvrir" href="axonometries/index.html"><span>Ouvrir Axonométries</span><i aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></i></a>
-        <button class="lien" type="button" data-galerie="axonometries" aria-label="Voir un exemple d'Axonométries"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v11H3zM3 13l4-4 3.5 3.5L13 10l4 3.5M13 7.2v.01"/></svg><span>Voir un exemple</span></button>
-        <a class="lien" href="manuels/axonometries.html" aria-label="Manuel d'Axonométries"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.5C8.5 4.3 6 4 3 4v11c3 0 5.5.3 7 1.5 1.5-1.2 4-1.5 7-1.5V4c-3 0-5.5.3-7 1.5zM10 5.5v11"/></svg><span>Manuel</span></a>
+        <a class="ouvrir" href="axonometries/index.html" aria-label="Ouvrir Axonométries"><span>Ouvrir</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></a>
+        <a class="reprendre" data-reprise="axonometries" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15.5v-11h5l1.8 2.2H17v8.8zM8 11.1h5M10.8 8.9l2.2 2.2-2.2 2.2"/></svg><span>Reprendre <strong></strong></span></a>
       </div>
     </section>
-
-    <section class="outil bientot" aria-labelledby="titre-bilans">
-      <div class="outil-tete"><h2 id="titre-bilans">Bilans</h2><span class="etat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3h9M5.5 17h9M6.5 3v2.5c0 2 3.5 3 3.5 4.5s-3.5 2.5-3.5 4.5V17M13.5 3v2.5c0 2-3.5 3-3.5 4.5s3.5 2.5 3.5 4.5V17"/></svg>Bientôt disponible</span></div>
+    <section class="outil bientot" data-mode="tri" aria-labelledby="titre-bilans" tabindex="0">
+      <div class="outil-tete"><h2 id="titre-bilans">Bilans</h2></div>
+      <p>Bientôt disponible</p>
     </section>
   </main>
-
-  <footer class="pied"><span>Export PowerPoint au modèle Altarea.</span><span class="mention">Quartier imaginaire, illustration de principe.</span></footer>
 </div>
 
 <!-- Volets : même squelette pour les deux -->
 <dialog class="volet" id="nouveautes" aria-labelledby="nouveautes-titre">
   <div class="voile" data-ferme></div>
   <div class="panneau">
-    <header class="panneau-tete"><div><h2 id="nouveautes-titre" tabindex="-1" autofocus>Nouveautés</h2><p>Ce qui change dans chaque outil, version par version.</p></div><button class="carre" type="button" data-ferme aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></header>
+    <header class="panneau-tete"><h2 id="nouveautes-titre" tabindex="-1" autofocus>Nouveautés</h2><button class="carre" type="button" data-ferme aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></header>
     <nav class="sommaire" aria-label="Outil affiché" id="nouveautes-sommaire"></nav>
     <div class="defile" id="nouveautes-liste" tabindex="0" role="region" aria-label="Chronologie des versions"></div>
   </div>
@@ -81,7 +82,7 @@
 <dialog class="volet" id="sources" aria-labelledby="sources-titre">
   <div class="voile" data-ferme></div>
   <div class="panneau">
-    <header class="panneau-tete"><div><h2 id="sources-titre" tabindex="-1" autofocus>Sources et services</h2><p>Données publiques interrogées par les outils ou téléchargées d'avance.</p></div><button class="carre" type="button" data-ferme aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></header>
+    <header class="panneau-tete"><h2 id="sources-titre" tabindex="-1" autofocus>Sources et services</h2><button class="carre" type="button" data-ferme aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></header>
     <nav class="sommaire" aria-label="Catégories" id="sources-sommaire"></nav>
     <div class="defile" id="sources-liste" tabindex="0" role="region" aria-label="Détail des sources"></div>
   </div>
@@ -133,10 +134,15 @@
   </div>
 </dialog>
 
-<script src="js/contenu.js?v=2c15d3be"></script>
-<script src="galerie/catalogue.js?v=776133a1"></script>
-<script src="js/maquette.js?v=ae628472"></script>
-<script src="js/galerie.js?v=043b46aa"></script>
-<script src="js/portail.js?v=3857d77c"></script>
+<script src="js/contenu.js?v=2ed4c8a6"></script>
+<script src="galerie/catalogue.js?v=99630e0c"></script>
+<script src="js/quartier.js?v=de9c7ec9"></script>
+<script src="js/volumes.js?v=3f4cfed2"></script>
+<script src="js/scene.js?v=7360cd6c"></script>
+<script src="js/calque.js?v=65776c16"></script>
+<script src="js/mise.js?v=a6498e01"></script>
+<script src="js/theatre.js?v=577f8384"></script>
+<script src="js/galerie.js?v=b7fd4548"></script>
+<script src="js/portail.js?v=b227d474"></script>
 </body>
 </html>

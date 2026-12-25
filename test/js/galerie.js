@@ -1,4 +1,4 @@
-/* Galerie des productions, B5. Aucune dépendance.
+/* Galerie des productions. Aucune dépendance.
    GALERIE ADU — MISE À JOUR : ne rien changer ici. Tout le contenu se modifie dans galerie/catalogue.js. */
 const Galerie = (() => {
   const $ = (id) => document.getElementById(id);
@@ -6,6 +6,7 @@ const Galerie = (() => {
   const ZOOM_CLIC = 2.4,
     REPOS = 2200;
   const COURBE = 'cubic-bezier(.2,.75,.15,1)';
+  const CADRE = [0.0708, 0.1202, 0.8583, 0.6598]; // place de l'illustration dans la diapositive : la même pour les deux outils
   const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const densite = () => window.devicePixelRatio || 1;
   const etat = { outil: 0, rang: D.outils.map(() => 0), phase: 0, nature: 'image', z: { k: 1, x: 0, y: 0 }, zmax: 1 };
@@ -22,7 +23,9 @@ const Galerie = (() => {
   const productions = () => D.outils[etat.outil].productions;
   const courante = () => productions()[etat.rang[etat.outil]];
   const estSerie = (p) => Array.isArray(p.phases);
-  const fichiers = (p, nature) => (nature === 'diapositive' ? [p.diapositive] : estSerie(p) ? p.phases.map((f) => f.image) : [p.image]);
+  /* une diapositive par production, ou une par phase dans une série */
+  const aDiapo = (p) => !!(estSerie(p) ? p.phases[0].diapositive : p.diapositive);
+  const fichiers = (p, nature) => (estSerie(p) ? p.phases : [p]).map((f) => f[nature]);
   /* espaces insécables : « îlot A », « 1 000 m » */
   const fin = (t = '') => t.replace(/([Îî]lot) (?=[A-Z]\b)/g, '$1\u00a0').replace(/(\d) (?=\d{3}\b|m\b|km\b)/g, '$1\u00a0');
   const nomPhase = (f) => (f.titre ? `${f.nom} — ${f.titre}` : f.nom);
@@ -51,26 +54,11 @@ const Galerie = (() => {
   }
 
   /* ---- Dimensions : jamais plus d'un pixel d'écran par pixel d'image ---- */
-  const passepartout = () => Math.round(Math.max(6, scene.clientHeight * 0.014));
+  const passepartout = () => Math.round(Math.max(8, scene.clientHeight * 0.022));
   const reserve = () => {
     const b = $('g-prec');
     return b.hidden ? 0 : b.offsetWidth + 2 * b.offsetLeft;
   };
-  /* Série : la colonne de droite garde la même hauteur pour toutes les phases, sinon la légende sauterait. */
-  function hauteurFiche() {
-    const p = courante();
-    if (!estSerie(p)) return 0;
-    const garde = etat.phase;
-    let max = 0;
-    p.phases.forEach((_, k) => {
-      etat.phase = k;
-      ecrirePhase();
-      max = Math.max(max, document.querySelector('.g-propos').offsetHeight);
-    });
-    etat.phase = garde;
-    ecrirePhase();
-    return max + $('g-legende').offsetHeight + $('g-details').querySelector('summary').offsetHeight + 40;
-  }
   function echelle(m, W, H) {
     const b = 2 * (passepartout() + 10),
       r = 2 * reserve();
@@ -80,8 +68,6 @@ const Galerie = (() => {
     const m = e.m,
       d = densite(),
       b = passepartout();
-    cadre.style.setProperty('--l-max', Math.ceil(m.l / d + 2 * Math.max(reserve(), b + 10)) + 'px');
-    cadre.style.setProperty('--h-max', Math.max(Math.ceil(m.h / d + 2 * (b + 10)), hauteurFiche()) + 'px');
     const r = scene.getBoundingClientRect(),
       k = Math.max(0.05, echelle(m, r.width, r.height)),
       net = (v) => Math.round(v * d) / d;
@@ -99,22 +85,22 @@ const Galerie = (() => {
     cadre.classList.toggle('fixe', etat.zmax < 1.08);
   }
 
-  function plan(p, k) {
+  function plan(p, k, nature) {
     const im = new Image();
     im.decoding = 'sync';
     im.draggable = false;
-    im.src = p.phases[k].image;
-    im.alt = `${nomPhase(p.phases[k])}, axonométrie`;
+    im.src = p.phases[k][nature];
+    im.alt = `${nomPhase(p.phases[k])}, ${nature === 'diapositive' ? 'diapositive' : 'axonométrie'}`;
     return im;
   }
   function fabriquer(p, nature, medias) {
     const e = document.createElement('div'),
-      serie = nature === 'image' && estSerie(p);
+      serie = estSerie(p);
     e.className = 'g-vue';
     e.m = medias[0];
     e.nature = nature;
     let im;
-    if (serie) im = plan(p, etat.phase);
+    if (serie) im = plan(p, etat.phase, nature);
     else {
       im = new Image();
       im.draggable = false;
@@ -128,7 +114,7 @@ const Galerie = (() => {
   /* Deux passages entre productions : volet latéral, ou l'illustration qui rejoint sa place dans la diapositive. */
   async function montrer(sens = 0, passage = 'volet') {
     const p = courante(),
-      nature = p.diapositive ? etat.nature : 'image',
+      nature = aDiapo(p) ? etat.nature : 'image',
       jeton = ++demande;
     habiller(p, nature);
     const attente = setTimeout(() => {
@@ -167,7 +153,7 @@ const Galerie = (() => {
       if (passage === 'nature') {
         const dia = nature === 'diapositive' ? n : avant,
           ill = nature === 'diapositive' ? avant : n,
-          c = p.cadre || [0.12, 0.14, 0.76, 0.66];
+          c = p.cadre || CADRE;
         const k = ill.t.l / (c[2] * dia.t.l),
           dx = -(c[0] + c[2] / 2 - 0.5) * dia.t.l * k,
           dy = -(c[1] + c[3] / 2 - 0.5) * dia.t.h * k;
@@ -251,21 +237,21 @@ const Galerie = (() => {
     $('g-prec').hidden = $('g-suiv').hidden = serie || L.length < 2;
     $('g-bande').hidden = L.length < 2;
     $('g-frise').hidden = !serie;
-    $('g-vue').hidden = !p.diapositive;
+    $('g-vue').hidden = !aDiapo(p);
     $('g-vue').dataset.vue = nature;
     $('g-vue')
       .querySelectorAll('button')
       .forEach((b) => b.setAttribute('aria-pressed', b.dataset.vue === nature));
-    $('g-legende').hidden = !p.legende;
+    $('g-legende').hidden = !p.legende || nature === 'diapositive'; // la diapositive porte déjà sa légende
     if (p.legende)
       $('g-legende-liste').innerHTML = p.legende
-        .map((x) => `<li data-des="${x.des || 0}"><i style="--c:${x.couleur}"></i><span>${x.nom}</span></li>`)
+        .map((x) => `<li${x.seulement ? ` data-seulement="${x.seulement}"` : ''} data-des="${x.des || 0}"><i${x.trait ? ' class="trait"' : ''} style="--c:${x.couleur}${x.bord ? `;--b:${x.bord}` : ''}"></i><span>${x.nom}</span></li>`)
         .join('');
     $('g-sources').innerHTML = `<p>${p.credits}</p>${(p.notes || []).map((n) => `<p>${n}</p>`).join('')}`;
     if (p !== montree) {
       montree = p;
       $('g-details').open = !p.legende;
-    } // sans légende à afficher, les crédits sont visibles d'emblée
+    } // sans légende à côté de l'image, les crédits sont visibles d'emblée
     $('g-video').hidden = !p.video;
     if (p.video) {
       $('g-video').href = p.video;
@@ -295,7 +281,7 @@ const Galerie = (() => {
   }
   function ecrirePhase() {
     const f = courante().phases[etat.phase];
-    $('g-rang').textContent = f.titre ? f.nom : 'Avant travaux';
+    $('g-rang').textContent = f.rang || f.nom;
     $('galerie-titre').textContent = fin(f.titre || f.nom);
     $('g-texte').textContent = f.texte || '';
     $('g-texte').hidden = !f.texte;
@@ -316,9 +302,10 @@ const Galerie = (() => {
     $('g-legende-liste')
       .querySelectorAll('li')
       .forEach((l) => {
-        const la = +l.dataset.des <= etat.phase;
+        const s = l.dataset.seulement,
+          la = s ? s.split(',').includes(String(etat.phase)) : +l.dataset.des <= etat.phase;
         l.classList.toggle('present', la);
-        l.querySelector('span').setAttribute('aria-label', l.textContent + (la ? '' : ', phase ultérieure'));
+        l.querySelector('span').setAttribute('aria-label', l.textContent + (la ? '' : ', absent de cette étape'));
       });
     $('g-etapes')
       .querySelectorAll('button')
@@ -344,9 +331,9 @@ const Galerie = (() => {
     if (n === etat.phase) return;
     etat.phase = n;
     direPhase();
-    if (!vue || vue.nature !== 'image') return;
+    if (!vue) return;
     const p0 = [...vue.children],
-      im = plan(p, n);
+      im = plan(p, n, vue.nature);
     vue.append(im);
     p0.forEach((x) => x.setAttribute('aria-hidden', 'true'));
     const a = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme() ? 1 : (p.fondu ?? 1) * 1000, easing: 'linear' });
@@ -497,7 +484,7 @@ const Galerie = (() => {
     direLecture();
   }
   function choisirVue(v) {
-    if (etat.nature === v || !courante().diapositive) return;
+    if (etat.nature === v || !aDiapo(courante())) return;
     arreter();
     etat.nature = v;
     montrer(0, 'nature');

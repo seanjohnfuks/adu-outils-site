@@ -1,47 +1,61 @@
-/* Variables de design B5. Une seule unité, --u : 1 px à 1440 × 860, proportionnelle à la fenêtre. */
+/* Variables de design du portail. Les mêmes noms et les mêmes valeurs que dans les outils (Cartes, Axonométries).
+   --u : 1 px à 1366 × 700, puis proportionnel à la fenêtre, pour le socle et les titres. */
 @font-face{font-family:Sora;font-weight:100 800;font-display:swap;src:url(../polices/Sora-latin-var.woff2) format("woff2")}
 @font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(../polices/Lexend-latin-var.woff2) format("woff2")}
 :root{
-  --u:clamp(.66px,min(100vw / 1440,100vh / 860),1.8px);
+  --u:clamp(1px,min(100vw / 1366,100vh / 700),1.4px);
 
   /* Violets */
-  --violet-fond:#3A0A4B;      /* fond du portail et de la maquette */
-  --violet-nuit:#1D0427;      /* voile */
-  --violet-galerie:#17031F;   /* fond de la galerie */
-  --violet:#4B0B61;           /* violet Altarea : titres sur blanc, case fléchée */
-  --violet-vif:#7A3A96;       /* remplissage au survol */
-  --violet-trait:#C7A9D4;     /* contour des boutons au repos */
+  --violet:#4B0B61;           /* violet Altarea : socle, titres sur blanc, boutons */
+  --violet-fond:#3A0A4B;      /* bouton violet au survol */
+  --violet-actif:#651F7C;     /* case de l'outil choisi */
+  --violet-separe:#6D3382;    /* séparateurs sur le socle */
+  --violet-vif:#7A3A96;       /* bouton violet à l'appui */
+  --violet-trait:#C7A9D4;     /* contour des boutons */
   --violet-texte:#E3D2EC;     /* texte secondaire sur violet */
-  --violet-pale:#F3EDF7;      /* fonds d'icône */
-  --violet-selection:#EFE6F4; /* ligne active */
-  --filet:#E6DDEB;            /* séparateurs sur blanc */
-  --sommaire:#FBF9FC;
+  --violet-pale:#F3EDF7;      /* survol sur blanc */
+  --violet-selection:#EFE6F4; /* élément choisi sur blanc */
+  --violet-nuit:#1D0427;      /* voile derrière un volet */
+
+  /* Neutres */
   --blanc:#FFFFFF;
+  --fond-apercu:#E9E6EC;      /* table sur laquelle sont posées les diapositives */
+  --sommaire:#FBF9FC;
+  --filet:#E6DDEB;            /* séparateurs sur blanc */
+  --filet2:#CDBFD5;           /* séparateur plus marqué */
   --encre:#221C26;            /* texte sur blanc */
   --encre-2:#4A4052;          /* texte secondaire sur blanc */
   --encre-3:#665A6E;          /* note sur blanc */
+  --clair-1:#FFFFFF1F;        /* survol sur violet */
+  --clair-2:#FFFFFF38;        /* appui sur violet */
+  --ombre-vue:0 8px 26px #28103633;   /* image ou diapositive posée sur la table */
+  --ombre-pose:0 2px 10px #2810362E;  /* petit bouton posé sur une image */
 
-  /* Typographie : plancher en px, puis proportionnel */
+  /* Typographie */
   --police-titre:Sora,"Segoe UI",Arial,sans-serif;
   --police:Lexend,"Segoe UI",Arial,sans-serif;
-  --t-outil:max(29px,calc(44 * var(--u)));
-  --t-volet:max(25px,calc(34 * var(--u)));
-  --t-section:max(18px,calc(20 * var(--u)));
-  --t-corps:max(15px,calc(17 * var(--u)));
-  --t-courant:max(15px,calc(15.5 * var(--u)));
-  --t-petit:max(14px,calc(14.5 * var(--u)));
-  --t-note:max(13px,calc(13 * var(--u)));
+  --t-outil:calc(23 * var(--u));
+  --t-titre:28px;
+  --t-volet:22px;
+  --t-section:16px;
+  --t-texte:clamp(14px,calc(14 * var(--u)),17px);
+  --t-courant:14px;
+  --t-note:13px;
 
   /* Formes */
-  --r-bouton:max(7px,calc(9 * var(--u)));
-  --r-case:max(5px,calc(6 * var(--u)));
-  --r-petit:max(4px,calc(5 * var(--u)));
-  --h-bouton:max(42px,calc(50 * var(--u)));
-  --h-cible:max(36px,calc(44 * var(--u)));
+  --r-case:5px;
+  --r-bouton:7px;
+  --r-bloc:10px;
+  --h-entete:54px;
+  --h-bande:clamp(40px,calc(40 * var(--u)),50px);
+  --h-socle:calc(134 * var(--u));
+  --h-bouton:calc(38 * var(--u));
+  --h-cible:36px;
+  --l-volet:470px;
 
   /* Mouvement */
   --courbe:cubic-bezier(.2,.75,.15,1);
-  --d-bref:180ms;
-  --d-moyen:380ms;
-  --d-long:560ms;
+  --d-bref:160ms;
+  --d-moyen:320ms;
+  --d-long:600ms;
 }

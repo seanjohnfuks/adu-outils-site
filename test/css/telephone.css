@@ -1,28 +1,33 @@
+/* Petit écran : la scène en haut, puis les outils l'un sous l'autre. Toucher un outil joue son histoire. */
 @media (max-width:879px){
- html,body{overflow:auto;height:auto}
- .portail{min-width:0;height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:visible}
- .decor,.rail{display:none}
- .entete{position:static;height:auto;flex-wrap:wrap;gap:8px 20px;padding:18px 20px 6px}
- .marque{gap:12px}.marque img{width:40px;height:34px}
- .navigation{flex-wrap:wrap;gap:0 20px}
- .outils{position:static;flex:1;padding:22px 20px;gap:34px;justify-content:flex-start}
- .outil{align-self:stretch}
- .reprise{max-width:100%;min-height:48px}
- .outil-tete{flex-wrap:wrap;gap:2px 14px}
- .outil h2,.outil p{white-space:normal;color:var(--blanc)}
- .outil p{margin:4px 0 14px}
- .actions{flex-wrap:wrap;gap:8px 22px}
- .actions [data-galerie]{display:none}
- .lien,.version{min-height:44px}.ouvrir{--h-bouton:48px}
- .etat{padding:4px 12px 4px 9px;gap:8px}
- .pied{position:static;flex-direction:column;align-items:flex-start;gap:4px;padding:0 20px 20px}
- .panneau{left:0;right:0;width:auto;min-width:0}
-}
-@media (max-width:879px){
- .panneau{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
- .panneau-tete{padding:18px 20px 14px}
- .sommaire{flex-direction:row;overflow-x:auto;padding:8px 14px;border-right:0;border-bottom:1px solid var(--filet)}
- .sommaire button{flex:none}
- .defile{padding-left:20px;padding-right:20px}
- .jour,.source{grid-template-columns:minmax(0,1fr);gap:4px}
+ .portail{grid-template-rows:none;grid-auto-rows:auto;height:auto;min-height:100vh;min-height:100svh;overflow:visible}
+ .entete{position:sticky;top:0;z-index:4;height:var(--h-entete);padding:0 6px 0 16px}
+ .navigation{gap:0}.navigation .lien span:not(.masque){display:none}.navigation .lien{min-width:44px;min-height:44px;justify-content:center;padding:0 8px}
+ .scene{height:clamp(200px,64vw,46svh)}
+ .bande{min-height:0;padding:0;display:block}
+ .lieu{height:auto;padding:10px 16px 0}
+ .etapes,.etapes[data-pour]{height:44px;margin:0;padding:0 10px;gap:0;overflow-x:auto;scrollbar-width:none}
+ .etapes button{padding:0 6px;font-size:var(--t-note)}.etapes button::after{left:6px;right:6px}
+ .mention{padding:6px 16px 10px;text-align:left}
+ .socle{grid-template-columns:minmax(0,1fr);align-content:start;min-height:0}
+ /* titre et version, phrase, Ouvrir et Reprendre, puis Exemples et Manuel */
+ .outil{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;padding:16px 16px 10px}
+ .outil-tete{display:contents}
+ .outil p,.actions,.aides{grid-column:1/-1}.aides{order:1}.outil.bientot{padding-bottom:18px}
+ .outil+.outil{border-left:0;border-top:1px solid var(--violet-separe)}
+ .outil[data-mode] p{display:block;white-space:normal}
+ .aides{margin:4px 0 0 -8px}
+ .outil .lien{min-height:44px}.version{justify-self:start;height:40px;min-width:44px;border-radius:20px}
+ .actions{flex-wrap:wrap;margin-top:12px;gap:10px}
+ .ouvrir,.reprendre{height:46px;padding:0 18px}.reprendre{max-width:100%}
+ .panneau{left:0;right:0;width:auto}
+ .panneau-tete{padding:12px 10px 8px 16px}.carre{width:44px;height:44px}
+ .sommaire{padding:0 10px 10px}.sommaire button{min-height:44px}
+ .defile{padding-inline:16px}.deplie{min-height:44px}.archives .lien{min-height:44px}
+ .g-cadre{grid-template:auto minmax(0,1fr) auto minmax(0,38svh)/minmax(0,1fr)}
+ .g-tete{flex-wrap:wrap;gap:0 8px;padding:0 6px 0 4px;min-height:54px}
+ .g-onglets button{min-height:48px;padding:0 10px}.g-operation,.g-zoom,#g-plein{display:none!important}
+ .g-outils{margin-left:auto}
+ .g-scene{grid-area:2/1/3/2}.g-bas{grid-area:3/1/4/2;padding:0 12px}.g-fiche{grid-area:4/1/5/2;border-left:0;border-top:1px solid var(--filet);padding:14px 16px}
+ .g-frise{gap:12px;overflow-x:auto}.g-transport .carre:not(.g-lire){display:none}.g-ligne button span,.g-ligne button b{display:none}.g-ligne button{min-height:44px;padding:13px 0}.g-piste{top:21px}.vignette{flex:none}
 }
