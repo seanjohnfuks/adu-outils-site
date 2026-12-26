@@ -107,8 +107,8 @@
       alt: "Une carte se construit : le terrain, les transports, les équipements, les abords, puis la diapositive finie",
       sources: "IGN, Île-de-France Mobilités, Caisse des Dépôts, Géoportail de l'urbanisme, © contributeurs OpenStreetMap",
     },
-    axonometries: { alt: 'Le même quartier en volume : le projet se construit phase par phase, puis se range dans la diapositive', sources: 'Projet fictif. IGN (BD TOPO, Parcellaire Express)' },
-    tri: { alt: 'Le projet se défait en cubes, empilés en une colonne qui se déplie en marches', sources: 'Projet fictif. IGN (BD TOPO, Parcellaire Express)' },
+    axonometries: { alt: 'Le même quartier en volume : le projet se construit phase par phase, puis se range dans la diapositive', sources: 'Projet fictif. IGN (photo, bâtiments, parcelles)' },
+    tri: { alt: 'Exemple fictif : le projet se copie en cinq maquettes, ce qui entre, ce qui sort et ce qui reste', sources: 'Projet fictif. IGN (photo, bâtiments, parcelles)' },
   };
   const listes = {};
   document.querySelectorAll('.etapes').forEach((l) => {
@@ -178,20 +178,53 @@
   });
   scene.addEventListener('pointerleave', () => THEATRE.pointer());
 
-  /* Mesure facultative : ajouter ?mesure à l'adresse */
+  /* Mesure facultative : ajouter ?mesure à l'adresse. La page joue chaque histoire une fois, seule, puis affiche tout dans un tableau : une capture suffit. */
   let mesure = null;
   if (P.has('mesure')) {
     const n = document.createElement('output'),
-      m = [];
+      nom = (m) => (m ? document.querySelector(`.outil[data-mode=${m}] h2`).textContent : 'Arrivée'),
+      temps = { '': [], cartes: [], axonometries: [], tri: [] },
+      attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    let info = { niveau: 0, legere: false, carte: '' },
+      repos = '',
+      fini = false;
     n.className = 'mesure';
     document.body.append(n);
-    mesure = (ms, niveau, carte) => {
-      m.push(ms);
-      if (m.length > 90) m.shift();
-      const s = [...m].sort((a, b) => a - b),
-        moy = m.reduce((a, b) => a + b) / m.length;
-      n.textContent = `${(1000 / moy).toFixed(0)} images/s, 95 % sous ${s[Math.floor(s.length * 0.95)].toFixed(0)} ms\nniveau ${niveau}, densité ${devicePixelRatio}\n${innerWidth} × ${innerHeight}\n${carte}`;
+    const afficher = () => {
+      const lignes = Object.entries(temps).map(([m, T]) => {
+        const s = [...T].sort((a, b) => a - b),
+          moy = T.reduce((a, b) => a + b, 0) / T.length;
+        return `<tr><td>${nom(m)}</td>${s.length > 2 ? `<td>${(1000 / moy).toFixed(0)}</td><td>${s[Math.floor(s.length * 0.95)].toFixed(0)} ms</td>` : `<td>${THEATRE.repli ? 'images fixes' : '…'}</td><td></td>`}</tr>`;
+      });
+      n.innerHTML = `<strong>${fini ? 'Mesure terminée. Faites une capture de cet écran.' : 'Mesure en cours, environ 40 secondes. Ne touchez pas la souris.'}</strong><table><tr><th>Écran</th><th>Images par seconde</th><th>95 % sous</th></tr>${lignes.join('')}</table>Version légère : ${THEATRE.repli ? 'images fixes' : info.legere ? 'oui' : 'non'} (niveau ${info.niveau + 1} sur 5)<br>Au repos : ${repos || '…'}<br>${innerWidth} × ${innerHeight}, densité ${devicePixelRatio}<br>`;
+      n.append(info.carte);
     };
+    mesure = (i) => {
+      info = i;
+      if (!fini) temps[i.mode].push(i.ms);
+    };
+    (async () => {
+      const rythme = setInterval(afficher, 500);
+      afficher();
+      await attendre(4500);
+      temps[''].length = 0; // l'arrivée se mesure avec la souris, une fois la page en place
+      for (let t = 0; t < 5000 && !THEATRE.repli; t += 16) {
+        THEATRE.pointer(scene.clientWidth * (0.5 + 0.42 * Math.sin(t / 700)), scene.clientHeight * (0.5 + 0.3 * Math.cos(t / 450)));
+        await attendre(16);
+      }
+      THEATRE.pointer();
+      for (let k = 0; k < 150 && !THEATRE.repos; k++) await attendre(100);
+      const d = THEATRE.dessins;
+      await attendre(700);
+      repos = THEATRE.repos && THEATRE.dessins === d ? 'rien ne se redessine' : 'la scène s’affine encore';
+      for (const m of ['cartes', 'axonometries', 'tri']) {
+        choisir(m);
+        await attendre(MISE.DUREE[m] * 1000 + 600);
+      }
+      fini = true;
+      clearInterval(rythme);
+      afficher();
+    })();
   }
   $('mention').textContent = VUES[''].sources;
   scene.setAttribute('aria-label', VUES[''].alt);
@@ -335,9 +368,6 @@
       Galerie.afficher();
     }),
   );
-
-  /* ?effet=2 et ?effet=3 : les deux autres passages entre la carte et la ville, pour comparer. À retirer avant de publier à l'équipe (portail/BACKLOG.md) */
-  if (P.has('effet')) CHAMP.effet = +P.get('effet');
 
   /* ?3d force la scène en volume, ?3d=0 force les images de repli */
   requestAnimationFrame(() =>
