@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.2.1",
-   "date": "25/12/2026",
+   "version": "2.2.2",
+   "date": "27/12/2026",
    "journal": [
+    {
+     "date": "27 décembre 2026",
+     "versions": [
+      {
+       "v": "2.2.2",
+       "resume": "La surface, la zone et la version du PLU (plan local d'urbanisme) du site sont justes, et les mêmes que dans Axonométries.",
+       "detail": "La surface du site est juste et la même que dans Axonométries : la contenance du cadastre pour un site fait de parcelles, avec la surface mesurée à côté, ou la surface mesurée seule pour un site dessiné. Un écart de plus de 2 % entre les deux est signalé. La zone du PLU (plan local d'urbanisme) du site est celle qui en couvre la plus grande part, et la version du document est écrite à l'écran."
+      }
+     ]
+    },
     {
      "date": "25 décembre 2026",
      "versions": [
@@ -256,9 +266,19 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "2.0",
-   "date": "24/12/2026",
+   "version": "2.0.1",
+   "date": "27/12/2026",
    "journal": [
+    {
+     "date": "27 décembre 2026",
+     "versions": [
+      {
+       "v": "2.0.1",
+       "resume": "La surface, les zones et la version du PLU (plan local d'urbanisme) du site sont justes, et les mêmes que dans Cartes.",
+       "detail": "La surface du site est juste et la même que dans Cartes : la contenance du cadastre, retrouvée pour un périmètre repris de Cartes, avec la surface mesurée à côté. La fiche PLU (plan local d'urbanisme) donne la version du document et des parts de zones justes, même quand une zone a plusieurs morceaux. Elle dit les zones seulement touchées et la part sans zone connue."
+      }
+     ]
+    },
     {
      "date": "24 décembre 2026",
      "versions": [

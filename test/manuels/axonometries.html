@@ -32,7 +32,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.0 du 24/12/2026.</p>
+<p>Version 2.0.1 du 27/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="premiers-pas">Premiers pas</h2>
@@ -68,6 +68,7 @@
 <p>L'outil garde le dessin en cours dans le navigateur. Si vous avez fermé la page par erreur, il propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
 <h3 id="le-site">Le site</h3>
 <p>Le périmètre fixe le centre et le cadrage des images. « Parcelles » le fait à partir du cadastre : cliquez les parcelles à réunir, puis « Créer le périmètre ». « Dessiner » le trace à la main. Il est ensuite verrouillé, « Modifier » le débloque.</p>
+<p>Fait de parcelles, il montre la contenance du cadastre, puis la surface mesurée sur le plan. Dessiné, il n'a que la surface mesurée. Plus de 2 % d'écart entre les deux : l'outil le signale. Un périmètre repris de Cartes retrouve seul la contenance de ses parcelles.</p>
 <p>« Vers Cartes » enregistre le périmètre pour l'outil Cartes de site. Dans l'autre sens, importez le fichier de Cartes. Si vous avez tracé un périmètre dans Cartes avec le même navigateur, l'outil vous le propose tout seul.</p>
 <p>« Charger les données IGN » télécharge la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Comptez de 20 secondes à deux minutes. Un bâtiment sans hauteur connue est en pointillé sur le plan : cliquez dessus pour la donner.</p>
 <p>« À charger si besoin » : les règles du PLU, le contexte, les parcelles et les prix. Tout est facultatif. Les rayons de recherche se règlent juste dessous.</p>
@@ -88,11 +89,11 @@
 <p>Vérifiez les coordonnées : l'outil reconnaît le Lambert-93, les coniques CC42 à CC50 et le WGS84. Un DXF sans coordonnées est posé au centre du plan, puis vous le calez sur deux points.</p>
 <p>Dans un DXF, seules les polylignes fermées sont lues. Un contour fermé à l'intérieur d'un bâtiment devient une cour. Dans Google Earth, vous pouvez écrire les infos dans le nom : « A1 | R+6 | violet | phase 2 ».</p>
 <h3 id="mesurer">Mesurer</h3>
-<p>Distance ou surface. Cliquez chaque point, double-clic pour finir. La mesure est en Lambert-93, à l'horizontale, et ne va pas dans les images.</p>
+<p>Distance ou surface. Cliquez chaque point, double-clic pour finir. La mesure est à l'horizontale et ne va pas dans les images.</p>
 <h3 id="fond-du-plan">Fond du plan</h3>
 <p>Photo aérienne, Plan IGN, avec ou sans le cadastre. C'est seulement pour dessiner. Le fond des images se choisit dans « Réglages ».</p>
 <h3 id="fiche-plu">Fiche PLU</h3>
-<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (plan local d'urbanisme). La fiche donne le document, les zones avec la part du site dans chacune, le lien vers le règlement, les prescriptions et les servitudes.</p>
+<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (plan local d'urbanisme). La fiche donne le document et sa version, les zones avec la part du site dans chacune, le lien vers le règlement, les prescriptions et les servitudes. « Touche aussi » : une zone de moins de 1 % du site. « Sans zone connue » : la part que le Géoportail ne couvre pas. La version est la date du nom officiel du document, pas la preuve qu'il est en vigueur.</p>
 <p>Le Géoportail donne rarement les valeurs (hauteur, emprise au sol, pleine terre, reculs, stationnement). Lisez le règlement, puis notez la valeur, la source (article, page) et passez-la à « vérifié ». Une nouvelle recherche n'efface pas ce que vous avez saisi. Avec la surface moyenne d'un logement, l'outil donne un nombre de logements et de places.</p>
 <p>« Ce que montre le projet » compare la hauteur au sommet du volume, le CES et la part non bâtie par îlot aux valeurs que vous avez notées. Les voiries et les parkings ne sont pas déduits de la pleine terre. Ce n'est pas un avis sur le permis. « Voir le seuil » montre la hauteur notée en violet sur le projet.</p>
 <h3 id="contexte-du-site">Contexte du site</h3>
@@ -146,7 +147,7 @@
 <p>Ce qui est dessiné par-dessus gagne : une surface au sol n'a qu'un usage par phase. Rien n'est effacé, si vous enlevez le bâtiment le parking revient.</p>
 <p>« Compléter avec des arbres et des allées indicatifs » décore les cours et les bords d'îlots. Rien n'est compté.</p>
 <h3 id="surfaces">Surfaces</h3>
-<p>Par îlot : terrain, emprise, CES (coefficient d'emprise au sol) et SDP (surface de plancher), puis la SDP par usage et par phase.</p>
+<p>Par îlot : terrain mesuré, emprise, CES (coefficient d'emprise au sol) et SDP (surface de plancher), puis la SDP par usage et par phase. Le CES se calcule sur le terrain mesuré, pas sur la contenance du cadastre.</p>
 <p>La SDP est une estimation : emprise × nombre de niveaux, sans rien déduire. Elle ne remplace pas les surfaces de l'architecte.</p>
 <h3 id="sol-et-stationnement-par-phase">Sol et stationnement par phase</h3>
 <p>Une barre par phase montre comment le sol est occupé, avec les places de parking. Le détail est dans le tableau dessous, en m² visibles dans le périmètre. Un petit « e » veut dire que les places sont estimées. « Copier pour Excel » prend tout.</p>
@@ -226,6 +227,7 @@
 </ul>
 <h2 id="versions">Versions</h2>
 <ul>
+<li>27/12/2026, version 2.0.1 : surface, zones et version du PLU justes, les mêmes que dans Cartes.</li>
 <li>24/12/2026, version 2.0 : un seul moteur 3D pour l'écran, les images, le PowerPoint et la vidéo. Quatre espaces à la place des dix étapes. Façades détaillées, quatre styles, essais, comparaison des variantes, phases en deux temps, vues gardées, vue éclatée, maquette isolée.</li>
 <li>22/12/2026, version 1.24 : interface dans le style de Cartes et du portail.</li>
 <li>22/12/2026, version 1.23 : images plus nettes, PowerPoint au format de Cartes.</li>

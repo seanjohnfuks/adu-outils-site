@@ -1668,7 +1668,7 @@ body[data-fiche=cour] .etiqIlot,body[data-fiche=cour] .leaflet-marker-pane .etiq
   <div class="teteManuel"><b>Manuel</b><input id="chercheManuel" placeholder="Chercher (Entrée)"><label class="petit" title="Le manuel suit la fiche ouverte"><input type="checkbox" id="suivreManuel" checked>suivre la fiche</label><button class="sec nu" id="btnManuelFenetre" title="Ouvrir le manuel dans une fenêtre à part (pour un second écran)" aria-label="Ouvrir dans une fenêtre"><i class="ico ico-fenetre" aria-hidden="true"></i></button><button class="sec nu" id="btnManuelFermer" title="Fermer le manuel" aria-label="Fermer le manuel"><i class="ico ico-croix" aria-hidden="true"></i></button></div>
   <details class="blocSommaire"><summary>Sommaire</summary><div class="sommaireManuel" id="sommaireManuel"></div></details>
   <div class="corpsManuel" id="corpsManuel"><h1 id="m-faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.0 du 24/12/2026.</p>
+<p>Version 2.0.1 du 27/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="m-premiers-pas">Premiers pas</h2>
@@ -1717,6 +1717,7 @@ Dans Phases, les flèches gauche et droite passent d'une étape à l'autre.
 <p>L'outil garde le dessin en cours dans le navigateur. Si vous avez fermé la page par erreur, il propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
 <h3 id="m-le-site">Le site</h3>
 <p>Le périmètre fixe le centre et le cadrage des images. « Parcelles » le fait à partir du cadastre : cliquez les parcelles à réunir, puis « Créer le périmètre ». « Dessiner » le trace à la main. Il est ensuite verrouillé, « Modifier » le débloque.</p>
+<p>Fait de parcelles, il montre la contenance du cadastre, puis la surface mesurée sur le plan. Dessiné, il n'a que la surface mesurée. Plus de 2 % d'écart entre les deux : l'outil le signale. Un périmètre repris de Cartes retrouve seul la contenance de ses parcelles.</p>
 <p>« Vers Cartes » enregistre le périmètre pour l'outil Cartes de site. Dans l'autre sens, importez le fichier de Cartes. Si vous avez tracé un périmètre dans Cartes avec le même navigateur, l'outil vous le propose tout seul.</p>
 <p>« Charger les données IGN » télécharge la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Comptez de 20 secondes à deux minutes. Un bâtiment sans hauteur connue est en pointillé sur le plan : cliquez dessus pour la donner.</p>
 <p>« À charger si besoin » : les règles du PLU, le contexte, les parcelles et les prix. Tout est facultatif. Les rayons de recherche se règlent juste dessous.</p>
@@ -1739,11 +1740,11 @@ Choisissez le fichier. Si le PDF a plusieurs pages, cliquez celle du plan.
 <p>Vérifiez les coordonnées : l'outil reconnaît le Lambert-93, les coniques CC42 à CC50 et le WGS84. Un DXF sans coordonnées est posé au centre du plan, puis vous le calez sur deux points.</p>
 <p>Dans un DXF, seules les polylignes fermées sont lues. Un contour fermé à l'intérieur d'un bâtiment devient une cour. Dans Google Earth, vous pouvez écrire les infos dans le nom : « A1 | R+6 | violet | phase 2 ».</p>
 <h3 id="m-mesurer">Mesurer</h3>
-<p>Distance ou surface. Cliquez chaque point, double-clic pour finir. La mesure est en Lambert-93, à l'horizontale, et ne va pas dans les images.</p>
+<p>Distance ou surface. Cliquez chaque point, double-clic pour finir. La mesure est à l'horizontale et ne va pas dans les images.</p>
 <h3 id="m-fond-du-plan">Fond du plan</h3>
 <p>Photo aérienne, Plan IGN, avec ou sans le cadastre. C'est seulement pour dessiner. Le fond des images se choisit dans « Réglages ».</p>
 <h3 id="m-fiche-plu">Fiche PLU</h3>
-<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (plan local d'urbanisme). La fiche donne le document, les zones avec la part du site dans chacune, le lien vers le règlement, les prescriptions et les servitudes.</p>
+<p>« Règles du PLU » interroge le Géoportail de l'urbanisme (plan local d'urbanisme). La fiche donne le document et sa version, les zones avec la part du site dans chacune, le lien vers le règlement, les prescriptions et les servitudes. « Touche aussi » : une zone de moins de 1 % du site. « Sans zone connue » : la part que le Géoportail ne couvre pas. La version est la date du nom officiel du document, pas la preuve qu'il est en vigueur.</p>
 <p>Le Géoportail donne rarement les valeurs (hauteur, emprise au sol, pleine terre, reculs, stationnement). Lisez le règlement, puis notez la valeur, la source (article, page) et passez-la à « vérifié ». Une nouvelle recherche n'efface pas ce que vous avez saisi. Avec la surface moyenne d'un logement, l'outil donne un nombre de logements et de places.</p>
 <p>« Ce que montre le projet » compare la hauteur au sommet du volume, le CES et la part non bâtie par îlot aux valeurs que vous avez notées. Les voiries et les parkings ne sont pas déduits de la pleine terre. Ce n'est pas un avis sur le permis. « Voir le seuil » montre la hauteur notée en violet sur le projet.</p>
 <h3 id="m-contexte-du-site">Contexte du site</h3>
@@ -1807,7 +1808,7 @@ Phase : celle de son îlot ou une phase précise.
 <p>Ce qui est dessiné par-dessus gagne : une surface au sol n'a qu'un usage par phase. Rien n'est effacé, si vous enlevez le bâtiment le parking revient.</p>
 <p>« Compléter avec des arbres et des allées indicatifs » décore les cours et les bords d'îlots. Rien n'est compté.</p>
 <h3 id="m-surfaces">Surfaces</h3>
-<p>Par îlot : terrain, emprise, CES (coefficient d'emprise au sol) et SDP (surface de plancher), puis la SDP par usage et par phase.</p>
+<p>Par îlot : terrain mesuré, emprise, CES (coefficient d'emprise au sol) et SDP (surface de plancher), puis la SDP par usage et par phase. Le CES se calcule sur le terrain mesuré, pas sur la contenance du cadastre.</p>
 <p>La SDP est une estimation : emprise × nombre de niveaux, sans rien déduire. Elle ne remplace pas les surfaces de l'architecte.</p>
 <h3 id="m-sol-et-stationnement-par-phase">Sol et stationnement par phase</h3>
 <p>Une barre par phase montre comment le sol est occupé, avec les places de parking. Le détail est dans le tableau dessous, en m² visibles dans le périmètre. Un petit « e » veut dire que les places sont estimées. « Copier pour Excel » prend tout.</p>
@@ -1914,6 +1915,8 @@ La vidéo ne se télécharge pas : mettez Chrome ou Edge à jour.
 </li></ul>
 <h2 id="m-versions">Versions</h2>
 <ul><li>
+27/12/2026, version 2.0.1 : surface, zones et version du PLU justes, les mêmes que dans Cartes.
+</li><li>
 24/12/2026, version 2.0 : un seul moteur 3D pour l'écran, les images, le PowerPoint et la vidéo. Quatre espaces à la place des dix étapes. Façades détaillées, quatre styles, essais, comparaison des variantes, phases en deux temps, vues gardées, vue éclatée, maquette isolée.
 </li><li>
 22/12/2026, version 1.24 : interface dans le style de Cartes et du portail.
@@ -4014,8 +4017,97 @@ return encode; })();</script>
  "sources": null,
  "note": "Projet fictif, pour apprendre l'outil. Périmètre : parcelles du cadastre (PCI Express, IGN). Bâtiments existants : BD TOPO (IGN), Géoplateforme, 26/11/2026."
 };</script>
-<script>// =====================================================================
-// AXONOMÉTRIES DE SITE – ADU – version 2.0 du 24/12/2026
+<script>// ---------------------------------------------------------------------
+// DONNÉES DU SITE COMMUNES À CARTES ET À AXONOMÉTRIES (27/12/2026) : surface, contenance, parts des zones, version du document.
+// Un seul fichier, mis dans les deux outils par leur build.py : pour un même site, le calcul est le même. Il ne connaît ni l'écran ni les services.
+// Contrôlé par temoins/controler.py contre un calcul indépendant (pyproj, shapely). Références et raisons : docs/Donnees_du_site.md.
+// Partout ici : anneau = [[lon, lat], …] en degrés, ouvert ou fermé. Un polygone est [anneau extérieur, trous…].
+// ---------------------------------------------------------------------
+const DONNEES_SITE = (() => {
+  const A = 6378137, E = 0.0818191910428158, RAD = Math.PI / 180;   // ellipsoïde GRS80 (RGF93, Lambert-93)
+  const SEUIL_ECART = 0.02;     // écart entre contenance et surface mesurée à partir duquel l'écran le dit (à valider par Sean)
+  const SEUIL_CONTOUR = 0.02;   // le contour est celui des parcelles si ce qui dépasse, dans un sens ou dans l'autre, ne passe pas 2 % du site
+  const SEUIL_PART = 0.01;      // sous 1 % du site : « touche aussi »
+  const MIN_M2 = 1;             // sous 1 m² : zone voisine qui partage la limite du site, pas une zone du site
+
+  // Aire sur l'ellipsoïde (m²) : projection cylindrique équivalente, exacte pour GRS80, sans la déformation du Lambert-93 (de -0,17 % à Lyon à +0,34 % à Lille)
+  const q = lat => { const s = Math.sin(lat * RAD), es = E * s; return (1 - E * E) * (s / (1 - es * es) + Math.atanh(es) / E); };
+  function aire(anneau) {
+    if (!anneau || anneau.length < 3) return 0;
+    const l0 = anneau[0][0], q0 = q(anneau[0][1]), P = anneau.map(p => [(p[0] - l0) * RAD, q(p[1]) - q0]); let s = 0;
+    for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += (b[0] - a[0]) * (a[1] + b[1]); }
+    return Math.abs(s) * A * A / 4;
+  }
+  // Contour du site : mesuré tel qu'il passe d'un outil à l'autre (7 décimales, format adu-perimetre). Sans cela, un contour de 267 sommets différait de 2 m² sur 6 ha.
+  const aireContour = anneau => aire(anneau.map(p => [+p[0].toFixed(7), +p[1].toFixed(7)]));
+  const airePolys = mp => mp.reduce((t, poly) => t + poly.reduce((s, r, i) => s + (i ? -1 : 1) * aire(r), 0), 0);
+
+  // Intersections et unions : dans un plan local en mètres (repère de travail seulement, les aires sont toujours reprises en degrés ci-dessus)
+  function atelier(site) {
+    const [x0, y0] = site[0], kx = 111320 * Math.cos(y0 * RAD), ky = 111132;
+    const vers = poly => poly.map(r => { const n = r.map(p => [(p[0] - x0) * kx, (p[1] - y0) * ky]), f = n[n.length - 1]; if (n[0][0] !== f[0] || n[0][1] !== f[1]) n.push([...n[0]]); return n; });
+    const retour = mp => mp.map(poly => poly.map(r => r.map(p => [p[0] / kx + x0, p[1] / ky + y0])));
+    const rond = g => g.map(poly => poly.map(r => r.map(p => p.map(v => Math.round(v * 100) / 100))));
+    // chaque opérande est un ensemble de polygones, passé d'un bloc : les morceaux d'une même zone ne sont jamais des arguments séparés
+    const faire = (op, ...g) => { try { return polygonClipping[op](...g); } catch (e) { return polygonClipping[op](...g.map(rond)); } };
+    return { vers, retour, faire, aire: mp => airePolys(retour(mp)) };
+  }
+
+  // Le site est-il fait de ces parcelles ? parcelles : [{ idu, contenance, anneaux: [anneau extérieur, …] }]. Renvoie null (contour dessiné),
+  // ou { idu, cadastre } : la somme des contenances, null si l'une d'elles n'est pas connue. Une parcelle voisine seulement touchée ne compte pas.
+  function siteDeParcelles(site, parcelles) {
+    if (!site || site.length < 3 || !parcelles || !parcelles.length) return null;
+    try {
+      const T = atelier(site), S = [T.vers([site])], sSite = aire(site), P = new Map();
+      for (const p of parcelles) { if (!p.idu) continue; const d = P.get(p.idu); if (d) d.anneaux.push(...p.anneaux); else P.set(p.idu, { idu: p.idu, contenance: +p.contenance || null, anneaux: [...p.anneaux] }); }
+      const gardees = [];
+      for (const p of P.values()) {
+        const g = p.anneaux.filter(r => r && r.length >= 3).map(r => T.vers([r])); if (!g.length) continue;
+        if (T.aire(T.faire('intersection', S, g)) >= 0.5 * p.anneaux.reduce((t, r) => t + aire(r), 0)) gardees.push({ ...p, g });
+      }
+      if (!gardees.length) return null;
+      const u = T.faire('union', ...gardees.map(p => p.g)).map(poly => [poly[0]]);   // le site est un seul contour : les trous sont remplis des deux côtés
+      if (T.aire(T.faire('xor', S, T.faire('union', ...u.map(poly => [poly])))) > SEUIL_CONTOUR * sSite) return null;
+      return { idu: gardees.map(p => p.idu), cadastre: gardees.every(p => p.contenance) ? gardees.reduce((t, p) => t + p.contenance, 0) : null };
+    } catch (e) { return null; }
+  }
+
+  // Part du site dans chaque zone. zones : [{ libelle, doc, polys: [polygone, …] }], une entrée par entité reçue. Les entités de même libellé et de même
+  // document comptent ensemble. Renvoie { zones: [{ libelle, doc, m2, part, entites: [rang, …] }] de la plus grande à la plus petite, sans, double } :
+  // sans = part du site sans zone connue, double = part comptée deux fois (zones superposées). null si le calcul est impossible, jamais 0.
+  function partsZones(site, zones) {
+    if (!site || site.length < 3) return null;
+    try {
+      const T = atelier(site), S = [T.vers([site])], sSite = aire(site), G = new Map(), xs = site.map(p => p[0]), ys = site.map(p => p[1]), B = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      zones.forEach((z, rang) => {
+        const polys = z.polys.filter(poly => { let w = 1e9, s = 1e9, e = -1e9, n = -1e9; for (const p of poly[0] || []) { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; } return w <= B[2] && e >= B[0] && s <= B[3] && n >= B[1]; });
+        if (!polys.length) return;
+        const dedans = T.faire('intersection', S, polys.map(T.vers)), m2 = T.aire(dedans); if (m2 <= 0) return;
+        const cle = z.libelle + '|' + (z.doc || ''), g = G.get(cle) || G.set(cle, { libelle: z.libelle, doc: z.doc || '', morceaux: [], entites: [] }).get(cle);
+        g.morceaux.push(dedans); if (m2 >= MIN_M2) g.entites.push(rang);
+      });
+      const L = [...G.values()], couvert = L.length ? T.aire(T.faire('union', ...L.flatMap(g => g.morceaux))) : 0;
+      for (const g of L) { g.m2 = T.aire(g.morceaux.length > 1 ? T.faire('union', ...g.morceaux) : g.morceaux[0]); g.part = g.m2 / sSite; delete g.morceaux; }
+      const retenues = L.filter(g => g.m2 >= MIN_M2).sort((a, b) => b.m2 - a.m2);
+      return { zones: retenues, sans: Math.max(0, 1 - couvert / sSite), double: Math.max(0, L.reduce((t, g) => t + g.m2, 0) - couvert) / sSite };
+    } catch (e) { return null; }
+  }
+
+  // Date écrite dans le nom officiel du document (standard CNIG : <code>_<type>_<AAAAMMJJ>, parfois suivi d'un complément, « _A » à Marseille). Vide si le nom
+  // n'en porte pas. C'est la version publiée au Géoportail de l'urbanisme, pas une date d'entrée en vigueur : datvalid n'est jamais montré comme tel.
+  const versionDocument = nom => { const m = String(nom || '').match(/_(\d{4})(\d{2})(\d{2})(?:_[A-Za-z0-9]+)?$/); return m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  const texteVersion = date => date ? 'version du document : ' + date : 'version du document non indiquée';
+
+  // Phrase montrée quand la mesure et le cadastre s'écartent de plus de SEUIL_ECART, vide sinon
+  function avisEcart(mesuree, cadastre) {
+    if (!mesuree || !cadastre) return ''; const e = mesuree / cadastre - 1; if (Math.abs(e) <= SEUIL_ECART) return '';
+    return `Écart de ${(100 * Math.abs(e)).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % : la surface mesurée est plus ${e > 0 ? 'grande' : 'petite'} que le cadastre. Vérifiez-la avant de l'employer.`;
+  }
+  return { aire, aireContour, airePolys, siteDeParcelles, partsZones, versionDocument, texteVersion, avisEcart, SEUIL_ECART, SEUIL_PART };
+})();
+
+// =====================================================================
+// AXONOMÉTRIES DE SITE – ADU – version 2.0.1 du 27/12/2026
 // Fichiers sources (assemblés dans un seul HTML par build.py) :
 // 01 réglages · 02 géométrie · 03 IGN · 04 état et historique · 05 carte et dessin · 06 objets et fiches
 // 07 soleil · 08 rendu · 09 import/export · 10 calage de plan · 11 interface
@@ -4094,6 +4186,10 @@ const L93vers3857 = (x, y) => proj4('EPSG:2154', 'EPSG:3857', [x, y]);
 
 const aire = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
 const surface = p => Math.abs(aire(p));
+// 2.0.1 : surface au sol d'un terrain (périmètre, îlot, sol) sur l'ellipsoïde GRS80, la même que Cartes (commun/donnees_site.js). surface() est l'aire dans le plan
+// Lambert-93, qui s'écarte du terrain (-0,17 % à Lyon, +0,34 % à Lille) : elle reste pour la géométrie, les bâtiments et les rapports (CES), où l'échelle s'annule.
+const aireSol = l93 => DONNEES_SITE.aireContour(l93.map(p => depuisL93(p[0], p[1])));
+const echelleSol = l93 => l93 && l93.length >= 3 && surface(l93) > 0 ? aireSol(l93) / surface(l93) : 1;
 const empriseSol = o => surface(o.l93) - (o.trous || []).reduce((s, t) => s + surface(t), 0);   // emprise d'une forme, patios déduits
 const ccw = p => aire(p) > 0 ? p : p.slice().reverse();
 const centroide = p => { let x = 0, y = 0; p.forEach(q => { x += q[0]; y += q[1]; }); return [x / p.length, y / p.length]; };
@@ -4323,7 +4419,7 @@ async function parcelleAuPoint(lon, lat) {
   const pt = versL93(lon, lat);
   for (const f of r.features || []) {   // le service renvoie les parcelles proches : on garde celle qui contient le point
     const r0 = anneaux(f.geometry).find(x => dansPoly(pt, x));
-    if (r0) return { id: f.properties.idu || f.id, nom: `${f.properties.section || ''} ${f.properties.numero || ''}`.trim(), l93: r0 };
+    if (r0) return { id: f.properties.idu || f.id, nom: `${f.properties.section || ''} ${f.properties.numero || ''}`.trim(), l93: r0, contenance: +f.properties.contenance || null };
   }
   return null;
 }
@@ -4476,7 +4572,7 @@ function sceneJson(sansImage = false, complet = false) {   // sansImage : pour l
   return {
     outil: 'Axonométries de site ADU', version: 2, date: new Date().toISOString(),
     operation: $('operation').value, adresse: $('adresse').value, commune: $('commune').value, reglages: r,
-    phases: ETAT.phases, legende: ETAT.legende, ...(complet ? { legende_visible: legendeVisible(), couleurs: couleursUtilisees() } : {}), objets: ETAT.objets.map(({ _couche, ...o }) => o), existants_modifies: ETAT.surcharges, hauteurs_existants: ETAT.hauteurs, annotations: ETAT.notes, plu: ETAT.plu, dvf: ETAT.dvf, parcelles_site: ETAT.parcelles_site, contexte: ETAT.contexte,
+    phases: ETAT.phases, legende: ETAT.legende, ...(complet ? { legende_visible: legendeVisible(), couleurs: couleursUtilisees() } : {}), objets: ETAT.objets.map(({ _couche, ...o }) => o), existants_modifies: ETAT.surcharges, hauteurs_existants: ETAT.hauteurs, annotations: ETAT.notes, plu: ETAT.plu, dvf: ETAT.dvf, parcelles_site: ETAT.parcelles_site, ...(ETAT.contenances.length ? { contenances: ETAT.contenances } : {}), contexte: ETAT.contexte,
     ...(ETAT.essai ? { essai_avant: JSON.parse(ETAT.essai.avant) } : {}), ...(ETAT.vues && (ETAT.vues.length || ETAT.dossier) ? { vues: ETAT.vues, ...(ETAT.dossier ? { dossier: ETAT.dossier } : {}) } : {}),
     ...(ETAT.scenarios && ETAT.scenarios.length > 1 ? { scenarios: ETAT.scenarios.map((s, i) => ({ nom: s.nom, ...(i === ETAT.scenarioActif ? { actif: true } : { etat: JSON.parse(s.etat), ...(s.essai ? { essai_avant: JSON.parse(s.essai) } : {}) }) })) } : ETAT.scenarios ? { scenario: ETAT.scenarios[0].nom } : {}),
     plan_calage: ETAT.plan ? { nom: ETAT.plan.nom, ...(ETAT.plan.page ? { page: ETAT.plan.page } : {}), matrice: ETAT.plan.M, largeur: ETAT.plan.w, hauteur: ETAT.plan.h, ...(ETAT.plan.fixe ? { fixe: true } : {}), ...(r.plan_dans_scene && !sansImage ? { image: imgPlan.src } : {}) } : null,
@@ -4488,7 +4584,7 @@ function chargerScene(j, memoriser = true) {
   ETAT.objets.forEach(o => o._couche && carte.removeLayer(o._couche)); ETAT.objets = [];
   $('operation').value = j.operation || ''; $('adresse').value = j.adresse || ''; $('commune').value = j.commune || '';
   if (j.reglages) ecrireReglages(j.reglages);
-  ETAT.notes = (j.annotations || []).map(n => nouvelleNote(n)); ETAT.plu = j.plu || null; ETAT.dvf = j.dvf || null; ETAT.parcelles_site = j.parcelles_site || null; ETAT.contexte = j.contexte || null; ETAT.hauteurs = j.hauteurs_existants || {}; appliquerHauteurs(); ETAT.surcharges = j.existants_modifies || {}; ETAT.phases = j.phases || { 0: 'Site actuel' }; ETAT.legende = j.legende || {};
+  ETAT.notes = (j.annotations || []).map(n => nouvelleNote(n)); ETAT.plu = j.plu || null; ETAT.dvf = j.dvf || null; ETAT.parcelles_site = j.parcelles_site || null; ETAT.contenances = j.contenances || []; ETAT.contexte = j.contexte || null; ETAT.hauteurs = j.hauteurs_existants || {}; appliquerHauteurs(); ETAT.surcharges = j.existants_modifies || {}; ETAT.phases = j.phases || { 0: 'Site actuel' }; ETAT.legende = j.legende || {};
   ETAT.compteur = 1 + Math.max(0, ...(j.objets || []).concat(j.annotations || []).map(o => +o.id || 0));
   (j.objets || []).forEach(o => { const n = nouvelObjet(o); if (!(j.version >= 2) && n.type === 'ilot') n.couleur = 'jaune'; ETAT.objets.push(n); dessinerCouche(n); });
   if (j.plan_calage && j.plan_calage.image) ouvrirPlan(j.plan_calage.image, j.plan_calage.nom, j.plan_calage.matrice, j.plan_calage.page || null);   // plan enregistré dans la scène
@@ -4696,7 +4792,7 @@ function finirMainLevee(pts, libre) {
   const l93 = harmoniser(type, brut, libre);
   if (l93.length < 3 || surface(l93) < 2) return journal('⚠ Forme non reconnue, recommencez le trait.', 'ko');
   creerDessin(type, l93, L.polygon(l93VersLatlngs(l93)).addTo(carte));
-  journal(`✔ Forme ${libre ? 'libre' : ['parc', 'pelouse', 'eau'].includes(type) ? 'lissée' : ['batiment', 'volume', 'ilot', 'perimetre', 'parking'].includes(type) ? "mise d'équerre" : 'simplifiée'} : ${l93.length} sommets, ${Math.round(surface(l93))} m². Ctrl+Z pour annuler.`, 'ok');
+  journal(`✔ Forme ${libre ? 'libre' : ['parc', 'pelouse', 'eau'].includes(type) ? 'lissée' : ['batiment', 'volume', 'ilot', 'perimetre', 'parking'].includes(type) ? "mise d'équerre" : 'simplifiée'} : ${l93.length} sommets, ${Math.round(['perimetre', 'ilot', 'parc', 'pelouse', 'eau', 'sol', 'parking'].includes(type) ? aireSol(l93) : surface(l93))} m². Ctrl+Z pour annuler.`, 'ok');
 }
 // Harmonisation d'un trait à main levée (coordonnées Lambert-93)
 function harmoniser(type, brut, libre = false) {
@@ -4782,6 +4878,7 @@ function creerDepuisParcelles(type) {
   if (!ETAT.parcelles.size) return journal('Cliquez d\'abord sur des parcelles', 'ko');
   const contours = unionContours([...ETAT.parcelles.values()].map(p => p.l93));
   contours.forEach((r, i) => { const o = nouvelObjet({ type, couleur: 'jaune', nom: type === 'perimetre' ? 'Site' : nomIlot(), phase: 0, l93: r }); ETAT.objets.push(o); dessinerCouche(o); });
+  if (type === 'perimetre') noterContenance([...ETAT.parcelles.values()].map(p => ({ idu: p.id, contenance: p.contenance, anneaux: [p.l93] })));   // 2.0.1 : la contenance suit les parcelles choisies
   journal(`✔ ${contours.length} contour(s) créé(s) à partir de ${ETAT.parcelles.size} parcelle(s)`, 'ok');
   modeParcelles(false); changement();
 }
@@ -4937,7 +5034,7 @@ function afficherTrace() {
       const P = T.pts[T.pts.length - 1], seg = sous(c.p, P); L.polyline([ll1(P), ll1(c.p)], { ...st, dashArray: '5 4' }).addTo(coucheTrace);
       texte = `${nb1(norme(seg))} m`;
       if (T.pts.length >= 2) { const prec = sous(P, T.pts[T.pts.length - 2]); let a = Math.abs(Math.atan2(vect(prec, seg), scal(prec, seg)) * 180 / Math.PI); texte += ` · ${Math.round(180 - a)}°`; }
-      if (T.pts.length >= 2) texte += ` · ${m2(surface([...T.pts, c.p]))}`;
+      if (T.pts.length >= 2) texte += ` · ${m2(aireSol([...T.pts, c.p]))}`;
     }
     T.pts.forEach((p, i) => L.circleMarker(ll1(p), { radius: i ? 3 : 5, color: '#4B0B61', fillColor: '#fff', fillOpacity: 1, weight: 2, pmIgnore: true, interactive: false }).addTo(coucheTrace));
   }
@@ -5247,10 +5344,10 @@ function carteObjet(o) {
     let info = '';
     if (vol) info = h === null ? '<div class="alerte">⚠ Hauteur à saisir : non dessiné tant qu\'elle manque</div>'
       : `<div class="petit">${texteHauteur(o)}${+o.socle ? ', posé sur ' + (+o.socle).toLocaleString('fr-FR') + ' m' : ''} → sommet à ${h.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m · emprise ${m2(empriseSol(o))} · phase ${phaseDe(o)}${o.trous && o.trous.length ? ` · ${o.trous.length} patio(s) <button class="sec mini sansPatio" title="Retirer le dernier patio dessiné">retirer</button>` : ''}</div>` + (plu > 0 && h > plu ? `<div class="info">Au-dessus du seuil étudié de ${plu} m</div>` : '');
-    else if (o.type === 'ilot') info = `<div class="petit">${m2(surface(o.l93))} · ${(n => n + ' bâtiment' + (n > 1 ? 's' : ''))(ETAT.objets.filter(b => estVolume(b) && ilotDe(b) === o).length)}</div>`;
+    else if (o.type === 'ilot') info = `<div class="petit">${m2(aireSol(o.l93))} · ${(n => n + ' bâtiment' + (n > 1 ? 's' : ''))(ETAT.objets.filter(b => estVolume(b) && ilotDe(b) === o).length)}</div>`;
     else if (occupeSol(o)) info = infoSol(o);
     if (vol && estParkingBati(o)) { const pl = placesVolume(o); if (pl) info += `<div class="petit">Parking « ${echapper(rattacheDe(o))} » : ${texteplaces(pl)}</div>`; }
-    const resume = vol ? `${h === null ? '<b class="ko">sans hauteur</b>' : echapper(texteHauteur(o))} · ${m2(empriseSol(o))}` : `${TYPES[o.type].split(' (')[0]}${o.type !== 'perimetre' ? ' · ' + m2(surface(o.l93)) : ''}${o.type === 'parking' ? (pl => pl ? ` · ${pl.n} pl.${pl.origine !== 'comptees' ? ' est.' : ''}` : '')(placesParking(o, ETAT.phase)) : ''}`;
+    const resume = vol ? `${h === null ? '<b class="ko">sans hauteur</b>' : echapper(texteHauteur(o))} · ${m2(empriseSol(o))}` : `${TYPES[o.type].split(' (')[0]}${o.type !== 'perimetre' ? ' · ' + m2(aireSol(o.l93)) : ''}${o.type === 'parking' ? (pl => pl ? ` · ${pl.n} pl.${pl.origine !== 'comptees' ? ' est.' : ''}` : '')(placesParking(o, ETAT.phase)) : ''}`;
     d.innerHTML = `<div class="tete"><span class="glisser" draggable="true" title="Glisser vers une autre phase"><i class="ico ico-poignee"></i></span><button class="ouvrir" title="Ouvrir ou fermer la fiche" aria-label="Ouvrir ou fermer la fiche"><i class="ico ico-chevrond"></i></button><i class="puce" style="background:${rgba(couleurObjet(o))}"></i><input data-k="nom" value="${echapper(o.nom)}"><span class="resume">${resume}</span><span class="actions"><button class="outil z" title="Zoomer" aria-label="Zoomer"><i class="ico ico-cible"></i></button><button class="outil u" title="Dupliquer" aria-label="Dupliquer"><i class="ico ico-copier"></i></button><button class="outil x" title="Supprimer" aria-label="Supprimer"><i class="ico ico-corbeille"></i></button></span></div><div class="champs">${champs}</div>${info}`;
     if (vol) {   // l'essentiel d'abord, avec la hauteur obtenue et le seuil étudié juste dessous. Le reste dans un pli, gardé ouvert d'une fiche à l'autre
       const plus = document.createElement('details'); plus.open = FICHE_COMPLETE; plus.innerHTML = '<summary>Façade, couleur et position</summary><div class="champs"></div>'; plus.ontoggle = () => { FICHE_COMPLETE = plus.open; };
@@ -5298,12 +5395,12 @@ function sdpParUsage(o) { const tot = sdp(o), rdc = o.usage_rdc && niveaux(o) >=
 function calculSurfaces() {
   const vols = ETAT.objets.filter(o => estVolume(o) && hauteurTotale(o) !== null), groupes = new Map();
   for (const o of vols) {
-    const i = ilotDe(o), k = i ? i.nom : 'Hors îlot', g = groupes.get(k) || { nom: k, terrain: i ? surface(i.l93) : null, emprise: 0, sdp: 0, n: 0 };
+    const i = ilotDe(o), k = i ? i.nom : 'Hors îlot', g = groupes.get(k) || { nom: k, terrain: i ? surface(i.l93) : null, mesure: i ? aireSol(i.l93) : null, emprise: 0, sdp: 0, n: 0 };
     const e = empriseSol(o); g.n++; g.sdp += sdp(o);
     if (!(o.type === 'batiment' && +o.socle > 0)) g.emprise += e;   // un bâtiment posé sur un socle ne compte pas deux fois au sol
     groupes.set(k, g);
   }
-  ETAT.objets.filter(o => o.type === 'ilot' && !groupes.has(o.nom)).forEach(i => groupes.set(i.nom, { nom: i.nom, terrain: surface(i.l93), emprise: 0, sdp: 0, n: 0 }));
+  ETAT.objets.filter(o => o.type === 'ilot' && !groupes.has(o.nom)).forEach(i => groupes.set(i.nom, { nom: i.nom, terrain: surface(i.l93), mesure: aireSol(i.l93), emprise: 0, sdp: 0, n: 0 }));
   const parPhase = phasesExistantes().map(p => ({ p, sdp: vols.filter(o => phaseDe(o) <= p).reduce((s, o) => s + sdp(o), 0) }));
   const peri = ETAT.objets.find(o => o.type === 'perimetre');
   // SDP par usage : le RDC peut avoir son propre usage (commerce sous des logements…)
@@ -5313,25 +5410,25 @@ function calculSurfaces() {
     for (const [u, v] of sdpParUsage(o)) ajoute(u, k, ph, v);
   }
   const ordre = [...Object.values(USAGES), 'Non renseigné'];
-  return { groupes: [...groupes.values()], parPhase, site: peri ? surface(peri.l93) : null, usages: [...usages.values()].sort((a, b) => ordre.indexOf(a.nom) - ordre.indexOf(b.nom)) };
+  return { groupes: [...groupes.values()], parPhase, site: peri ? surface(peri.l93) : null, siteMesure: peri ? aireSol(peri.l93) : null, usages: [...usages.values()].sort((a, b) => ordre.indexOf(a.nom) - ordre.indexOf(b.nom)) };
 }
 function afficherSurfaces() {
   const s = calculSurfaces(), t = $('surfaces');
   if (!s.groupes.length) { t.innerHTML = '<div class="petit">Pas encore de bâtiment avec une hauteur.</div>'; return; }
   const tot = s.groupes.reduce((a, g) => ({ emprise: a.emprise + g.emprise, sdp: a.sdp + g.sdp }), { emprise: 0, sdp: 0 });
-  t.innerHTML = `<table><tr><th>Îlot</th><th>Terrain</th><th>Emprise</th><th>CES</th><th>SDP appr.</th></tr>${s.groupes.map(g => `<tr><td>${echapper(g.nom)}</td><td>${g.terrain ? m2(g.terrain) : ''}</td><td>${m2(g.emprise)}</td><td>${g.terrain ? Math.round(100 * g.emprise / g.terrain) + ' %' : ''}</td><td>${m2(g.sdp)}</td></tr>`).join('')}
-   <tr class="tot"><td>Total</td><td>${s.site ? m2(s.site) : ''}</td><td>${m2(tot.emprise)}</td><td>${s.site ? Math.round(100 * tot.emprise / s.site) + ' %' : ''}</td><td>${m2(tot.sdp)}</td></tr></table>
+  t.innerHTML = `<table><tr><th>Îlot</th><th>Terrain mesuré</th><th>Emprise</th><th>CES</th><th>SDP appr.</th></tr>${s.groupes.map(g => `<tr><td>${echapper(g.nom)}</td><td>${g.terrain ? m2(g.mesure) : ''}</td><td>${m2(g.emprise)}</td><td>${g.terrain ? Math.round(100 * g.emprise / g.terrain) + ' %' : ''}</td><td>${m2(g.sdp)}</td></tr>`).join('')}
+   <tr class="tot"><td>Total</td><td>${s.site ? m2(s.siteMesure) : ''}</td><td>${m2(tot.emprise)}</td><td>${s.site ? Math.round(100 * tot.emprise / s.site) + ' %' : ''}</td><td>${m2(tot.sdp)}</td></tr></table>
    <table><tr><th>Usage</th><th>SDP appr.</th><th>Part</th></tr>${s.usages.map(u => `<tr${u.nom === 'Non renseigné' ? ' class="alerte"' : ''}><td>${u.nom}</td><td>${m2(u.sdp)}</td><td>${tot.sdp ? Math.round(100 * u.sdp / tot.sdp) + ' %' : ''}</td></tr>`).join('')}</table>
    ${s.usages.some(u => u.nom === 'Non renseigné') ? '<div class="petit">Usage à renseigner dans la fiche des bâtiments (champ « Usage »).</div>' : ''}
    <div class="petit">SDP cumulée : ${s.parPhase.filter(x => x.p > 0).map(x => `phase ${x.p} ${m2(x.sdp)}`).join(' · ')}</div>
-   <div class="petit">Calcul approché [C] : emprise × niveaux, sans déduction (murs, circulations…). CES = emprise / terrain.</div>`;
+   <div class="petit">Calcul approché [C] : emprise × niveaux, sans déduction (murs, circulations…). CES = emprise / terrain mesuré sur le plan, pas la contenance du cadastre.</div>`;
 }
 function copierSurfaces() {
-  const s = calculSurfaces(), l = [['Îlot', 'Terrain (m²)', 'Emprise (m²)', 'CES', 'SDP approchée (m²)'], ...s.groupes.map(g => [g.nom, g.terrain ? Math.round(g.terrain) : '', Math.round(g.emprise), g.terrain ? (g.emprise / g.terrain).toFixed(2).replace('.', ',') : '', Math.round(g.sdp)])];
+  const s = calculSurfaces(), l = [['Îlot', 'Terrain mesuré (m²)', 'Emprise (m²)', 'CES', 'SDP approchée (m²)'], ...s.groupes.map(g => [g.nom, g.terrain ? Math.round(g.mesure) : '', Math.round(g.emprise), g.terrain ? (g.emprise / g.terrain).toFixed(2).replace('.', ',') : '', Math.round(g.sdp)])];
   const ilots = s.groupes.map(g => g.nom), phases = phasesExistantes().filter(p => p > 0);
   l.push([], ['SDP approchée par usage (m²)', ...ilots, 'Total'], ...s.usages.map(u => [u.nom, ...ilots.map(i => Math.round(u.ilots[i] || 0)), Math.round(u.sdp)]));
   l.push([], ['SDP approchée par usage, cumulée (m²)', ...phases.map(p => 'Phase ' + p)], ...s.usages.map(u => [u.nom, ...phases.map(p => Math.round(Object.entries(u.phases).filter(([q]) => +q <= p).reduce((a, [, v]) => a + v, 0)))]));
-  l.push([], ['Calcul approché : emprise × niveaux, sans déduction. RDC compté dans « Usage du RDC » s\'il est renseigné.']);
+  l.push([], ['CES = emprise / terrain mesuré sur le plan, pas la contenance du cadastre.'], ['Calcul approché : emprise × niveaux, sans déduction. RDC compté dans « Usage du RDC » s\'il est renseigné.']);
   navigator.clipboard.writeText(l.map(r => r.join('\t')).join('\n')).then(() => journal('✔ Surfaces copiées : collez-les dans Excel', 'ok'), () => journal('✘ Copie impossible', 'ko'));
 }
 
@@ -5497,7 +5594,10 @@ function solParPhase(phase) {
 // Tableau « Sol et stationnement par phase » : une colonne par phase, plus l'écart entre la phase 0 et une phase choisie
 const ORDRE_CATS = ['bati', 'eau', 'verts', 'voirie'];
 function tableauSol() {
-  const phases = phasesExistantes(), parPhase = new Map(phases.map(p => [p, solParPhase(p)])), lignes = new Map();
+  // 2.0.1 : mêmes m² que le périmètre affiché (GRS80). Les surfaces du plan Lambert-93 sont ramenées au terrain par un seul rapport, le total reste juste.
+  const peri = ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3), repere = peri || ETAT.objets.find(o => o.l93.length >= 3), k = repere ? echelleSol(repere.l93) : 1;
+  const auSol = s => ({ ...s, categories: s.categories.map(c => ({ ...c, m2: c.m2 * k })), site: s.site === null ? null : s.site * k, nonAffecte: s.nonAffecte === null ? null : s.nonAffecte * k });
+  const phases = phasesExistantes(), parPhase = new Map(phases.map(p => [p, auSol(solParPhase(p))])), lignes = new Map();
   for (const p of phases) for (const c of parPhase.get(p).categories) if (!lignes.has(c.cle)) lignes.set(c.cle, c.nom);
   const cles = [...lignes.keys()].sort((a, b) => { const ia = ORDRE_CATS.indexOf(a), ib = ORDRE_CATS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   const choisie = phases.includes(ETAT.phaseEcart) ? ETAT.phaseEcart : phases[phases.length - 1];
@@ -6839,7 +6939,7 @@ function exporterKml() {
   for (const ph of Object.keys(parPhase).sort((a, b) => a - b)) {
     corps += `<Folder><name>Phase ${ph} – ${esc(nomPhase(+ph))}</name>`;
     for (const o of parPhase[ph]) {
-      const coul = o.type === 'perimetre' ? [255, 255, 255] : couleurObjet(o), i = estVolume(o) ? ilotDe(o) : null, e = estVolume(o) ? empriseSol(o) : surface(o.l93);
+      const coul = o.type === 'perimetre' ? [255, 255, 255] : couleurObjet(o), i = estVolume(o) ? ilotDe(o) : null, e = estVolume(o) ? empriseSol(o) : aireSol(o.l93);
       if (estVolume(o) && hauteurTotale(o) !== null) {
         const hp = hauteurPrincipale(o), ht = hauteurTotale(o), st = style(coul, 0.92, [255, 255, 255], 1.5);
         const desc = table([['Type', TYPES[o.type]], ['Hauteur', texteHauteur(o)], ['Hauteur totale', ht.toFixed(1).replace('.', ',') + ' m'], ['Posé sur', +o.socle ? o.socle + ' m' : ''], ['Niveaux', niveaux(o) + (aAttique(o) ? ' + attique' : '')],
@@ -7311,7 +7411,7 @@ function legendePptx(ctx, entrees, r, cam, Z) {
   return { xml: groupeXml(ctx, 'Légende', bande, corps), bas: y0 + H + G.sources * P };
 }
 // Pages entières, en option : l'ouverture et la conclusion, le titre sur l'image. Tous les textes restent modifiables.
-const chiffresProjet = () => { const c = calculSurfaces(), ph = phasesExistantes().filter(p => p > 0 && phasePleine(p)), u = usagesDe(dessines())[0], T = ETAT.objets.find(o => o.type === 'perimetre'); return [T && [m2(surface(T.l93)), 'de terrain'], [m2(sdpTotale(dessines())), 'de plancher estimés'], u && u[0] && [m2(u[1]), /^[aeiouéèh]/i.test(nomUsage(u[0])) ? "d'" + nomUsage(u[0]).toLowerCase() : 'de ' + nomUsage(u[0]).toLowerCase()], ph.length && [formes(ph.length, 'phase', 'phases'), 'de travaux']].filter(Boolean); };
+const chiffresProjet = () => { const c = calculSurfaces(), ph = phasesExistantes().filter(p => p > 0 && phasePleine(p)), u = usagesDe(dessines())[0], T = ETAT.objets.find(o => o.type === 'perimetre'); return [T && [m2(aireSol(T.l93)), 'de terrain'], [m2(sdpTotale(dessines())), 'de plancher estimés'], u && u[0] && [m2(u[1]), /^[aeiouéèh]/i.test(nomUsage(u[0])) ? "d'" + nomUsage(u[0]).toLowerCase() : 'de ' + nomUsage(u[0]).toLowerCase()], ph.length && [formes(ph.length, 'phase', 'phases'), 'de travaux']].filter(Boolean); };
 function pagePleine(genre, d, r) {   // d : taille de la diapositive en EMU. Renvoie { autres : réglages de l'image, formes(ctx, image), titre }
   const ouvre = genre === 'ouverture', nuit = !ouvre || r.style === 'nuit', c = nuit ? 'FFFFFF' : '4B0B61', c2 = nuit ? 'E9DDF0' : '221C26', g = 1.2 / 25.4 * d.cx, k = figerCadre({ ...r, ratio: PPT.RATIO }), a = camera({ ...r, cadre: k }).axeX, L = k.largeur * (ouvre ? 1.24 : 1.1), dec = ouvre ? 0.17 * L : 0;
   const cadre = { ...k, x: k.x - a[0] * dec, y: k.y - a[1] * dec, largeur: L, ratio: d.cx / d.cy }, op = $('operation').value.trim(), lieu = [...new Set([$('commune').value.trim(), $('adresse').value.trim()].filter(Boolean))].join(', '), src = sourcesAffichees([fondsChoisis()[0]], r), P = PT_;
@@ -7589,30 +7689,31 @@ function geomSite() {
   const r = p.concat([p[0]]).map(q => depuisL93(q[0], q[1]).map(v => +v.toFixed(6)));
   return { type: 'Polygon', coordinates: [r] };
 }
-// Part du site dans chaque zone (surfaces calculées en Lambert-93)
-function partDuSite(f) {
-  const peri = ETAT.objets.find(o => o.type === 'perimetre'); if (!peri || !f.geometry) return null;
-  const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-  try {
-    const z = polys.map(pl => pl.map(r => r.map(([lo, la]) => versL93(lo, la))));
-    const inter = polygonClipping.intersection([peri.l93.concat([peri.l93[0]])], ...z.map(pl => pl));
-    const s = inter.reduce((a, pl) => a + surface(pl[0].slice(0, -1)) - pl.slice(1).reduce((b, t) => b + surface(t.slice(0, -1)), 0), 0);
-    return s / surface(peri.l93);
-  } catch (e) { return null; }
+// Zones du site avec leur part (2.0.1, calcul commun avec Cartes : commun/donnees_site.js). Les entités d'une même zone comptent ensemble, avec tous leurs
+// morceaux et leurs trous. Sans périmètre (recherche au centre de la carte), les zones trouvées sans part. Part null : calcul impossible, jamais 0.
+const polysPlu = g => !g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+function zonesDuSite(feats) {
+  const peri = perimetreSite(), fiche = (p, part) => ({ libelle: p.libelle || p.typezone || '', libelong: p.libelong, typezone: p.typezone, urlfic: p.urlfic, nomfic: p.nomfic, partition: p.partition || '', idurba: p.idurba || '', part });
+  const r = peri ? DONNEES_SITE.partsZones(peri.l93.map(q => depuisL93(q[0], q[1])), feats.map(f => ({ libelle: f.properties.libelle || f.properties.typezone || '', doc: f.properties.partition || f.properties.idurba, polys: polysPlu(f.geometry) }))) : null;
+  if (r) return { zones: r.zones.map(z => fiche(feats[z.entites[0]].properties, z.part)), sans: r.sans, double: r.double, contour: contourDe(peri.l93) };
+  const vus = new Map(); for (const f of feats) { const p = f.properties, k = p.libelle + '|' + (p.partition || p.idurba); if (!vus.has(k)) vus.set(k, fiche(p, null)); }
+  return { zones: [...vus.values()], sans: null, double: 0, contour: null };
 }
+const documentPlu = p => ({ titre: p.grid_title || '', type: p.du_type || '', partition: p.partition || '', nom: p.name || '' });
 
 async function chercherPlu() {
   const b = $('btnPlu'); b.disabled = true;
   try {
     const geom = geomSite(), fiche = ETAT.plu ? { ...nouvelleFiche(), regles: ETAT.plu.regles, hypotheses: ETAT.plu.hypotheses } : nouvelleFiche();
     journal('Géoportail de l\'urbanisme : document, zones, prescriptions, servitudes…', 'info');
+    let zonesErreur = '';
     const [doc, zones, psurf, plin, ppct, isurf, supS, supL, supP] = await Promise.all(['document', 'zone-urba', 'prescription-surf', 'prescription-lin', 'prescription-pct', 'info-surf', 'assiette-sup-s', 'assiette-sup-l', 'assiette-sup-p']
-      .map(r => gpu(r, geom).catch(e => { journal(`  ${r} : ${e.message}`, 'ko'); return []; })));
-    const d = doc[0] && doc[0].properties;
-    fiche.document = d ? { titre: d.grid_title || '', type: d.du_type || '', partition: d.partition || '', nom: d.name || '' } : null;
-    const vus = new Set();
-    fiche.zones = zones.map(f => ({ ...f.properties, part: partDuSite(f) })).filter(z => { const k = z.libelle + '|' + z.idurba; if (vus.has(k)) return false; vus.add(k); return true; })
-      .map(z => ({ libelle: z.libelle, libelong: z.libelong, typezone: z.typezone, urlfic: z.urlfic, nomfic: z.nomfic, datvalid: z.datvalid || z.datappro, part: z.part }));
+      .map(r => gpu(r, geom).catch(e => { journal(`  ${r} : ${e.message}`, 'ko'); if (r === 'zone-urba') zonesErreur = e.message; return []; })));
+    // 2.0.1 : le document montré est celui des zones du site (le premier reçu pouvait être celui d'à côté), et tous s'il y en a plusieurs (PSMV et PLUi)
+    const Z = zonesDuSite(zones), docs = doc.map(f => documentPlu(f.properties)), parts = [...new Set(Z.zones.map(z => z.partition))];
+    fiche.documents = parts.length ? parts.map(p => docs.find(d => d.partition === p) || { titre: '', type: '', partition: p, nom: (Z.zones.find(z => z.partition === p) || {}).idurba || '' }) : docs.slice(0, 1);
+    fiche.document = fiche.documents[0] || null; Object.assign(fiche, { zones: Z.zones, sans: Z.sans, double: Z.double, contour: Z.contour, zonesErreur, calcul: 2 });
+    if (!Z.zones.length && !zonesErreur) fiche.rnu = (await gpu('municipality', geom).catch(() => [])).filter(f => f.properties.is_rnu === true).map(f => f.properties.name);
     const dedoublonner = l => { const s = new Set(); return l.filter(x => { const k = JSON.stringify(x); if (s.has(k)) return false; s.add(k); return true; }); };
     fiche.prescriptions = dedoublonner([...psurf, ...plin, ...ppct].map(f => ({ libelle: f.properties.libelle || '', txt: f.properties.txt || '', typepsc: f.properties.typepsc || '', stypepsc: f.properties.stypepsc || '', urlfic: f.properties.urlfic || '' })));
     fiche.infos = dedoublonner(isurf.map(f => ({ libelle: f.properties.libelle || '', txt: f.properties.txt || '', typeinf: f.properties.typeinf || '' })));
@@ -7627,7 +7728,7 @@ async function chercherPlu() {
     }
     ETAT.plu = fiche; changement(true);
     const z = fiche.zones.map(z => z.libelle).join(', ');
-    journal(`✔ PLU : ${fiche.document ? fiche.document.titre + ' (' + fiche.document.type + ')' : 'document non trouvé'}, zone(s) ${z || '?'}, ${fiche.prescriptions.length} prescription(s), ${fiche.sup.length} servitude(s)`, 'ok');
+    journal(`✔ PLU : ${fiche.documents.map(texteDocument).join(' et ') || 'document non trouvé'}, ${z ? 'zone(s) ' + z : texteSansZone(fiche)}, ${fiche.prescriptions.length} prescription(s), ${fiche.sup.length} servitude(s)`, 'ok');
     const pre = Object.values(fiche.regles).filter(r => r.source && r.source.startsWith('GPU')).length;
     journal(pre ? `${pre} règle(s) préremplie(s) depuis les prescriptions : à vérifier dans le règlement.` : 'Aucune valeur chiffrée dans les prescriptions : lisez les règles dans le règlement (lien dans la fiche) et remplissez-les.', 'info');
   } catch (x) { journal('✘ Géoportail de l\'urbanisme : ' + x.message + '. Remplissez la fiche à la main depuis geoportail-urbanisme.gouv.fr.', 'ko'); if (!ETAT.plu) { ETAT.plu = nouvelleFiche(); afficherFiche(); } }
@@ -7660,6 +7761,22 @@ function controlesPlu() {
   return { lignes, programme: prog, sLog, sBur, taille };
 }
 
+// Document et sa version, comme les écrit Cartes. La date est celle du nom officiel du document, jamais datvalid (date de la zone, sans preuve d'entrée en vigueur).
+const texteDocument = d => `${d.titre || 'Document d\'urbanisme'}${d.type ? ' (' + d.type + ')' : ''}, ${DONNEES_SITE.texteVersion(DONNEES_SITE.versionDocument(d.nom))}`;
+const documentsFiche = f => f.documents || (f.document ? [f.document] : []);   // fiche d'avant la 2.0.1 : un seul document
+const texteSansZone = f => f.zonesErreur ? 'zones non lues, le Géoportail de l\'urbanisme n\'a pas répondu (' + f.zonesErreur + ')' : 'aucun zonage publié au Géoportail de l\'urbanisme' + (f.rnu && f.rnu.length ? ' (règlement national d\'urbanisme : ' + f.rnu.join(', ') + ')' : '');
+const pcPlu = v => 100 * v < 0.1 ? 'moins de 0,1 %' : (100 * v).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+// Zones d'une part de 1 % au moins, zones que le site touche aussi, part sans zone connue (dite si le total s'écarte de 100 % de plus d'un point)
+function partsFiche(f) {
+  const z = f.zones || [], petites = z.filter(x => x.part != null && x.part < DONNEES_SITE.SEUIL_PART);
+  return { zones: z.filter(x => !petites.includes(x)), aussi: petites.map(x => `${x.libelle} (${pcPlu(x.part)})`).join(', '), sans: z.length && f.sans > 0.01 ? f.sans : 0, double: f.double > 0.01 ? f.double : 0 };
+}
+// La fiche ne correspond plus au site : cherchée avec une version d'avant la 2.0.1 (parts fausses quand une zone a plusieurs morceaux), ou périmètre changé depuis
+function ficheARefaire(f) {
+  if (!f.date || !(f.zones || []).some(z => z.part != null)) return ''; const peri = perimetreSite(), c = f.contour, d = peri && contourDe(peri.l93);
+  return f.calcul !== 2 ? 'Parts calculées par une version antérieure de l\'outil. Relancez la recherche.' : c && d && (c.n !== d.n || Math.abs(c.aire - d.aire) > 0.5 || Math.hypot(c.centre[0] - d.centre[0], c.centre[1] - d.centre[1]) > 0.5) ? 'Le périmètre a changé depuis la recherche. Relancez-la.' : '';
+}
+
 function afficherFiche() {
   const z = $('fichePlu'); if (!z) return;
   const f = ETAT.plu;
@@ -7667,17 +7784,18 @@ function afficherFiche() {
   const opt = (v, s) => `<option${v === s ? ' selected' : ''}>${v}</option>`;
   const ligneRegle = ([k, nom, u], dico) => { const r = dico[k] || {}, hyp = dico === f.hypotheses, un = u.replace(' du terrain', '').replace(' des logements', ''), court = un.length < 3; return `<tr data-r="${k}"><td>${nom}${court ? '' : `<span class="petit">${u}</span>`}</td><td><input data-c="valeur" type="number" step="0.5" aria-label="${echapper(nom)}, ${u}" value="${r.valeur ?? ''}">${court ? `<span>${un}</span>` : ''}</td>${r.valeur != null || r.source ? `<td><input data-c="source" placeholder="${hyp ? 'd\'où vient ce chiffre' : 'article, page'}" aria-label="Source" value="${echapper(r.source || '')}"></td>${hyp ? '' : `<td><select data-c="statut" aria-label="Statut">${opt('à vérifier', r.statut || 'à vérifier')}${opt('vérifié', r.statut)}</select></td>`}` : ''}</tr>`; };
   const PREMIERES = ['hauteur', 'emprise', 'pleine_terre'], table = l => `<table class="regles plu">${l.map(r => ligneRegle(r, f.regles)).join('')}</table>`, autres = REGLES_PLU.filter(r => !PREMIERES.includes(r[0])), remplies = autres.filter(r => (f.regles[r[0]] || {}).valeur != null).length, ouvertes = z.querySelector('#pluAutres') ? z.querySelector('#pluAutres').open : remplies > 0;
-  const c = controlesPlu(), p = c.programme || {};
+  const c = controlesPlu(), p = c.programme || {}, docs = documentsFiche(f), parts = partsFiche(f), refaire = ficheARefaire(f);
   z.innerHTML = `
-    <div class="encart">${f.document ? `<b>${echapper(f.document.titre)}</b>` : '<span>Document non trouvé</span>'}${f.zones.map(x => `<div class="zonePlu"><div class="paire"><span>Zone <b>${echapper(x.libelle)}</b></span><b>${x.part == null ? '' : `${Math.round(100 * x.part)} % du site`}</b></div>${x.libelong ? `<span>${echapper(x.libelong)}</span>` : ''}<span class="petit">${x.datvalid ? `en vigueur le ${String(x.datvalid).replace(/^(\d{4})(\d\d)(\d\d)$/, '$3/$2/$1')}` : ''}${x.urlfic ? `${x.datvalid ? ', ' : ''}<a href="${echapper(x.urlfic)}" target="_blank" rel="noopener">lire le règlement</a>` : ''}</span></div>`).join('')}
-    ${f.date ? `<span class="petit">${f.document ? `${echapper(f.document.type)}, ` : ''}Géoportail de l'urbanisme, le ${f.date}</span>` : ''}</div>
+    ${refaire ? `<div class="noteAmbre">${refaire}</div>` : ''}<div class="encart">${docs.map(d => `<div><b>${echapper(d.titre || 'Document d\'urbanisme')}</b><br><span class="petit">${d.type ? echapper(d.type) + ', ' : ''}${DONNEES_SITE.texteVersion(DONNEES_SITE.versionDocument(d.nom))}</span></div>`).join('') || (f.date && !f.zones.length ? '' : '<span>Document non trouvé</span>')}${f.date && !f.zones.length ? `<span>${echapper(texteSansZone(f).replace(/^./, c => c.toUpperCase()))}</span>` : ''}${parts.zones.map(x => `<div class="zonePlu"><div class="paire"><span>Zone <b>${echapper(x.libelle)}</b></span><b>${x.part == null ? '' : `${Math.round(100 * x.part)} % du site`}</b></div>${x.libelong ? `<span>${echapper(x.libelong)}</span>` : ''}${x.urlfic ? `<span class="petit"><a href="${echapper(x.urlfic)}" target="_blank" rel="noopener">lire le règlement</a></span>` : ''}</div>`).join('')}
+    ${parts.sans ? `<div class="zonePlu"><div class="paire"><span>Sans zone connue</span><b>${Math.round(100 * parts.sans)} % du site</b></div></div>` : ''}${parts.aussi ? `<span class="petit">Touche aussi : ${echapper(parts.aussi)}</span>` : ''}${parts.double ? `<span class="petit">Zones superposées sur ${Math.round(100 * parts.double)} % du site : le total dépasse 100 %.</span>` : ''}
+    ${f.date ? `<span class="petit">Géoportail de l'urbanisme, lu le ${f.date}</span>` : ''}</div>
     ${f.prescriptions.length ? `<details><summary>${formes(f.prescriptions.length, 'prescription', 'prescriptions')}</summary>${f.prescriptions.map(x => `<div class="petit">· ${echapper(x.libelle)}${x.txt && x.txt !== 'nr' ? ' : ' + echapper(x.txt) : ''}</div>`).join('')}</details>` : ''}
     ${f.infos.length ? `<details><summary>${formes(f.infos.length, 'information', 'informations')}</summary>${f.infos.map(x => `<div class="petit">· ${echapper(x.libelle)}${x.txt && x.txt !== 'nr' ? ' : ' + echapper(x.txt) : ''}</div>`).join('')}</details>` : ''}
     <div class="petit">${f.sup.length ? `Servitudes : ${f.sup.map(x => echapper(`${x.categorie} ${x.libelle}`.trim())).join(' · ')}` : 'Aucune servitude d\'utilité publique trouvée sur le site'}</div>
     <h3>Règles lues dans le règlement</h3>${table(REGLES_PLU.filter(r => PREMIERES.includes(r[0])))}
     <details id="pluAutres"${ouvertes ? ' open' : ''}><summary>Reculs, stationnement, logements sociaux${remplies ? ` (${remplies})` : ''}</summary>${table(autres)}</details>
     <h3>Hypothèse de programme</h3><table class="regles plu">${HYPOTHESES.map(r => ligneRegle(r, f.hypotheses)).join('')}</table>
-    <h3>Ce que montre le projet</h3><div class="controles encart">${c.lignes.map(l => `<div class="${l.ok ? 'dedans' : 'dehors'}">${echapper(l.t)}</div>`).join('') || '<div class="petit">Notez des valeurs pour les comparer au projet.</div>'}${c.lignes.length ? '<span class="petit">Comparaison avec les valeurs notées ici. Ce n\'est pas un avis sur le permis.</span>' : ''}</div>
+    <h3>Ce que montre le projet</h3><div class="controles encart">${c.lignes.map(l => `<div class="${l.ok ? 'dedans' : 'dehors'}">${echapper(l.t)}</div>`).join('') || '<div class="petit">Notez des valeurs pour les comparer au projet.</div>'}${c.lignes.length ? '<span class="petit">Comparaison avec les valeurs notées ici. CES et non bâti : part du terrain mesuré sur le plan, pas de la contenance du cadastre. Ce n\'est pas un avis sur le permis.</span>' : ''}</div>
     ${p.logements != null ? `<div class="petit"><b>Programme [C]</b> : ${p.logements} logements (SDP logements ${m2(c.sLog)} / ${c.taille} m²)${p.lls != null ? `, dont ${p.lls} sociaux` : ''}${p.places_logements != null ? ` · ${p.places_logements} places logements` : ''}${p.places_bureaux != null ? ` · ${p.places_bureaux} places bureaux` : ''}</div>` : c.sLog ? '<div class="petit">Programme : renseignez la surface moyenne d\'un logement.</div>' : ''}
     <div class="piedFiche"><button class="sec" id="btnCopierFiche" title="Copier la fiche pour Excel">Copier</button><button id="btnPluVue" title="La hauteur devient le seuil étudié, montré en violet">Voir le seuil</button></div>`;
   z.querySelectorAll('tr[data-r]').forEach(tr => tr.querySelectorAll('[data-c]').forEach(el => el.onchange = () => {
@@ -7690,8 +7808,9 @@ function afficherFiche() {
 
 function copierFiche() {
   const f = ETAT.plu; if (!f) return; const c = controlesPlu(), p = c.programme || {};
-  const l = [['Fiche PLU', $('operation').value, $('commune').value], ['Document', f.document ? `${f.document.titre} (${f.document.type})` : 'non trouvé', `GPU consulté le ${f.date || '?'}`],
-    ...f.zones.map(z => ['Zone', `${z.libelle} ${z.libelong || ''}`.trim(), z.part != null ? Math.round(100 * z.part) + ' % du site' : '', z.urlfic || '']),
+  const l = [['Fiche PLU', $('operation').value, $('commune').value], ...(documentsFiche(f).length ? documentsFiche(f) : [null]).map(d => ['Document', d ? texteDocument(d) : 'non trouvé', `GPU consulté le ${f.date || '?'}`]),
+    ...(f.zones.length ? [] : [['Zone', texteSansZone(f)]]), ...f.zones.map(z => ['Zone', `${z.libelle} ${z.libelong || ''}`.trim(), z.part != null ? (z.part < DONNEES_SITE.SEUIL_PART ? 'touche aussi, ' + pcPlu(z.part) : Math.round(100 * z.part) + ' % du site') : '', z.urlfic || '']),
+    ...(partsFiche(f).sans ? [['Sans zone connue', '', Math.round(100 * f.sans) + ' % du site']] : []), ...(ficheARefaire(f) ? [['À refaire', ficheARefaire(f)]] : []),
     ...f.prescriptions.map(x => ['Prescription', x.libelle, x.txt && x.txt !== 'nr' ? x.txt : '']), ...f.sup.map(x => ['Servitude', `${x.categorie} ${x.libelle}`.trim()]), [],
     ['Règle', 'Valeur', 'Unité', 'Source', 'Statut'], ...REGLES_PLU.map(([k, n, u]) => { const r = f.regles[k] || {}; return [n, r.valeur ?? '', u, r.source || '', r.valeur != null ? r.statut || 'à vérifier' : '']; }),
     ...HYPOTHESES.map(([k, n, u]) => { const r = f.hypotheses[k] || {}; return [n + ' (hypothèse)', r.valeur ?? '', u, r.source || '', '']; }), [],
@@ -7816,14 +7935,15 @@ async function chercherParcellesSite() {
       const p = f.properties || {}, id = p.idu || f.id; if (vus.has(id) || !f.geometry) continue; vus.add(id);
       const rs = anneaux(f.geometry); let dedans = 0, s = 0;
       for (const r of rs) {
-        s += surface(r);
-        try { dedans += polygonClipping.intersection(site, [r.concat([r[0]])]).reduce((a, pl) => a + surface(pl[0].slice(0, -1)) - pl.slice(1).reduce((x, t) => x + surface(t.slice(0, -1)), 0), 0); } catch (e) { }
+        s += aireSol(r);   // 2.0.1 : surfaces au sol, comme le périmètre affiché
+        try { dedans += polygonClipping.intersection(site, [r.concat([r[0]])]).reduce((a, pl) => a + aireSol(pl[0].slice(0, -1)) - pl.slice(1).reduce((x, t) => x + aireSol(t.slice(0, -1)), 0), 0); } catch (e) { }
       }
       if (dedans < 1) continue;
-      liste.push({ idu: id, commune: p.nom_com || '', insee: p.code_insee || ((p.code_dep || '') + (p.code_com || '')), section: p.section || '', numero: p.numero || '', contenance: +p.contenance || null, surface: s, dedans, l93: rs[0] });
+      liste.push({ idu: id, commune: p.nom_com || '', insee: p.code_insee || ((p.code_dep || '') + (p.code_com || '')), section: p.section || '', numero: p.numero || '', contenance: +p.contenance || null, surface: s, dedans, l93: rs[0], ...(rs.length > 1 ? { anneaux: rs } : {}) });
     }
     liste.sort((a, b) => (a.commune + a.section + a.numero).localeCompare(b.commune + b.section + b.numero));
     ETAT.parcelles_site = { date: new Date().toLocaleDateString('fr-FR'), liste };
+    noterContenance(liste.map(x => ({ idu: x.idu, contenance: x.contenance, anneaux: x.anneaux || [x.l93] })));
     changement(true); afficherParcellesCarte();
     const entier = liste.filter(x => x.dedans / x.surface > 0.98).length;
     journal(`✔ ${liste.length} parcelle(s) dans le périmètre (${entier} entièrement, ${liste.length - entier} en partie)`, 'ok');
@@ -7845,7 +7965,7 @@ function afficherParcellesSite() {
   const z = $('parcellesSite'); if (!z) return; const d = ETAT.parcelles_site;
   if (!d) { z.innerHTML = '<p class="petit">Pas encore cherché.</p><button class="sec large" onclick="$(\'btnParcSite\').click()">Chercher les parcelles</button>'; return; }
   const tot = d.liste.reduce((a, x) => ({ c: a.c + (x.contenance || 0), d: a.d + x.dedans }), { c: 0, d: 0 }), peri = ETAT.objets.find(o => o.type === 'perimetre');
-  z.innerHTML = `<div class="petit">${d.liste.length} parcelles · contenance cadastrale ${m2(tot.c)} · dans le site ${m2(tot.d)}${peri ? ` (périmètre ${m2(surface(peri.l93))})` : ''} · cadastre consulté le ${d.date}</div>
+  z.innerHTML = `<div class="petit">${d.liste.length} parcelles · contenance du cadastre ${m2(tot.c)} · dans le site ${m2(tot.d)}${peri ? ` (périmètre, surface mesurée ${m2(aireSol(peri.l93))})` : ''} · cadastre consulté le ${d.date}</div>
     <label class="petit"><input type="checkbox" id="voirParcSite"${voirParc ? ' checked' : ''}>Voir sur la carte (en partie : orange)</label>
     <details><summary class="petit">Liste</summary><table><tr><th>Commune</th><th>Section n°</th><th>Contenance</th><th>Dans le site</th></tr>${d.liste.map(x => `<tr><td>${echapper(x.commune)}</td><td>${echapper(x.section)} ${echapper(x.numero)}</td><td>${x.contenance != null ? m2(x.contenance) : '?'}</td><td>${Math.round(100 * x.dedans / x.surface)} %</td></tr>`).join('')}</table></details>
     <div class="petit">Contenance : surface cadastrale de la parcelle. « Dans le site » : part de sa surface dessinée comprise dans le périmètre [C]. Les propriétaires ne sont pas dans ces données publiques.</div>`;
@@ -8133,7 +8253,7 @@ const fmt = (v, u) => `${(Math.round(v * 10) / 10).toLocaleString('fr-FR')} ${u}
 function resultatMesure() {
   const m = ETAT.mesure; if (!m) return null; const p = m.pts;
   const lg = p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
-  return m.type === 'distance' ? { texte: fmt(lg, 'm'), longueur: lg } : { texte: p.length >= 3 ? `${fmt(surface(p), 'm²')} · contour ${fmt(lg + Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]), 'm')}` : '…', surface: p.length >= 3 ? surface(p) : 0 };
+  return m.type === 'distance' ? { texte: fmt(lg, 'm'), longueur: lg } : { texte: p.length >= 3 ? `${fmt(aireSol(p), 'm²')} · contour ${fmt(lg + Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]), 'm')}` : '…', surface: p.length >= 3 ? aireSol(p) : 0 };
 }
 function clicMesure(ll) {
   const m = ETAT.mesure, q = versL93(ll.lng, ll.lat), d = m.pts[m.pts.length - 1]; if (d && Math.hypot(q[0] - d[0], q[1] - d[1]) < 0.05) return; m.pts.push(q); coucheMesure.clearLayers();
@@ -8528,8 +8648,53 @@ function fenetreControles(pb, suite = null) {
 // À la lecture, la géométrie WGS84 fait foi. Le dernier périmètre de cet outil est gardé dans localStorage « adu_perimetre_axonometries »,
 // celui de l'outil Cartes est proposé (Reprendre ou Ignorer, jamais imposé) s'il est plus récent que le dernier proposé.
 // ---------------------------------------------------------------------
-const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 2.0' };
+const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 2.0.1' };
+ETAT.contenances = [];   // 2.0.1 : contenance du cadastre par contour, gardée dans la scène : [{ n, aire, centre, idu, cadastre }]
+const IDU_PARCELLE = /^\d[\dAB]\d{3}\d{3}[A-Z0-9]{2}\d{4}$/;
 const perimetreSite = () => ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3);
+
+// ---------- Surface du site (2.0.1) ----------
+// Site fait de parcelles : la contenance du cadastre, retrouvée par l'identifiant des parcelles, et la surface mesurée à côté. Site dessiné : la surface mesurée
+// seule. La règle et les calculs sont ceux de Cartes (commun/donnees_site.js). Un contour modifié ensuite n'a plus la contenance de ses anciennes parcelles.
+const contourDe = l93 => ({ n: l93.length, aire: surface(l93), centre: centroide(l93) });
+function contenanceDuContour(l93) { const c = contourDe(l93); return ETAT.contenances.find(x => x.n === c.n && Math.abs(x.aire - c.aire) < 0.5 && Math.hypot(x.centre[0] - c.centre[0], x.centre[1] - c.centre[1]) < 0.5) || null; }
+// parcelles : [{ idu, contenance, anneaux en Lambert-93 }]. cadastre : la somme des contenances, 0 si le contour n'est pas celui des parcelles ou si une contenance manque
+function noterContenance(parcelles) {
+  const peri = perimetreSite(); if (!peri) return null; const deg = r => r.map(p => depuisL93(p[0], p[1]));
+  const r = DONNEES_SITE.siteDeParcelles(deg(peri.l93), parcelles.map(p => ({ ...p, anneaux: p.anneaux.map(deg) }))), ancienne = contenanceDuContour(peri.l93);
+  const c = { ...contourDe(peri.l93), idu: r ? r.idu : [], cadastre: r && r.cadastre || 0 }; ETAT.contenances = ETAT.contenances.filter(x => x !== ancienne).slice(-9).concat([c]); return c;
+}
+function surfaceDuSite(peri = perimetreSite()) {
+  if (!peri || peri.l93.length < 3) return null;
+  let c = contenanceDuContour(peri.l93);   // scène d'avant la 2.0.1 : ses parcelles sont déjà lues, avec leur contenance
+  if (!c && peri === perimetreSite() && ETAT.parcelles_site && ETAT.parcelles_site.liste && ETAT.parcelles_site.liste.length) c = noterContenance(ETAT.parcelles_site.liste.map(x => ({ idu: x.idu, contenance: x.contenance, anneaux: x.anneaux || [x.l93] })));
+  const mesuree = Math.round(aireSol(peri.l93)), cadastre = c && c.cadastre || null;
+  return { mesuree, cadastre, m2: cadastre || mesuree, mot: cadastre ? 'cadastre' : 'mesurée', idu: c ? c.idu : [] };
+}
+// Périmètre repris de Cartes : ses parcelles arrivent par leur identifiant, le cadastre donne leur contour et leur contenance
+let lectureCadastre = Promise.resolve();
+const attendreCadastre = () => lectureCadastre;
+function chercherContenance(idu) {
+  const peri = perimetreSite(); if (!peri || !idu.length || contenanceDuContour(peri.l93)) return lectureCadastre;
+  const cle = JSON.stringify(peri.l93);
+  return lectureCadastre = (async () => {
+    try {
+      const P = [];
+      for (let i = 0; i < idu.length; i += 100) {
+        const cql = idu.slice(i, i + 100).map(x => `idu='${x}'`).join(' OR ');
+        const r = await relancer(() => json(`${IGN.wfs}&TYPENAMES=CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle&COUNT=1000&CQL_FILTER=${encodeURIComponent(cql)}`, 30000));
+        for (const f of r.features || []) if (f.geometry) P.push({ idu: f.properties.idu, contenance: +f.properties.contenance || null, anneaux: anneaux(f.geometry) });
+      }
+      const p = perimetreSite(); if (!p || JSON.stringify(p.l93) !== cle) return;   // contour changé entre-temps
+      noterContenance(P); changement();
+    } catch (e) { journal('⚠ Contenance du cadastre non lue : ' + e.message + '. La surface mesurée reste affichée.', 'ko'); }
+  })();
+}
+// Fiche Site : la contenance puis la surface mesurée, ou la surface mesurée seule
+function lignesSurface(peri) {
+  const S = surfaceDuSite(peri), av = DONNEES_SITE.avisEcart(S.mesuree, S.cadastre), l = (a, b, fort) => `<div class="paire">${fort ? `<b>${a}</b>` : `<span>${a}</span>`}<b>${b}</b></div>`;
+  return (S.cadastre ? l('Périmètre, cadastre', m2(S.cadastre), true) + l('Surface mesurée', m2(S.mesuree)) : l('Périmètre, surface mesurée', m2(S.mesuree), true)) + (av ? `<div class="noteAmbre">${av}</div>` : '');
+}
 
 function perimetreGeojson() {
   const peri = perimetreSite(); if (!peri) return null;
@@ -8539,7 +8704,7 @@ function perimetreGeojson() {
     format: 'adu-perimetre', version: 1, outil: PARTAGE.outil, date: new Date().toISOString(),
     operation: $('operation').value.trim(), adresse: $('adresse').value.trim(), commune: $('commune').value.trim() || (c && c.nom) || '',
     insee: (c && c.insee) || (ps && ps.liste.length && ps.liste[0].insee) || '',
-    surface_m2: Math.round(surface(r)), parcelles: ps ? ps.liste.filter(x => x.dedans > 0).map(x => x.idu).filter(Boolean) : [],
+    surface_m2: Math.round(aireSol(r)), parcelles: surfaceDuSite(peri).cadastre ? surfaceDuSite(peri).idu : ps ? ps.liste.filter(x => x.dedans > 0).map(x => x.idu).filter(Boolean) : [],
     lambert93: [r.concat([r[0]]).map(p => [+p[0].toFixed(2), +p[1].toFixed(2)])] } }] };
 }
 // Lecture d'un périmètre au format partagé (fichier ou stockage du navigateur) : null s'il n'est pas à ce format
@@ -8548,7 +8713,8 @@ function lirePerimetrePartage(j) {
   if (!p || p.format !== 'adu-perimetre' || !g || g.type !== 'Polygon' || !Array.isArray(g.coordinates[0]) || g.coordinates[0].length < 4) return null;
   const r = g.coordinates[0].map(q => [+q[0], +q[1]]).filter(q => isFinite(q[0]) && isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90);
   if (r.length < 4) return null;
-  return { anneau: r.slice(0, -1), operation: String(p.operation || ''), adresse: String(p.adresse || ''), commune: String(p.commune || ''), outil: String(p.outil || ''), date: String(p.date || ''), surface: +p.surface_m2 || 0 };
+  return { anneau: r.slice(0, -1), operation: String(p.operation || ''), adresse: String(p.adresse || ''), commune: String(p.commune || ''), outil: String(p.outil || ''), date: String(p.date || ''), surface: +p.surface_m2 || 0,
+    parcelles: Array.isArray(p.parcelles) ? [...new Set(p.parcelles.map(String).filter(x => IDU_PARCELLE.test(x)))] : [] };
 }
 // Pose le périmètre (anneau WGS84) : remplace le périmètre en cours, garde tout le reste du dessin
 function poserPerimetrePartage(P, message) {
@@ -8559,7 +8725,8 @@ function poserPerimetrePartage(P, message) {
   if (P.commune && !$('commune').value.trim()) $('commune').value = P.commune;
   if (P.adresse && !$('adresse').value.trim()) $('adresse').value = P.adresse;
   cadrerCarte(); changement();
-  journal(`✔ ${message} ${Math.round(surface(l93)).toLocaleString('fr-FR')} m². Chargez les données IGN.`, 'ok');
+  journal(`✔ ${message} Surface mesurée : ${Math.round(aireSol(l93)).toLocaleString('fr-FR')} m². Chargez les données IGN.`, 'ok');
+  chercherContenance(P.parcelles || []);
 }
 // Import par « Importer un fichier » : appelé par importerFichier, vrai si le fichier était au format partagé
 function importerPerimetrePartage(texte, nom) {
@@ -8594,8 +8761,8 @@ function proposerPerimetrePartage() {
   if (!P || !P.date || P.date <= vu || meme) { $('perimPartage').style.display = 'none'; partagePropose = null; return false; }
   partagePropose = P;
   const d = new Date(P.date), quand = isNaN(d) ? '' : ' du ' + d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  const s = P.surface || surface(P.anneau.map(q => versL93(q[0], q[1])));
-  $('perimPartageTxt').textContent = `Périmètre de l'outil ${PARTAGE.nomAutre}${quand}${P.operation ? ' (' + P.operation + ')' : ''}, ${(s / 10000).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ha. Le reprendre ici ?${peri ? ' Il remplace le périmètre en cours, le reste du dessin ne bouge pas.' : ''}`;
+  const s = DONNEES_SITE.aireContour(P.anneau);   // 2.0.1 : toujours mesurée ici, une ancienne version de Cartes a pu écrire une autre valeur
+  $('perimPartageTxt').textContent = `Périmètre de l'outil ${PARTAGE.nomAutre}${quand}${P.operation ? ' (' + P.operation + ')' : ''}, surface mesurée ${(s / 10000).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ha. Le reprendre ici ?${peri ? ' Il remplace le périmètre en cours, le reste du dessin ne bouge pas.' : ''}`;
   $('perimPartage').style.display = 'block'; if (!$('perimPartage').offsetParent) journal('Un périmètre plus récent vient de l\'outil Cartes. Il est proposé dans l\'espace Site.', 'info');
   return true;
 }
@@ -8952,14 +9119,14 @@ function ficheSite() {
   if (acc) { if (!$('accueilAutres')) { const d = document.createElement('div'); d.id = 'accueilAutres'; d.innerHTML = `<h3>Ou bien</h3><button class="nu ligneBtn" data-clic="btnOuvrir">${ico('dossier')}<span>Ouvrir une scène enregistrée<small>Un fichier .json de cet outil</small></span></button><button class="nu ligneBtn" data-clic="btnExemple">${ico('exemple')}<span>Voir l'exemple<small>Les Ateliers Kléber, un projet fictif</small></span></button><button class="nu ligneBtn" data-aller="importer">${ico('importer')}<span>Partir d'un fichier d'architecte<small>DXF, GeoJSON, shapefile ou KML</small></span></button><button class="nu ligneBtn" data-clic="btnManuel">${ico('livre')}<span>Lire le manuel<small>Les étapes, dans l'ordre</small></span></button>`; $('accueilActions').append(d); d.onclick = e => { const b = e.target.closest('[data-clic]'); if (b) { e.stopPropagation(); $(b.dataset.clic).click(); } }; } }
   $('adresseSite').innerHTML = adr ? `${echapper(adr)}${peri ? ' <a href="#" id="lienAdresse">Modifier</a>' : ''}` : ''; if ($('lienAdresse')) $('lienAdresse').onclick = e => { e.preventDefault(); bloc.classList.toggle('ouvert'); ficheSite(); };
   bloc.hidden = !acc && !!peri && !!adr && !bloc.classList.contains('ouvert');
-  poser($('cartePerimetre'), peri ? `<div class="paire"><b>Périmètre</b><b>${m2(surface(peri.l93))}</b></div>${ETAT.parcelles_site ? `<div class="paire"><span>Parcelles</span><b>${(ETAT.parcelles_site.parcelles || ETAT.parcelles_site.liste || []).length || ''}</b></div>` : ''}` : '<div><b>Périmètre du site</b></div><span class="petit">Tracez-le, ou cliquez ses parcelles. Tout le reste s\'appuie dessus.</span>');
+  poser($('cartePerimetre'), peri ? `${lignesSurface(peri)}${ETAT.parcelles_site ? `<div class="paire"><span>Parcelles</span><b>${(ETAT.parcelles_site.parcelles || ETAT.parcelles_site.liste || []).length || ''}</b></div>` : ''}` : '<div><b>Périmètre du site</b></div><span class="petit">Tracez-le, ou cliquez ses parcelles. Tout le reste s\'appuie dessus.</span>');
   const sansH = ETAT.existants.filter(b => !(b.h > 0)), sans = sansH.length, dedans = peri ? sansH.filter(b => dansPoly(centroide(b.l93), peri.l93)).length : 0, ok = (t, v) => `<div class="paire"><span>${ico('coche')} ${t}</span><b>${v}</b></div>`;
   poser($('donneesSite'), ETAT.dateIgn ? `<div class="encart">${ETAT.fonds.photo ? ok('Photo aérienne', '') : ''}${ETAT.fonds.plan ? ok('Plan IGN', '') : ''}${ok('Bâtiments', nb(ETAT.existants.length))}${ok('Rues', nb(new Set(ETAT.rues.map(x => x.nom)).size))}${ETAT.cadastre && ETAT.cadastre.length ? ok('Parcelles du quartier', nb(ETAT.cadastre.length)) : ''}<span class="petit">IGN, le ${ETAT.dateIgn}</span></div>${sans ? `<div class="noteAmbre">${dedans ? `${formes(dedans, 'bâtiment du site n\'a pas de hauteur', 'bâtiments du site n\'ont pas de hauteur')} (${nb(sans)} avec le quartier)` : formes(sans, 'bâtiment du quartier n\'a pas de hauteur', 'bâtiments du quartier n\'ont pas de hauteur')}. En pointillé sur le plan, un clic pour la donner.</div>` : ''}` : `<span class="petit">${peri ? 'Photo, bâtiments, rues et parcelles autour du site.' : 'Après le périmètre.'}</span>`);
   $('btnIgn').classList.toggle('sec', !!ETAT.dateIgn);
   poser($('ilotsSite'), listeIlots()); poser($('ilotsListe'), listeIlots());
   for (const [c, v] of [['modPlu', ETAT.plu], ['modCtx', ETAT.contexte], ['modParc', ETAT.parcelles_site], ['modDvf', ETAT.dvf]]) document.querySelectorAll('.module.' + c).forEach(e => e.classList.toggle('plein', !!v));
 }
-const listeIlots = () => { const l = ETAT.objets.filter(o => o.type === 'ilot'); return l.length ? l.map(o => `<button class="nu ligneBtn" data-sel="${o.id}">${tuile3(rgba(couleurObjet(o)))}<span>${echapper(o.nom)}</span><b>${m2(surface(o.l93))}</b></button>`).join('') : '<span class="petit">Pas encore d\'îlot. Ils servent au phasage et aux surfaces, ils ne sont pas obligatoires.</span>'; };
+const listeIlots = () => { const l = ETAT.objets.filter(o => o.type === 'ilot'); return l.length ? l.map(o => `<button class="nu ligneBtn" data-sel="${o.id}">${tuile3(rgba(couleurObjet(o)))}<span>${echapper(o.nom)}</span><b>${m2(aireSol(o.l93))}</b></button>`).join('') : '<span class="petit">Pas encore d\'îlot. Ils servent au phasage et aux surfaces, ils ne sont pas obligatoires.</span>'; };
 
 // ---------- Projet ----------
 function ficheProjet() {
@@ -8969,7 +9136,7 @@ function ficheProjet() {
   const G = new Map(); for (const o of V) { const i = ilotDe(o), k = i ? i.id : 0; if (!G.has(k)) G.set(k, { i, l: [] }); G.get(k).l.push(o); }
   poser($('listeProjet'), [...G.values()].sort((a, b) => a.i && b.i ? a.i.nom.localeCompare(b.i.nom, 'fr', { numeric: true }) : a.i ? -1 : 1).map(({ i, l }) => { const ph = [...new Set(l.map(phaseDe))];
     return `<button class="groupeIlot" data-cle="g${i ? i.id : 0}"${i ? ` data-sel="${i.id}"` : ''}><span>${echapper(i ? i.nom : 'Hors îlot')}${ph.length === 1 ? ', phase ' + ph[0] : ''}</span><span>${m2(sdpTotale(l.filter(o => hauteurTotale(o) !== null)))}</span></button>` + l.sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { numeric: true })).map(o => `<button class="ligneB${ETAT.masques.has(o.id) ? ' cachee' : ''}" data-cle="b${o.id}" data-sel="${o.id}">${tuile3(rgba(couleurObjet(o)))}<span>${echapper(o.nom)}</span><span class="ht">${hautTexte(o)}</span><span>${hauteurTotale(o) === null ? '' : m2(sdp(o))}</span></button>`).join(''); }).join(''));
-  poser($('listeSol'), ETAT.objets.filter(o => ['parc', 'pelouse', 'eau', 'sol', 'parking'].includes(o.type)).map(o => `<button class="nu ligneBtn" data-sel="${o.id}">${tuile3(rgba(couleurObjet(o)))}<span>${echapper(o.nom)}</span><b>${o.type === 'parking' ? texteplaces(placesParking(o, Math.max(ETAT.phase, phaseDe(o))) || { n: 0, origine: 'estimees' }).split(',')[0] : m2(surface(o.l93))}</b></button>`).join(''));
+  poser($('listeSol'), ETAT.objets.filter(o => ['parc', 'pelouse', 'eau', 'sol', 'parking'].includes(o.type)).map(o => `<button class="nu ligneBtn" data-sel="${o.id}">${tuile3(rgba(couleurObjet(o)))}<span>${echapper(o.nom)}</span><b>${o.type === 'parking' ? texteplaces(placesParking(o, Math.max(ETAT.phase, phaseDe(o))) || { n: 0, origine: 'estimees' }).split(',')[0] : m2(aireSol(o.l93))}</b></button>`).join(''));
   $('rPaysage').checked = !!ETAT.dessin.paysage;
   poser($('prochain'), `<h3>Le prochain bâtiment</h3><div class="ligneChamp"><span>Niveaux</span><span class="pas"><button data-pn="-1" aria-label="Un niveau de moins">${ico('moins')}</button><input id="pNiv" value="R+${PROCHAIN.hauteur}" aria-label="Niveaux du prochain bâtiment"><button data-pn="1" aria-label="Un niveau de plus">${ico('plus')}</button></span></div><label class="ligneChamp"><span>Usage</span><span class="choixU">${tuile3(hexUsage(PROCHAIN.usage))}<select id="pUsage">${Object.entries(USAGES).map(([k, v]) => optionHtml(k, v, PROCHAIN.usage)).join('')}</select></span></label>`);
 }
@@ -9008,7 +9175,7 @@ function ficheObjet() {
   if (!estVolume(o)) {
     const d = document.createElement('div'); d.innerHTML = champsObjet(o).replace(/<div class="dims">[\s\S]*$/, m => m.replace(/<div class="dims">[\s\S]*?<\/span><\/div><div><label>Orientation[\s\S]*?<\/div>/, ''));
     const lignes = [...d.children].map(c => c.classList.contains('caseFiche') ? c.innerHTML.replace('<label>', '<label class="petit">') : `<label class="ligneChamp"${c.title ? ` title="${echapper(c.title)}"` : ''}><span>${c.querySelector('label').textContent}</span>${c.innerHTML.replace(/<label>[\s\S]*?<\/label>/, '')}</label>`).join('');
-    poser(z, `${tete}<div class="encart"><div class="paire"><span>Surface</span><b>${m2(surface(o.l93))}</b></div>${occupeSol(o) ? infoSol(o) : ''}${o.type === 'ilot' ? `<div class="paire"><span>Bâtiments</span><b>${volumes().filter(b => ilotDe(b) === o).length}</b></div><div class="paire"><span>Plancher estimé</span><b>${m2(sdpTotale(dessines().filter(b => ilotDe(b) === o)))}</b></div>` : ''}</div>${dims}${lignes}`); return;
+    poser(z, `${tete}<div class="encart"><div class="paire"><span>Surface</span><b>${m2(aireSol(o.l93))}</b></div>${occupeSol(o) ? infoSol(o) : ''}${o.type === 'ilot' ? `<div class="paire"><span>Bâtiments</span><b>${volumes().filter(b => ilotDe(b) === o).length}</b></div><div class="paire"><span>Plancher estimé</span><b>${m2(sdpTotale(dessines().filter(b => ilotDe(b) === o)))}</b></div>` : ''}</div>${dims}${lignes}`); return;
   }
   const e = ETAT.essai && ETAT.essai.genre === 'volume' ? tableauEssai() : '', att = aAttique(o), autres = document.createElement('div'); autres.innerHTML = champsObjet(o);
   const garde = [...autres.children].filter(c => { const k = c.querySelector('[data-k]'); return k && !['phase', 'hauteur', 'usage', 'usage_rdc', 'retrait'].includes(k.dataset.k); }).map(c => c.classList.contains('caseFiche') ? c.innerHTML.replace('<label>', '<label class="petit">') : `<label class="ligneChamp"${c.title ? ` title="${echapper(c.title)}"` : ''}><span>${c.querySelector('label').textContent}</span>${c.innerHTML.replace(/<label>[\s\S]*?<\/label>/, '')}</label>`).join('').replace('<select data-k="facade">', `<select data-k="facade">${optionHtml('auto', 'Selon l\'usage', o.facade || 'auto')}`);
@@ -9930,7 +10097,7 @@ $('btnExemple').onclick = () => {
 
 // v1.20 (décision de Sean du 09/12/2026, comme dans Cartes 1.23) : « Signaler un problème ». La messagerie s'ouvre vers Sean, objet et corps
 // préremplis. Un lien mailto a une longueur limitée : dernières lignes du journal dans le corps, journal complet copié dans le presse-papiers.
-const VERSION_AXO = '2.0';
+const VERSION_AXO = '2.0.1';
 function texteSignalement() {
   const lignes = [...document.querySelectorAll('#journal > *')].map(x => x.textContent.trim()).filter(Boolean);
   const op = ($('operation') && $('operation').value) || 'sans opération';
