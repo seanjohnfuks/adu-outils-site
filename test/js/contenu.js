@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.2.2",
-   "date": "27/12/2026",
+   "version": "2.2.3",
+   "date": "28/12/2026",
    "journal": [
+    {
+     "date": "28 décembre 2026",
+     "versions": [
+      {
+       "v": "2.2.3",
+       "resume": "La commune est celle qui contient le site, les distances de 300 et 500 m sont justes, et la légende dit d'où vient la surface.",
+       "detail": "La commune du site est celle qui le contient, jamais celle de l'adresse la plus proche. À Paris, Lyon et Marseille, c'est la ville, avec l'arrondissement à côté à l'écran. Les 300 m et les 500 m autour des quartiers prioritaires sont justes du nord au sud et d'est en ouest. La légende dit si la surface du site vient du cadastre ou si elle est mesurée, et la source du PLU (plan local d'urbanisme) donne la version du document. Un écart entre les deux surfaces est signalé au-delà de 2 % et de 20 m². Quand OpenStreetMap ne répond pas, chaque diapositive garde la liste de ses sources de secours."
+      }
+     ]
+    },
     {
      "date": "27 décembre 2026",
      "versions": [
@@ -266,9 +276,19 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "2.0.1",
-   "date": "27/12/2026",
+   "version": "2.0.2",
+   "date": "28/12/2026",
    "journal": [
+    {
+     "date": "28 décembre 2026",
+     "versions": [
+      {
+       "v": "2.0.2",
+       "resume": "La commune est celle qui contient le site, la population vient de l'INSEE avec son année, et le PowerPoint dit d'où vient la surface du terrain.",
+       "detail": "La commune du site est celle qui le contient, la même que dans Cartes. À Paris, Lyon et Marseille, c'est la ville, avec l'arrondissement à côté à l'écran. La population est celle de l'INSEE (Institut national de la statistique et des études économiques), avec son année. Le PowerPoint donne la contenance du cadastre, ou la surface mesurée pour un périmètre dessiné, et dit laquelle. Un écart entre les deux surfaces est signalé au-delà de 2 % et de 20 m². Le modèle « Altarea » n'a plus le logo COGEDIM."
+      }
+     ]
+    },
     {
      "date": "27 décembre 2026",
      "versions": [

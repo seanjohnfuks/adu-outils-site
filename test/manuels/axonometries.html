@@ -32,7 +32,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.0.1 du 27/12/2026.</p>
+<p>Version 2.0.2 du 28/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="premiers-pas">Premiers pas</h2>
@@ -64,11 +64,11 @@
 </ul>
 <h2 id="espace-site">Espace Site</h2>
 <h3 id="bienvenue">Bienvenue</h3>
-<p>Tapez la commune, puis l'adresse : cliquez sur la bonne suggestion. Le nom de l'opération sert à nommer les fichiers. Vous pouvez aussi ouvrir une scène enregistrée, voir l'exemple ou partir d'un fichier d'architecte.</p>
+<p>Tapez la commune, puis l'adresse : cliquez sur la bonne suggestion. Dès que le périmètre existe, la commune est celle qui le contient. À Paris, Lyon et Marseille : la ville, et l'arrondissement à côté dans la fiche. Le nom de l'opération sert à nommer les fichiers. Vous pouvez aussi ouvrir une scène enregistrée, voir l'exemple ou partir d'un fichier d'architecte.</p>
 <p>L'outil garde le dessin en cours dans le navigateur. Si vous avez fermé la page par erreur, il propose de le reprendre. Ça ne remplace pas « Enregistrer la scène ».</p>
 <h3 id="le-site">Le site</h3>
 <p>Le périmètre fixe le centre et le cadrage des images. « Parcelles » le fait à partir du cadastre : cliquez les parcelles à réunir, puis « Créer le périmètre ». « Dessiner » le trace à la main. Il est ensuite verrouillé, « Modifier » le débloque.</p>
-<p>Fait de parcelles, il montre la contenance du cadastre, puis la surface mesurée sur le plan. Dessiné, il n'a que la surface mesurée. Plus de 2 % d'écart entre les deux : l'outil le signale. Un périmètre repris de Cartes retrouve seul la contenance de ses parcelles.</p>
+<p>Fait de parcelles, il montre la contenance du cadastre, puis la surface mesurée sur le plan. Dessiné, il n'a que la surface mesurée. Plus de 2 % et de 20 m² d'écart entre les deux : l'outil le signale. Un périmètre repris de Cartes retrouve seul la contenance de ses parcelles.</p>
 <p>« Vers Cartes » enregistre le périmètre pour l'outil Cartes de site. Dans l'autre sens, importez le fichier de Cartes. Si vous avez tracé un périmètre dans Cartes avec le même navigateur, l'outil vous le propose tout seul.</p>
 <p>« Charger les données IGN » télécharge la photo aérienne, le Plan IGN, les bâtiments existants avec leur hauteur et les noms des rues. Comptez de 20 secondes à deux minutes. Un bâtiment sans hauteur connue est en pointillé sur le plan : cliquez dessus pour la donner.</p>
 <p>« À charger si besoin » : les règles du PLU, le contexte, les parcelles et les prix. Tout est facultatif. Les rayons de recherche se règlent juste dessous.</p>
@@ -98,7 +98,7 @@
 <p>« Ce que montre le projet » compare la hauteur au sommet du volume, le CES et la part non bâtie par îlot aux valeurs que vous avez notées. Les voiries et les parkings ne sont pas déduits de la pleine terre. Ce n'est pas un avis sur le permis. « Voir le seuil » montre la hauteur notée en violet sur le projet.</p>
 <h3 id="contexte-du-site">Contexte du site</h3>
 <ul>
-<li>La commune : population, surface, densité, intercommunalité (geo.api.gouv.fr, INSEE).</li>
+<li>La commune qui contient le site : population avec son année (INSEE, Institut national de la statistique et des études économiques), surface, densité, intercommunalité (geo.api.gouv.fr). Si l'INSEE ne répond pas, c'est écrit, sans autre nombre.</li>
 <li>Les risques connus à l'adresse du centre du site (Géorisques). Ce n'est pas un état des risques réglementaire.</li>
 <li>Les gares, stations et arrêts autour du site (BD TOPO de l'IGN), à vol d'oiseau.</li>
 </ul>
@@ -227,6 +227,7 @@
 </ul>
 <h2 id="versions">Versions</h2>
 <ul>
+<li>28/12/2026, version 2.0.2 : commune qui contient le site, population de l'INSEE avec son année, surface du terrain du PowerPoint avec son origine, modèle « Altarea » sans le logo COGEDIM.</li>
 <li>27/12/2026, version 2.0.1 : surface, zones et version du PLU justes, les mêmes que dans Cartes.</li>
 <li>24/12/2026, version 2.0 : un seul moteur 3D pour l'écran, les images, le PowerPoint et la vidéo. Quatre espaces à la place des dix étapes. Façades détaillées, quatre styles, essais, comparaison des variantes, phases en deux temps, vues gardées, vue éclatée, maquette isolée.</li>
 <li>22/12/2026, version 1.24 : interface dans le style de Cartes et du portail.</li>
