@@ -4,12 +4,17 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.4",
+   "version": "2.5",
    "date": "30/12/2026",
    "journal": [
     {
      "date": "30 décembre 2026",
      "versions": [
+      {
+       "v": "2.5",
+       "resume": "Les règles du PLU se lisent dans l'outil : hauteur, reculs, emprise au sol et pleine terre de chaque zone.",
+       "detail": "Nouveau, « Règles du PLU » (plan local d'urbanisme), à droite de l'écran Site : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol et pleine terre de chaque zone, avec la phrase officielle, la source et le lien. Quand le plan et le texte ne disent pas la même chose, les deux valeurs sont montrées. « Avant d'acheter » dit quand le logement semble interdit, à confirmer dans le règlement."
+      },
       {
        "v": "2.4",
        "resume": "« Avant d'acheter » lit aussi le patrimoine et le paysage protégés, et la barre des fonds de carte est refaite.",
@@ -534,6 +539,11 @@ window.CONTENU = {
      "nom": "API Carto IGN",
      "role": "Zonage d'urbanisme",
      "plus": "apicarto.ign.fr"
+    },
+    {
+     "nom": "Edifiable",
+     "role": "Règles des PLU, service privé",
+     "plus": "edifiable.fr"
     },
     {
      "nom": "Overpass",

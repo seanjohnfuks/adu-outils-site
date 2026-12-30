@@ -1090,6 +1090,13 @@ button.avTete::after{content:"";position:absolute;right:6px;top:9px;width:7px;he
 .avZone{display:grid;gap:4px}.avZone+.avZone{padding-top:10px;border-top:1px solid var(--filet2)}.avLecture{display:grid;gap:5px;margin-top:4px}.avMot{color:var(--encre);font-weight:600}.avChoix{display:flex;flex-wrap:wrap;gap:4px}.avant .avChoix button{min-height:28px;padding:2px 5px}.avPage{display:flex;align-items:center;gap:8px}.avant .avPage input{width:72px;min-height:28px}
 .avParcelles{display:grid;gap:3px;margin:0}.avParcelles div{display:grid;grid-template-columns:62px 1fr;gap:6px}.avParcelles dt{color:var(--encre);font-weight:600}.avParcelles dd{margin:0}
 button.croix{width:var(--h-cible);padding:0;color:var(--encre-3);font-size:var(--t-grand);flex:none}
+/* 2.5 : « Règles du PLU », sous « Avant d'acheter », avec les mêmes lignes (.avLigne, .avTete, .avDetail) */
+.pluResume,.pluResume:hover{border-color:var(--violet-trait);color:var(--violet)}.pluResume[aria-expanded=true]{background:var(--violet-pale)}
+.plu{margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--filet2);color:var(--encre-2);font-size:var(--t-texte);line-height:18px}.plu .segment{margin-bottom:4px}.plu .segment button{padding:3px 4px;overflow-wrap:anywhere}.pluZone{margin-bottom:2px}.pluZone b,.pluRien b{color:var(--encre);font-weight:600}
+.plu .avTete{display:block;width:100%;height:auto;min-height:0;margin:0;padding:4px 0 5px;border:0 none;border-radius:0;background:transparent;color:var(--encre-2);text-align:left;white-space:normal;line-height:18px;font-size:var(--t-texte)}.plu .avTete:hover b{color:var(--violet)}.plu .avTete b{padding-right:24px}.plu .avTete small{color:var(--encre-3);font-size:var(--t-note);font-weight:400}
+.pluValeur.doute{color:var(--attention)}.plu .pluPlus{color:var(--encre-3);font-size:var(--t-note);line-height:17px}.plu .avLigne.ouverte>.avTete{background:transparent}.plu .segment button.actif:hover{background:var(--blanc)}.pluCas{display:grid;gap:2px}.pluCas b{color:var(--encre);font-weight:600}.pluSource{color:var(--encre-3)}.plu .avSuite .pluCas{margin-top:10px}
+.pluAlerte{margin:4px 0;padding:7px 10px;border-radius:var(--r-bouton);background:var(--attention-pale);color:var(--attention);font-size:var(--t-note);line-height:17px}.pluAlerte .lienTexte{display:inline;height:auto;min-height:0;margin-left:4px;padding:0;text-decoration:underline;font-size:var(--t-note);line-height:inherit}.pluRien{display:grid;gap:3px;margin:6px 0}.plu .pluLien{margin:9px 0 4px}.plu .aide{margin:0}
+.pluEtiquette{width:auto!important;height:auto!important}.pluEtiquette span{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border:1px solid var(--violet);border-radius:var(--r-bouton);background:var(--blanc);color:var(--violet);font:600 13px/19px var(--police);white-space:nowrap}.pluEtiquette.actif span{background:var(--violet);color:var(--blanc)}
 #effacer{margin-top:6px}
 .preparation p{display:flex;justify-content:space-between;gap:8px;font-size:var(--t-note);color:var(--encre-2)}.preparation b{color:var(--encre);font-weight:600;white-space:nowrap}
 .barreSegments{display:flex;gap:3px;margin-top:7px}.barreSegments i{flex:1;height:4px;border-radius:2px;background:var(--violet-selection);transition:background-color var(--d-bref)}.barreSegments i.ok{background:var(--succes)}.barreSegments i.ko{background:var(--attention-trait)}
@@ -1438,6 +1445,8 @@ body.toutVoir .outilSite[hidden],body.toutVoir #editTitre,body.toutVoir #modeleC
  <p id="siteCommune" class="aide" hidden></p>
  <button type="button" id="avantResume" class="avResume" aria-expanded="false" aria-controls="avant" hidden></button>
  <section id="avant" class="avant" aria-label="Avant d'acheter" hidden><div id="avantLignes" aria-live="polite"></div><p id="avantPied" class="aide"></p></section>
+ <button type="button" id="pluResume" class="avResume pluResume" aria-expanded="false" aria-controls="plu" hidden>Règles du PLU</button>
+ <section id="plu" class="plu" aria-label="Règles du plan local d'urbanisme (PLU)" hidden></section>
  <p id="parcellesAvis" class="aide avert" hidden></p>
  <div id="blocOp"><label for="op">Nom de l'opération</label><input id="op" placeholder="ex. MONTREUIL BERTHOLLET"></div>
  <ul id="parcellesListe" class="parcellesListe"></ul>
@@ -1972,20 +1981,23 @@ const COMMUNE_SITE = (() => {
   }
 
   // Territoires (communes, ou arrondissements) sous le site, du plus grand au plus petit. Un sommet hors du premier contour reçu fait chercher le voisin.
-  async function sousLeSite(anneau, lire, champs, type) {
+  async function territoires(anneau, lire, champs, type) {
     const vus = new Map(); let n = 0;
     for (const p of [pointDedans(anneau), ...anneau]) {
       if ([...vus.values()].some(c => contient(c.polys, p))) continue;
       if (++n > ESSAIS) break;
       let c; try { c = (await lire(`${GEO}?lat=${p[1].toFixed(6)}&lon=${p[0].toFixed(6)}&fields=${champs},contour${type}&format=json`) || [])[0]; } catch (e) { if (!vus.size) throw e; break; }
       if (!c) continue;
-      if (!c.contour) { if (!vus.size) return { ...c, point: p }; continue; }
+      if (!c.contour) { if (!vus.size) return [{ ...c, point: p }]; continue; }
       if (!vus.has(c.code)) vus.set(c.code, { ...c, polys: c.contour.type === 'MultiPolygon' ? c.contour.coordinates : [c.contour.coordinates], point: p });
     }
-    const L = [...vus.values()]; if (L.length < 2) return L[0] || null;
+    const L = [...vus.values()]; if (L.length < 2) return L;
     const r = DONNEES_SITE.partsZones(anneau, L.map(c => ({ libelle: c.code, polys: c.polys })));
-    return r && r.zones.length ? vus.get(r.zones[0].libelle) : L[0];
+    return r && r.zones.length ? r.zones.map(z => vus.get(z.libelle)) : L;
   }
+  const sousLeSite = async (...a) => (await territoires(...a))[0] || null;
+  // Toutes les communes sous le site, la plus présente d'abord : [{ nom, insee }]. Les règles d'un PLU intercommunal en dépendent (regles_plu.js).
+  const communes = async (anneau, lire) => (await territoires(anneau, lire, 'nom,code', '')).map(c => ({ nom: c.nom, insee: c.code }));
 
   // anneau : contour du site, ou [point] quand seule l'adresse est connue. Renvoie { nom, insee, codeLocal, arrondissement, point, surface, cp, epci, departement, region }.
   // codeLocal : le code que demandent le cadastre et les ventes DVF, celui de l'arrondissement quand il y en a un.
@@ -2006,7 +2018,7 @@ const COMMUNE_SITE = (() => {
     for (const o of O) if (o.an === (an || '') && o.v != null && isFinite(+o.v)) par.set(o.g, +o.v);
     return { an, pop: an && geos.every(g => par.has(g)) ? geos.reduce((t, g) => t + par.get(g), 0) : null };
   }
-  return { trouver, texte, population, pointDedans };
+  return { trouver, communes, texte, population, pointDedans };
 })();
 
 // ---------------------------------------------------------------------
@@ -2101,15 +2113,238 @@ const DONNEES_SITE = (() => {
     if (!mesuree || !cadastre) return ''; const e = mesuree / cadastre - 1; if (Math.abs(e) <= SEUIL_ECART || Math.abs(mesuree - cadastre) <= SEUIL_ECART_M2) return '';
     return `Écart de ${(100 * Math.abs(e)).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % : la surface mesurée est plus ${e > 0 ? 'grande' : 'petite'} que le cadastre. Vérifiez-la avant de l'employer.`;
   }
-  return { echelle, distance, aire, aireContour, airePolys, siteDeParcelles, partsZones, versionDocument, texteVersion, avisEcart, SEUIL_ECART, SEUIL_ECART_M2, SEUIL_PART };
+  return { echelle, distance, atelier, aire, aireContour, airePolys, siteDeParcelles, partsZones, versionDocument, texteVersion, avisEcart, SEUIL_ECART, SEUIL_ECART_M2, SEUIL_PART };
+})();
+
+// ---------------------------------------------------------------------
+// RÈGLES DU PLU, communes à Cartes et à Axonométries (30/12/2026, décisions 147 à 151 de Sean) : hauteur, recul sur la rue, recul des voisins, emprise au sol, pleine terre.
+// Deux sources nationales et pas d'autre (décision 148) : le plan du Géoportail de l'urbanisme (prescriptions 39, 38 et 15) et Edifiable, un service privé qui lit le règlement écrit.
+// Edifiable ne reçoit que le code de la commune et le nom de la zone. S'il est muet, le plan et les liens restent.
+// Ce fichier ne connaît pas l'écran : il rend des données (valeur, unité, condition, zone, phrase, document, date, source). Il ne choisit jamais le premier cas venu :
+// un cas d'une autre commune, d'une autre zone ou d'un autre indice est écarté, un cas particulier reste avec sa condition, et ce qui n'est pas compris est « à lire ».
+// Champs d'Edifiable vérifiés sur de vraies réponses le 30/12/2026 (temoins/reponses/*/plu.json.gz). Il ne donne pas de page : aucune n'est écrite.
+// ---------------------------------------------------------------------
+const LECTEUR_PLU = (() => {
+  const EDIFIABLE = 'https://edifiable.fr/api/plan/', CODES_PLAN = { hauteur: '39', emprise: '38', voie: '15', limites: '15' }, SUJETS = ['hauteur', 'voie', 'limites', 'emprise', 'verts'];
+  const NOMS = { hauteur: 'Hauteur maximale', voie: 'Recul sur la rue', limites: 'Recul des voisins', emprise: 'Emprise au sol', verts: 'Pleine terre' };
+  const MIN_PART = 0.01;   // une prescription qui couvre moins de 1 % de la zone, dans le site, ne fait que la toucher
+  const nb = t => +String(t).replace(',', '.'), fr = n => String(Math.round(n * 100) / 100).replace('.', ','), haut = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const nu = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[-\s]+/g, ' ').trim(), nomCourt = t => nu(t).replace(/^(le|la|les|l) /, '');
+  const memeDocument = (a, b) => { const n = t => String(t || '').trim().toUpperCase(); return !!n(a) && n(a) === n(b); };
+
+  // ---------- la zone ----------
+  // Zone lue par Edifiable pour ce libellé : la même, sinon la plus longue dont le libellé est une subdivision (« Uac2 » et « UA », « UA*00Qb3 » et « UA », « N5 » et « N »).
+  // « UV » n'est pas une subdivision de « U » : ce qui suit doit commencer par un chiffre, une minuscule ou un signe, sauf si Edifiable range lui-même ce libellé dans la zone.
+  function zoneMere(libelle, codes) {
+    const L = libelle.toUpperCase(), exact = codes.find(c => c.toUpperCase() === L); if (exact) return { code: exact, mere: false };
+    const C = codes.filter(c => L.startsWith(c.toUpperCase())).sort((a, b) => b.length - a.length);
+    for (const c of C) if (/^[a-z0-9*._-]/.test(libelle.slice(c.length))) return { code: c, mere: true };
+    const c = C.find(x => x.length >= 2); return c ? { code: c, mere: true, sure: false } : null;
+  }
+  // Un nom de zone écrit dans une condition désigne-t-il la zone du site ? 0 non, 1 oui, 2 oui et plus précis que la zone lue
+  function designe(T, libelle, base) {
+    const t = T.toUpperCase(), l = libelle.toUpperCase(), b = base.toUpperCase(); if (t === l) return t === b ? 1 : 2; if (t === b) return 1;
+    if (!l.startsWith(t)) return 0; const fin = T[T.length - 1], suite = libelle[t.length];
+    if (/\d/.test(fin) && /\d/.test(suite)) return 0; if (/[A-Z]/.test(fin) && /[A-Z]/.test(suite)) return 0; return t.length > b.length ? 2 : 1;
+  }
+  // L'indice est écrit dans le nom de la zone (Est Ensemble : « UA*00Qb3 » = 0 sur la voie, 0 sur les limites, Q pour l'emprise, b3 pour la hauteur). Il est lu avec les
+  // seuls indices que le règlement emploie. Une lettre ou un chiffre inconnu laisse la question ouverte.
+  function indices(libelle, base, regles) {
+    const V = s => new Set((regles.find(r => r.topic === s) || { cases: [] }).cases.map(c => (/(?:^|[\s,])indice ([A-Za-z]?\d*[a-z]*)(?=,|$)/.exec(c.when || '') || [])[1]).filter(Boolean));
+    const H = V('hauteur'), E = V('emprise'), S = V('voie'), ind = {}; if (!H.size && !E.size && !S.size) return null;
+    const reste = libelle.slice(base.length), h = [...H].filter(x => reste.endsWith(x)).sort((a, b) => b.length - a.length)[0], avant = h ? reste.slice(0, -h.length) : '';
+    const m = /(\d)(\d)([A-Z])$/.exec(avant); if (h) ind.hauteur = h; if (m) { ind.voie = m[1]; ind.limites = m[2]; ind.emprise = ind.verts = m[3]; }
+    return { lu: ind, choix: { hauteur: [...H], emprise: [...E], voie: [...S] } };
+  }
+
+  // ---------- la condition d'une valeur ----------
+  const ZONE = '(?:\\d?A?U|I{1,3}AU|\\d?AU|A|N)[A-Za-z0-9*.]*', LISTE = `(${ZONE}(?:(?:, | et | ou )(?:en )?${ZONE})*)(?=[\\s,)]|$)`;
+  const DIT_ZONE = new RegExp(`(?<!avec )(?<!avec la )\\b(?:les? |la )?(?:zones?|secteurs?|sous-secteurs?) ${LISTE}`, 'g'), DIT_EN = new RegExp(`(?<=^|, |hors )en ${LISTE}`, 'g');
+  const LIEU = /(?:^|[\s(])(?:à|aux|au|hors) ((?:L[ea]s? )?[A-ZÉÈÎ][a-zà-ÿ]+(?:[ '’-][A-ZÉÈÎa-zà-ÿ]+)*)/;
+  const GENERAL = /^(constructions? (neuves?|nouvelles?)( et principales?)?|toute construction( nouvelle)?|dans toutes les communes|dans toute la zone|tous secteurs|retrait sur la limite.*)$/, EXCEPTION = /^(hors|sauf|sous réserve|à défaut (d'indication|de prescription|de disposition)|en l'absence|en son absence|s'il n'y a pas|si le plan)/;
+  const OUVRE = /^(indice|en |dans |à |aux |au |pour |zones?|secteurs?|constructions?|le long|lorsque|si |unité|terrain|quand|⟨)/;
+  const APART = /^(équipements|annexes?|ouvrages|piscines|ascenseurs?|installations?|antennes?|lignes|extensions?|rehaussement|aménagements|amenagements|signaux|édicules|jardins|serres|souches|garde|domaine public|ports|entre deux|entre constructions|distance minimale|admis au-delà|toitures?|une toiture|voies d'une|clôtures)/i;
+  // Rend { vaut, role, texte, precis, attend } : vaut faux = pour ailleurs. role : general (vaut pour la zone, avec ses exceptions), particulier (une autre condition), apart (annexes, équipements, piscines…)
+  function condition(quand, ctx) {
+    const r = { vaut: true, role: 'general', texte: '', precis: false, attend: '' }, Z = [], gardes = []; let w = String(quand || '').trim(), hors = false; if (!w) return r;
+    const plan = /(?:en |dans le )?secteurs? ([A-Z]\d+(?: bis)?) du plan des hauteurs/.exec(w);
+    if (plan) { if (!ctx.secteurs || !ctx.secteurs.length) r.attend = 'plan'; else if (!ctx.secteurs.includes(plan[1].toUpperCase())) return { ...r, vaut: false }; else r.precis = true; w = w.replace(plan[0], '⟨ok⟩'); }
+    const garder = (m, L) => { Z.push(L.split(/, | et | ou /).map(t => t.replace(/^en /, ''))); return `⟨${Z.length - 1}⟩`; }; w = w.replace(DIT_ZONE, garder).replace(DIT_EN, garder);
+    for (let c of w.split(/,\s+(?![^()]*\))/)) {
+      c = c.trim().replace(/^et /, ''); const k = /^indice (\S+)$/.exec(c);
+      if (k) { hors = false; if (!ctx.indice) r.attend = 'indice'; else if (k[1] !== ctx.indice) return { ...r, vaut: false }; continue; }
+      if (EXCEPTION.test(c)) hors = true; else if (hors && !OUVRE.test(c)) { gardes.push(c); continue; } else hors = false;
+      let plein = c.replace(/⟨ok⟩/g, ''), zone = 0;
+      plein = plein.replace(/(?:en |dans |hors |sauf )?(?:les? |la )?⟨(\d+)⟩/g, (m, i) => { zone = Math.max(zone, ...Z[i].map(t => designe(t, ctx.libelle, ctx.base))); const o = Z[i].some(t => designe(t, ctx.libelle, ctx.base)); if (!hors && !o) r.vaut = false; if (hors && o && m.length >= c.length) r.vaut = false; return hors && !o && m.length < c.length ? Z[i].join(' et ') : ''; });
+      if (!r.vaut) return r; if (zone === 2 && !hors) r.precis = true;
+      const n = nu(plein), ici = ctx.noms.some(x => new RegExp(`(^| )${nomCourt(x)}( |$|\\))`).test(n.replace(/[(),]/g, ' '))), lieu = LIEU.exec(plein);
+      if (ctx.plusieurs && (ici || lieu)) {
+        if (hors) { if (ici && ctx.noms.length === 1) return { ...r, vaut: false }; if (lieu && lieu[0].trim().length >= plein.trim().length) continue; }
+        else if (!ici) return { ...r, vaut: false, lieu: lieu[1] };
+        else { const court = plein.trim(); if (ctx.noms.length === 1 && new RegExp(`^(a|au|aux) ${nomCourt(ctx.noms[0])}$`).test(nu(court))) continue; }
+      }
+      const t = plein.replace(/\s+/g, ' ').replace(/^\s*[,.]\s*/, '').trim(); if (!t || /^(en|dans|hors|sauf|le|la|les)$/.test(t)) continue;
+      gardes.push(t); if (!hors && !GENERAL.test(t)) r.role = APART.test(t) && r.role !== 'particulier' ? 'apart' : r.role === 'apart' ? 'apart' : 'particulier';
+    }
+    r.texte = gardes.join(', '); return r;
+  }
+
+  // ---------- la valeur ----------
+  // La condition en une ligne. Le texte entier est dans la règle ouverte.
+  const courte = t => /^sauf (indication|disposition)s? (contraires?|particulières?|graphiques?)[^,]*$/.test(t) ? 'Sauf autre règle sur le plan' : /^en l'absence de (polygone|marge)[^,]*$/.test(t) ? 'Sauf dessin contraire sur le plan' : haut(t);
+  // « 5 % au moins ou 10 % au moins » devient « 5 ou 10 % au moins »
+  const enumerer = L0 => { const v = t => /^\d/.test(t) ? parseFloat(t.replace(',', '.')) : -1, L = [...L0].sort((a, b) => v(a) - v(b)); const f = / (%|m) au (moins|plus)$/, q = L.filter(t => f.test(t)), fin = q.length > 1 && new Set(q.map(t => f.exec(t)[0])).size === 1 ? f.exec(q[0])[0] : '', M = fin ? L.map((t, i) => t === q[q.length - 1] ? t : t.endsWith(fin) ? t.slice(0, -fin.length) : t) : L; return M.length < 2 ? M.join('') : M.slice(0, -1).join(', ') + ' ou ' + M[M.length - 1]; };
+  // Une phrase courte et sa mesure. Une valeur non comprise garde son texte, sans mesure : elle est montrée, jamais calculée.
+  const M = '(\\d+(?:[.,]\\d+)?) ?m(?:ètres?|HT|ht)?(?![²2a-zà-ÿ])', auMoins = n => `${fr(n)} m au moins`;
+  function mesurer(sujet, v, quand = '') {
+    const t = (String(v || '') + (sujet === 'limites' && /L ?≥ ?H ?\/|moitié de la (hauteur|différence)/.test(quand) ? ', ' + quand : '')).replace(/\u00a0/g, ' ').trim(), un = k => { const m = new RegExp(k, 'i').exec(t); return m ? nb(m[1]) : null; }, x = { type: 'texte', court: haut(t) };
+    if (/^(non règ?l[eé]ment|non réglement|surface non réglement|emprise non réglementée$|pas de (hauteur|règle)|aucune hauteur|hauteur non limitée)/i.test(t)) return { type: 'libre', court: 'Non réglementée' };
+    if (sujet === 'hauteur') {
+      const L = /Hmax = L ?\+ ?(\d+(?:[.,]\d+)?)/i.exec(t); if (L) return { type: 'rue', plus: nb(L[1]), unite: 'm', court: `Largeur de la rue + ${fr(nb(L[1]))} m`, bande: 'rue' };
+      if (/plan général des hauteurs|plan des hauteurs|règlement graphique|document graphique|tableau du règlement|dispositions générales/i.test(t)) return { type: 'renvoi', court: /tableau/i.test(t) ? 'À lire dans le tableau du règlement' : /générales/i.test(t) ? 'À lire dans le règlement' : 'À lire sur le plan' };
+      const m = un('^' + M), e = /R ?\+ ?(\d+)/.exec(t); if (/au-delà de la hauteur|au-dessus d(e|u) /i.test(t) && !/terrain naturel/i.test(t)) return { type: 'hors' };
+      if (m == null && !e) return /^(même hauteur|hauteur (au plus|équiv|de la|moyenne|des|maximale)|au plus|celle|équivalente|jusqu'à|rez-de-chaussée|un niveau)/i.test(t) ? x : { type: 'hors' };
+      const larg = /bande (?:principale|secondaire) de (\d+(?:[.,]\d+)?) m/.exec(t);
+      return { type: m == null ? 'etages' : 'metres', ...(m == null ? {} : { metres: m }), ...(e ? { etages: +e[1] } : {}), unite: m == null ? 'étages' : 'm', court: [m == null ? '' : fr(m) + ' m', e ? 'R+' + e[1] : ''].filter(Boolean).join(' et '), ...(/bande secondaire|au-delà de la bande/.test(t) ? { bande: 'fond' } : /bande principale/.test(t) ? { bande: 'rue' } : {}), ...(larg && /principale/.test(t) ? { largeur: nb(larg[1]) } : {}), ...(/hauteur de façade/.test(t) ? { facade: true, court: `${fr(m)} m en façade` } : {}), ...(/^(rez-de-chaussée)/i.test(t) ? { court: t } : {}) };
+    }
+    if (sujet === 'voie') {
+      if (/^(implantation )?libre/i.test(t)) return { type: 'libre', court: 'Libre' };
+      const min = un('(?:au moins|recul de|retrait de|minimum de) ' + M) ?? un(`^${M}(?=.*(?:moins|minimum|recul|retrait|limites? d'emprise))`), al = /^(à|en|les constructions.*à) l'alignement|^implantation à la limite de la voie|^à la limite de la voie/i.test(t), plus = un('au plus ' + M);
+      if (/moitié|dénivelé|entre|axe|bande|^(retrait non|interdit|pas en|seules|premier|second)/i.test(t)) return x;
+      if (al && min != null) return { type: 'recul', alignement: true, min, unite: 'm', court: `Au bord de la rue ou à ${auMoins(min)}` }; if (al && plus != null) return { ...x, court: `Au bord de la rue ou à ${fr(plus)} m au plus` };
+      if (al) return /ou en retrait/i.test(t) ? { type: 'recul', alignement: true, min: 0, unite: 'm', court: 'Au bord de la rue ou en retrait' } : { type: 'recul', alignement: true, min: null, unite: 'm', court: 'Au bord de la rue (alignement)' };
+      return min != null ? { type: 'recul', alignement: false, min, unite: 'm', court: auMoins(min) } : x;
+    }
+    if (sujet === 'limites') {
+      if (/^(implantation )?libre$/i.test(t)) return { type: 'libre', court: 'Libre' };
+      const part = /moitié|H ?\/ ?2/i.test(t) ? 1 / 2 : /tiers/i.test(t) && !/deux tiers/i.test(t) ? 1 / 3 : /quart/i.test(t) ? 1 / 4 : 0, moins = un('diminuée de ' + M) || 0, limite = /(^|ou |ou en |ou sur )(la |les |en |sur la |sur les )?limites?( séparatives?| latérales?)?( ou|,|$)/i.test(t) && !/^(recul|retrait|sinon)/i.test(t);
+      const min = un('(?:jamais moins de|minimum|au moins|à) ' + M) ?? un(`${M} (?:minimum|au moins|de retrait|de recul)`) ?? un('^' + M);
+      if (/façade aveugle|n'excède pas|ne dépasse pas|entre deux|fond de terrain|une seule avec|bassin|gabarit|baie|ordre continu|^seules|largeur|rez-de-chaussée|dénivelé entier/i.test(t) || (/^en limite/i.test(t) && !/ou à/i.test(t))) return x;
+      if (!part && min == null) return x; const base = part ? `${{ 2: 'Moitié', 3: 'Tiers', 4: 'Quart' }[Math.round(1 / part)]} de la hauteur${moins ? ` moins ${fr(moins)} m` : ''}${min != null ? `, ${auMoins(min)}` : ''}` : auMoins(min);
+      return { type: 'retrait', limite, part, moins, min: min || 0, unite: 'm', court: limite ? `Sur la limite ou à ${base.charAt(0).toLowerCase() + base.slice(1)}` : base };
+    }
+    const p = un('(\\d+(?:[.,]\\d+)?) ?%');
+    if (sujet === 'emprise') { const b = /bande (principale|secondaire)(?: de (\d+) m)?/.exec(t); if (/^emprise non réglementée dans la bande/i.test(t)) return { type: 'libre', court: 'Non réglementée', bande: 'rue', largeur: b && +b[2] };
+      const a = /^(\d[\d ]*) m² (?:d'emprise au sol|au plus|maximum)/.exec(t); if (a) return { type: 'surface', m2: +a[1].replace(/ /g, ''), unite: 'm²', court: `${a[1]} m² au plus` };
+      return p == null ? x : { type: 'part', part: p / 100, unite: '%', court: `${fr(p)} % au plus`, ...(b ? { bande: b[1] === 'principale' ? 'rue' : 'fond', ...(b[2] && b[1] === 'principale' ? { largeur: +b[2] } : {}) } : {}), ...(/première|par |construction/.test(t) || !/terrain|unité|bande|^\d+ %$|emprise au sol$|d'emprise/.test(t) ? { type: 'texte', court: haut(t) } : {}) }; }
+    if (/^aucun pourcentage/i.test(t)) return { type: 'part', part: 0, unite: '%', court: 'Aucun minimum' };
+    return p == null ? x : { type: 'part', part: p / 100, unite: '%', court: `${fr(p)} % au moins` };
+  }
+  // Ce qui parle bien du sujet : sous « espaces verts », Edifiable range aussi les arbres, le biotope et les plantations
+  const duSujet = (s, c) => s === 'verts' ? /pleine terre/i.test(c.value + ' ' + (c.when || '')) && !/arbres?/i.test(c.value) && !/^espaces? de pleine terre/i.test(c.when || '') || /non réglement/i.test(c.value) || (/^\d+ %$/.test(c.value.trim()) && !/aménagement|végétal|biotope|paysag/i.test(c.when || '')) : s === 'hauteur' ? !/^(garde|pare|attique|toitures?|dernier niveau|serre|retrait d'attique|point |plateau|pente|\+|dépassement|mesurée|combles|étages)/i.test(c.value) : true;
+
+  // ---------- le plan du Géoportail ----------
+  // Une valeur de plan est lue si elle est écrite en clair : « 17m », « 12mHT », « R+4 », « Secteur C1 ». Un code (« NR/22 ») ou une case vide reste à lire sur le plan.
+  function valeurPlan(p) {
+    const T = [p.txt, p.libelle].map(t => String(t || '').trim()).filter(t => t && !/^nr$/i.test(t));
+    for (const t of T) { const m = /(?:^|[\s_:])(\d+(?:[.,]\d+)?) ?m(?:HT|ht)?(?![²2a-zA-Z])/.exec(t), e = /(?:^|[\s_:])R ?\+ ?(\d+)/.exec(t), s = /^secteur ([A-Z]\d+(?: bis)?)$/i.exec(t); if (m) return { type: 'metres', metres: nb(m[1]), unite: 'm', court: fr(nb(m[1])) + ' m', ecrit: t }; if (e) return { type: 'etages', etages: +e[1], unite: 'étages', court: 'R+' + e[1], ecrit: t }; if (s) return { type: 'secteur', secteur: s[1].toUpperCase(), ecrit: t }; }
+    return { type: 'renvoi', court: 'À lire sur le plan', ecrit: T[0] || '' };
+  }
+  // Prescriptions qui touchent la zone, dans le site : au moins 1 % de la surface, ou 1 m d'une ligne
+  function planDe(site, zone, P, longueurDedans) {
+    const T = zone.T, Z = zone.dedans, aire = T.aire(Z), G = new Map();
+    for (const p of P) {
+      let part = 0, m = 0; const g = p.geometrie; if (!g) continue;
+      if (/Polygon$/.test(g.type)) { const q = T.faire('intersection', Z, (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(T.vers)); part = q.length ? T.aire(q) / aire : 0; if (part < MIN_PART) continue; }
+      else if (/LineString$/.test(g.type)) { for (const poly of T.retour(Z)) for (const l of g.type === 'LineString' ? [g.coordinates] : g.coordinates) m += longueurDedans(l, poly[0]); if (m < 1) continue; } else continue;
+      const v = valeurPlan(p), k = p.typepsc + p.stypepsc + v.ecrit, o = G.get(k) || G.set(k, { ...v, typepsc: p.typepsc, stypepsc: p.stypepsc, libelle: p.libelle || '', part: 0, metresLigne: 0, lien: p.lien || '' }).get(k); o.part += part; o.metresLigne += m;
+    }
+    return [...G.values()].sort((a, b) => b.part - a.part);
+  }
+
+  // ---------- une règle ----------
+  // etat : valeur (une réponse), deux (le plan et le texte diffèrent), selon (dépend d'un cas à regarder), indice (indice à choisir), lire (rien de sûr)
+  function regle0(s, ctx, E, plan) {
+    const R = { sujet: s, nom: NOMS[s], etat: 'lire', court: 'À lire dans le règlement', precision: '', raison: '', cas: [], ecartes: 0 }, src = E && E.regle(s), code = CODES_PLAN[s];
+    const P = (plan || []).filter(p => p.typepsc === code && !(s === 'voie' && p.stypepsc === '02') && !(s === 'limites' && p.stypepsc === '01') && !(s === 'hauteur' && p.stypepsc === '01'));
+    if (s === 'hauteur') for (const p of P) if (p.type !== 'secteur') R.cas.push({ ...p, role: 'general', valeur: p.ecrit, condition: '', source: 'plan', zone: ctx.libelle, document: ctx.document, date: ctx.date, page: null, phrase: '' });
+    const duPlan = R.cas.filter(c => c.type === 'metres' || c.type === 'etages'), renvoiPlan = R.cas.some(c => c.type === 'renvoi'); let attend = '';
+    if (src) for (const c of src.cases) {
+      if (!duSujet(s, c)) continue; const q = condition(c.when, { ...ctx, indice: ctx.indices ? ctx.indices[s] : null }); if (!q.vaut) { R.ecartes++; continue; } if (q.attend) { attend = q.attend; }
+      const m = mesurer(s, c.value, c.when || ''); if (m.type === 'hors') continue;
+      R.cas.push({ ...m, role: q.attend ? 'attend' : q.role, precis: q.precis, valeur: c.value, condition: q.texte, attend: q.attend, source: 'edifiable', zone: E.zone, document: E.document, date: E.date, page: null, phrase: c.sentence || '', article: src.article || '' });
+    }
+    if (attend === 'indice') return { ...R, etat: 'indice', court: 'Indice à choisir', raison: 'indice', choix: (ctx.choix || {})[s === 'verts' ? 'emprise' : s] || [] };
+    R.cas = R.cas.filter(c => c.role !== 'attend'); const T = R.cas.filter(c => c.source === 'edifiable'), G = T.filter(c => c.role === 'general'), mes = G.filter(c => !['texte', 'renvoi'].includes(c.type)), un = L => [...new Set(L.map(c => c.court))];
+    const conclure = (etat, court, precision = '') => Object.assign(R, { etat, court, precision });
+    // plan et texte
+    if (duPlan.length) {
+      const pl = un(duPlan), tx = un(mes.filter(c => c.type === 'metres' || c.type === 'etages')), haut1 = duPlan.length === 1 && duPlan[0].metres, meme = !tx.length || (tx.length === 1 && mes.some(c => c.metres === haut1));
+      // Une valeur du plan écrite sur une ligne, ou sur une partie de la zone, ne vaut pas pour toute la zone : c'est dit, et seule elle n'est jamais une valeur sûre
+      const couvert = duPlan.reduce((t, c) => t + c.part, 0), ou = couvert >= 0.9 ? '' : couvert ? `sur ${Math.max(1, Math.round(couvert * 100))} % de la zone` : 'le long d\'une ligne';
+      R.prioritePlan = mes.some(c => /sauf indication contraire du plan|sauf .*(plan|graphique)/.test(c.condition));
+      if (ou && !tx.length && pl.length === 1) return conclure('selon', `${pl[0]} ${ou}`, 'Ailleurs, à lire dans le règlement');
+      return meme && pl.length === 1 ? conclure('valeur', pl[0], tx.length ? 'Même valeur sur le plan et dans le texte' : 'Écrit sur le plan, texte non lu') : pl.length > 1 && !tx.length ? conclure('selon', pl.join(' ou '), 'Selon l\'endroit du site') : conclure('deux', `${pl.join(' ou ')} sur le plan, ${tx.join(' ou ')} dans le texte`, ou ? `Plan : seulement ${ou}` : R.prioritePlan ? 'Le texte laisse la priorité au plan' : '');
+    }
+    if (attend === 'plan') { R.raison = 'plan'; R.court = 'À lire sur le plan'; return R; }
+    if (!src || !T.length) { R.raison = E ? E.raison || 'absent' : 'muet'; if (renvoiPlan) { R.raison = 'plan'; R.court = 'À lire sur le plan'; } return R; }
+    if (renvoiPlan && !mes.length || G.length && G.every(c => c.type === 'renvoi') || !mes.length && G.some(c => c.type === 'renvoi')) { R.raison = 'plan'; R.court = G.length ? G[0].court : 'À lire sur le plan'; if (/tableau|règlement$/.test(R.court)) R.raison = 'absent'; return R; }
+    // une règle pour la bande sur rue, une autre derrière
+    const rue = mes.filter(c => c.bande === 'rue' || (s === 'hauteur' && !c.bande && c.precis)), fond = mes.filter(c => c.bande === 'fond');
+    if (rue.length && (fond.length || rue.some(c => c.bande))) {
+      const L = (s === 'hauteur' ? ctx.bande : 0) || rue.map(c => c.largeur).find(Boolean), basse = s === 'hauteur' ? rue.reduce((a, b) => b.metres < a.metres ? b : a) : rue[0], devant = L ? `jusqu'à ${fr(L)} m de la rue` : 'sur la rue';
+      const f = un(fond); if (f.length < 2) { conclure('valeur', f.length ? `${basse.court.replace(/ au plus$/, '')} ${devant}, puis ${f[0].charAt(0).toLowerCase() + f[0].slice(1)}` : `${basse.court} ${devant}`, f.length ? haut(fond[0].condition) : 'Plus loin, à lire dans le règlement'); R.bandes = { largeur: L || null, deEmprise: s === 'hauteur' && !!ctx.bande, rue: basse, fond: fond[0] || null };
+        const l = T.filter(c => c.type === 'rue' && c.role === 'particulier'); if (l.length) R.precision = `Sans dépasser la largeur de la rue + ${l.map(c => fr(c.plus)).sort((a, b) => nb(a) - nb(b)).join(' ou ')} m, selon le rez-de-chaussée`; return R; }
+    }
+    const precis = mes.filter(c => c.precis), V = precis.length ? precis : mes, u = un(V);
+    if (u.length === 1) { const c = V.find(x => x.condition) || V[0], ex = G.filter(x => x.type === 'texte'); return conclure('valeur', u[0], s === 'limites' && ex.some(x => /^En limite/i.test(x.court)) ? 'Sur la limite dans certains cas' : courte(c.condition)); }
+    if (u.length > 1) return conclure('selon', u.length < 5 ? enumerer(u) : `${u.length} cas à lire`, 'Selon l\'endroit ou la construction');
+    const part = T.filter(c => c.role === 'particulier'); if (G.length === 1) return conclure('selon', G[0].court, haut(G[0].condition || ''));   // une phrase, sans mesure : jamais présentée comme une valeur sûre
+    if (part.length || G.length) {
+      const L = G.length ? G : part, p = un(L.filter(c => c.type !== 'texte')), taille = L.some(c => /unité foncière/.test(c.condition)) && L.every(c => /unité foncière|terrain|superficie|^$/.test(c.condition)), selon = taille ? 'Selon la surface du terrain' : 'Selon l\'endroit ou la construction';
+      if (L.length === 1) return L[0].type === 'texte' ? conclure('selon', 'Un cas particulier', [L[0].court, L[0].condition].filter(Boolean).join(', ')) : conclure('selon', L[0].court, haut(L[0].condition));
+      return conclure('selon', p.length && p.length < 5 && p.length === L.length ? enumerer(p) : `${L.length} cas à lire`, selon);
+    }
+    R.raison = 'absent'; return R;
+  }
+  const regle = (...a) => { const R = regle0(...a); R.autres = R.etat === 'valeur' || R.etat === 'deux' ? R.cas.filter(c => c.role === 'particulier').length : 0; return R; };
+  // Le logement : seulement une interdiction écrite pour cette zone. Rien trouvé ne veut pas dire autorisé, et rien n'est dit dans ce cas.
+  function logement(ctx, E) {
+    const r = E && E.regle('usage'); if (!r) return null;
+    for (const c of r.cases) { if (!/(logement|habitation)[^.]*\binterdit/i.test(c.value) || /sauf|gardien|fonction/i.test(c.value)) continue; const q = condition(c.when, { ...ctx, indice: null }); if (q.vaut && !q.attend && q.role === 'general') return { valeur: c.value, condition: q.texte, phrase: c.sentence || '', source: 'edifiable', zone: E.zone, document: E.document, date: E.date, page: null }; }
+    return null;
+  }
+
+  // ---------- lecture ----------
+  // json(url) : la lecture de chaque outil (délai, file). Rend ce qu'Edifiable dit de la zone, ou pourquoi il ne dit rien : muet, document, zone.
+  async function edifiable(z, communes, json) {
+    let commune = null, autre = null;
+    const code = /^DU_(\d{5})$/.exec(z.partition || ''), L = code ? [{ insee: code[1] }] : communes;
+    for (const c of L) { const j = await json(EDIFIABLE + encodeURIComponent(c.insee)); if (!j || !j.document) { autre = autre || ''; continue; } if (memeDocument(j.document.name, z.idurba)) { commune = { ...c, j }; break; } autre = j.document.name; }
+    if (!commune) return { raison: autre ? 'document' : 'zone', autre };
+    const codes = ((commune.j.regulation || {}).zones || []).map(x => x.code), t = zoneMere(z.libelle, codes); if (!t) return { raison: 'zone' };
+    const j = await json(`${EDIFIABLE}${encodeURIComponent(commune.insee)}/zone/${encodeURIComponent(t.code)}`); if (!j || !j.zone || !Array.isArray(j.rules)) return { raison: 'zone' };
+    if (!memeDocument((j.zone.document || {}).name, z.idurba)) return { raison: 'document', autre: (j.zone.document || {}).name };
+    if (t.sure === false && !(j.zone.sectors || []).some(s => s.toUpperCase() === z.libelle.toUpperCase()) && !j.rules.some(r => r.cases.some(c => new RegExp(`(^|[^A-Za-z0-9])${z.libelle.replace(/[^\w]/g, '\\$&')}($|[^A-Za-z0-9])`).test(c.when || '')))) return { raison: 'zone' };
+    return { zone: j.zone.code, mere: t.mere, document: j.zone.document.name, date: j.zone.document.approved_on || '', lien: ((commune.j.regulation.zones.find(x => x.code === t.code) || {}).page_url) || '', regles: j.rules, regle: s => j.rules.find(r => r.topic === s && r.cases.length) };
+  }
+  // site : anneau. communes : [{ insee, nom }], celle du site d'abord. zones : [{ libelle, part, partition, idurba, reglement, polys }].
+  // prescriptions : [{ typepsc, stypepsc, libelle, txt, lien, geometrie }], ou null si le Géoportail n'a pas répondu. longueurDedans(ligne, anneau) : mètres.
+  async function lire({ site, communes, zones, prescriptions, json, longueurDedans, indices: choisis = {} }) {
+    const memo = new Map(), une = u => { if (!memo.has(u)) memo.set(u, json(u)); return memo.get(u); };
+    const T = DONNEES_SITE.atelier(site), Z = await Promise.all(zones.map(async z0 => {
+      const z = { ...z0, T, dedans: T.faire('intersection', [T.vers([site])], z0.polys.map(T.vers)) };
+      let E = null, muet = false; try { E = await edifiable(z, communes, une); } catch (e) { muet = true; }
+      const lue = E && E.regles ? E : null, plan = prescriptions ? planDe(site, z, prescriptions, longueurDedans) : [], I = lue ? indices(z.libelle, lue.zone, lue.regles) : null, date = DONNEES_SITE.versionDocument(z.idurba);
+      const lu = { ...(I ? I.lu : {}), ...(choisis[z.libelle] || {}) }; if (lu.emprise) lu.verts = lu.emprise;
+      const intercommunal = !/^DU_\d{5}$/.test(z.partition || ''), ctx = { libelle: z.libelle, base: lue ? lue.zone : z.libelle, noms: communes.map(c => c.nom).filter(Boolean), plusieurs: intercommunal, secteurs: plan.filter(p => p.type === 'secteur').map(p => p.secteur), indices: I ? lu : {}, choix: I ? I.choix : {}, document: z.idurba, date };
+      const vide = E && !lue ? { raison: E.raison, regle: () => null } : null, source = lue || vide;
+      const emp = regle('emprise', ctx, source, plan); ctx.bande = emp.bandes && emp.bandes.largeur;
+      const regles = Object.fromEntries(SUJETS.map(s => [s, s === 'emprise' ? emp : regle(s, ctx, source, plan)]));
+      return { libelle: z.libelle, part: z.part, contour: T.retour(z.dedans), reglement: z.reglement, document: z.idurba, date, edifiable: muet ? 'muet' : lue ? 'lu' : E.raison, autreDocument: (E && E.autre) || '', zoneLue: lue ? lue.zone : '', lienEdifiable: lue ? lue.lien : '', mere: !!(lue && lue.mere), dateEdifiable: lue ? lue.date : '', planMuet: !prescriptions, plan, indices: I ? lu : null, regles, logement: lue ? logement(ctx, lue) : null };
+    }));
+    return { zones: Z, muet: Z.length > 0 && Z.every(z => z.edifiable === 'muet') };
+  }
+  return { lire, SUJETS, NOMS, EDIFIABLE, CODES_PLAN: ['15', '38', '39'], condition, mesurer, valeurPlan, zoneMere, indices };
 })();
 
 // Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '2.4',
+  VERSION: '2.5',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['2.5', 'Nouveau, « Règles du PLU » (plan local d\'urbanisme), à droite de l\'écran Site : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol et pleine terre de chaque zone, avec la phrase officielle, la source et le lien. Quand le plan et le texte ne disent pas la même chose, les deux valeurs sont montrées. « Avant d\'acheter » dit quand le logement semble interdit, à confirmer dans le règlement.'],
     ['2.4', '« Avant d\'acheter » lit aussi les protections du patrimoine et du paysage du PLU (plan local d\'urbanisme) : bâti protégé, espace paysager protégé, avec la part du site. Géorisques est redemandé une fois quand il ne répond pas. Un service muet n\'est plus compté comme un point. Nouvelle barre des fonds de carte sur l\'écran Site : une seule ligne, quatre images du même endroit, et « Superposer le cadastre ».'],
     ['2.3.1', '« Avant d\'acheter » est plus court : fermé au départ, une seule ligne sous la commune dit combien de points sont à vérifier, et l\'ouvre. Un thème, une phrase, le reste dans le détail. La voie des 500 m de la TVA réduite est retirée.'],
     ['2.3', 'Nouveau, « Avant d\'acheter », à droite de l\'écran Site : logement, zones, protections du plan local d\'urbanisme, servitudes, risques, sols pollués et TVA réduite, avec le texte officiel et son lien. Vous pouvez y noter ce que dit le règlement et la page. Sur les cartes, un site sur deux zones montre les deux.'],
@@ -3639,6 +3874,8 @@ function servicesATester(centre) {
     { nom: 'Île-de-France Mobilités (couleurs, tracés, gares)', url: records(REGLAGES.IDFM), rechange: 'couleurs OpenStreetMap, gares IGN' },
     { nom: 'QPV (Caisse des Dépôts)', url: records(REGLAGES.QPV), rechange: 'QPV absents' },
     { nom: 'Géoportail de l\'urbanisme (zonage PLU)', url: REGLAGES.GPU + 'municipality?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [+lon.toFixed(5), +lat.toFixed(5)] })), rechange: 'zonage PLU, PPR inondation et bruit absents de la carte' },
+    // 2.5 : règles du PLU. Seul le code d'une commune part (ici Paris)
+    { nom: 'Edifiable (règles du PLU)', url: LECTEUR_PLU.EDIFIABLE + '75056', rechange: 'règles à lire dans le règlement, le plan du Géoportail reste lu' },
     { nom: 'Géorisques (zones inondables, sites pollués)', url: REGLAGES.GEORISQUES + `?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:SSP_CLASSIF_SIS_GE&outputFormat=geojson&count=1&bbox=${(lat - 0.002).toFixed(5)},${(lon - 0.003).toFixed(5)},${(lat + 0.002).toFixed(5)},${(lon + 0.003).toFixed(5)},urn:ogc:def:crs:EPSG::4326`, rechange: 'zones inondables et sites pollués absents de la carte' },
     // 1.29 : carte « Anciens usages »
     { nom: 'Géorisques (installations classées)', url: REGLAGES.ICPE_API + `?latlon=${lon.toFixed(5)},${lat.toFixed(5)}&rayon=500&page_size=1`, rechange: 'installations classées absentes' },
@@ -9169,10 +9406,11 @@ function suivreCommune() { ecrireCommune(); clearTimeout(delaiCommune); if (cont
 const AVANT_LIRE = (() => {
   const WFS = 'https://data.geopf.fr/wfs/ows', APICARTO = REGLAGES.GPU, GEORISQUES = 'https://georisques.gouv.fr/api/v1/', DELAI = 30000, ENSEMBLE = 3, RELANCE_MS = 2000, TVA_PRES_M = 15, QPV_KM = 4.5;
   const COUCHES = { zones: ['wfs_du:zone_urba', 'zone-urba'], protS: ['wfs_du:prescription_surf', 'prescription-surf'], protL: ['wfs_du:prescription_lin', 'prescription-lin'], protP: ['wfs_du:prescription_pct', 'prescription-pct'],
+    planS: ['wfs_du:prescription_surf', 'prescription-surf'], planL: ['wfs_du:prescription_lin', 'prescription-lin'],
     servS: ['wfs_sup:assiette_sup_s', 'assiette-sup-s'], servL: ['wfs_sup:assiette_sup_l', 'assiette-sup-l'], servP: ['wfs_sup:assiette_sup_p', 'assiette-sup-p'] };
   // Standard CNIG PLU v2024-01, pages 29 à 31 : 01 espace boisé classé, 05 emplacement réservé (05/05 : logement social ou mixité), 17 mixité sociale.
   // 2.4 : 07 patrimoine et paysage (page 31). 07/01 patrimoine bâti. 07/02 et 07/03 patrimoine paysager, 07/04 et 07/05 éléments de paysage. 07/00 est général : ni bâti ni paysage, son libellé officiel est cité.
-  const CODES_PROTECTION = ['01', '05', '07', '17'];
+  const CODES_PROTECTION = ['01', '05', '07', '17'], CODES = nom => nom.startsWith('prot') ? CODES_PROTECTION : nom.startsWith('plan') ? LECTEUR_PLU.CODES_PLAN : null;   // plan : hauteur, emprise et implantation (2.5)
   const emprise = r => { const x = r.map(p => p[0]), y = r.map(p => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
   const pause0 = () => new Promise(r => setTimeout(r, 0));
 
@@ -9184,13 +9422,13 @@ const AVANT_LIRE = (() => {
   const aSonTour = f => new Promise((ok, ko) => { file.push(() => f().then(ok, ko)); suivant(); });
   // Un service qui a déjà manqué trois demandes sans une seule réponse n'est plus attendu pour les suivantes.
   const compter = (R, url, ok) => { const h = new URL(url).host, m = R.muets[h] || (R.muets[h] = { ko: 0, ok: 0 }); m[ok ? 'ok' : 'ko']++; }, muet = (R, url) => { const m = R.muets[new URL(url).host]; return m && !m.ok && m.ko >= 3; };
-  async function lire(R, url, bon, seul) {   // seul : un seul essai ici, la relance est faite par relancer()
+  async function lire(R, url, bon, seul, delai = DELAI) {   // seul : un seul essai ici, la relance est faite par relancer()
     const cle = url + '|'; if (R.recu.has(cle)) return R.recu.get(cle);
     if (MEMOIRE.has(cle)) { const j = MEMOIRE.get(cle); R.recu.set(cle, j); R.paquet = true; return j; }   // paquet de données ouvert
     return aSonTour(async () => {
       for (let k = 0; ; k++) {
         if (!R.vivant) throw new Error('site changé'); if (muet(R, url)) throw new Error('service muet');
-        try { const j = await req(url, { priority: 'low' }, DELAI, r => r.json()); if (!bon(j)) throw new Error('réponse illisible'); R.recu.set(cle, j); compter(R, url, true); return j; }
+        try { const j = await req(url, { priority: 'low' }, delai, r => r.json()); if (!bon(j)) throw new Error('réponse illisible'); R.recu.set(cle, j); compter(R, url, true); return j; }
         catch (e) { if (seul || k || !R.vivant || /délai/.test(e.message)) { compter(R, url, false); throw e; } await pause(1200); }
       }
     });
@@ -9206,15 +9444,17 @@ const AVANT_LIRE = (() => {
     return T;
   }
   // Couche du Géoportail de l'urbanisme : seulement ce qui touche le site. L'API Carto de l'IGN prend la suite (mêmes champs).
-  async function couche(R, nom) {
+  // Une couche demandée deux fois pour le même site (volet et règles du PLU) n'est lue qu'une fois
+  const couche = (R, nom) => { const C = R.couches || (R.couches = {}); return C[nom] || (C[nom] = coucheLue(R, nom).catch(e => { delete C[nom]; throw e; })); };
+  async function coucheLue(R, nom) {
     const [type, carto] = COUCHES[nom]; let a = R.site; const b = emprise(a);
     if (a.length > 300) a = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];   // adresse trop longue : l'emprise, le tri se fait après
-    const P = a.concat([a[0]]).map(p => [+p[0].toFixed(6), +p[1].toFixed(6)]), prot = nom.startsWith('prot');
-    const cql = (prot ? `typepsc IN (${CODES_PROTECTION.map(c => `'${c}'`).join(',')}) AND ` : '') + `INTERSECTS(the_geom,SRID=4326;POLYGON((${P.map(p => p.map(v => v.toFixed(6)).join(' ')).join(',')})))`;
+    const P = a.concat([a[0]]).map(p => [+p[0].toFixed(6), +p[1].toFixed(6)]), codes = CODES(nom);
+    const cql = (codes ? `typepsc IN (${codes.map(c => `'${c}'`).join(',')}) AND ` : '') + `INTERSECTS(the_geom,SRID=4326;POLYGON((${P.map(p => p.map(v => v.toFixed(6)).join(' ')).join(',')})))`;
     const bon = j => j && Array.isArray(j.features); let j;
     try { j = await lire(R, `${WFS}?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&COUNT=1000&TYPENAMES=${type}&CQL_FILTER=${encodeURIComponent(cql)}`, bon); }
     catch (e) { if (!R.vivant) throw e; j = await lire(R, `${APICARTO}${carto}?geom=${encodeURIComponent(JSON.stringify({ type: 'Polygon', coordinates: [P] }))}`, bon); }
-    const n = j.numberMatched ?? j.totalFeatures, F = prot ? j.features.filter(f => CODES_PROTECTION.includes(String(f.properties.typepsc))) : j.features;
+    const n = j.numberMatched ?? j.totalFeatures, F = codes ? j.features.filter(f => codes.includes(String(f.properties.typepsc))) : j.features;
     return { F, partiel: Number.isFinite(+n) && n !== 'unknown' && +n > j.features.length };
   }
   const risqueEn = (R, p) => lire(R, `${GEORISQUES}resultats_rapport_risque?latlon=${p[0].toFixed(6)},${p[1].toFixed(6)}`, j => j && j.risquesNaturels && j.risquesTechnologiques, true);
@@ -9285,7 +9525,7 @@ const AVANT_LIRE = (() => {
   }
   async function urbanisme(R) {
     const lu = {}, rate = [], partiel = [];
-    await Promise.all(Object.keys(COUCHES).map(async k => { try { const r = await couche(R, k); lu[k] = r.F; if (r.partiel) partiel.push(k.slice(0, 4)); } catch (e) { rate.push(k.slice(0, 4)); R.erreurs.push('Géoportail de l\'urbanisme, ' + k + ' : ' + e.message); } }));
+    await Promise.all(Object.keys(COUCHES).filter(k => !k.startsWith('plan')).map(async k => { try { const r = await couche(R, k); lu[k] = r.F; if (r.partiel) partiel.push(k.slice(0, 4)); } catch (e) { rate.push(k.slice(0, 4)); R.erreurs.push('Géoportail de l\'urbanisme, ' + k + ' : ' + e.message); } }));
     await pause0(); const U = { muet: new Set(rate), partiel: new Set(partiel) }, essai = (n, f) => { if (!U.muet.has(n)) try { return f(); } catch (e) { U.muet.add(n); R.erreurs.push(n + ' : ' + e.message); } };
     U.zones = essai('zone', () => zonesDe(R.site, lu.zones)); await pause0();
     U.protections = essai('prot', () => objetsDe(R.site, lu.protS, lu.protL, lu.protP, p => genreProtection(p) + '|' + p.typepsc + p.stypepsc + '|' + accents(p.libelle), p => ({ genre: genreProtection(p), texte: accents(p.libelle), lien: documentGpu(p, p.urlfic || p.nomfic) }))); await pause0();
@@ -9293,6 +9533,20 @@ const AVANT_LIRE = (() => {
     U.servitudes = essai('serv', () => objetsDe(R.site, lu.servS, lu.servL, lu.servP, p => String(p.suptype || '').toLowerCase() + '|' + (accents(p.nomsuplitt) || p.fichier || p.nomass || ''),
       p => ({ type: String(p.suptype || '').toLowerCase(), texte: accents(p.nomsuplitt), dessus: /^monument/i.test(accents(p.typeass)), lien: documentGpu(p, p.fichier) })));
     return U;
+  }
+
+  // Edifiable : un essai, 12 s au plus. « 404 » veut dire « commune ou zone inconnue », pas une panne.
+  const edifiable = (R, u) => lire(R, u, j => j && (j.document || j.zone), true, 12000).catch(e => { if (/HTTP 404/.test(e.message)) { R.recu.set(u + '|', null); return null; } throw e; });
+  // ---------- règles du PLU (2.5) : le lecteur est commun à Axonométries (commun/regles_plu.js) ----------
+  // Seuls le code de la commune et le nom de la zone partent chez Edifiable. S'il est muet, les zones, le plan et les liens restent.
+  async function plu(R) {
+    const F = (await couche(R, 'zones')).F, z = zonesDe(R.site, F).L.filter(z => z.part >= DONNEES_SITE.SEUIL_PART), b = boiteAutour(R.site, 5); if (!z.length) return { zones: [], muet: false };
+    const [plan, communes] = await Promise.all([Promise.all(['planS', 'planL'].map(k => couche(R, k))).then(L => L.flatMap(x => x.F)).catch(e => { R.erreurs.push('Géoportail de l\'urbanisme, plan : ' + e.message); return null; }),
+      z.every(x => /^DU_\d{5}$/.test(x.partition)) ? [] : COMMUNE_SITE.communes(R.site, u => lire(R, u, Array.isArray)).catch(e => { R.erreurs.push('Commune du site : ' + e.message); return []; })]);
+    const r = await LECTEUR_PLU.lire({ site: R.site, communes, longueurDedans, json: u => edifiable(R, u),
+      zones: z.map(x => ({ ...x, idurba: x.version, polys: F.filter(f => (f.properties.libelle || '') === x.libelle && (f.properties.partition || '') === x.partition).flatMap(f => couperPolys(polysGeo(f.geometry), b)) })),
+      prescriptions: plan && plan.map(f => ({ ...f.properties, libelle: accents(f.properties.libelle), txt: accents(f.properties.txt), typepsc: String(f.properties.typepsc), stypepsc: String(f.properties.stypepsc), lien: documentGpu(f.properties, f.properties.urlfic || f.properties.nomfic), geometrie: f.geometry && (/Polygon$/.test(f.geometry.type) ? { type: 'MultiPolygon', coordinates: couperPolys(polysGeo(f.geometry), b) } : f.geometry) })) });
+    if (r.zones.some(x => x.edifiable === 'muet')) R.erreurs.push('Edifiable : pas de réponse'); return r;
   }
 
   // ---------- risques et sols ----------
@@ -9343,7 +9597,7 @@ const AVANT_LIRE = (() => {
     T.parcelles = []; if (T.cas === 2) for (const p of parcelles || []) { const K = []; for (const d of d3s) K.push(await classe(p.anneau, d)); T.parcelles.push({ ref: p.ref, ou: K[1], pres: K[0] !== K[1] || K[2] !== K[1] }); }
     return T;
   }
-  return { recherche, urbanisme, risques, sols, tva, neufPoints, TVA_PRES_M };
+  return { recherche, urbanisme, plu, risques, sols, tva, neufPoints, TVA_PRES_M };
 })();
 
 // Volet « Avant d'acheter » (2.3), seconde moitié : ce que l'utilisateur voit, écran Site, volet de droite (maquettes validées : docs/a_valider/verdict/).
@@ -9372,20 +9626,22 @@ const AVANT = window.AVANT = (() => {
 
   // ---------- les lignes ----------
   const OFFICIEL = { interdit: 'Interdit d\'après les données officielles', conditions: 'Sous conditions, à lire dans le règlement', autorise: 'Ni interdit ni sous conditions dans les données lues', contradiction: 'Données officielles contradictoires, règlement à lire', vide: 'Règlement à lire' };
+  // 2.5 (point 151) : une interdiction lue par Edifiable est une proposition, « semble », à confirmer par la lecture de l'utilisateur. Rien trouvé n'est jamais « autorisé ».
+  const interditLu = z => { const x = R && R.P && R.P.zones.find(q => q.libelle === z.libelle); return z.dit !== 'interdit' && x && x.logement; };
   function ligneLogement(U) {
     const Z = U.zones.L.filter(z => z.part >= DONNEES_SITE.SEUIL_PART), petites = U.zones.L.filter(z => z.part < DONNEES_SITE.SEUIL_PART), T = lectures(), orphelines = Object.values(T).filter(l => !U.zones.L.some(z => z.libelle === l.libelle));
-    const E = Z.map(z => { const l = T[z.libelle], bon = l && valable(l, z), pire = z.dit === 'interdit' || (bon && l.avis === 'interdit') ? 'bloquer' : z.dit === 'autorise' && !(l && !bon) && !(bon && l.avis === 'conditions') ? 'rien' : 'verifier';
-      return { z, l, bon, pire, mot: [z.dit === 'vide' && l ? '' : OFFICIEL[z.dit], l ? bon ? texteLecture(l) : 'Votre lecture est à relire' : ''].filter(Boolean).join('. ') }; });
+    const E = Z.map(z => { const l = T[z.libelle], bon = l && valable(l, z), semble = !bon && interditLu(z), pire = semble ? 'verifier' : z.dit === 'interdit' || (bon && l.avis === 'interdit') ? 'bloquer' : z.dit === 'autorise' && !(l && !bon) && !(bon && l.avis === 'conditions') ? 'rien' : 'verifier';
+      return { z, l, bon, semble, pire, mot: semble ? 'Semble interdit' + (l ? '. Votre lecture est à relire' : '') : [z.dit === 'vide' && l ? '' : OFFICIEL[z.dit], l ? bon ? texteLecture(l) : 'Votre lecture est à relire' : ''].filter(Boolean).join('. ') }; });
     const sans = U.zones.sans >= DONNEES_SITE.SEUIL_PART, etat = E.some(e => e.pire === 'bloquer') ? 'bloquer' : !sans && !U.partiel.has('zone') && E.length && E.every(e => e.pire === 'rien') ? 'rien' : 'verifier';
     const nom = z => `${z.nom ? cite(z.nom) : 'Zone ' + esc(z.libelle)}, ${pct(z.part)}`, meme = E.every(e => e.mot === E[0].mot);
-    const phrase = (meme && E.length ? [E[0].mot, ...E.map(e => nom(e.z))] : E.map(e => `${nom(e.z)}\u00a0: ${bas(e.mot)}`)).concat(sans && E.length ? [`${pct(U.zones.sans)} sans zone publiée`] : [], U.partiel.has('zone') ? ['Réponse incomplète du Géoportail'] : [], orphelines.length ? [`${orphelines.length} autre${s(orphelines.length)} lecture${s(orphelines.length)} à relire`] : []);
+    const phrase = (meme && E.length && !E[0].semble ? [E[0].mot, ...E.map(e => nom(e.z))] : E.map(e => e.semble ? `Semble interdit en zone ${esc(e.z.libelle)}, ${pct(e.z.part)}${e.l ? '. Votre lecture est à relire' : ''}` : `${nom(e.z)}\u00a0: ${bas(e.mot)}`)).concat(sans && E.length ? [`${pct(U.zones.sans)} sans zone publiée`] : [], U.partiel.has('zone') ? ['Réponse incomplète du Géoportail'] : [], orphelines.length ? [`${orphelines.length} autre${s(orphelines.length)} lecture${s(orphelines.length)} à relire`] : []);
     const liens = [...new Set(Z.map(z => z.reglement).filter(Boolean))];
-    const unSeul = Z.length > 1 && E.every(e => e.z.dit === 'vide'), VIDE = 'Les données officielles ne disent pas si le logement est autorisé. À lire dans le règlement\u00a0: ce qui est interdit et ce qui est soumis à conditions.';   // deux zones muettes : la même phrase une seule fois
+    const unSeul = Z.length > 1 && E.every(e => e.z.dit === 'vide' && !e.semble), VIDE = 'Les données officielles ne disent pas si le logement est autorisé. À lire dans le règlement\u00a0: ce qui est interdit et ce qui est soumis à conditions.';   // deux zones muettes : la même phrase une seule fois
     const bloc = e => { const z = e.z, l = e.l, dit = { vide: unSeul ? '' : VIDE,
         interdit: `Destinations interdites dans les données\u00a0: ${cite(z.mot)}${z.autres > 0 ? ` et ${z.autres} autre${s(z.autres)}` : ''}. À lire aussi\u00a0: les exceptions.`, conditions: `Les données officielles disent ${cite(z.mot)} sous conditions. Elles sont dans le règlement.`,
         autorise: `Les données officielles disent ${cite(z.mot)} autorisé${z.mot === 'Habitation' ? 'e' : ''}. Hauteur, emprise et autres règles restent à lire.`, contradiction: 'Les données officielles se contredisent sur le logement dans cette zone. Le règlement tranche.' }[z.dit];
       const relire = l && !e.bon ? `<p class="avRelire">À relire\u00a0: vous aviez noté «\u00a0${AVIS[l.avis]}\u00a0»${l.page ? ', p.\u00a0' + esc(l.page) : ''}, le ${esc(l.date)}. Le document a changé depuis.</p>` : '';
-      return `<div class="avZone" data-zone="${esc(z.libelle)}"><p><b>Zone ${esc(z.libelle)}</b>${z.nom ? ', ' + cite(z.nom) : ''}${Z.length > 1 ? ', ' + pct(z.part) : ''}</p>${dit ? `<p>${dit}</p>` : ''}${relire}<div class="avLecture" role="group" aria-label="Ma lecture du règlement, zone ${esc(z.libelle)}"><span class="avMot">Ma lecture</span><span class="avChoix">`
+      return `<div class="avZone" data-zone="${esc(z.libelle)}"><p><b>Zone ${esc(z.libelle)}</b>${z.nom ? ', ' + cite(z.nom) : ''}${Z.length > 1 ? ', ' + pct(z.part) : ''}</p>${e.semble ? `<p>Edifiable, un service privé qui lit le règlement, y trouve une interdiction. À confirmer dans le règlement.</p>${citation(e.semble.phrase || e.semble.valeur, e.semble.condition ? esc(e.semble.condition) : '')}` : dit ? `<p>${dit}</p>` : ''}${relire}<div class="avLecture" role="group" aria-label="Ma lecture du règlement, zone ${esc(z.libelle)}"><span class="avMot">Ma lecture</span><span class="avChoix">`
         + Object.entries(AVIS).map(([k, t]) => { const a = !!(e.bon && l.avis === k); return `<button type="button" class="petit${a ? ' actif' : ''}" data-avis="${k}" aria-pressed="${a}"${a ? ' title="Cliquez encore pour retirer la note"' : ''}>${t}</button>`; }).join('')
         + `</span>${l ? `<label class="avPage">Page du règlement<input data-page maxlength="12" inputmode="numeric" autocomplete="off" value="${esc(l.page)}"></label>` : ''}</div></div>`; };
     const V = [...new Set(Z.map(z => DONNEES_SITE.versionDocument(z.version)).filter(Boolean))];
@@ -9480,6 +9736,7 @@ const AVANT = window.AVANT = (() => {
     return { texte: haut([dit, ...manque].filter(Boolean).join(', ')), etat: b ? 'bloquer' : v || manque.length ? 'verifier' : 'rien' };
   }
   function ecrire() {
+    if (window.PLU) PLU.ecrire(R && ETAT.site && R.cle === JSON.stringify(ETAT.site) ? R : null, encore);
     const z = $('avant'), r = $('avantResume'); if (!ETAT.site) { deplie = false; ouverts.clear(); }
     r.hidden = !ETAT.site; z.hidden = !ETAT.site || !deplie; r.setAttribute('aria-expanded', String(deplie)); if (!ETAT.site) { $('avantLignes').innerHTML = ''; return; }
     const ici = R && R.cle === JSON.stringify(ETAT.site), T = ici ? lignes() : [], fini = ici && R.date, tva = ici && R.T ? ligneTva(R.T) : null, a = document.activeElement, dans = a && z.contains(a) ? { l: (a.closest('[data-ligne]') || {}).dataset?.ligne, z: (a.closest('[data-zone]') || {}).dataset?.zone, q: a.dataset.avis ? `[data-avis="${a.dataset.avis}"]` : 'page' in a.dataset ? '[data-page]' : '.avTete', v: a.value } : null;
@@ -9490,18 +9747,21 @@ const AVANT = window.AVANT = (() => {
     $('avantPied').textContent = fini ? `Lu le ${R.date}. Seule la mairie répond officiellement, avec un certificat d'urbanisme.` : '';
     if (dans && dans.l !== undefined) { const n = z.querySelector(`[data-ligne="${dans.l}"] ` + (dans.z && dans.q !== '.avTete' ? `[data-zone="${CSS.escape(dans.z)}"] ${dans.q}` : '.avTete')); if (n) { n.focus({ preventScroll: true }); if (dans.q === '[data-page]') n.value = dans.v; } }
   }
+  const encore = () => { if (!R) return; if (R.T && R.T.sansParcelles === 'panne') lectureParcelles = { cle: '', p: null }; lancer(R); };   // « Réessayer »
   async function parcellesTva() {
     if (selectionDuSite()) return ETAT.selectionParcelles.liste.map(p => ({ ref: p.ref || 'sans référence', anneau: p.anneau }));
     return (await lireParcellesSite()).flatMap(f => f.anneaux.map(a => ({ ref: f.section.replace(/^0/, '') + ' ' + (+f.numero), anneau: a })));
   }
   async function lancer(r) {
     const tour = r.tour = (r.tour || 0) + 1, bon = () => R === r && r.tour === tour && r.vivant, pose = (k, p) => p.then(v => { if (bon()) { r[k] = v; ecrire(); } });
-    r.date = ''; r.erreurs = []; r.muets = {}; ecrire();
+    r.date = ''; r.P = undefined; r.erreurs = []; r.muets = {}; ecrire();
     const tva = async () => { let P = [], sans = ''; try { P = await parcellesTva(); if (!P.length) sans = 'dessin'; } catch (e) { sans = 'panne'; } return { ...await L.tva(r, P), sansParcelles: sans }; };
+    // 2.5 : les règles du PLU à part. Si Edifiable est bloqué, « Avant d'acheter » n'attend pas
+    const plu = pose('P', L.plu(r).catch(e => { console.error(e); return null; }));
     const t = await Promise.allSettled([pose('U', L.urbanisme(r)), pose('T', tva()), pose('K', L.risques(r)), pose('S', L.sols(r))]);
     if (!bon()) return; t.forEach(x => { if (x.reason) console.error(x.reason); });
     if (r.T === undefined) r.T = { muet: true }; if (r.K === undefined) r.K = { muet: true }; if (r.S === undefined) r.S = { muet: true, rate: [1, 1, 1], L: [] }; if (r.U === undefined) r.U = { muet: new Set(['zone', 'prot', 'serv']), partiel: new Set() };   // une erreur de calcul est dite comme une panne, jamais comme « rien »
-    r.date = r.paquet && PAQUET ? PAQUET.date : new Date().toLocaleDateString('fr-FR'); r.entier = !r.erreurs.length; if (r.erreurs.length) journal('ℹ Avant d\'acheter : ' + [...new Set(r.erreurs)].join(' | ')); ecrire();
+    r.date = r.paquet && PAQUET ? PAQUET.date : new Date().toLocaleDateString('fr-FR'); r.entier = false; plu.then(() => { if (bon()) r.entier = !r.erreurs.length; }); if (r.erreurs.length) journal('ℹ Avant d\'acheter : ' + [...new Set(r.erreurs)].join(' | ')); ecrire();
   }
   // Appelé à chaque changement du site : les réponses de l'ancien site disparaissent tout de suite, la lecture part après le dernier geste
   const GESTES = ['pointerdown', 'keydown', 'wheel'], auGeste = () => { GESTES.forEach(t => document.removeEventListener(t, auGeste)); if (!R) suivre(); };
@@ -9520,7 +9780,7 @@ const AVANT = window.AVANT = (() => {
   $('avant').addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; const l = b.closest('.avLigne');
     if (b.classList.contains('avTete')) { const id = l.dataset.ligne || 'rien', o = ouverts.has(id); ouverts[o ? 'delete' : 'add'](id); b.setAttribute('aria-expanded', String(!o)); l.classList.toggle('ouverte', !o); l.querySelector('.avDetail').hidden = o; }
-    else if (b.classList.contains('avEncore')) { if (R) { if (R.T && R.T.sansParcelles === 'panne') lectureParcelles = { cle: '', p: null }; lancer(R); } }
+    else if (b.classList.contains('avEncore')) encore();
     else if (b.dataset.oublier) { const T = { ...lectures() }; delete T[b.dataset.oublier]; ETAT.lecturesPlu = T; enregistrer(); ecrire(); }
     else if (b.dataset.avis) { const z = zoneDe(b), neuf = !lectures()[z.libelle]; ouverts.add('logement'); noter(z, b.dataset.avis); const p = neuf && $('avant').querySelector(`[data-zone="${CSS.escape(z.libelle)}"] [data-page]`); if (p) p.focus(); }
   });
@@ -9528,7 +9788,78 @@ const AVANT = window.AVANT = (() => {
   $('avantResume').onclick = () => { deplie = !deplie; ecrire(); };
   // Ce qui a été lu, pour le paquet de données (08e) et pour les tests
   const fermer = () => { deplie = false; ouverts.clear(); ecrire(); };
-  return { suivre, fermer, reponses: () => R ? [...R.recu].map(([cle, j]) => ({ cle, j })) : [], etat: () => ({ R, lignes: R ? lignes() : [], fini: !!(R && R.date) }) };
+  return { suivre, fermer, reponses: () => R ? [...R.recu].map(([cle, j]) => ({ cle, j })) : [], etat: () => ({ R, lignes: R ? lignes() : [], fini: !!(R && R.date && R.P !== undefined) }) };
+})();
+
+// Volet « Règles du PLU » (2.5, points 147 à 151 et parties B et C de Sean, 30/12/2026) : ce que l'utilisateur voit, écran Site, volet de droite.
+// Lecture seule : les règles se confirment dans Axonométries. La lecture est ailleurs (08bd et commun/regles_plu.js) : ce fichier peut être remplacé sans la toucher
+// (les trois alternatives dessinées sont dans docs/a_valider/plu/). Fermé au départ. Une zone à la fois, choisie dans le volet ou sur la carte.
+const PLU = window.PLU = (() => {
+  const EXPLIQUE = { emprise: 'part du terrain bâtie', verts: 'sol naturel, rien dessous' };
+  // La source dit seulement ce qui a vraiment été lu
+  const lecture = z => `Lu ${z.edifiable === 'lu' ? (z.planMuet ? 'par Edifiable, un service privé' : 'au Géoportail et par Edifiable, un service privé') : 'au Géoportail seulement'}. À vérifier dans le règlement du plan local d'urbanisme (PLU).`;
+  let R = null, R0 = null, ouvert = false, choisie = '', regle = '', calque = null, encore = () => { };
+  const cite = t => `«\u00a0${esc(t.replace(/\s*;\s*$/, ''))}\u00a0»`, bas = t => t.charAt(0).toLowerCase() + t.slice(1), pct = p => p >= 0.9995 ? '100\u00a0%' : Math.min(99, Math.round(p * 100)) + '\u00a0%';
+  const lien = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : '', reglement = z => lien(z.reglement, `Ouvrir le règlement, zone ${z.libelle}${/\.pdf($|#)/i.test(z.reglement) ? ' (PDF)' : ''}`);
+  const zones = () => R && R.P ? R.P.zones : [], ici = () => zones().find(z => z.libelle === choisie) || zones()[0];
+  const vide = z => LECTEUR_PLU.SUJETS.every(s => z.regles[s].etat === 'lire' && !z.regles[s].cas.length);
+  // Une règle est « à vérifier » si elle ne donne pas une seule valeur, ou si une seule des deux pièces a été lue
+  const douteuse = (z, r) => r.etat !== 'valeur' || (r.bandes && !r.bandes.fond) || (z.edifiable !== 'lu' && r.cas.length > 0);
+
+  function cas(c, note = '') {
+    const d = c.source === 'plan' ? 'Plan du Géoportail' + (c.metresLigne ? ', le long d\'une ligne dans la zone' : c.part ? `, ${pct(c.part)} de la zone` : '') : `Règlement, zone ${esc(c.zone)}, lu par Edifiable`;
+    const texte = c.phrase || (c.source === 'plan' && c.valeur ? c.valeur : '');
+    return `<div class="pluCas"><b>${esc(c.court)}</b>${c.condition ? `<span>${esc(c.condition.charAt(0).toUpperCase() + c.condition.slice(1))}</span>` : ''}<span class="pluSource">${d}</span>${note ? `<span>${note}</span>` : ''}${texte ? `<p class="avCite">${c.source === 'plan' ? 'Écrit sur le plan\u00a0: ' : ''}${cite(texte)}</p>` : ''}</div>`;
+  }
+  function detail(r, z) {
+    const G = r.cas.filter(c => c.role === 'general'), P = r.cas.filter(c => c.role === 'particulier'), A = r.cas.filter(c => c.role === 'apart'), B = r.bandes ? [r.bandes.rue, r.bandes.fond].filter(Boolean) : [], devant = B.length ? B.concat(G.filter(c => !B.includes(c))) : G.length ? G : P, reste = (G.length ? P : []).concat(A);
+    return devant.map(c => cas(c, B.length && !B.includes(c) && c.metres > r.bandes.rue.metres ? 'Règle générale. Une règle plus précise la remplace ici.' : '')).join('') + (r.bandes && r.bandes.deEmprise ? `<p>Les ${fr(r.bandes.largeur)}\u00a0m depuis la rue viennent de la règle d'emprise au sol.</p>` : '') + (reste.length ? `<details class="avSuite"><summary>${reste.length > 1 ? `Voir les ${reste.length} cas particuliers` : 'Voir le cas particulier'}</summary>${reste.map(c => cas(c)).join('')}</details>` : '')
+      + (r.prioritePlan ? '<p>Le règlement renvoie au plan des hauteurs. Là où le plan donne une valeur, c\'est elle qui compte, à vérifier sur le plan.</p>' : '') + (z.reglement ? `<p>${reglement(z)}</p>` : '');
+  }
+  function rangee(s, z) {
+    const r = z.regles[s], o = regle === s && r.cas.length > 0, plus = r.precision || (r.autres ? `${r.autres} cas particulier${r.autres > 1 ? 's' : ''}` : ''), corps = `<b>${r.nom}${EXPLIQUE[s] ? ` <small>${EXPLIQUE[s]}</small>` : ''}</b><span class="pluValeur${douteuse(z, r) ? ' doute' : ''}">${esc(r.court)}</span>${plus ? `<span class="pluPlus">${esc(plus)}</span>` : ''}`;
+    return `<div class="avLigne${o ? ' ouverte' : ''}" data-regle="${s}">${r.cas.length ? `<button type="button" class="avTete" aria-expanded="${o}">${corps}</button><div class="avDetail"${o ? '' : ' hidden'}>${detail(r, z)}</div>` : `<div class="avTete">${corps}</div>`}</div>`;
+  }
+  const ALERTES = { muet: 'Le texte du règlement n\'a pas été lu\u00a0: Edifiable ne répond pas.', document: 'Edifiable lit un autre document que celui du Géoportail. Aucune valeur n\'en est reprise.', zone: 'Edifiable ne connaît pas cette zone. Le texte du règlement n\'a pas été lu.' };
+  function corps() {
+    if (!R) return `<p class="aide">${gesteVu ? 'Lecture des règles…' : 'Les règles seront lues à votre premier clic.'}</p>`;
+    if (!R.P) return R.P === null ? '<p class="pluAlerte">Règles non lues, le Géoportail de l\'urbanisme n\'a pas répondu. <button type="button" class="lienTexte" data-encore>Réessayer</button></p>' : '<p class="aide">Lecture des règles…</p>';
+    const z = ici(); if (!z) return '<p>Aucun plan local d\'urbanisme publié ici. Les règles sont à demander à la mairie.</p>';
+    const Z = zones(), alerte = ALERTES[z.edifiable], V = [z.mere ? `Zone ${esc(z.libelle)} lue dans la zone ${esc(z.zoneLue)}.` : '', z.planMuet ? 'Le plan du Géoportail n\'a pas été lu.' : ''].filter(Boolean).join(' ');
+    return (Z.length > 1 ? `<div class="segment" role="group" aria-label="Zone du site">${Z.map(x => `<button type="button" data-zone="${esc(x.libelle)}" class="${x === z ? 'actif' : ''}" aria-pressed="${x === z}">${Z.length > 2 || x.libelle.length > 6 ? '' : 'Zone '}${esc(x.libelle)}, ${pct(x.part)}</button>`).join('')}</div>` : `<p class="pluZone"><b>Zone ${esc(z.libelle)}</b>, ${z.part >= 0.995 ? 'tout le site' : pct(z.part) + ' du site'}</p>`)
+      + (alerte ? `<p class="pluAlerte">${alerte}${z.edifiable === 'muet' || z.planMuet ? ' <button type="button" class="lienTexte" data-encore>Réessayer</button>' : ''}</p>` : '')
+      + (vide(z) ? `<p class="pluRien"><b>Aucune règle trouvée pour la zone ${esc(z.libelle)}</b><span>Cela ne veut pas dire que tout est permis. Hauteur, reculs, emprise au sol et pleine terre sont à lire dans le règlement.</span></p>` : LECTEUR_PLU.SUJETS.map(s => rangee(s, z)).join(''))
+      + (z.reglement && !(regle && z.regles[regle].cas.length) ? `<p class="pluLien">${reglement(z)}</p>` : '') + `<p class="aide">${lecture(z)}${V ? ' ' + V : ''}</p>`;
+  }
+
+  // ---------- la carte : la zone choisie reste pleine, les autres pâlissent. Un clic sur le nom d'une zone la choisit, il ne retire jamais une parcelle ----------
+  function dessiner() {
+    if (calque) { carte.removeLayer(calque); calque = null; } const Z = zones(), z = ici(); if (!ouvert || Z.length < 2 || !$('plu').checkVisibility()) return;
+    calque = L.layerGroup();
+    for (const x of Z) {
+      const on = x === z, P = x.contour.map(q => ({ q, a: DONNEES_SITE.airePolys([q]) })).filter(o => o.a >= 5).sort((a, b) => b.a - a.a); if (!P.length) continue;
+      for (const { q } of P) L.polygon(q.map(r => r.map(p => [p[1], p[0]])), { interactive: false, pmIgnore: true, color: '#FFFFFF', weight: on ? 4 : 1.5, dashArray: on ? null : '5 4', fillColor: '#FFFFFF', fillOpacity: on ? 0 : 0.4 }).addTo(calque);
+      const c = COMMUNE_SITE.pointDedans(P[0].q[0]), m = L.marker([c[1], c[0]], { pmIgnore: true, keyboard: false, icon: L.divIcon({ className: 'pluEtiquette' + (on ? ' actif' : ''), html: `<span>${esc(x.libelle)}</span>`, iconSize: null }) }).addTo(calque); m.on('click', e => { L.DomEvent.stop(e); choisir(x.libelle); });
+    }
+    calque.addTo(carte);
+  }
+  function choisir(l) { choisie = l; regle = ''; montrer(); placer(); }
+  function montrer() {
+    const b = $('pluResume'), s = $('plu'); b.hidden = !ETAT.site; s.hidden = !ETAT.site || !ouvert; b.setAttribute('aria-expanded', String(ouvert)); if (s.hidden) { s.innerHTML = ''; dessiner(); return; }
+    const a = document.activeElement, q = s.contains(a) ? a.dataset.zone ? `[data-zone="${CSS.escape(a.dataset.zone)}"]` : a.closest('[data-regle]') ? `[data-regle="${a.closest('[data-regle]').dataset.regle}"] .avTete` : '' : '';
+    s.innerHTML = corps(); if (q) { const n = s.querySelector(q); if (n) n.focus({ preventScroll: true }); } dessiner();
+  }
+  // Ouvert, le volet monte jusqu'au titre si la suite ne tient pas : les cinq règles se lisent sans chercher
+  function placer() { const c = $('siteCommune'), v = $('pluResume').closest('.corpsVolet'), h = v.getBoundingClientRect(), b = $('pluResume').getBoundingClientRect(), f = $('plu').getBoundingClientRect(); const manque = f.bottom - h.bottom + 10; if (manque > 0) v.scrollTop += Math.min(b.top - h.top - 10, Math.max(manque, c.hidden ? 0 : c.getBoundingClientRect().top - h.top - 14)); }
+  $('pluResume').onclick = () => { ouvert = !ouvert; montrer(); if (ouvert) placer(); };
+  $('plu').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.zone) choisir(b.dataset.zone); else if ('encore' in b.dataset) encore();
+    else if (b.classList.contains('avTete')) { const s = b.closest('[data-regle]').dataset.regle; regle = regle === s ? '' : s; montrer(); }
+  });
+  // Appelé par « Avant d'acheter » (08be) : r est la lecture du site en cours, null quand il n'y en a pas
+  function ecrire(r, relire) { if (!ETAT.site) { ouvert = false; choisie = regle = ''; } if (r && R0 !== r) { choisie = regle = ''; R0 = r; } const plein = R && R.P; R = r; encore = relire; montrer(); if (ouvert && !plein && r && r.P) placer(); }
+  return { ecrire, etat: () => ({ ouvert, zones: zones(), choisie: (ici() || {}).libelle }) };
 })();
 
 // Interface (suite de 08a) : cadrage, cases de l'étape 3, options() du dessin, QPV cliquables.

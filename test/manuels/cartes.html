@@ -21,6 +21,7 @@
 <li><a href="#les-ecrans">Les écrans</a></li>
 <li><a href="#le-site">Le site</a></li>
 <li><a href="#avant-dacheter">Avant d'acheter</a></li>
+<li><a href="#regles-du-plu">Règles du PLU</a></li>
 <li><a href="#les-diapositives">Les diapositives</a><ol><li><a href="#la-liste-de-gauche">La liste de gauche</a></li><li><a href="#sur-la-carte">Sur la carte</a></li><li><a href="#la-barre-du-bas">La barre du bas</a></li><li><a href="#corriger-sur-la-diapositive">Corriger sur la diapositive</a></li><li><a href="#le-meme-reglage-sur-dautres-cartes">Le même réglage sur d'autres cartes</a></li><li><a href="#tous-les-reglages">Tous les réglages</a></li></ol></li>
 <li><a href="#les-transports">Les transports</a><ol><li><a href="#vos-lignes-de-bus">Vos lignes de bus</a></li><li><a href="#le-style-des-lignes">Le style des lignes</a></li><li><a href="#les-couleurs-officielles">Les couleurs officielles</a></li><li><a href="#stations-noms-et-projets">Stations, noms et projets</a></li></ol></li>
 <li><a href="#les-lieux">Les lieux</a></li>
@@ -34,7 +35,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="cartes-de-site-adu-manuel">Cartes de site ADU – Manuel</h1>
-<p>Version 2.4 du 30/12/2026.</p>
+<p>Version 2.5 du 30/12/2026.</p>
 <p>L'outil fait les cartes de localisation et d'abords d'un site, avec les transports dans leurs couleurs officielles, et sort un PowerPoint au modèle Altarea. Il s'ouvre dans Chrome ou Edge, avec Internet.</p>
 <h2 id="une-premiere-carte">Une première carte</h2>
 <ol>
@@ -140,11 +141,11 @@
 <tbody>
 <tr>
 <td><strong>Logement</strong></td>
-<td>Ce que les données disent du logement, puis le nom officiel de chaque zone et sa part du site. Le code de la zone est dans le détail. Les données sont vides presque partout : il faut lire le règlement. Quand rien n'est dit contre le logement, la ligne l'écrit : « ni interdit ni sous conditions dans les données lues ». Ce n'est pas une autorisation</td>
+<td>Ce que les données disent du logement, puis le nom officiel de chaque zone et sa part du site. Le code de la zone est dans le détail. Les données sont vides presque partout : il faut lire le règlement. Quand rien n'est dit contre le logement, la ligne l'écrit : « ni interdit ni sous conditions dans les données lues ». Ce n'est pas une autorisation. Quand Edifiable lit une interdiction dans le règlement, la ligne dit « Semble interdit en zone UV, 78 % du site », avec la phrase. À vous de la confirmer</td>
 </tr>
 <tr>
 <td><strong>Protections du PLU</strong> (plan local d'urbanisme)</td>
-<td>Espace boisé classé, patrimoine et paysage (bâti protégé, espace paysager protégé), emplacement réservé, mixité sociale, avec la part du site. Les autres règles dessinées sur le plan (hauteurs, reculs, stationnement, orientations d'aménagement) ne sont pas lues ici</td>
+<td>Espace boisé classé, patrimoine et paysage (bâti protégé, espace paysager protégé), emplacement réservé, mixité sociale, avec la part du site. Les autres règles dessinées sur le plan (stationnement, orientations d'aménagement…) ne sont pas lues ici. Les hauteurs et les reculs sont dans <strong>Règles du PLU</strong></td>
 </tr>
 <tr>
 <td><strong>Servitudes</strong></td>
@@ -186,6 +187,37 @@
 </table>
 <p>Si une limite passe à moins de 15 m du bord du site ou d'une parcelle, l'outil le dit. L'outil ne calcule aucun montant de TVA.</p>
 <p>Ce volet reste à l'écran, il n'entre pas dans le PowerPoint.</p>
+<h2 id="regles-du-plu">Règles du PLU</h2>
+<p>Sous « Avant d'acheter », la ligne <strong>Règles du PLU</strong> ouvre les règles de chaque zone du site : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie) et pleine terre (sol naturel, rien dessous). Avec plusieurs zones, choisir la zone dans le volet ou cliquer son nom sur la carte.</p>
+<table>
+<thead>
+<tr>
+<th>Ce qui est écrit</th>
+<th>Ce que cela veut dire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Une valeur en noir</td>
+<td>Une seule réponse trouvée. Sa condition est écrite dessous</td>
+</tr>
+<tr>
+<td>« 17 m sur le plan, 15 m dans le texte »</td>
+<td>Les deux pièces du PLU ne disent pas la même chose. L'outil ne choisit pas</td>
+</tr>
+<tr>
+<td>Un texte orange</td>
+<td>Il reste quelque chose à lire : plusieurs cas, un plan à regarder, ou une seule des deux pièces lue</td>
+</tr>
+<tr>
+<td>« À lire dans le règlement »</td>
+<td>Rien de sûr n'a été trouvé. Le lien ouvre le règlement</td>
+</tr>
+</tbody>
+</table>
+<p>Un clic sur une règle ouvre la phrase officielle, sa condition, sa source et les cas particuliers.</p>
+<p><strong>D'où viennent les règles.</strong> Du plan publié au Géoportail de l'urbanisme, et du texte du règlement lu par Edifiable, un service privé. Edifiable reçoit seulement le code de la commune et le nom de la zone. Il oublie des règles et ne donne pas de numéro de page : tout est à vérifier dans le règlement. S'il lit un autre document que celui du Géoportail, aucune de ses valeurs n'est reprise. S'il ne répond pas, le reste marche.</p>
+<p>Les règles se lisent ici. Elles restent à l'écran et n'entrent pas dans le PowerPoint.</p>
 <h2 id="les-diapositives">Les diapositives</h2>
 <p>À gauche, <strong>Dans le PowerPoint</strong> : les diapositives, dans leur ordre. Au milieu, la diapositive telle qu'elle sera exportée. À droite, <strong>Sur la carte</strong> : ce qui est dessiné.</p>
 <h3 id="la-liste-de-gauche">La liste de gauche</h3>
