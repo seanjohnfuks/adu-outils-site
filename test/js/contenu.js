@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.3",
-   "date": "29/12/2026",
+   "version": "2.3.1",
+   "date": "30/12/2026",
    "journal": [
+    {
+     "date": "30 décembre 2026",
+     "versions": [
+      {
+       "v": "2.3.1",
+       "resume": "« Avant d'acheter » est plus court : une ligne sous la commune, qui s'ouvre d'un clic.",
+       "detail": "« Avant d'acheter » est fermé au départ : une seule ligne sous la commune dit combien de points sont à vérifier et l'ouvre au même endroit. Chaque thème tient en une phrase, le reste est dans son détail. Les thèmes sans résultat partagent une ligne. La voie des 500 m de la TVA (taxe sur la valeur ajoutée) réduite est retirée."
+      }
+     ]
+    },
     {
      "date": "29 décembre 2026",
      "versions": [

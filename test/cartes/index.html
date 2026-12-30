@@ -1073,14 +1073,17 @@ body:not([data-ecran=site]) .parcelleSurvol{display:none}
 #blocOp{margin-bottom:14px}#blocOp label{display:block;margin-bottom:4px}
 .parcellesListe{border:1px solid var(--filet);border-radius:var(--r-bloc)}.parcellesListe:empty{display:none}
 .parcellesListe li{display:flex;align-items:center;gap:9px;min-height:36px;padding:0 4px 0 12px}.parcellesListe li+li{border-top:1px solid var(--filet)}.parcellesListe i{width:10px;height:10px;border-radius:50%;flex:none}.parcellesListe .surf{margin-left:auto;color:var(--encre-3);font-size:var(--t-note)}.parcellesListe .hors{color:var(--encre-3);text-decoration:line-through}
-/* 2.3 : « Avant d'acheter », sous la liste des parcelles */
-.avResume{margin-top:0;margin-bottom:8px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
-.avant{margin-top:18px;padding-top:18px;border-top:1px solid var(--filet2);scroll-margin-top:0}.avant h2{margin-bottom:10px;font-family:var(--police-titre);font-size:var(--t-grand);font-weight:600;line-height:24px}
-.avGroupe{margin-bottom:16px}.avEtat{display:inline-block;margin-bottom:2px;padding:1px 8px;border:1px solid var(--filet2);border-radius:var(--r-case);background:var(--fond-neutre);color:var(--encre-2);font-size:var(--t-note);font-weight:600;line-height:20px}.avEtat.bloquer{border-color:var(--erreur);background:var(--erreur);color:var(--blanc)}.avEtat.verifier{border-color:var(--attention-trait);background:var(--attention-pale);color:var(--attention)}
-.avLigne{position:relative;border-bottom:1px solid var(--filet)}.avant .avTete{display:block;width:100%;margin:0;padding:8px 0;border:0 none;border-radius:0;background:transparent;color:var(--encre-2);text-align:left;white-space:normal;line-height:19px;font-size:var(--t-texte)}.avant .avTete:hover b{color:var(--violet)}.avTete b,.avTete span{display:block;overflow-wrap:anywhere}.avTete b{color:var(--encre);font-weight:600}
-.avTete::after{content:"";position:absolute;right:6px;top:13px;width:7px;height:7px;border:solid var(--violet);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--d-bref)}.ouverte>.avTete::after{transform:translateY(4px) rotate(225deg)}
+/* 2.3 : « Avant d'acheter ». 2.3.1 : sous la commune, fermé au départ, une ligne colorée selon l'état le plus grave */
+.avResume{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:auto;margin:0 0 8px;padding:5px 9px;border:1px solid var(--filet2);border-radius:var(--r-case);background:var(--fond-neutre);color:var(--encre-2);text-align:left;white-space:normal;font-size:var(--t-note);font-weight:600;line-height:18px}
+.avResume::after{content:"";flex:none;width:7px;height:7px;margin:0 3px 3px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--d-bref)}.avResume[aria-expanded=true]::after{transform:translateY(5px) rotate(225deg)}
+.avResume.verifier,.avResume.verifier:hover{border-color:var(--attention-trait);background:var(--attention-pale);color:var(--attention)}.avResume.bloquer,.avResume.bloquer:hover{border-color:var(--erreur);background:var(--erreur);color:var(--blanc)}
+.avant{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--filet2)}
+.avGroupe{margin-bottom:6px}.avEtat{display:inline-block;margin-bottom:2px;padding:1px 8px;border:1px solid var(--filet2);border-radius:var(--r-case);background:var(--fond-neutre);color:var(--encre-2);font-size:var(--t-note);font-weight:600;line-height:20px}.avEtat.bloquer{border-color:var(--erreur);background:var(--erreur);color:var(--blanc)}.avEtat.verifier{border-color:var(--attention-trait);background:var(--attention-pale);color:var(--attention)}
+.avLigne{position:relative;border-bottom:1px solid var(--filet)}.avant .avTete{display:block;width:100%;height:auto;min-height:0;margin:0;padding:4px 0;border:0 none;border-radius:0;background:transparent;color:var(--encre-2);text-align:left;white-space:normal;line-height:17px;font-size:var(--t-texte)}.avant p.avTete span:last-child{margin-bottom:0}.avant .avTete:hover b{color:var(--violet)}.avTete b,.avTete span{display:block;overflow-wrap:anywhere}.avTete b{color:var(--encre);font-weight:600}
+button.avTete::after{content:"";position:absolute;right:6px;top:9px;width:7px;height:7px;border:solid var(--violet);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--d-bref)}.ouverte>.avTete::after{transform:translateY(4px) rotate(225deg)}
 .avant .avEncore{position:absolute;right:26px;top:5px;min-height:26px;padding:1px 9px}.avant .avTete b{padding-right:26px}.avant .avLigne:has(.avEncore) .avTete{width:calc(100% - 108px)}.avLigne:has(.avEncore) .avTete b{padding-right:0}
 .avDetail{display:grid;gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:var(--r-bloc);background:var(--fond-neutre);color:var(--encre-2);font-size:var(--t-note);line-height:18px;overflow-wrap:anywhere}.avDetail>*{min-width:0}.avDetail a{font-weight:500}.avCite{padding-left:9px;border-left:3px solid var(--violet-trait);color:var(--encre)}.avSuite{display:grid}.avSuite summary{color:var(--violet);cursor:pointer}.avSuite .avCite{margin-top:8px}.avRelire{color:var(--attention)}
+.avRiens>.avTete span{padding-right:22px}.avRiens .avRiens,.avRiens .avLigne:last-child{border-bottom:0}.avRiens .avDetail .avDetail{margin:0;padding:0}
 .avZone{display:grid;gap:4px}.avZone+.avZone{padding-top:10px;border-top:1px solid var(--filet2)}.avLecture{display:grid;gap:5px;margin-top:4px}.avMot{color:var(--encre);font-weight:600}.avChoix{display:flex;flex-wrap:wrap;gap:4px}.avant .avChoix button{min-height:28px;padding:2px 5px}.avPage{display:flex;align-items:center;gap:8px}.avant .avPage input{width:72px;min-height:28px}
 .avParcelles{display:grid;gap:3px;margin:0}.avParcelles div{display:grid;grid-template-columns:62px 1fr;gap:6px}.avParcelles dt{color:var(--encre);font-weight:600}.avParcelles dd{margin:0}
 button.croix{width:var(--h-cible);padding:0;color:var(--encre-3);font-size:var(--t-grand);flex:none}
@@ -1419,12 +1422,12 @@ body.toutVoir .outilSite[hidden],body.toutVoir #editTitre,body.toutVoir #modeleC
  <p id="infoImport" class="info" role="status"></p>
  <p class="parcellesTotal"><b id="parcellesHa">0 ha</b> <span id="parcellesDetail"></span></p>
  <p id="siteCommune" class="aide" hidden></p>
- <button type="button" id="avantResume" class="lienTexte avResume" hidden></button>
+ <button type="button" id="avantResume" class="avResume" aria-expanded="false" aria-controls="avant" hidden></button>
+ <section id="avant" class="avant" aria-label="Avant d'acheter" hidden><div id="avantLignes" aria-live="polite"></div><p id="avantPied" class="aide"></p></section>
  <p id="parcellesAvis" class="aide avert" hidden></p>
  <div id="blocOp"><label for="op">Nom de l'opération</label><input id="op" placeholder="ex. MONTREUIL BERTHOLLET"></div>
  <ul id="parcellesListe" class="parcellesListe"></ul>
  <button id="effacer" class="lien">Tout retirer</button>
- <section id="avant" class="avant" hidden><h2>Avant d'acheter</h2><div id="avantLignes" aria-live="polite"></div><p id="avantPied" class="aide"></p></section>
  <p id="infoSite" class="info srSeul"></p>
  <p id="infoParcelles" class="info srSeul" role="status"></p>
 </div>
@@ -2090,9 +2093,10 @@ const DONNEES_SITE = (() => {
 // Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '2.3',
+  VERSION: '2.3.1',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['2.3.1', '« Avant d\'acheter » est plus court : fermé au départ, une seule ligne sous la commune dit combien de points sont à vérifier, et l\'ouvre. Un thème, une phrase, le reste dans le détail. La voie des 500 m de la TVA réduite est retirée.'],
     ['2.3', 'Nouveau, « Avant d\'acheter », à droite de l\'écran Site : logement, zones, protections du plan local d\'urbanisme, servitudes, risques, sols pollués et TVA réduite, avec le texte officiel et son lien. Vous pouvez y noter ce que dit le règlement et la page. Sur les cartes, un site sur deux zones montre les deux.'],
     ['2.2.3', 'La commune du site est celle qui le contient, jamais celle de l\'adresse la plus proche. À Paris, Lyon et Marseille, c\'est la ville, avec l\'arrondissement à côté à l\'écran. Les 300 m et les 500 m autour des quartiers prioritaires sont justes du nord au sud et d\'est en ouest. La légende dit si la surface du site vient du cadastre ou si elle est mesurée, et la source du PLU (plan local d\'urbanisme) donne la version du document. Un écart entre les deux surfaces est signalé au-delà de 2 % et de 20 m². Quand OpenStreetMap ne répond pas, chaque diapositive garde la liste de ses sources de secours.'],
     ['2.2.2', 'La surface du site est juste et la même que dans Axonométries : la contenance du cadastre pour un site fait de parcelles, avec la surface mesurée à côté, ou la surface mesurée seule pour un site dessiné. Un écart de plus de 2 % entre les deux est signalé. La zone du PLU (plan local d\'urbanisme) du site est celle qui en couvre la plus grande part, et la version du document est écrite à l\'écran.'],
@@ -9287,8 +9291,8 @@ const AVANT_LIRE = (() => {
   }
 
   // ---------- TVA réduite ----------
-  // BOI-TVA-IMM-20-20-20 du 21/10/2026, § 32, 50 et 60. Quatre cas (Sean, 29/12/2026) : 1 tout le site à moins de 300 m, 2 et 3 une partie seulement, 4 tout le site au-delà.
-  // 3 : le site dépasse les 500 m. La condition porte sur le bâti : les parcelles sont montrées, aucune n'est exclue. Moins de 1 m² au-delà : dedans.
+  // BOI-TVA-IMM-20-20-20 du 21/10/2026, § 32 et 60. Trois cas : 1 tout le site à moins de 300 m, 2 une partie seulement, 4 tout le site au-delà. La voie des 500 m
+  // (§ 87, qui distinguait le cas 3) est retirée en 2.3.1 (Sean, point 136). Moins de 1 m² au-delà : dedans.
   // TVA_PRES_M : la limite est dite « toute proche » si la réponse changeait à 15 m près. Mesuré le 29/12/2026 sur 36 quartiers : quand la limite suit une rue,
   // elle passe à moins de 15 m de l'axe (IGN BD TOPO) dans 96 % des cas.
   async function tva(R, parcelles) {
@@ -9301,25 +9305,23 @@ const AVANT_LIRE = (() => {
     const bande = async (qs, d) => { const k = qs.map(q => q.code).join() + d; if (!V.has(k)) { await pause0(); V.set(k, bandeAutour(qs.flatMap(q => q.polys.map(p => p[0])), d)); } return V.get(k); };
     const hors = async (g, qs, d) => { const k = '*' + qs.map(q => q.code).join() + d + JSON.stringify(g); if (!V.has(k)) V.set(k, partagerSite(g, await bande(qs, d)).sDehors); return V.get(k); };
     const classe = async (g, d) => { const h = await hors(g, N, d), a = g === site ? aireSite : DONNEES_SITE.aire(g); return h < 1 ? 'dedans' : a - h < 1 ? 'dehors' : 'coupee'; };
-    const cas = async (d3, d5) => { const k = await classe(site, d3); if (k !== 'coupee') return k === 'dedans' ? 1 : 4;
-      for (const q of N) if (aireSite - await hors(site, [q], d3) >= 1 && await hors(site, [q], d5) < 1) return 2; return 3; };
-    T.cas = await cas(300, 500); T.part = 1 - Math.min(1, await hors(site, N, 300) / aireSite); T.pres = false;
-    const d3s = [300 - TVA_PRES_M, 300, 300 + TVA_PRES_M], d5s = [500 - TVA_PRES_M, 500, 500 + TVA_PRES_M];
-    for (const d3 of d3s) for (const d5 of d5s) if (!T.pres && await cas(d3, d5) !== T.cas) T.pres = true;
-    T.parcelles = []; if (T.cas === 2 || T.cas === 3) for (const p of parcelles || []) { const K = []; for (const d of d3s) K.push(await classe(p.anneau, d)); T.parcelles.push({ ref: p.ref, ou: K[1], pres: K[0] !== K[1] || K[2] !== K[1] }); }
+    const d3s = [300 - TVA_PRES_M, 300, 300 + TVA_PRES_M], cas = async d => ({ dedans: 1, coupee: 2, dehors: 4 })[await classe(site, d)];
+    T.cas = await cas(300); T.part = 1 - Math.min(1, await hors(site, N, 300) / aireSite); T.pres = false;
+    for (const d of d3s) if (!T.pres && await cas(d) !== T.cas) T.pres = true;
+    T.parcelles = []; if (T.cas === 2) for (const p of parcelles || []) { const K = []; for (const d of d3s) K.push(await classe(p.anneau, d)); T.parcelles.push({ ref: p.ref, ou: K[1], pres: K[0] !== K[1] || K[2] !== K[1] }); }
     return T;
   }
   return { recherche, urbanisme, risques, sols, tva, neufPoints, TVA_PRES_M };
 })();
 
 // Volet « Avant d'acheter » (2.3), seconde moitié : ce que l'utilisateur voit, écran Site, volet de droite (maquettes validées : docs/a_valider/verdict/).
+// 2.3.1 : fermé au départ, une seule ligne sous la commune dit le compte et l'ouvre au même endroit. Les thèmes sans résultat tiennent sur une seule ligne.
 // Trois états seulement : « Peut bloquer » (une donnée officielle ou la lecture de l'utilisateur dit « interdit »), « À vérifier », « Rien trouvé dans les
 // sources lues ». La TVA réduite est à part, sans état. Jamais « conforme », « constructible » ni « aucun risque ». Le nom d'une zone est montré, jamais interprété.
 const AVANT = window.AVANT = (() => {
   const L = AVANT_LIRE, ETATS = [['bloquer', 'Peut bloquer'], ['verifier', 'À vérifier'], ['rien', 'Rien trouvé dans les sources lues']], AVIS = { interdit: 'Interdit', conditions: 'Sous conditions', autorise: 'Autorisé' };
-  const VOIE_500_FIN = new Date(2027, 0, 1);   // § 87 du BOFiP du 21/10/2026 : permis déposé au plus tard le 31/12/2026
   const BOFIP = 'https://bofip.impots.gouv.fr/doctrine/pgp/2504-PGP', GPU_MUET = 'le Géoportail de l\'urbanisme n\'a pas répondu', ouverts = new Set(), gardees = new Map();
-  let R = null, delai = 0;
+  let R = null, delai = 0, deplie = false;
   const bas = t => t.charAt(0).toLowerCase() + t.slice(1), haut = t => t.charAt(0).toUpperCase() + t.slice(1), s = n => n > 1 ? 's' : '', et = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
   const cite = t => `«\u00a0${esc(t)}\u00a0»`, citation = (t, suite) => `<p class="avCite">${cite(t)}${suite ? ', ' + suite : ''}</p>`, lien = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : '';
   const pct = p => p >= 0.9995 ? 'tout le site' : p < 0.01 ? 'moins de 1\u00a0% du site' : Math.min(99, Math.round(p * 100)) + '\u00a0% du site';
@@ -9337,13 +9339,13 @@ const AVANT = window.AVANT = (() => {
   }
 
   // ---------- les lignes ----------
-  const OFFICIEL = { interdit: 'Interdit d\'après les données officielles', conditions: 'Sous conditions, à lire dans le règlement', autorise: 'Ni interdit ni sous conditions dans les données', contradiction: 'Données officielles contradictoires, règlement à lire', vide: 'Règlement à lire, l\'outil n\'a pas la réponse' };
+  const OFFICIEL = { interdit: 'Interdit d\'après les données officielles', conditions: 'Sous conditions, à lire dans le règlement', autorise: 'Ni interdit ni sous conditions dans les données', contradiction: 'Données officielles contradictoires, règlement à lire', vide: 'Règlement à lire' };
   function ligneLogement(U) {
     const Z = U.zones.L.filter(z => z.part >= DONNEES_SITE.SEUIL_PART), petites = U.zones.L.filter(z => z.part < DONNEES_SITE.SEUIL_PART), T = lectures(), orphelines = Object.values(T).filter(l => !U.zones.L.some(z => z.libelle === l.libelle));
     const E = Z.map(z => { const l = T[z.libelle], bon = l && valable(l, z), pire = z.dit === 'interdit' || (bon && l.avis === 'interdit') ? 'bloquer' : z.dit === 'autorise' && !(l && !bon) && !(bon && l.avis === 'conditions') ? 'rien' : 'verifier';
       return { z, l, bon, pire, mot: [z.dit === 'vide' && l ? '' : OFFICIEL[z.dit], l ? bon ? texteLecture(l) : 'Votre lecture est à relire' : ''].filter(Boolean).join('. ') }; });
     const sans = U.zones.sans >= DONNEES_SITE.SEUIL_PART, etat = E.some(e => e.pire === 'bloquer') ? 'bloquer' : !sans && !U.partiel.has('zone') && E.length && E.every(e => e.pire === 'rien') ? 'rien' : 'verifier';
-    const nom = z => `${z.nom ? cite(z.nom) + ' (' + esc(z.libelle) + ')' : 'Zone ' + esc(z.libelle)}, ${pct(z.part)}`, meme = E.every(e => e.mot === E[0].mot);
+    const nom = z => `${z.nom ? cite(z.nom) : 'Zone ' + esc(z.libelle)}, ${pct(z.part)}`, meme = E.every(e => e.mot === E[0].mot);
     const phrase = (meme && E.length ? [E[0].mot, ...E.map(e => nom(e.z))] : E.map(e => `${nom(e.z)}\u00a0: ${bas(e.mot)}`)).concat(sans && E.length ? [`${pct(U.zones.sans)} sans zone publiée`] : [], U.partiel.has('zone') ? ['Réponse incomplète du Géoportail'] : [], orphelines.length ? [`${orphelines.length} autre${s(orphelines.length)} lecture${s(orphelines.length)} à relire`] : []);
     const liens = [...new Set(Z.map(z => z.reglement).filter(Boolean))];
     const unSeul = Z.length > 1 && E.every(e => e.z.dit === 'vide'), VIDE = 'Les données officielles ne disent pas si le logement est autorisé. À lire dans le règlement\u00a0: ce qui est interdit et ce qui est soumis à conditions.';   // deux zones muettes : la même phrase une seule fois
@@ -9351,19 +9353,15 @@ const AVANT = window.AVANT = (() => {
         interdit: `Destinations interdites dans les données\u00a0: ${cite(z.mot)}${z.autres > 0 ? ` et ${z.autres} autre${s(z.autres)}` : ''}. À lire aussi\u00a0: les exceptions.`, conditions: `Les données officielles disent ${cite(z.mot)} sous conditions. Elles sont dans le règlement.`,
         autorise: `Les données officielles disent ${cite(z.mot)} autorisé${z.mot === 'Habitation' ? 'e' : ''}. Hauteur, emprise et autres règles restent à lire.`, contradiction: 'Les données officielles se contredisent sur le logement dans cette zone. Le règlement tranche.' }[z.dit];
       const relire = l && !e.bon ? `<p class="avRelire">À relire\u00a0: vous aviez noté «\u00a0${AVIS[l.avis]}\u00a0»${l.page ? ', p.\u00a0' + esc(l.page) : ''}, le ${esc(l.date)}. Le document a changé depuis.</p>` : '';
-      return `<div class="avZone" data-zone="${esc(z.libelle)}"><p><b>Zone ${esc(z.libelle)}</b>${Z.length > 1 ? ', ' + pct(z.part) : ''}</p>${dit ? `<p>${dit}</p>` : ''}${relire}<div class="avLecture" role="group" aria-label="Ma lecture du règlement, zone ${esc(z.libelle)}"><span class="avMot">Ma lecture</span><span class="avChoix">`
+      return `<div class="avZone" data-zone="${esc(z.libelle)}"><p><b>Zone ${esc(z.libelle)}</b>${z.nom ? ', ' + cite(z.nom) : ''}${Z.length > 1 ? ', ' + pct(z.part) : ''}</p>${dit ? `<p>${dit}</p>` : ''}${relire}<div class="avLecture" role="group" aria-label="Ma lecture du règlement, zone ${esc(z.libelle)}"><span class="avMot">Ma lecture</span><span class="avChoix">`
         + Object.entries(AVIS).map(([k, t]) => { const a = !!(e.bon && l.avis === k); return `<button type="button" class="petit${a ? ' actif' : ''}" data-avis="${k}" aria-pressed="${a}"${a ? ' title="Cliquez encore pour retirer la note"' : ''}>${t}</button>`; }).join('')
         + `</span>${l ? `<label class="avPage">Page du règlement<input data-page maxlength="12" inputmode="numeric" autocomplete="off" value="${esc(l.page)}"></label>` : ''}</div></div>`; };
+    const V = [...new Set(Z.map(z => DONNEES_SITE.versionDocument(z.version)).filter(Boolean))];
+    const document_ = E.length ? `<p>${Z.length > 1 ? 'Chaque zone a ses propres règles\u00a0: hauteur, emprise, logement.' : sans ? '' : 'Le site suit un seul règlement de zone.'}${V.length ? ` Document du ${et(V)} au Géoportail de l'urbanisme.` : ''}</p>` : '';
     const detail = E.length ? (unSeul ? `<p>${VIDE}</p>` : '') + liens.map(u => `<p>${reglement(u, liens.length > 1 ? ', zone ' + et(Z.filter(z => z.reglement === u).map(z => z.libelle)) : '')}</p>`).join('') + E.map(bloc).join('')
       : '<p>Le Géoportail de l\'urbanisme ne donne aucune zone ici. La commune peut avoir une carte communale ou suivre les règles nationales.</p>';
-    return { id: 'logement', titre: 'Logement', etat, phrase: E.length ? phrase : ['Pas de plan local publié, à voir avec la mairie', ...phrase], detail: detail + (petites.length ? `<p>Touche aussi, pour moins de 1\u00a0%\u00a0: ${petites.map(z => esc(z.libelle)).join(', ')}.</p>` : '')
+    return { id: 'logement', titre: 'Logement', etat, phrase: E.length ? phrase : ['Pas de plan local publié, à voir avec la mairie', ...phrase], manque: U.partiel.has('zone') ? 'logement lu en partie' : '', relecture: orphelines.length ? `${orphelines.length} autre${s(orphelines.length)} lecture${s(orphelines.length)} à relire` : '', detail: detail + document_ + (petites.length ? `<p>Touche aussi, pour moins de 1\u00a0%\u00a0: ${petites.map(z => esc(z.libelle)).join(', ')}.</p>` : '')
       + orphelines.map(l => `<p class="avRelire">À relire\u00a0: vous aviez noté «\u00a0${AVIS[l.avis]}\u00a0»${l.page ? ', p.\u00a0' + esc(l.page) : ''}, pour la zone ${esc(l.libelle)}. Elle n'est plus sur ce site. <button type="button" class="lienTexte" data-oublier="${esc(l.libelle)}">Retirer cette note</button></p>`).join('') };
-  }
-  function ligneZones(U) {
-    const Z = U.zones.L.filter(z => z.part >= DONNEES_SITE.SEUIL_PART); if (!Z.length) return null;
-    const une = Z.length === 1 && U.zones.sans < DONNEES_SITE.SEUIL_PART, V = [...new Set(Z.map(z => DONNEES_SITE.versionDocument(z.version)).filter(Boolean))], n = ['', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six'][Z.length] || Z.length;
-    return { id: 'zones', titre: une || Z.length === 1 ? 'Zones' : `Site sur ${n} zones`, etat: une && !U.partiel.has('zone') ? 'rien' : 'verifier', phrase: [une ? `Une seule zone sur tout le site\u00a0: ${esc(Z[0].libelle)}` : Z.map(z => `${esc(z.libelle)} ${pct(z.part).replace(' du site', '')}`).join(', ') + (U.zones.sans >= DONNEES_SITE.SEUIL_PART ? `, sans zone publiée ${pct(U.zones.sans).replace(' du site', '')}` : '')],
-      detail: `<p>${une ? 'Le site suit un seul règlement de zone.' : 'Chaque zone a ses propres règles\u00a0: hauteur, emprise, logement.'}</p>` + Z.map(z => citation(z.nom || z.libelle, `${esc(z.libelle)}, ${pct(z.part)}`)).join('') + (V.length ? `<p>Document du ${et(V)} au Géoportail de l'urbanisme.</p>` : '') };
   }
   const GENRES = { boise: 'espace boisé classé', reserve: 'emplacement réservé', mixite: 'mixité sociale' };
   const ou = o => o.forme === 'surface' ? pct(o.part) : o.forme === 'ligne' ? `une ligne de ${fr(Math.round(o.m))}\u00a0m sur le site` : `${o.n} point${s(o.n)} sur le site`;
@@ -9371,7 +9369,7 @@ const AVANT = window.AVANT = (() => {
   const liste = (l, f, max = 6) => l.slice(0, max).map(f).join('') + (l.length > max ? `<details class="avSuite"><summary>Voir les ${l.length - max} autres</summary>${l.slice(max).map(f).join('')}</details>` : '');
   function ligneProtections(U) {
     const P = U.protections, partiel = U.partiel.has('prot'), G = Object.keys(GENRES).map(g => [g, P.filter(o => o.genre === g)]).filter(([, l]) => l.length);
-    return { id: 'protections', titre: 'Protections du PLU', etat: P.length || partiel ? 'verifier' : 'rien', phrase: P.length ? [haut(G.map(([g, l]) => { const m = Math.max(...l.map(o => o.part || 0)); return GENRES[g] + (l.length === 1 && l[0].part ? ` (${pct(m)})` : l.length > 1 ? ` (${l.length})` : ''); }).join(', '))] : [partiel ? 'Réponse incomplète du Géoportail' : 'Ni espace boisé classé, ni emplacement réservé, ni mixité sociale dans les fichiers publiés ici'],
+    return { id: 'protections', titre: 'Protections du PLU', manque: partiel ? 'protections du PLU lues en partie' : '', etat: P.length || partiel ? 'verifier' : 'rien', phrase: P.length ? [haut(G.map(([g, l]) => { const m = Math.max(...l.map(o => o.part || 0)); return GENRES[g] + (l.length === 1 && l[0].part ? ` (${pct(m)})` : l.length > 1 ? ` (${l.length})` : ''); }).join(', '))] : [partiel ? 'Réponse incomplète du Géoportail' : 'Ni espace boisé classé, ni emplacement réservé, ni mixité sociale dans les fichiers publiés ici'],
       detail: P.length ? '<p>Texte officiel, à lire dans le plan local d\'urbanisme (PLU)\u00a0:</p>' + G.map(([g, l]) => `<p>${haut(GENRES[g])}</p>` + liste(l, o => citation(o.texte || 'sans nom dans les données', ou(o)))).join('') + [...new Set(P.map(o => o.lien).filter(Boolean))].slice(0, 3).map(u => `<p>${/reglement/i.test(u) ? reglement(u) : lien(u, 'Ouvrir le document')}</p>`).join('') : '<p>Le plan peut contenir d\'autres protections (patrimoine, vues, alignements), que l\'outil ne lit pas.</p>' };
   }
   // Noms simples des servitudes, d'après les catégories du Géoportail de l'urbanisme. Un code absent de la liste est écrit tel quel.
@@ -9382,31 +9380,31 @@ const AVANT = window.AVANT = (() => {
     const S = U.servitudes, partiel = U.partiel.has('serv'), G = new Map(); for (const o of S) { const k = o.type === 'ac1' && o.dessus ? 'mh' : o.type; if (!G.has(k)) G.set(k, []); G.get(k).push(o); }
     const rang = k => (ORDRE.indexOf(k) + 1) || 99, K = [...G.keys()].sort((a, b) => rang(a) - rang(b) || a.localeCompare(b)), nom = (k, l) => k === 'mh' ? 'monument historique sur le site' : k === 'ac1' ? (l.length > 1 ? `abords de ${l.length} monuments` : 'abords d\'un monument') : SERVITUDES[k] || 'servitude ' + k.toUpperCase();
     const mots = [...new Set(K.map(k => nom(k, G.get(k))))], peu = S.length && S.every(o => o.forme === 'surface' && o.part < 0.01);
-    return { id: 'servitudes', titre: 'Servitudes', etat: S.length || partiel ? 'verifier' : 'rien', phrase: S.length ? [haut(mots.join(', ')) + (peu ? ', sur moins de 1\u00a0% du site' : '')] : [partiel ? 'Réponse incomplète du Géoportail' : 'Aucune dans les fichiers publiés ici'],
+    return { id: 'servitudes', titre: 'Servitudes', manque: partiel ? 'servitudes lues en partie' : '', etat: S.length || partiel ? 'verifier' : 'rien', phrase: S.length ? [haut(mots.join(', ')) + (peu ? ', sur moins de 1\u00a0% du site' : '')] : [partiel ? 'Réponse incomplète du Géoportail' : 'Aucune dans les fichiers publiés ici'],
       detail: S.length ? K.map(k => `<p>${haut(nom(k, G.get(k)))}</p>` + liste(G.get(k), o => citation(o.texte || 'sans nom dans les données', ou(o) + (o.lien ? ', ' + lien(o.lien, 'acte') : '')), 4)).join('') : '<p>Toutes les servitudes ne sont pas publiées au Géoportail de l\'urbanisme. La mairie a la liste complète.</p>' };
   }
   function ligneRisques(K) {
     const C = K.trouves.filter(x => x.compte), A = K.trouves.filter(x => !x.compte), entier = K.n === 9, court = x => x.k === 'retraitGonflementArgile' ? 'argile (risque important)' : bas(x.nom).replace('foret', 'forêt');
     const ou9 = x => x.points.length === K.n ? '' : !x.points.includes(0) ? `au bord seulement, ${x.points.length} point${s(x.points.length)} sur ${K.n}` : `${x.points.length} point${s(x.points.length)} sur ${K.n}`;
-    return { id: 'risques', titre: 'Risques', etat: C.length || !entier ? 'verifier' : 'rien', relire: !entier, phrase: [...(C.length ? [haut([...new Set(C.map(court))].join(', '))] : []), ...(!entier ? [`${K.n} point${s(K.n)} lu${s(K.n)} sur 9, réponse incomplète de Géorisques`] : !C.length ? ['Rien aux 9 points lus, centre et bords'] : [])],
+    return { id: 'risques', titre: 'Risques', manque: entier ? '' : 'risques lus en partie', etat: C.length || !entier ? 'verifier' : 'rien', relire: !entier, phrase: [...(C.length ? [haut([...new Set(C.map(court))].join(', '))] : []), ...(!entier ? [`${K.n} point${s(K.n)} lu${s(K.n)} sur 9, réponse incomplète de Géorisques`] : !C.length ? ['Rien aux 9 points lus, centre et bords'] : [])],
       detail: '<p>D\'après Géorisques, au centre et aux bords du site' + (C.length ? '\u00a0:</p>' + C.map(x => citation(x.nom + '\u00a0: ' + x.statut, ou9(x))).join('') : '.</p>')
         + (A.length ? '<p>Écrits ici sans compter\u00a0: séisme, radon, remontée de nappe, argile faible ou modérée, «\u00a0Risque Inconnu\u00a0».</p>' + A.map(x => citation(x.nom + '\u00a0: ' + x.statut, ou9(x))).join('') : '') + `<p>${lien(K.rapport || 'https://www.georisques.gouv.fr/', K.rapport ? 'Ouvrir le rapport officiel' : 'Ouvrir le site Géorisques')}</p>` };
   }
   const SOLS = { conclusions_sis: ['secteur d\'information sur les sols (SIS)', 'secteurs d\'information sur les sols (SIS)'], instructions: ['site pollué ou à surveiller par l\'État', 'sites pollués ou à surveiller par l\'État'], casias: ['ancien site industriel', 'anciens sites industriels'] };
   function ligneSols(S) {
     const manque = S.rate.length || S.partiel, G = Object.keys(SOLS).map(q => [q, S.L.filter(x => x.quoi === q)]).filter(([, l]) => l.length);
-    return { id: 'sols', titre: 'Sols pollués', etat: S.L.length || manque ? 'verifier' : 'rien', relire: !!S.rate.length, phrase: [...(G.length ? [G.map(([q, l]) => `${l.length} ${SOLS[q][l.length > 1 ? 1 : 0]}`).join(', ') + ' sur le terrain'] : []), ...(manque ? ['Réponse incomplète de Géorisques'] : !G.length ? ['Aucun site connu sur le terrain'] : [])],
+    return { id: 'sols', titre: 'Sols pollués', manque: manque ? 'sols pollués lus en partie' : '', etat: S.L.length || manque ? 'verifier' : 'rien', relire: !!S.rate.length, phrase: [...(G.length ? [G.map(([q, l]) => `${l.length} ${SOLS[q][l.length > 1 ? 1 : 0]}`).join(', ') + ' sur le terrain'] : []), ...(manque ? ['Réponse incomplète de Géorisques'] : !G.length ? ['Aucun site connu sur le terrain'] : [])],
       detail: G.length ? G.map(([q, l]) => liste(l, x => `<p class="avCite">${x.nom ? cite(x.nom) : x.adresse ? haut(esc(x.adresse.replace(/\s*;\s*/g, ', '))) : haut(SOLS[q][0])}${x.statut ? ', ' + bas(esc(x.statut)) : ''}${x.lien ? ', ' + lien(x.lien, 'fiche') : ''}</p>`)).join('') + '<p>La position d\'un ancien site industriel est parfois approximative.</p>' : '<p>Un terrain absent des listes de Géorisques peut quand même être pollué.</p>' };
   }
-  const muette = (id, titre, phrase, detail) => ({ id, titre, etat: 'verifier', relire: true, phrase: [phrase], detail });
+  const muette = (id, titre, phrase, detail, manque = `${bas(titre)} non lus`) => ({ id, titre, etat: 'verifier', relire: true, phrase: [phrase], detail, manque });
   function lignes() {
     const { U, K, S } = R, T = []; if (U) {
       const m = U.muet, GEOP = `<p>L'outil ne sait pas ce que disent les règles ici.${Object.keys(lectures()).length ? ' Vos lectures sont gardées.' : ''}</p><p>${lien('https://www.geoportail-urbanisme.gouv.fr/', 'Ouvrir le Géoportail de l\'urbanisme')}</p>`;
-      if (m.size === 3) T.push(muette('gpu', 'Logement, zones, protections, servitudes', 'Non lus, ' + GPU_MUET, GEOP));
+      if (m.size === 3) T.push(muette('gpu', 'Logement, protections, servitudes', 'Non lus, ' + GPU_MUET, GEOP, 'logement, protections et servitudes non lus'));
       else {
-        if (m.has('zone')) T.push(muette('logement', 'Logement et zones', 'Non lus, ' + GPU_MUET, GEOP)); else T.push(ligneLogement(U), ligneZones(U));
-        if (m.has('prot')) T.push(muette('protections', 'Protections du PLU', 'Non lues, ' + GPU_MUET, GEOP)); else if (m.has('zone') || U.zones.L.length || U.protections.length) T.push(ligneProtections(U));   // sans plan local, une seule ligne le dit
-        T.push(m.has('serv') ? muette('servitudes', 'Servitudes', 'Non lues, ' + GPU_MUET, GEOP) : ligneServitudes(U));
+        if (m.has('zone')) T.push(muette('logement', 'Logement', 'Non lu, ' + GPU_MUET, GEOP, 'logement non lu')); else T.push(ligneLogement(U));
+        if (m.has('prot')) T.push(muette('protections', 'Protections du PLU', 'Non lues, ' + GPU_MUET, GEOP, 'protections du PLU non lues')); else if (m.has('zone') || U.zones.L.length || U.protections.length) T.push(ligneProtections(U));   // sans plan local, une seule ligne le dit
+        T.push(m.has('serv') ? muette('servitudes', 'Servitudes', 'Non lues, ' + GPU_MUET, GEOP, 'servitudes non lues') : ligneServitudes(U));
       }
     }
     const G = '<p>L\'outil ne sait pas s\'il y a un risque ici.</p><p>' + lien('https://www.georisques.gouv.fr/', 'Ouvrir le site Géorisques') + '</p>', non = 'Géorisques n\'a pas répondu';
@@ -9415,36 +9413,46 @@ const AVANT = window.AVANT = (() => {
     return T.filter(Boolean);
   }
 
-  // ---------- TVA réduite : quatre cas (BOI-TVA-IMM-20-20-20, § 32, 50 et 60) ----------
+  // ---------- TVA réduite : trois cas (BOI-TVA-IMM-20-20-20, § 32 et 60) ----------
   function ligneTva(T) {
-    if (T.muet) return { id: 'tva', titre: 'TVA réduite', relire: true, phrase: ['Non lue, la Caisse des Dépôts n\'a pas répondu'], detail: '<p>L\'outil ne sait pas si un quartier prioritaire est proche.</p>' };
-    const Q = T.proche, d = Q ? Q.m < 1 ? `Le site touche le quartier prioritaire ${cite(Q.nom)} ou il est dedans.` : `Quartier prioritaire le plus proche\u00a0: ${cite(Q.nom)}, à ${fr(Math.round(Q.m))}\u00a0m.` : 'Aucun quartier prioritaire à moins de 4\u00a0km.', partage = T.cas === 2 || T.cas === 3;
-    const phrase = T.cas === 1 ? ['Possible, sous conditions. Tout le site est dans un quartier prioritaire ou à moins de 300\u00a0m'] : T.cas === 4 ? ['Pas à ce titre\u00a0: aucun quartier prioritaire à moins de 300\u00a0m'] : [`${haut(pct(T.part))} à moins de 300\u00a0m d'un quartier prioritaire. Les logements doivent être entièrement à moins de 300\u00a0m`];
+    if (T.muet) return { id: 'tva', titre: 'TVA réduite', relire: true, manque: 'TVA réduite non lue', phrase: ['Non lue, la Caisse des Dépôts n\'a pas répondu'], detail: '<p>L\'outil ne sait pas si un quartier prioritaire est proche.</p>' };
+    const Q = T.proche, d = Q ? Q.m < 1 ? `Le site touche le quartier prioritaire ${cite(Q.nom)} ou il est dedans.` : `Quartier prioritaire le plus proche\u00a0: ${cite(Q.nom)}, à ${fr(Math.round(Q.m))}\u00a0m.` : 'Aucun quartier prioritaire à moins de 4\u00a0km.', partage = T.cas === 2;
+    const phrase = T.cas === 1 ? ['Possible, sous conditions\u00a0: tout le site à moins de 300\u00a0m'] : T.cas === 4 ? ['Pas à ce titre\u00a0: aucun quartier prioritaire à moins de 300\u00a0m'] : [`${haut(pct(T.part))} à moins de 300\u00a0m d'un quartier prioritaire`];
     const refs = f => [...new Set((T.parcelles || []).filter(f).map(p => p.ref))].sort(comparerRefParcelle), P = k => refs(p => p.ou === k), pres = refs(p => p.pres);
     const D = [`<p>${d}</p>`];
     if (partage) {
       D.push(T.parcelles.length ? '<p>Parcelles par rapport à la limite des 300\u00a0m\u00a0:</p><dl class="avParcelles">' + [['dedans', 'Dedans'], ['coupee', 'Coupées'], ['dehors', 'Dehors']].map(([k, t]) => `<div><dt>${t}</dt><dd>${P(k).map(x => esc(x).replace(/ /g, '\u00a0')).join(', ') || 'aucune'}</dd></div>`).join('') + '</dl>' : `<p>${T.sansParcelles === 'dessin' ? 'Site dessiné\u00a0: l\'outil ne connaît pas ses parcelles.' : 'Parcelles non lues, l\'IGN n\'a pas répondu.'}</p>`);
       D.push('<p><b>Un même projet avec des logements dedans et dehors peut perdre le taux réduit. À confirmer avec le service des impôts.</b> C\'est une lecture du texte (§\u00a060), pas une certitude. La condition porte sur les bâtiments, pas sur les parcelles.</p>');
-      D.push(new Date() < VOIE_500_FIN ? `<p>Autre voie, à vérifier\u00a0: l'ensemble immobilier entier à moins de 500\u00a0m, si le quartier a un contrat de ville et une convention de renouvellement urbain. Le permis doit être déposé au plus tard le 31/12/2026 (§\u00a087).${T.cas === 3 ? ' Ce site dépasse 500\u00a0m\u00a0: par cette voie, un seul logement au-delà de 500\u00a0m, même en partie, fait perdre le taux réduit à tout l\'ensemble.' : ''}</p>`
-        : '<p>L\'autre voie, l\'ensemble immobilier entier à moins de 500\u00a0m, demandait un permis déposé au plus tard le 31/12/2026 (§\u00a087 du texte lu le 29/12/2026). À vérifier\u00a0: cette date a pu être prolongée.</p>');
     }
-    if (T.pres || pres.length) D.push(`<p class="avRelire">${T.pres ? `La limite des ${T.cas === 1 || T.cas === 4 ? '300' : '300 ou des 500'}\u00a0m passe tout près du bord du site\u00a0: à ${L.TVA_PRES_M}\u00a0m près, la réponse change.` : ''}${pres.length ? ` À ${L.TVA_PRES_M}\u00a0m près, la réponse change pour ${pres.length > 1 ? 'les parcelles' : 'la parcelle'} ${et(pres.map(esc))}.` : ''} Quand la limite du quartier est une rue, les 300\u00a0m partent de l'axe de la rue.</p>`);
-    else if (partage) D.push('<p>Quand la limite du quartier est une rue, les 300\u00a0m partent de l\'axe de la rue.</p>');
-    if (T.cas !== 4) D.push('<p>Conditions à réunir\u00a0: logements vendus en accession à la résidence principale, acheteurs sous les plafonds de ressources, prix sous les plafonds, quartier avec un contrat de ville.</p>');
+    if (T.pres || pres.length) D.push(`<p class="avRelire">${T.pres ? `La limite des 300\u00a0m passe tout près du bord du site\u00a0: à ${L.TVA_PRES_M}\u00a0m près, la réponse change.` : ''}${pres.length ? ` À ${L.TVA_PRES_M}\u00a0m près, la réponse change pour ${pres.length > 1 ? 'les parcelles' : 'la parcelle'} ${et(pres.map(esc))}.` : ''} Quand la limite du quartier est une rue, les 300\u00a0m partent de l'axe de la rue.</p>`);
+    if (T.cas !== 4) D.push('<p>Conditions à réunir\u00a0: logements entièrement à moins de 300\u00a0m, vendus en accession à la résidence principale, acheteurs sous les plafonds de ressources, prix sous les plafonds, quartier avec un contrat de ville.</p>');
     D.push(`<p>${lien(BOFIP, 'Ouvrir le texte de l\'administration fiscale')}</p>`);
-    return { id: 'tva', titre: 'TVA réduite', phrase, detail: D.join(''), relire: partage && T.sansParcelles === 'panne' };
+    return { id: 'tva', titre: 'TVA réduite', manque: partage && T.sansParcelles === 'panne' ? 'parcelles non lues pour la TVA réduite' : '', phrase, detail: D.join(''), relire: partage && T.sansParcelles === 'panne' };
   }
 
   // ---------- écran ----------
-  const html = l => `<div class="avLigne${ouverts.has(l.id) ? ' ouverte' : ''}" data-ligne="${l.id}"><button type="button" class="avTete" aria-expanded="${ouverts.has(l.id)}"><b>${esc(l.titre)}</b>${l.phrase.map(p => `<span>${p}</span>`).join('')}</button>${l.relire ? '<button type="button" class="petit avEncore">Réessayer</button>' : ''}<div class="avDetail"${ouverts.has(l.id) ? '' : ' hidden'}>${l.detail}</div></div>`;
-  function compte(T, muetTva) { const fin = muetTva ? ', TVA réduite non lue' : '', b = T.filter(l => l.etat === 'bloquer').length, v = T.filter(l => l.etat === 'verifier').length; return b ? `${b} point${s(b)} ${b > 1 ? 'peuvent' : 'peut'} bloquer${v ? `, ${v} à vérifier` : ''} avant d'acheter${fin}` : v ? `${v} point${s(v)} à vérifier avant d'acheter${fin}` : 'Rien trouvé dans les sources lues' + fin; }
+  const bouton = (id, contenu) => `<button type="button" class="avTete" aria-expanded="${ouverts.has(id)}">${contenu}</button>`;
+  const titre = l => `<b>${esc(l.titre)}</b>${l.phrase.map(p => `<span>${p}</span>`).join('')}`;
+  const html = l => `<div class="avLigne${ouverts.has(l.id) ? ' ouverte' : ''}" data-ligne="${l.id}">${bouton(l.id, titre(l))}${l.relire ? '<button type="button" class="petit avEncore">Réessayer</button>' : ''}<div class="avDetail"${ouverts.has(l.id) ? '' : ' hidden'}>${l.detail}</div></div>`;
+  // Les thèmes sans résultat : une seule ligne, leur détail à un clic
+  const riens = L_ => `<div class="avLigne avRiens${ouverts.has('rien') ? ' ouverte' : ''}">${bouton('rien', `<span>Rien trouvé dans les sources lues\u00a0: ${L_.map(l => bas(l.titre)).join(', ')}</span>${L_.map(l => l.relecture ? `<span class="avRelire">${l.relecture}</span>` : '').join('')}`)}<div class="avDetail"${ouverts.has('rien') ? '' : ' hidden'}>${L_.map(l => `<div class="avLigne" data-ligne="${l.id}"><p class="avTete">${titre(l)}</p><div class="avDetail">${l.detail}</div></div>`).join('')}</div></div>`;
+  const groupe = (e, t) => `<div class="avGroupe" data-etat="${e}">${t}</div>`;
+  // La ligne fermée : le compte, puis ce qui n'a pas été lu. Une lecture manquante n'est jamais « rien trouvé ».
+  function compte(T, tva) {
+    const b = T.filter(l => l.etat === 'bloquer').length, v = T.filter(l => l.etat === 'verifier').length, manque = [...T, ...(tva ? [tva] : [])].map(l => l.manque).filter(Boolean);
+    const dit = b ? `${b} point${s(b)} ${b > 1 ? 'peuvent' : 'peut'} bloquer${v ? `, ${v} à vérifier` : ''}` : v ? `${v} point${s(v)} à vérifier avant d'acheter` : manque.length ? '' : 'Rien trouvé dans les sources lues';
+    return { texte: haut([dit, ...manque].filter(Boolean).join(', ')), etat: b ? 'bloquer' : v || manque.length ? 'verifier' : 'rien' };
+  }
   function ecrire() {
-    const z = $('avant'), r = $('avantResume'); z.hidden = r.hidden = !ETAT.site; if (!ETAT.site) { $('avantLignes').innerHTML = ''; return; }
-    const ici = R && R.cle === JSON.stringify(ETAT.site), T = ici ? lignes() : [], fini = ici && R.date, a = document.activeElement, dans = a && z.contains(a) ? { l: (a.closest('[data-ligne]') || {}).dataset?.ligne, z: (a.closest('[data-zone]') || {}).dataset?.zone, q: a.dataset.avis ? `[data-avis="${a.dataset.avis}"]` : 'page' in a.dataset ? '[data-page]' : '.avTete', v: a.value } : null;
-    r.textContent = fini ? compte(T, R.T && R.T.muet) : gesteVu ? 'Avant d\'acheter\u00a0: lecture en cours…' : 'Avant d\'acheter';
-    $('avantLignes').innerHTML = ETATS.map(([e, t]) => { const l = T.filter(x => x.etat === e); return l.length ? `<div class="avGroupe"><span class="avEtat ${e}">${t}</span>${l.map(html).join('')}</div>` : ''; }).join('') + (fini ? '' : `<p class="aide avAttente">${gesteVu ? 'Lecture des sources officielles…' : 'Les sources officielles seront lues à votre premier clic.'}</p>`) + (ici && R.T ? `<div class="avGroupe avTva">${html(ligneTva(R.T))}</div>` : '');
+    const z = $('avant'), r = $('avantResume'); if (!ETAT.site) { deplie = false; ouverts.clear(); }
+    r.hidden = !ETAT.site; z.hidden = !ETAT.site || !deplie; r.setAttribute('aria-expanded', String(deplie)); if (!ETAT.site) { $('avantLignes').innerHTML = ''; return; }
+    const ici = R && R.cle === JSON.stringify(ETAT.site), T = ici ? lignes() : [], fini = ici && R.date, tva = ici && R.T ? ligneTva(R.T) : null, a = document.activeElement, dans = a && z.contains(a) ? { l: (a.closest('[data-ligne]') || {}).dataset?.ligne, z: (a.closest('[data-zone]') || {}).dataset?.zone, q: a.dataset.avis ? `[data-avis="${a.dataset.avis}"]` : 'page' in a.dataset ? '[data-page]' : '.avTete', v: a.value } : null;
+    const c = fini ? compte(T, tva) : { texte: gesteVu ? 'Avant d\'acheter\u00a0: lecture en cours…' : 'Avant d\'acheter', etat: '' };
+    r.textContent = c.texte; r.className = 'avResume ' + c.etat;
+    const rien = T.filter(x => x.etat === 'rien');
+    $('avantLignes').innerHTML = ETATS.slice(0, 2).map(([e, t]) => { const l = T.filter(x => x.etat === e); const seul = e === 'verifier' && !T.some(x => x.etat === 'bloquer'); return l.length ? groupe(e, `${seul ? '' : `<span class="avEtat ${e}">${t}</span>`}${l.map(html).join('')}`) : ''; }).join('') + (rien.length ? groupe('rien', riens(rien)) : '') + (fini ? '' : `<p class="aide avAttente">${gesteVu ? 'Lecture des sources officielles…' : 'Les sources officielles seront lues à votre premier clic.'}</p>`) + (tva ? `<div class="avGroupe avTva">${html(tva)}</div>` : '');
     $('avantPied').textContent = fini ? `Lu le ${R.date}. Seule la mairie répond officiellement, avec un certificat d'urbanisme.` : '';
-    if (dans && dans.l) { const n = z.querySelector(`[data-ligne="${dans.l}"] ` + (dans.z && dans.q !== '.avTete' ? `[data-zone="${CSS.escape(dans.z)}"] ${dans.q}` : '.avTete')); if (n) { n.focus({ preventScroll: true }); if (dans.q === '[data-page]') n.value = dans.v; } }
+    if (dans && dans.l !== undefined) { const n = z.querySelector(`[data-ligne="${dans.l}"] ` + (dans.z && dans.q !== '.avTete' ? `[data-zone="${CSS.escape(dans.z)}"] ${dans.q}` : '.avTete')); if (n) { n.focus({ preventScroll: true }); if (dans.q === '[data-page]') n.value = dans.v; } }
   }
   async function parcellesTva() {
     if (selectionDuSite()) return ETAT.selectionParcelles.liste.map(p => ({ ref: p.ref || 'sans référence', anneau: p.anneau }));
@@ -9474,16 +9482,17 @@ const AVANT = window.AVANT = (() => {
   }
   const zoneDe = b => R && R.U && R.U.zones && R.U.zones.L.find(z => z.libelle === b.closest('[data-zone]').dataset.zone);
   $('avant').addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return; const l = b.closest('[data-ligne]');
-    if (b.classList.contains('avTete')) { const o = ouverts.has(l.dataset.ligne); ouverts[o ? 'delete' : 'add'](l.dataset.ligne); b.setAttribute('aria-expanded', String(!o)); l.classList.toggle('ouverte', !o); l.querySelector('.avDetail').hidden = o; }
+    const b = ev.target.closest('button'); if (!b) return; const l = b.closest('.avLigne');
+    if (b.classList.contains('avTete')) { const id = l.dataset.ligne || 'rien', o = ouverts.has(id); ouverts[o ? 'delete' : 'add'](id); b.setAttribute('aria-expanded', String(!o)); l.classList.toggle('ouverte', !o); l.querySelector('.avDetail').hidden = o; }
     else if (b.classList.contains('avEncore')) { if (R) { if (R.T && R.T.sansParcelles === 'panne') lectureParcelles = { cle: '', p: null }; lancer(R); } }
     else if (b.dataset.oublier) { const T = { ...lectures() }; delete T[b.dataset.oublier]; ETAT.lecturesPlu = T; enregistrer(); ecrire(); }
-    else if (b.dataset.avis) { const z = zoneDe(b), neuf = !lectures()[z.libelle]; noter(z, b.dataset.avis); const p = neuf && $('avant').querySelector(`[data-zone="${CSS.escape(z.libelle)}"] [data-page]`); if (p) p.focus(); }
+    else if (b.dataset.avis) { const z = zoneDe(b), neuf = !lectures()[z.libelle]; ouverts.add('logement'); if (b.closest('.avRiens') || z.dit === 'autorise') ouverts.add('rien'); noter(z, b.dataset.avis); const p = neuf && $('avant').querySelector(`[data-zone="${CSS.escape(z.libelle)}"] [data-page]`); if (p) p.focus(); }
   });
   $('avant').addEventListener('change', ev => { if (!('page' in ev.target.dataset)) return; const z = zoneDe(ev.target), l = z && lectures()[z.libelle]; if (l) { const v = ev.target.value.trim().replace(/^p(age|\.)?\s*/i, ''); valable(l, z) ? noter(z, null, v) : (ev.target.value = l.page); } });
-  $('avantResume').onclick = () => { $('avant').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  $('avantResume').onclick = () => { deplie = !deplie; ecrire(); };
   // Ce qui a été lu, pour le paquet de données (08e) et pour les tests
-  return { suivre, reponses: () => R ? [...R.recu].map(([cle, j]) => ({ cle, j })) : [], etat: () => ({ R, lignes: R ? lignes() : [], fini: !!(R && R.date) }) };
+  const fermer = () => { deplie = false; ouverts.clear(); ecrire(); };
+  return { suivre, fermer, reponses: () => R ? [...R.recu].map(([cle, j]) => ({ cle, j })) : [], etat: () => ({ R, lignes: R ? lignes() : [], fini: !!(R && R.date) }) };
 })();
 
 // Interface (suite de 08a) : cadrage, cases de l'étape 3, options() du dessin, QPV cliquables.
@@ -10866,6 +10875,7 @@ function enregistrer() {
 function restaurer(paquet) {
   let b = paquet; if (!b) try { b = JSON.parse(localStorage.getItem('cartes_adu_brouillon') || 'null'); } catch (e) { }
   if (!b) return;
+  if (window.AVANT) AVANT.fermer();   // 2.3.1 : « Avant d'acheter » est fermé à l'ouverture d'une opération
   if (b.v !== 2) b = { reglages: { largeur: b.largeur, format: b.format, fond: b.fond, attenuer: b.attenuer, coinLegende: b.coinLegende, cases: b.cases, champs: b.champs }, textes: b.champs, point: b.point, site: b.site, corrections: b.corrections, bandes: b.bandes };
   Object.assign(ETAT, { point: b.point, site: b.site, corrections: b.corrections || {}, bandes: b.bandes || [], cartouches: b.cartouches || [], deplacements: b.deplacements || { cle: '', map: {} }, masques: b.masques || [], lieuxCartes: b.lieuxCartes || {}, lignesCartes: b.lignesCartes || {}, nomLieux: '', nomsAffiches: b.nomsAffiches || {}, zacSaisies: b.zacSaisies || [], ruesChoisies: b.ruesChoisies || [], ruesMasquees: b.ruesMasquees || [], parcellesSite: b.parcellesSite || null, adresse: b.adresse || '', insee: b.insee || '', lecturesPlu: b.lecturesPlu || {},
     reglagesCartes: b.reglagesCartes || {}, cadrages: b.cadrages || {}, titres: b.titres || {}, groupesEteints: b.groupesEteints || {}, deplacementsCartes: b.deplacementsCartes || {} });
