@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.2.3",
-   "date": "28/12/2026",
+   "version": "2.3",
+   "date": "29/12/2026",
    "journal": [
+    {
+     "date": "29 décembre 2026",
+     "versions": [
+      {
+       "v": "2.3",
+       "resume": "Avant d'acheter : logement, protections, servitudes, risques et TVA réduite du site, avec le texte officiel.",
+       "detail": "Nouveau, « Avant d'acheter », à droite de l'écran Site : logement, zones, protections du PLU (plan local d'urbanisme), servitudes, risques, sols pollués et TVA (taxe sur la valeur ajoutée) réduite, avec le texte officiel et son lien. Vous pouvez y noter ce que dit le règlement et la page. Sur les cartes, un site sur deux zones montre les deux."
+      }
+     ]
+    },
     {
      "date": "28 décembre 2026",
      "versions": [
