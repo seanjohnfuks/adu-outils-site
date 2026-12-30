@@ -4,12 +4,17 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.3.1",
+   "version": "2.4",
    "date": "30/12/2026",
    "journal": [
     {
      "date": "30 décembre 2026",
      "versions": [
+      {
+       "v": "2.4",
+       "resume": "« Avant d'acheter » lit aussi le patrimoine et le paysage protégés, et la barre des fonds de carte est refaite.",
+       "detail": "« Avant d'acheter » lit aussi les protections du patrimoine et du paysage du PLU (plan local d'urbanisme) : bâti protégé, espace paysager protégé, avec la part du site. Géorisques est redemandé une fois quand il ne répond pas. Un service muet n'est plus compté comme un point. Nouvelle barre des fonds de carte sur l'écran Site : une seule ligne, quatre images du même endroit, et « Superposer le cadastre »."
+      },
       {
        "v": "2.3.1",
        "resume": "« Avant d'acheter » est plus court : une ligne sous la commune, qui s'ouvre d'un clic.",

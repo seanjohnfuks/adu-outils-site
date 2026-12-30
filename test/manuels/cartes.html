@@ -34,7 +34,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="cartes-de-site-adu-manuel">Cartes de site ADU – Manuel</h1>
-<p>Version 2.3.1 du 30/12/2026.</p>
+<p>Version 2.4 du 30/12/2026.</p>
 <p>L'outil fait les cartes de localisation et d'abords d'un site, avec les transports dans leurs couleurs officielles, et sort un PowerPoint au modèle Altarea. Il s'ouvre dans Chrome ou Edge, avec Internet.</p>
 <h2 id="une-premiere-carte">Une première carte</h2>
 <ol>
@@ -75,6 +75,7 @@
 </table>
 <h2 id="le-site">Le site</h2>
 <p><strong>Trouver le lieu.</strong> Commune, code postal, code INSEE (le numéro officiel de la commune), adresse complète ou référence cadastrale. Si l'adresse trouvée ne contient pas un mot écrit, un message rouge le dit. La commune du site est celle qui contient le périmètre, même si l'adresse la plus proche est dans la commune voisine. À Paris, Lyon et Marseille : la ville, et l'arrondissement à côté. Sans adresse : <strong>Choisir sur la carte</strong> ou <strong>Importer un périmètre</strong>.</p>
+<p><strong>Fonds de carte.</strong> En bas à gauche : photo, plan, plan sans texte, cadastre. <strong>Superposer le cadastre</strong> montre les limites des parcelles par-dessus les trois premiers. Ces fonds servent à travailler, ils ne changent pas les diapositives.</p>
 <p><strong>Dessiner le périmètre.</strong> Quatre moyens, au même endroit :</p>
 <table>
 <thead>
@@ -105,7 +106,7 @@
 <p><strong>Venir d'Axonométries.</strong> Si l'outil Axonométries a gardé un périmètre plus récent dans le même navigateur, il est proposé : <strong>Reprendre</strong> ou <strong>Ignorer</strong>. Rien n'est remplacé sans clic.</p>
 <p>Sans périmètre, la carte est centrée sur l'adresse. Une nouvelle adresse à plus de 1 km d'un périmètre dessiné le retire, et l'outil le dit.</p>
 <h2 id="avant-dacheter">Avant d'acheter</h2>
-<p>Dès que le site est choisi, une ligne sous la commune dit le résultat, par exemple « 5 points à vérifier avant d'acheter » ou « 1 point peut bloquer, 4 à vérifier ». Sa couleur est celle de l'état le plus grave. Un clic ouvre le détail au même endroit, un autre le referme. Un service qui n'a pas répondu est nommé dans cette ligne. Les thèmes sont rangés en trois états :</p>
+<p>Dès que le site est choisi, une ligne sous la commune dit le résultat, par exemple « 5 points à vérifier avant d'acheter » ou « 1 point peut bloquer, 4 à vérifier ». Sa couleur est celle de l'état le plus grave. Un clic ouvre le détail au même endroit, un autre le referme. Un service qui n'a pas répondu est nommé dans cette ligne, sans compter comme un point : « 3 points à vérifier avant d'acheter, sols pollués non lus ». Les thèmes sont rangés en trois états :</p>
 <table>
 <thead>
 <tr>
@@ -128,7 +129,7 @@
 </tr>
 </tbody>
 </table>
-<p>Chaque thème tient en une phrase. Les thèmes sans résultat partagent une seule ligne. Un clic ouvre le texte officiel, la part du site et le lien. Un service qui ne répond pas est écrit, avec <strong>Réessayer</strong>. Seule la mairie répond officiellement, avec un certificat d'urbanisme.</p>
+<p>Chaque thème tient en une phrase. Les thèmes sans résultat partagent une seule ligne. Un clic ouvre le texte officiel, la part du site et le lien. Géorisques est redemandé une fois, tout seul, quand il ne répond pas. S'il reste muet, c'est écrit, avec <strong>Réessayer</strong>. Seule la mairie répond officiellement, avec un certificat d'urbanisme.</p>
 <table>
 <thead>
 <tr>
@@ -139,11 +140,11 @@
 <tbody>
 <tr>
 <td><strong>Logement</strong></td>
-<td>Ce que les données disent du logement, puis le nom officiel de chaque zone et sa part du site. Le code de la zone est dans le détail. Les données sont vides presque partout : il faut lire le règlement</td>
+<td>Ce que les données disent du logement, puis le nom officiel de chaque zone et sa part du site. Le code de la zone est dans le détail. Les données sont vides presque partout : il faut lire le règlement. Quand rien n'est dit contre le logement, la ligne l'écrit : « ni interdit ni sous conditions dans les données lues ». Ce n'est pas une autorisation</td>
 </tr>
 <tr>
 <td><strong>Protections du PLU</strong> (plan local d'urbanisme)</td>
-<td>Espace boisé classé, emplacement réservé, mixité sociale. Les autres protections ne sont pas lues</td>
+<td>Espace boisé classé, patrimoine et paysage (bâti protégé, espace paysager protégé), emplacement réservé, mixité sociale, avec la part du site. Les autres règles dessinées sur le plan (hauteurs, reculs, stationnement, orientations d'aménagement) ne sont pas lues ici</td>
 </tr>
 <tr>
 <td><strong>Servitudes</strong></td>
