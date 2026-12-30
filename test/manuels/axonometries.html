@@ -20,7 +20,7 @@
 <li><a href="#premiers-pas">Premiers pas</a></li>
 <li><a href="#lecran">L'écran</a></li>
 <li><a href="#souris-et-clavier">Souris et clavier</a></li>
-<li><a href="#espace-site">Espace Site</a><ol><li><a href="#bienvenue">Bienvenue</a></li><li><a href="#le-site">Le site</a></li><li><a href="#ilots">Îlots</a></li><li><a href="#plan-de-faisabilite">Plan de faisabilité</a></li><li><a href="#importer">Importer</a></li><li><a href="#mesurer">Mesurer</a></li><li><a href="#fond-du-plan">Fond du plan</a></li><li><a href="#fiche-plu">Fiche PLU</a></li><li><a href="#contexte-du-site">Contexte du site</a></li><li><a href="#parcelles-du-site">Parcelles du site</a></li><li><a href="#prix-dvf">Prix DVF</a></li></ol></li>
+<li><a href="#espace-site">Espace Site</a><ol><li><a href="#bienvenue">Bienvenue</a></li><li><a href="#le-site">Le site</a></li><li><a href="#ilots">Îlots</a></li><li><a href="#plan-de-faisabilite">Plan de faisabilité</a></li><li><a href="#importer">Importer</a></li><li><a href="#mesurer">Mesurer</a></li><li><a href="#fond-du-plan">Fond du plan</a></li><li><a href="#fiche-plu">Fiche PLU</a></li><li><a href="#volume-maximal">Volume maximal</a></li><li><a href="#contexte-du-site">Contexte du site</a></li><li><a href="#parcelles-du-site">Parcelles du site</a></li><li><a href="#prix-dvf">Prix DVF</a></li></ol></li>
 <li><a href="#espace-projet">Espace Projet</a><ol><li><a href="#le-projet">Le projet</a></li><li><a href="#essayer-une-hypothese">Essayer une hypothèse</a></li><li><a href="#batiment">Bâtiment</a></li><li><a href="#dessiner">Dessiner</a></li><li><a href="#formes-pretes">Formes prêtes</a></li><li><a href="#emprise-et-cour">Emprise et cour</a></li><li><a href="#paysage">Paysage</a></li><li><a href="#surfaces">Surfaces</a></li><li><a href="#sol-et-stationnement-par-phase">Sol et stationnement par phase</a></li></ol></li>
 <li><a href="#espace-phases">Espace Phases</a><ol><li><a href="#phases">Phases</a></li><li><a href="#demolir">Démolir</a></li><li><a href="#construire">Construire</a></li><li><a href="#conserver">Conserver</a></li><li><a href="#etiquettes-et-fleches">Étiquettes et flèches</a></li></ol></li>
 <li><a href="#vues-et-reglages">Vues et réglages</a><ol><li><a href="#vues">Vues</a></li><li><a href="#reglages">Réglages</a></li></ol></li>
@@ -32,7 +32,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.0.2 du 28/12/2026.</p>
+<p>Version 2.1 du 30/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="premiers-pas">Premiers pas</h2>
@@ -96,6 +96,24 @@
 <p>« Règles du PLU » interroge le Géoportail de l'urbanisme (plan local d'urbanisme). La fiche donne le document et sa version, les zones avec la part du site dans chacune, le lien vers le règlement, les prescriptions et les servitudes. « Touche aussi » : une zone de moins de 1 % du site. « Sans zone connue » : la part que le Géoportail ne couvre pas. La version est la date du nom officiel du document, pas la preuve qu'il est en vigueur.</p>
 <p>Le Géoportail donne rarement les valeurs (hauteur, emprise au sol, pleine terre, reculs, stationnement). Lisez le règlement, puis notez la valeur, la source (article, page) et passez-la à « vérifié ». Une nouvelle recherche n'efface pas ce que vous avez saisi. Avec la surface moyenne d'un logement, l'outil donne un nombre de logements et de places.</p>
 <p>« Ce que montre le projet » compare la hauteur au sommet du volume, le CES et la part non bâtie par îlot aux valeurs que vous avez notées. Les voiries et les parkings ne sont pas déduits de la pleine terre. Ce n'est pas un avis sur le permis. « Voir le seuil » montre la hauteur notée en violet sur le projet.</p>
+<p>« Volume maximal d'après le PLU » ouvre la fiche suivante.</p>
+<h3 id="volume-maximal">Volume maximal</h3>
+<p>Le volume dans lequel un bâtiment peut tenir, d'après les règles que vous confirmez. Ce n'est ni un projet, ni une surface constructible.</p>
+<ol>
+<li>Dans la « Fiche PLU », cliquez « Volume maximal d'après le PLU ». L'outil lit le Géoportail de l'urbanisme et Edifiable, un service privé qui lit les règlements. Seules la commune et la zone partent vers Edifiable.</li>
+<li>Pour chaque zone, lisez les règles : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie) et pleine terre (sol naturel, rien dessous). Ouvrez une règle pour voir sa condition, le texte officiel et le lien vers le règlement.</li>
+<li>Répondez aux questions : choisir entre deux valeurs, choisir l'indice du plan, donner la largeur de la rue, mettre des étages en mètres, saisir une valeur absente. Une hauteur donnée en étages est marquée « hypothèse ».</li>
+<li>« Confirmer les règles de cette zone ». Le bouton reste gris tant qu'une question est ouverte. Chaque règle reste modifiable.</li>
+<li>Quand toutes les zones sont confirmées, « Dessiner le volume ».</li>
+</ol>
+<p>Les côtés du terrain sont en couleur : voie, voisin, zone naturelle. Un côté mal reconnu se change d'un clic, dans la vue ou dans la liste. Un côté « à préciser » compte comme un voisin.</p>
+<ul>
+<li>Les espaces boisés classés et les espaces paysagers protégés sont retirés du volume. Un bâti protégé ou un patrimoine paysager reste dedans, marqué « à lire ».</li>
+<li>L'emprise au sol et la pleine terre sont écrites à côté du volume, pas dessinées. Le vrai bâtiment est souvent bien plus petit.</li>
+<li>« Garder dans la scène » met le volume dans les autres écrans et dans les exports, avec sa phrase d'avertissement. Sans ce choix, rien ne change dans vos images. La vue éclatée ne le montre jamais.</li>
+<li>Sans bâtiment du projet, le volume gardé remplace les bâtiments du site dans l'image. Avec un projet, il devient transparent autour.</li>
+<li>Tout peut se saisir à la main, sans Edifiable. Si le site, la zone ou la version du PLU change, les règles sont à confirmer de nouveau.</li>
+</ul>
 <h3 id="contexte-du-site">Contexte du site</h3>
 <ul>
 <li>La commune qui contient le site : population avec son année (INSEE, Institut national de la statistique et des études économiques), surface, densité, intercommunalité (geo.api.gouv.fr). Si l'INSEE ne répond pas, c'est écrit, sans autre nombre.</li>
@@ -209,6 +227,7 @@
 <li>La photo de l'IGN peut avoir quelques années.</li>
 <li>La « Position du soleil » montre où tombent les ombres, ce n'est pas une étude d'ensoleillement.</li>
 <li>La fiche PLU ne remplace ni la lecture du règlement ni un certificat d'urbanisme. Les reculs ne sont pas comparés.</li>
+<li>Le volume maximal suppose un sol plat. Il ne tient compte ni des vues, ni des distances entre bâtiments, ni du stationnement, ni des servitudes.</li>
 <li>Les prix DVF sont des prix de vente passés.</li>
 <li>Un site de plus de 3 km est refusé.</li>
 <li>Une scène garde vos formes et vos réglages, pas les données de l'IGN, rechargées à chaque fois.</li>
@@ -227,6 +246,7 @@
 </ul>
 <h2 id="versions">Versions</h2>
 <ul>
+<li>30/12/2026, version 2.1 : volume maximal d'après les règles du PLU que vous confirmez.</li>
 <li>28/12/2026, version 2.0.2 : commune qui contient le site, population de l'INSEE avec son année, surface du terrain du PowerPoint avec son origine, modèle « Altarea » sans le logo COGEDIM.</li>
 <li>27/12/2026, version 2.0.1 : surface, zones et version du PLU justes, les mêmes que dans Cartes.</li>
 <li>24/12/2026, version 2.0 : un seul moteur 3D pour l'écran, les images, le PowerPoint et la vidéo. Quatre espaces à la place des dix étapes. Façades détaillées, quatre styles, essais, comparaison des variantes, phases en deux temps, vues gardées, vue éclatée, maquette isolée.</li>

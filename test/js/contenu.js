@@ -306,9 +306,19 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "2.0.2",
-   "date": "28/12/2026",
+   "version": "2.1",
+   "date": "30/12/2026",
    "journal": [
+    {
+     "date": "30 décembre 2026",
+     "versions": [
+      {
+       "v": "2.1",
+       "resume": "Le volume maximal d'un terrain se dessine en 3D, d'après les règles du PLU que vous confirmez.",
+       "detail": "Nouveau, « Volume maximal d'après le PLU » (plan local d'urbanisme), dans la « Fiche PLU » : l'outil propose les règles de chaque zone avec leur source, vous les corrigez et vous les confirmez, puis il dessine l'enveloppe. Les espaces boisés classés et paysagers protégés sont retirés. Le volume n'entre dans vos images que si vous choisissez « Garder dans la scène ». Ce n'est ni un projet, ni une surface constructible."
+      }
+     ]
+    },
     {
      "date": "28 décembre 2026",
      "versions": [
