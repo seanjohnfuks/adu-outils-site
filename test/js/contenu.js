@@ -4,12 +4,17 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.6",
+   "version": "2.7",
    "date": "31/12/2026",
    "journal": [
     {
      "date": "31 décembre 2026",
      "versions": [
+      {
+       "v": "2.7",
+       "resume": "Les règles du plan local d'urbanisme (PLU) se lisent d'un coup d'œil, avec une petite coupe du terrain.",
+       "detail": "« Règles du PLU » (plan local d'urbanisme) montre une petite coupe du terrain, de la rue au voisin, avec la hauteur et les reculs. Ce que l'outil n'a pas lu y est marqué « à lire ». Dessous, une valeur courte par règle. Les conditions, la phrase officielle et la source s'ouvrent d'un clic. La zone choisie est foncée sur la carte."
+      },
       {
        "v": "2.6",
        "resume": "« Avant d'acheter » lit aussi les secteurs à construction limitée, les terrains à protéger et les orientations d'aménagement.",
@@ -316,12 +321,17 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "2.2",
+   "version": "2.3",
    "date": "31/12/2026",
    "journal": [
     {
      "date": "31 décembre 2026",
      "versions": [
+      {
+       "v": "2.3",
+       "resume": "Le volume maximal est dessiné en faces planes, et l'exemple s'ouvre dans son quartier.",
+       "detail": "Volume maximal : des faces planes et des coins droits, à la place des marches. Un clic sur une face donne la règle du plan local d'urbanisme (PLU) qui lui donne cette forme. Le pied du volume se voit derrière les immeubles, et les bâtiments existants ne le traversent plus. Le volume annoncé est celui de la forme dessinée. L'exemple « Les Ateliers Kléber », projet fictif, s'ouvre en 3D avec les bâtiments du quartier, même sans réseau."
+      },
       {
        "v": "2.2",
        "resume": "Dans le volume maximal, les parcs et jardins protégés sont retirés d'office.",

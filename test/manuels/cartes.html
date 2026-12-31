@@ -35,7 +35,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="cartes-de-site-adu-manuel">Cartes de site ADU – Manuel</h1>
-<p>Version 2.6 du 31/12/2026.</p>
+<p>Version 2.7 du 31/12/2026.</p>
 <p>L'outil fait les cartes de localisation et d'abords d'un site, avec les transports dans leurs couleurs officielles, et sort un PowerPoint au modèle Altarea. Il s'ouvre dans Chrome ou Edge, avec Internet.</p>
 <h2 id="une-premiere-carte">Une première carte</h2>
 <ol>
@@ -188,7 +188,8 @@
 <p>Si une limite passe à moins de 15 m du bord du site ou d'une parcelle, l'outil le dit. L'outil ne calcule aucun montant de TVA.</p>
 <p>Ce volet reste à l'écran, il n'entre pas dans le PowerPoint.</p>
 <h2 id="regles-du-plu">Règles du PLU</h2>
-<p>Sous « Avant d'acheter », la ligne <strong>Règles du PLU</strong> ouvre les règles de chaque zone du site : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie) et pleine terre (sol naturel, rien dessous). Avec plusieurs zones, choisir la zone dans le volet ou cliquer son nom sur la carte.</p>
+<p>Sous « Avant d'acheter », la ligne <strong>Règles du PLU</strong> ouvre les règles de chaque zone du site : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie) et pleine terre (sol naturel, rien dessous). Avec plusieurs zones, choisir la zone dans le volet ou cliquer son nom sur la carte. La zone choisie est la plus foncée.</p>
+<p>En haut, une <strong>petite coupe du terrain</strong>, de la rue au voisin : la hauteur et les reculs lus. C'est un schéma sans échelle, pas un bâtiment. Ce qui n'est pas lu est en tirets avec « à lire ». Si rien n'est lu, il n'y a pas de coupe.</p>
 <table>
 <thead>
 <tr>
@@ -198,11 +199,11 @@
 </thead>
 <tbody>
 <tr>
-<td>Une valeur en noir</td>
-<td>Une seule réponse trouvée. Sa condition est écrite dessous</td>
+<td>Une valeur en noir ou en violet</td>
+<td>Une seule réponse trouvée. L'essentiel de sa condition est écrit dessous</td>
 </tr>
 <tr>
-<td>« 17 m sur le plan, 15 m dans le texte »</td>
+<td>« 17 m ou 15 m »</td>
 <td>Les deux pièces du PLU ne disent pas la même chose. L'outil ne choisit pas</td>
 </tr>
 <tr>
@@ -210,12 +211,12 @@
 <td>Il reste quelque chose à lire : plusieurs cas, un plan à regarder, ou une seule des deux pièces lue</td>
 </tr>
 <tr>
-<td>« À lire dans le règlement »</td>
+<td>« À lire (PDF) »</td>
 <td>Rien de sûr n'a été trouvé. Le lien ouvre le règlement</td>
 </tr>
 </tbody>
 </table>
-<p>Un clic sur une règle ouvre la phrase officielle, sa condition, sa source et les cas particuliers.</p>
+<p>Un clic sur une règle ouvre la phrase officielle, sa condition, sa source et les cas particuliers. « Lu automatiquement, à vérifier » ouvre la source.</p>
 <p><strong>D'où viennent les règles.</strong> Du plan publié au Géoportail de l'urbanisme, et du texte du règlement lu par Edifiable, un service privé. Edifiable reçoit seulement le code de la commune et le nom de la zone. Il oublie des règles et ne donne pas de numéro de page : tout est à vérifier dans le règlement. S'il lit un autre document que celui du Géoportail, aucune de ses valeurs n'est reprise. S'il ne répond pas, le reste marche.</p>
 <p>Les règles se lisent ici. Elles restent à l'écran et n'entrent pas dans le PowerPoint.</p>
 <h2 id="les-diapositives">Les diapositives</h2>

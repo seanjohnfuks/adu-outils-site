@@ -32,13 +32,12 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.2 du 31/12/2026.</p>
+<p>Version 2.3 du 31/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="premiers-pas">Premiers pas</h2>
 <ol>
-<li>Ouvrez l'exemple : « Voir l'exemple » à l'accueil. C'est « Les Ateliers Kléber », un projet inventé à Montreuil sur de vraies données publiques.</li>
-<li>Dans Site, « Charger les données IGN ».</li>
+<li>Ouvrez l'exemple : « Voir l'exemple » à l'accueil. C'est « Les Ateliers Kléber », un projet fictif à Montreuil, posé dans son vrai quartier. Le quartier vient de l'IGN et il est dans le fichier : il s'affiche même sans réseau.</li>
 <li>Dans Projet, tournez la vue en glissant dans le vide, puis cliquez un bâtiment et changez ses niveaux.</li>
 <li>Dans Phases, « Lire la séquence ».</li>
 <li>Dans Exporter, « Télécharger le PowerPoint ».</li>
@@ -105,11 +104,14 @@
 <li>Répondez aux questions : choisir entre deux valeurs, choisir l'indice du plan, donner la largeur de la rue, mettre des étages en mètres, saisir une valeur absente. Une hauteur donnée en étages est marquée « hypothèse ». Une hauteur écrite sur un trait du plan peut valoir pour tout le terrain ou seulement près de la rue : sa portée se lit dans le règlement.</li>
 <li>« Confirmer les règles de cette zone ». Le bouton reste gris tant qu'une question est ouverte. Chaque règle reste modifiable.</li>
 <li>Quand toutes les zones sont confirmées, « Dessiner le volume ».</li>
+<li>Cliquez une face du volume pour lire la règle qui lui donne cette forme.</li>
 </ol>
 <p>Les côtés du terrain sont en couleur : voie, voisin, zone naturelle. Un côté mal reconnu se change d'un clic, dans la vue ou dans la liste. Un côté « à préciser » compte comme un voisin.</p>
 <ul>
 <li>Les espaces boisés classés et les espaces paysagers protégés sont retirés du volume. Un patrimoine paysager (parc, jardin) l'est aussi : remettez-le si le règlement permet de construire, en décochant « Retirer du volume ». Un bâti protégé reste dedans, marqué « à lire ».</li>
 <li>L'emprise au sol et la pleine terre sont écrites à côté du volume, pas dessinées. Le vrai bâtiment est souvent bien plus petit.</li>
+<li>Le volume dessiné est un peu plus petit que le volume permis, jamais plus grand : les petites dents du contour sont lissées, et les parties de moins de 5 m de large ne sont pas dessinées. Le nombre de m³ annoncé est celui de la forme que vous voyez.</li>
+<li>Quand le volume est montré, un bâtiment existant qui dépasse sur le site garde seulement sa partie hors du site. Le trait en tirets montre le pied du volume derrière un immeuble.</li>
 <li>« Garder dans la scène » met le volume dans les autres écrans et dans les exports, avec sa phrase d'avertissement. Sans ce choix, rien ne change dans vos images. La vue éclatée ne le montre jamais.</li>
 <li>Sans bâtiment du projet, le volume gardé remplace les bâtiments du site dans l'image. Avec un projet, il devient transparent autour.</li>
 <li>Tout peut se saisir à la main, sans Edifiable. Si le site, la zone ou la version du PLU change, les règles sont à confirmer de nouveau.</li>
@@ -246,6 +248,8 @@
 </ul>
 <h2 id="versions">Versions</h2>
 <ul>
+<li>31/12/2026, version 2.3 : volume maximal en faces planes, la règle de chaque face d'un clic, exemple dans son quartier.</li>
+<li>31/12/2026, version 2.2 : parcs et jardins protégés retirés du volume, portée d'un trait du plan à lire dans le règlement.</li>
 <li>30/12/2026, version 2.1 : volume maximal d'après les règles du PLU que vous confirmez.</li>
 <li>28/12/2026, version 2.0.2 : commune qui contient le site, population de l'INSEE avec son année, surface du terrain du PowerPoint avec son origine, modèle « Altarea » sans le logo COGEDIM.</li>
 <li>27/12/2026, version 2.0.1 : surface, zones et version du PLU justes, les mêmes que dans Cartes.</li>
