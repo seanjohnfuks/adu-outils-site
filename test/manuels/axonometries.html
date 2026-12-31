@@ -32,7 +32,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.1 du 30/12/2026.</p>
+<p>Version 2.2 du 31/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="premiers-pas">Premiers pas</h2>
@@ -102,13 +102,13 @@
 <ol>
 <li>Dans la « Fiche PLU », cliquez « Volume maximal d'après le PLU ». L'outil lit le Géoportail de l'urbanisme et Edifiable, un service privé qui lit les règlements. Seules la commune et la zone partent vers Edifiable.</li>
 <li>Pour chaque zone, lisez les règles : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie) et pleine terre (sol naturel, rien dessous). Ouvrez une règle pour voir sa condition, le texte officiel et le lien vers le règlement.</li>
-<li>Répondez aux questions : choisir entre deux valeurs, choisir l'indice du plan, donner la largeur de la rue, mettre des étages en mètres, saisir une valeur absente. Une hauteur donnée en étages est marquée « hypothèse ».</li>
+<li>Répondez aux questions : choisir entre deux valeurs, choisir l'indice du plan, donner la largeur de la rue, mettre des étages en mètres, saisir une valeur absente. Une hauteur donnée en étages est marquée « hypothèse ». Une hauteur écrite sur un trait du plan peut valoir pour tout le terrain ou seulement près de la rue : sa portée se lit dans le règlement.</li>
 <li>« Confirmer les règles de cette zone ». Le bouton reste gris tant qu'une question est ouverte. Chaque règle reste modifiable.</li>
 <li>Quand toutes les zones sont confirmées, « Dessiner le volume ».</li>
 </ol>
 <p>Les côtés du terrain sont en couleur : voie, voisin, zone naturelle. Un côté mal reconnu se change d'un clic, dans la vue ou dans la liste. Un côté « à préciser » compte comme un voisin.</p>
 <ul>
-<li>Les espaces boisés classés et les espaces paysagers protégés sont retirés du volume. Un bâti protégé ou un patrimoine paysager reste dedans, marqué « à lire ».</li>
+<li>Les espaces boisés classés et les espaces paysagers protégés sont retirés du volume. Un patrimoine paysager (parc, jardin) l'est aussi : remettez-le si le règlement permet de construire, en décochant « Retirer du volume ». Un bâti protégé reste dedans, marqué « à lire ».</li>
 <li>L'emprise au sol et la pleine terre sont écrites à côté du volume, pas dessinées. Le vrai bâtiment est souvent bien plus petit.</li>
 <li>« Garder dans la scène » met le volume dans les autres écrans et dans les exports, avec sa phrase d'avertissement. Sans ce choix, rien ne change dans vos images. La vue éclatée ne le montre jamais.</li>
 <li>Sans bâtiment du projet, le volume gardé remplace les bâtiments du site dans l'image. Avec un projet, il devient transparent autour.</li>

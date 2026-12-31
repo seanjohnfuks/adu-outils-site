@@ -1686,7 +1686,7 @@ body[data-fiche=cour] .etiqIlot,body[data-fiche=cour] .leaflet-marker-pane .etiq
   <div class="teteManuel"><b>Manuel</b><input id="chercheManuel" placeholder="Chercher (Entrée)"><label class="petit" title="Le manuel suit la fiche ouverte"><input type="checkbox" id="suivreManuel" checked>suivre la fiche</label><button class="sec nu" id="btnManuelFenetre" title="Ouvrir le manuel dans une fenêtre à part (pour un second écran)" aria-label="Ouvrir dans une fenêtre"><i class="ico ico-fenetre" aria-hidden="true"></i></button><button class="sec nu" id="btnManuelFermer" title="Fermer le manuel" aria-label="Fermer le manuel"><i class="ico ico-croix" aria-hidden="true"></i></button></div>
   <details class="blocSommaire"><summary>Sommaire</summary><div class="sommaireManuel" id="sommaireManuel"></div></details>
   <div class="corpsManuel" id="corpsManuel"><h1 id="m-faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.1 du 30/12/2026.</p>
+<p>Version 2.2 du 31/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="m-premiers-pas">Premiers pas</h2>
@@ -1773,7 +1773,7 @@ Dans la « Fiche PLU », cliquez « Volume maximal d'après le PLU ». L'out
 </li><li>
 Pour chaque zone, lisez les règles : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie) et pleine terre (sol naturel, rien dessous). Ouvrez une règle pour voir sa condition, le texte officiel et le lien vers le règlement.
 </li><li>
-Répondez aux questions : choisir entre deux valeurs, choisir l'indice du plan, donner la largeur de la rue, mettre des étages en mètres, saisir une valeur absente. Une hauteur donnée en étages est marquée « hypothèse ».
+Répondez aux questions : choisir entre deux valeurs, choisir l'indice du plan, donner la largeur de la rue, mettre des étages en mètres, saisir une valeur absente. Une hauteur donnée en étages est marquée « hypothèse ». Une hauteur écrite sur un trait du plan peut valoir pour tout le terrain ou seulement près de la rue : sa portée se lit dans le règlement.
 </li><li>
 « Confirmer les règles de cette zone ». Le bouton reste gris tant qu'une question est ouverte. Chaque règle reste modifiable.
 </li><li>
@@ -1781,7 +1781,7 @@ Quand toutes les zones sont confirmées, « Dessiner le volume ».
 </li></ol>
 <p>Les côtés du terrain sont en couleur : voie, voisin, zone naturelle. Un côté mal reconnu se change d'un clic, dans la vue ou dans la liste. Un côté « à préciser » compte comme un voisin.</p>
 <ul><li>
-Les espaces boisés classés et les espaces paysagers protégés sont retirés du volume. Un bâti protégé ou un patrimoine paysager reste dedans, marqué « à lire ».
+Les espaces boisés classés et les espaces paysagers protégés sont retirés du volume. Un patrimoine paysager (parc, jardin) l'est aussi : remettez-le si le règlement permet de construire, en décochant « Retirer du volume ». Un bâti protégé reste dedans, marqué « à lire ».
 </li><li>
 L'emprise au sol et la pleine terre sont écrites à côté du volume, pas dessinées. Le vrai bâtiment est souvent bien plus petit.
 </li><li>
@@ -4105,8 +4105,8 @@ const COMMUNE_SITE = (() => {
     return r && r.zones.length ? r.zones.map(z => vus.get(z.libelle)) : L;
   }
   const sousLeSite = async (...a) => (await territoires(...a))[0] || null;
-  // Toutes les communes sous le site, la plus présente d'abord : [{ nom, insee }]. Les règles d'un PLU intercommunal en dépendent (regles_plu.js).
-  const communes = async (anneau, lire) => (await territoires(anneau, lire, 'nom,code', '')).map(c => ({ nom: c.nom, insee: c.code }));
+  // Toutes les communes sous le site, la plus présente d'abord : [{ nom, insee }]. Les règles d'un PLU intercommunal en dépendent (regles_plu.js). polys : le contour, pour savoir si une orientation du PLU couvre toute la commune.
+  const communes = async (anneau, lire) => (await territoires(anneau, lire, 'nom,code', '')).map(c => ({ nom: c.nom, insee: c.code, polys: c.polys || null }));
 
   // anneau : contour du site, ou [point] quand seule l'adresse est connue. Renvoie { nom, insee, codeLocal, arrondissement, point, surface, cp, epci, departement, region }.
   // codeLocal : le code que demandent le cadastre et les ventes DVF, celui de l'arrondissement quand il y en a un.
@@ -4379,11 +4379,11 @@ const LECTEUR_PLU = (() => {
     // plan et texte
     if (duPlan.length) {
       const pl = un(duPlan), tx = un(mes.filter(c => c.type === 'metres' || c.type === 'etages')), haut1 = duPlan.length === 1 && duPlan[0].metres, meme = !tx.length || (tx.length === 1 && mes.some(c => c.metres === haut1));
-      // Une valeur du plan écrite sur une ligne, ou sur une partie de la zone, ne vaut pas pour toute la zone : c'est dit, et seule elle n'est jamais une valeur sûre
-      const couvert = duPlan.reduce((t, c) => t + c.part, 0), ou = couvert >= 0.9 ? '' : couvert ? `sur ${Math.max(1, Math.round(couvert * 100))} % de la zone` : 'le long d\'une ligne';
+      // Une valeur du plan écrite sur un trait ou sur une partie de la zone n'est jamais, seule, une valeur sûre. La portée d'un trait change d'un règlement à l'autre (toute l'unité foncière, ou les premiers mètres) : l'outil renvoie au règlement.
+      const couvert = duPlan.reduce((t, c) => t + c.part, 0), ou = couvert >= 0.9 ? '' : couvert ? `sur ${Math.max(1, Math.round(couvert * 100))} % de la zone` : 'trait', portee = 'trait le long du site, sa portée se lit dans le règlement';
       R.prioritePlan = mes.some(c => /sauf indication contraire du plan|sauf .*(plan|graphique)/.test(c.condition));
-      if (ou && !tx.length && pl.length === 1) return conclure('selon', `${pl[0]} ${ou}`, 'Ailleurs, à lire dans le règlement');
-      return meme && pl.length === 1 ? conclure('valeur', pl[0], tx.length ? 'Même valeur sur le plan et dans le texte' : 'Écrit sur le plan, texte non lu') : pl.length > 1 && !tx.length ? conclure('selon', pl.join(' ou '), 'Selon l\'endroit du site') : conclure('deux', `${pl.join(' ou ')} sur le plan, ${tx.join(' ou ')} dans le texte`, ou ? `Plan : seulement ${ou}` : R.prioritePlan ? 'Le texte laisse la priorité au plan' : '');
+      if (ou && !tx.length && pl.length === 1) return ou === 'trait' ? conclure('selon', `${pl[0]} sur le plan`, haut(portee)) : conclure('selon', `${pl[0]} ${ou}`, 'Ailleurs, à lire dans le règlement');
+      return meme && pl.length === 1 ? conclure('valeur', pl[0], tx.length ? 'Même valeur sur le plan et dans le texte' : 'Écrit sur le plan, texte non lu') : pl.length > 1 && !tx.length ? conclure('selon', pl.join(' ou '), 'Selon l\'endroit du site') : conclure('deux', `${pl.join(' ou ')} sur le plan, ${tx.join(' ou ')} dans le texte`, ou ? `Plan : ${ou === 'trait' ? portee : 'seulement ' + ou}` : R.prioritePlan ? 'Le texte laisse la priorité au plan' : '');
     }
     if (attend === 'plan') { R.raison = 'plan'; R.court = 'À lire sur le plan'; return R; }
     if (!src || !T.length) { R.raison = E ? E.raison || 'absent' : 'muet'; if (renvoiPlan) { R.raison = 'plan'; R.court = 'À lire sur le plan'; } return R; }
@@ -4448,7 +4448,7 @@ const LECTEUR_PLU = (() => {
 })();
 
 // =====================================================================
-// AXONOMÉTRIES DE SITE – ADU – version 2.1 du 30/12/2026
+// AXONOMÉTRIES DE SITE – ADU – version 2.2 du 31/12/2026
 // Fichiers sources (assemblés dans un seul HTML par build.py) :
 // 01 réglages · 02 géométrie · 03 IGN · 04 état et historique · 05 carte et dessin · 06 objets et fiches
 // 07 soleil · 08 rendu · 09 import/export · 10 calage de plan · 11 interface
@@ -8355,8 +8355,9 @@ const VOLUME_ECRAN = (() => {
     return m;
   }
   const enL93 = q => q.map(r => ouvert(r).map(p => versL93(p[0], p[1]))), ouvert = r => r.length > 1 && r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1] ? r.slice(0, -1) : r;
-  // Les protections du plan sur le site, par genre. Codes de la norme nationale (CNIG, PLU, 2024) : 01 espace boisé classé, 07-04 et 07-05 espaces paysagers, 07-02 et 07-03 patrimoine paysager, 07-01 patrimoine bâti
-  const GENRES = p => { const c = String(p.typepsc), s = String(p.stypepsc); return c === '01' ? ['boise', 'Espace boisé classé', true] : ['04', '05'].includes(s) ? ['paysage', 'Espace paysager protégé', true] : ['02', '03'].includes(s) ? ['patrimoine', 'Patrimoine paysager', false] : s === '01' ? ['bati', 'Bâti protégé', false] : ['autre', accents(p.libelle) || 'Patrimoine et paysage', false]; };
+  // Les protections du plan sur le site, par genre. Codes de la norme nationale (CNIG, PLU, 2024) : 01 espace boisé classé, 07-04 et 07-05 espaces paysagers, 07-02 et 07-03 patrimoine paysager, 07-01 patrimoine bâti.
+  // Le patrimoine paysager est retiré par défaut (Sean, 31/12/2026, point 159) : à Grenoble, le règlement (tome 1.3, p. 39) n'admet dans un tel parc que des ouvrages techniques et l'animation des espaces. L'utilisateur peut le remettre.
+  const GENRES = p => { const c = String(p.typepsc), s = String(p.stypepsc); return c === '01' ? ['boise', 'Espace boisé classé', true] : ['04', '05'].includes(s) ? ['paysage', 'Espace paysager protégé', true] : ['02', '03'].includes(s) ? ['patrimoine', 'Patrimoine paysager', true] : s === '01' ? ['bati', 'Bâti protégé', false] : ['autre', accents(p.libelle) || 'Patrimoine et paysage', false]; };
   function protections(site, l93, S, L) {
     const G = new Map(), aire = VOLUME.aire([[l93]]), noter = p => { const [k, nom, retire] = GENRES(p), g = G.get(k) || G.set(k, { genre: k, nom, retire, libelles: [], lien: '', polys: [], m: 0 }).get(k), t = accents(p.libelle); if (t && !g.libelles.includes(t)) g.libelles.push(t); g.lien = g.lien || documentGpu(p, p.urlfic || p.nomfic); return g; };
     const o = l93[0], loc = r => fermerAnneau(r.map(p => rond2([p[0] - o[0], p[1] - o[1]]))), S0 = [loc(l93)];
@@ -8364,6 +8365,7 @@ const VOLUME_ECRAN = (() => {
     for (const f of L) { const m = (f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates).reduce((t, l) => t + longueurDedans(l, site), 0); if (m >= 1) noter(f.properties).m += m; }
     return [...G.values()].map(g => { const u = g.polys.length ? VOLUME.aire(polygonClipping.union(...g.polys.map(q => q.map(loc)))) : 0; return { ...g, m2: u, part: u / aire, retire: g.retire && u > 0 }; }).sort((a, b) => b.retire - a.retire || b.m2 - a.m2);
   }
+  const A_REMETTRE = 'Retiré du volume, à remettre si le règlement permet de construire';
   const vide = s => ({ sujet: s, nom: NOMS[s], etat: 'lire', court: 'À saisir', precision: '', raison: 'main', cas: [] });
   const toutLeSite = l93 => ({ libelle: 'Tout le site', part: 1, polys: [[l93.map(rond2)]], document: '', date: '', reglement: '', edifiable: 'aucun', regles: Object.fromEntries(SUJETS.map(s => [s, vide(s)])), logement: null, rep: {}, ok: null, main: true });
   function lire() {
@@ -8437,6 +8439,7 @@ const VOLUME_ECRAN = (() => {
     const X = V(), TR = volumes(), L = X.zones.filter(z => z.logement).map(z => `Zone ${z.libelle}. Logement : semble interdit, à vérifier`); if (ecran) return [...VOLUME_PHRASE, ...L, ...X.zones.map((z, i) => [z, lire2(z).P, TR && TR[i]]).filter(([z, P]) => hypothese(z, P)).map(([z, P, T]) => `${z.main ? 'Tout le site' : `Zone ${z.libelle}`}, ${hauteurCourte(P, T)} (hypothèse)`)];   // dans la fiche, le reste est écrit juste à côté
     for (const [i, z] of X.zones.entries()) { const { P } = lire2(z), h = `${hauteurCourte(P, TR && TR[i])}${hypothese(z, P) ? ' (hypothèse)' : ''}`, t = ['emprise', 'verts'].filter(s => P[s].aLire || !LIBRE.test(P[s].valeur)).map(s => `${NOMS[s].toLowerCase()} ${P[s].aLire && !P[s].option ? 'à lire' : bas(P[s].valeur)}`), nom = z.main ? 'Tout le site' : `Zone ${z.libelle}`;
       if (t.length || !seul() || hypothese(z, P)) L.push(`${nom}${!seul() || hypothese(z, P) ? ', ' + h : ''}${t.length ? `. Non dessiné : ${t.join(', ')}` : ''}`); }
+    const pat = X.protections.find(p => p.retire && p.genre === 'patrimoine'); if (pat) L.push(`${pat.nom} (${pct(pat.part)} du site) : ${bas(A_REMETTRE)}`);
     const lus = X.protections.filter(p => !p.retire); if (lus.length) L.push(`À lire, compté dans le volume : ${lus.map(p => `${bas(p.nom)}${p.m2 ? ` (${pct(p.part)} du site)` : ''}`).join(', ')}`);
     return [...VOLUME_PHRASE, ...L.map(t => t.replace(/(\d) (m|%)(?![a-zà-ÿ])/g, '$1\u00a0$2'))];
   }
@@ -8486,7 +8489,7 @@ const VOLUME_ECRAN = (() => {
 
   // ---------- le panneau ----------
   const cite = t => `«\u00a0${echapper(String(t).replace(/\s*;\s*$/, '').replace(/\s*;\s*/g, ', '))}\u00a0»`, lien = (u, t) => u ? `<a href="${echapper(u)}" target="_blank" rel="noopener">${t}</a>` : '', maj = t => t.charAt(0).toUpperCase() + t.slice(1);
-  const source = (c, z) => c.source === 'plan' ? `Plan du Géoportail${c.metresLigne ? ', le long d\'une ligne' : c.part ? `, ${pct(c.part)} de la zone` : ''}` : `Règlement, zone ${echapper(c.zone || z.libelle)}, lu par Edifiable`;
+  const source = (c, z) => c.source === 'plan' ? `Plan du Géoportail${c.metresLigne ? ', trait le long du site, sa portée se lit dans le règlement' : c.part ? `, ${pct(c.part)} de la zone` : ''}` : `Règlement, zone ${echapper(c.zone || z.libelle)}, lu par Edifiable`;
   const casHtml = (c, z, court = false) => `${c.condition ? `<span>${echapper(maj(c.condition))}</span>` : ''}<small>${source(c, z)}</small>${!court && (c.phrase || (c.source === 'plan' && c.valeur)) ? `<q>${cite(c.phrase || c.valeur)}</q>` : ''}`;   // court : une question attend, le texte officiel revient après la réponse
   const champ = (nom, v, unite, titre) => `<label class="champVolume"><span>${titre}</span><span class="unite" data-u="${unite}"><input type="number" min="0" step="0.5" data-champ="${nom}" value="${v ?? ''}" aria-label="${titre}"></span></label>`;
   function questionsHauteur(p, rep) {
@@ -8520,7 +8523,7 @@ const VOLUME_ECRAN = (() => {
   }
   function rangeeProtection(p, i, ok) {
     const s = 'prot' + i, o = regle === s;
-    return `<div class="regleVolume${o ? ' ouverte' : ''}" data-regle="${s}"><button type="button" class="nu" aria-expanded="${o}"><span><b>${echapper(p.nom)}</b><small>${p.m2 ? `${pct(p.part)} du site, ${m2t(p.m2)}` : `${Math.round(p.m)} m de ligne`}</small></span><b class="val">${p.retire ? 'Rien dessus' : 'À lire'}</b><span class="etatRegle ${p.retire ? ok ? 'fait' : '' : 'doute'}">${p.retire ? 'Retiré du volume' : p.genre === 'patrimoine' ? 'Compté dans le volume, à retirer si le règlement l\'interdit' : 'Compté dans le volume'}</span></button>${o ? `<div class="detailRegle">${p.libelles.length ? `<p>${cite(p.libelles.slice(0, 4).join(', '))}${p.libelles.length > 4 ? ` et ${p.libelles.length - 4} autres` : ''}</p>` : ''}<small>Plan du Géoportail de l'urbanisme</small>${p.m2 ? `<label class="champVolume"><span>Retirer du volume</span><input type="checkbox" data-retire="${i}"${p.retire ? ' checked' : ''}></label>` : ''}${p.lien ? `<p>${lien(p.lien, 'Ouvrir le document')}</p>` : ''}</div>` : ''}</div>`;
+    return `<div class="regleVolume${o ? ' ouverte' : ''}" data-regle="${s}"><button type="button" class="nu" aria-expanded="${o}"><span><b>${echapper(p.nom)}</b><small>${p.m2 ? `${pct(p.part)} du site, ${m2t(p.m2)}` : `${Math.round(p.m)} m de ligne`}</small></span><b class="val">${p.retire ? 'Rien dessus' : 'À lire'}</b><span class="etatRegle ${p.retire ? ok ? 'fait' : '' : 'doute'}">${p.retire ? p.genre === 'patrimoine' ? A_REMETTRE : 'Retiré du volume' : p.genre === 'patrimoine' ? 'Compté dans le volume, à retirer si le règlement l\'interdit' : 'Compté dans le volume'}</span></button>${o ? `<div class="detailRegle">${p.libelles.length ? `<p>${cite(p.libelles.slice(0, 4).join(', '))}${p.libelles.length > 4 ? ` et ${p.libelles.length - 4} autres` : ''}</p>` : ''}<small>Plan du Géoportail de l'urbanisme</small>${p.m2 ? `<label class="champVolume"><span>Retirer du volume</span><input type="checkbox" data-retire="${i}"${p.retire ? ' checked' : ''}></label>` : ''}${p.lien ? `<p>${lien(p.lien, 'Ouvrir le document')}</p>` : ''}</div>` : ''}</div>`;
   }
   let vueDessinee = '';   // la vue 3D n'est refaite que si ce qu'elle montre a changé : répondre à une question ne coûte rien sur un poste sans carte graphique
   const empreinteVue = X => empreinte([cleSite(), X && [(ici() || {}).libelle, X.date, X.cotes.map(c => c.role), X.protections.map(p => p.retire), X.dessine && pret() && X.zones.map(z => [z.rep, X.largeur]), X.garde]]);
@@ -9397,7 +9400,7 @@ function fenetreControles(pb, suite = null) {
 // À la lecture, la géométrie WGS84 fait foi. Le dernier périmètre de cet outil est gardé dans localStorage « adu_perimetre_axonometries »,
 // celui de l'outil Cartes est proposé (Reprendre ou Ignorer, jamais imposé) s'il est plus récent que le dernier proposé.
 // ---------------------------------------------------------------------
-const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 2.1' };
+const PARTAGE = { moi: 'adu_perimetre_axonometries', autre: 'adu_perimetre_cartes', vu: 'axonometries_adu_partage_vu', nomAutre: 'Cartes', outil: 'Axonométries de site ADU 2.2' };
 ETAT.contenances = [];   // 2.0.1 : contenance du cadastre par contour, gardée dans la scène : [{ n, aire, centre, idu, cadastre }]
 const IDU_PARCELLE = /^\d[\dAB]\d{3}\d{3}[A-Z0-9]{2}\d{4}$/;
 const perimetreSite = () => ETAT.objets.find(o => o.type === 'perimetre' && o.l93.length >= 3);
@@ -10878,7 +10881,7 @@ $('btnExemple').onclick = () => {
 
 // v1.20 (décision de Sean du 09/12/2026, comme dans Cartes 1.23) : « Signaler un problème ». La messagerie s'ouvre vers Sean, objet et corps
 // préremplis. Un lien mailto a une longueur limitée : dernières lignes du journal dans le corps, journal complet copié dans le presse-papiers.
-const VERSION_AXO = '2.1';
+const VERSION_AXO = '2.2';
 function texteSignalement() {
   const lignes = [...document.querySelectorAll('#journal > *')].map(x => x.textContent.trim()).filter(Boolean);
   const op = ($('operation') && $('operation').value) || 'sans opération';

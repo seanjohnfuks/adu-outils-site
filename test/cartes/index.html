@@ -1081,8 +1081,8 @@ body:not([data-ecran=site]) .parcelleSurvol{display:none}
 .avResume::after{content:"";flex:none;width:7px;height:7px;margin:0 3px 3px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--d-bref)}.avResume[aria-expanded=true]::after{transform:translateY(5px) rotate(225deg)}
 .avResume.verifier,.avResume.verifier:hover{border-color:var(--attention-trait);background:var(--attention-pale);color:var(--attention)}.avResume.bloquer,.avResume.bloquer:hover{border-color:var(--erreur);background:var(--erreur);color:var(--blanc)}
 .avant{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--filet2)}
-.avGroupe{margin-bottom:6px}.avEtat{display:inline-block;margin-bottom:2px;padding:1px 8px;border:1px solid var(--filet2);border-radius:var(--r-case);background:var(--fond-neutre);color:var(--encre-2);font-size:var(--t-note);font-weight:600;line-height:20px}.avEtat.bloquer{border-color:var(--erreur);background:var(--erreur);color:var(--blanc)}.avEtat.verifier{border-color:var(--attention-trait);background:var(--attention-pale);color:var(--attention)}
-.avLigne{position:relative;border-bottom:1px solid var(--filet)}.avant .avTete{display:block;width:100%;height:auto;min-height:0;margin:0;padding:3px 0;border:0 none;border-radius:0;background:transparent;color:var(--encre-2);text-align:left;white-space:normal;line-height:17px;font-size:var(--t-texte)}.avant p.avTete span:last-child{margin-bottom:0}.avant .avTete:hover b{color:var(--violet)}.avTete b,.avTete span{display:block;overflow-wrap:anywhere}.avTete b{color:var(--encre);font-weight:600}
+.avGroupe{margin-bottom:3px}.avEtat{display:inline-block;margin-bottom:2px;padding:1px 8px;border:1px solid var(--filet2);border-radius:var(--r-case);background:var(--fond-neutre);color:var(--encre-2);font-size:var(--t-note);font-weight:600;line-height:20px}.avEtat.bloquer{border-color:var(--erreur);background:var(--erreur);color:var(--blanc)}.avEtat.verifier{border-color:var(--attention-trait);background:var(--attention-pale);color:var(--attention)}
+.avLigne{position:relative;border-bottom:1px solid var(--filet)}.avant .avTete{display:block;width:100%;height:auto;min-height:0;margin:0;padding:2px 0 1px;border:0 none;border-radius:0;background:transparent;color:var(--encre-2);text-align:left;white-space:normal;line-height:17px;font-size:var(--t-texte)}.avant p.avTete span:last-child{margin-bottom:0}.avant .avTete:hover b{color:var(--violet)}.avTete b,.avTete span{display:block;overflow-wrap:anywhere}.avTete b{color:var(--encre);font-weight:600}
 button.avTete::after{content:"";position:absolute;right:6px;top:9px;width:7px;height:7px;border:solid var(--violet);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--d-bref)}.ouverte>.avTete::after{transform:translateY(4px) rotate(225deg)}
 .avant .avEncore{position:absolute;right:26px;top:5px;min-height:26px;padding:1px 9px}.avant .avTete b{padding-right:26px}.avant .avLigne:has(.avEncore) .avTete{width:calc(100% - 108px)}.avLigne:has(.avEncore) .avTete b{padding-right:0}
 .avDetail{display:grid;gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:var(--r-bloc);background:var(--fond-neutre);color:var(--encre-2);font-size:var(--t-note);line-height:18px;overflow-wrap:anywhere}.avDetail>*{min-width:0}.avDetail a{font-weight:500}.avCite{padding-left:9px;border-left:3px solid var(--violet-trait);color:var(--encre)}.avSuite{display:grid}.avSuite summary{color:var(--violet);cursor:pointer}.avSuite .avCite{margin-top:8px}.avRelire{color:var(--attention)}
@@ -1996,8 +1996,8 @@ const COMMUNE_SITE = (() => {
     return r && r.zones.length ? r.zones.map(z => vus.get(z.libelle)) : L;
   }
   const sousLeSite = async (...a) => (await territoires(...a))[0] || null;
-  // Toutes les communes sous le site, la plus présente d'abord : [{ nom, insee }]. Les règles d'un PLU intercommunal en dépendent (regles_plu.js).
-  const communes = async (anneau, lire) => (await territoires(anneau, lire, 'nom,code', '')).map(c => ({ nom: c.nom, insee: c.code }));
+  // Toutes les communes sous le site, la plus présente d'abord : [{ nom, insee }]. Les règles d'un PLU intercommunal en dépendent (regles_plu.js). polys : le contour, pour savoir si une orientation du PLU couvre toute la commune.
+  const communes = async (anneau, lire) => (await territoires(anneau, lire, 'nom,code', '')).map(c => ({ nom: c.nom, insee: c.code, polys: c.polys || null }));
 
   // anneau : contour du site, ou [point] quand seule l'adresse est connue. Renvoie { nom, insee, codeLocal, arrondissement, point, surface, cp, epci, departement, region }.
   // codeLocal : le code que demandent le cadastre et les ventes DVF, celui de l'arrondissement quand il y en a un.
@@ -2270,11 +2270,11 @@ const LECTEUR_PLU = (() => {
     // plan et texte
     if (duPlan.length) {
       const pl = un(duPlan), tx = un(mes.filter(c => c.type === 'metres' || c.type === 'etages')), haut1 = duPlan.length === 1 && duPlan[0].metres, meme = !tx.length || (tx.length === 1 && mes.some(c => c.metres === haut1));
-      // Une valeur du plan écrite sur une ligne, ou sur une partie de la zone, ne vaut pas pour toute la zone : c'est dit, et seule elle n'est jamais une valeur sûre
-      const couvert = duPlan.reduce((t, c) => t + c.part, 0), ou = couvert >= 0.9 ? '' : couvert ? `sur ${Math.max(1, Math.round(couvert * 100))} % de la zone` : 'le long d\'une ligne';
+      // Une valeur du plan écrite sur un trait ou sur une partie de la zone n'est jamais, seule, une valeur sûre. La portée d'un trait change d'un règlement à l'autre (toute l'unité foncière, ou les premiers mètres) : l'outil renvoie au règlement.
+      const couvert = duPlan.reduce((t, c) => t + c.part, 0), ou = couvert >= 0.9 ? '' : couvert ? `sur ${Math.max(1, Math.round(couvert * 100))} % de la zone` : 'trait', portee = 'trait le long du site, sa portée se lit dans le règlement';
       R.prioritePlan = mes.some(c => /sauf indication contraire du plan|sauf .*(plan|graphique)/.test(c.condition));
-      if (ou && !tx.length && pl.length === 1) return conclure('selon', `${pl[0]} ${ou}`, 'Ailleurs, à lire dans le règlement');
-      return meme && pl.length === 1 ? conclure('valeur', pl[0], tx.length ? 'Même valeur sur le plan et dans le texte' : 'Écrit sur le plan, texte non lu') : pl.length > 1 && !tx.length ? conclure('selon', pl.join(' ou '), 'Selon l\'endroit du site') : conclure('deux', `${pl.join(' ou ')} sur le plan, ${tx.join(' ou ')} dans le texte`, ou ? `Plan : seulement ${ou}` : R.prioritePlan ? 'Le texte laisse la priorité au plan' : '');
+      if (ou && !tx.length && pl.length === 1) return ou === 'trait' ? conclure('selon', `${pl[0]} sur le plan`, haut(portee)) : conclure('selon', `${pl[0]} ${ou}`, 'Ailleurs, à lire dans le règlement');
+      return meme && pl.length === 1 ? conclure('valeur', pl[0], tx.length ? 'Même valeur sur le plan et dans le texte' : 'Écrit sur le plan, texte non lu') : pl.length > 1 && !tx.length ? conclure('selon', pl.join(' ou '), 'Selon l\'endroit du site') : conclure('deux', `${pl.join(' ou ')} sur le plan, ${tx.join(' ou ')} dans le texte`, ou ? `Plan : ${ou === 'trait' ? portee : 'seulement ' + ou}` : R.prioritePlan ? 'Le texte laisse la priorité au plan' : '');
     }
     if (attend === 'plan') { R.raison = 'plan'; R.court = 'À lire sur le plan'; return R; }
     if (!src || !T.length) { R.raison = E ? E.raison || 'absent' : 'muet'; if (renvoiPlan) { R.raison = 'plan'; R.court = 'À lire sur le plan'; } return R; }
@@ -2341,9 +2341,10 @@ const LECTEUR_PLU = (() => {
 // Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '2.5',
+  VERSION: '2.6',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['2.6', '« Protections du PLU » devient « Contraintes du PLU » (plan local d\'urbanisme) dans « Avant d\'acheter » : l\'outil lit aussi les secteurs où la construction est limitée, les terrains à protéger et les orientations d\'aménagement et de programmation (OAP) du site. Les trois contraintes les plus fortes sont dans la phrase, le reste dans le détail. Une hauteur écrite sur un trait du plan renvoie au règlement pour sa portée.'],
     ['2.5', 'Nouveau, « Règles du PLU » (plan local d\'urbanisme), à droite de l\'écran Site : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol et pleine terre de chaque zone, avec la phrase officielle, la source et le lien. Quand le plan et le texte ne disent pas la même chose, les deux valeurs sont montrées. « Avant d\'acheter » dit quand le logement semble interdit, à confirmer dans le règlement.'],
     ['2.4', '« Avant d\'acheter » lit aussi les protections du patrimoine et du paysage du PLU (plan local d\'urbanisme) : bâti protégé, espace paysager protégé, avec la part du site. Géorisques est redemandé une fois quand il ne répond pas. Un service muet n\'est plus compté comme un point. Nouvelle barre des fonds de carte sur l\'écran Site : une seule ligne, quatre images du même endroit, et « Superposer le cadastre ».'],
     ['2.3.1', '« Avant d\'acheter » est plus court : fermé au départ, une seule ligne sous la commune dit combien de points sont à vérifier, et l\'ouvre. Un thème, une phrase, le reste dans le détail. La voie des 500 m de la TVA réduite est retirée.'],
@@ -9410,7 +9411,9 @@ const AVANT_LIRE = (() => {
     servS: ['wfs_sup:assiette_sup_s', 'assiette-sup-s'], servL: ['wfs_sup:assiette_sup_l', 'assiette-sup-l'], servP: ['wfs_sup:assiette_sup_p', 'assiette-sup-p'] };
   // Standard CNIG PLU v2024-01, pages 29 à 31 : 01 espace boisé classé, 05 emplacement réservé (05/05 : logement social ou mixité), 17 mixité sociale.
   // 2.4 : 07 patrimoine et paysage (page 31). 07/01 patrimoine bâti. 07/02 et 07/03 patrimoine paysager, 07/04 et 07/05 éléments de paysage. 07/00 est général : ni bâti ni paysage, son libellé officiel est cité.
-  const CODES_PROTECTION = ['01', '05', '07', '17'], CODES = nom => nom.startsWith('prot') ? CODES_PROTECTION : nom.startsWith('plan') ? LECTEUR_PLU.CODES_PLAN : null;   // plan : hauteur, emprise et implantation (2.5)
+  // 2.6 (Sean, 31/12/2026, point 152) : 02 constructibilité limitée (page 30 : 02/01 interdiction, 02/02 conditions spéciales, 02/00 général), 08 terrain cultivé ou non bâti à protéger (page 31, aucun
+  // autre sous-code), 18 orientations d'aménagement et de programmation, OAP (pages 31 et 32, sous-codes 00 à 16 : le thème ne dit pas si l'OAP vaut pour un secteur ou pour toute la commune, son contour si).
+  const CODES_PROTECTION = ['01', '02', '05', '07', '08', '17', '18'], CODES = nom => nom.startsWith('prot') ? CODES_PROTECTION : nom.startsWith('plan') ? LECTEUR_PLU.CODES_PLAN : null;   // plan : hauteur, emprise et implantation (2.5)
   const emprise = r => { const x = r.map(p => p[0]), y = r.map(p => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
   const pause0 = () => new Promise(r => setTimeout(r, 0));
 
@@ -9517,19 +9520,35 @@ const AVANT_LIRE = (() => {
     for (const f of P) { const g = f.geometry; if (g && (g.type === 'Point' ? [g.coordinates] : g.coordinates).some(c => dansAnneau(c, site))) noter(f.properties, 'point').n++; }
     return [...O.values()].sort((x, y) => (y.part || 0) - (x.part || 0));
   }
-  const genreProtection = p => p.typepsc === '01' ? 'boise' : p.typepsc === '07' ? ({ '01': 'bati', '02': 'paysage', '03': 'paysage', '04': 'paysage', '05': 'paysage' })[p.stypepsc] || 'patrimoine' : p.typepsc === '17' || (p.typepsc === '05' && p.stypepsc === '05') ? 'mixite' : 'reserve';
+  const genreProtection = p => p.typepsc === '01' ? 'boise' : p.typepsc === '02' ? p.stypepsc === '01' ? 'interdit' : 'limite' : p.typepsc === '08' ? 'cultive' : p.typepsc === '18' ? 'oap' : p.typepsc === '07' ? ({ '01': 'bati', '02': 'paysage', '03': 'paysage', '04': 'paysage', '05': 'paysage' })[p.stypepsc] || 'patrimoine' : p.typepsc === '17' || (p.typepsc === '05' && p.stypepsc === '05') ? 'mixite' : 'reserve';
   // Part du site de chaque genre : deux objets superposés ne comptent qu'une fois
   function partsGenres(site, S) {
     const b = boiteAutour(site, 5), r = DONNEES_SITE.partsZones(site, S.map(f => ({ libelle: genreProtection(f.properties), polys: couperPolys(polysGeo(f.geometry), b) }))); if (!r) throw new Error('calcul impossible');
     return Object.fromEntries(r.zones.map(z => [z.libelle, z.part]));
+  }
+  // Une OAP qui couvre toute la commune (thématique, le plus souvent) n'est pas un secteur : elle va dans le détail, sans compter. Une grille de points dans la commune, 95 % couverts.
+  // Commune non lue : seulement si l'OAP se dit elle-même « thématique ». Une OAP qui ne couvre pas tout le site ne couvre pas la commune : rien n'est demandé pour elle.
+  const dansPolys = (p, polys) => polys.some(q => dansAnneau(p, q[0]) && !q.slice(1).some(t => dansAnneau(p, t)));
+  function couvreCommune(polys, c) {
+    const b = emprise(c.polys.flatMap(q => q[0])); let n = 0, k = 0;
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) { const p = [b[0] + (b[2] - b[0]) * (i + 0.5) / 24, b[1] + (b[3] - b[1]) * (j + 0.5) / 24]; if (dansPolys(p, c.polys)) { n++; if (dansPolys(p, polys)) k++; } }
+    return n > 0 && k >= 0.95 * n;
+  }
+  async function oapDeCommune(R, S) {
+    const O = S.filter(f => genreProtection(f.properties) === 'oap'), T = new Set(), entier = O.filter(f => { const q = polysGeo(f.geometry); return R.site.every(p => dansPolys(p, q)); }); if (!entier.length) return T;
+    const C = await COMMUNE_SITE.communes(R.site, u => lire(R, u, Array.isArray)).catch(e => { R.erreurs.push('Commune du site : ' + e.message); return []; }), avec = C.filter(c => c.polys);
+    for (const f of entier) { const q = polysGeo(f.geometry), p = f.properties; if (avec.length ? avec.some(c => couvreCommune(q, c)) : /th[ée]matique/i.test(accents(p.libelle) + ' ' + accents(p.nature))) T.add(f); }
+    return T;
   }
   async function urbanisme(R) {
     const lu = {}, rate = [], partiel = [];
     await Promise.all(Object.keys(COUCHES).filter(k => !k.startsWith('plan')).map(async k => { try { const r = await couche(R, k); lu[k] = r.F; if (r.partiel) partiel.push(k.slice(0, 4)); } catch (e) { rate.push(k.slice(0, 4)); R.erreurs.push('Géoportail de l\'urbanisme, ' + k + ' : ' + e.message); } }));
     await pause0(); const U = { muet: new Set(rate), partiel: new Set(partiel) }, essai = (n, f) => { if (!U.muet.has(n)) try { return f(); } catch (e) { U.muet.add(n); R.erreurs.push(n + ' : ' + e.message); } };
     U.zones = essai('zone', () => zonesDe(R.site, lu.zones)); await pause0();
-    U.protections = essai('prot', () => objetsDe(R.site, lu.protS, lu.protL, lu.protP, p => genreProtection(p) + '|' + p.typepsc + p.stypepsc + '|' + accents(p.libelle), p => ({ genre: genreProtection(p), texte: accents(p.libelle), lien: documentGpu(p, p.urlfic || p.nomfic) }))); await pause0();
-    U.partsGenres = essai('prot', () => partsGenres(R.site, lu.protS)); await pause0();
+    const partout = U.muet.has('prot') ? new Set() : await oapDeCommune(R, lu.protS), protS = (lu.protS || []).filter(f => !partout.has(f));
+    U.oapCommune = [...new Set([...partout].map(f => accents(f.properties.libelle)))];
+    U.protections = essai('prot', () => objetsDe(R.site, protS, lu.protL, lu.protP, p => genreProtection(p) + '|' + p.typepsc + p.stypepsc + '|' + accents(p.libelle), p => ({ genre: genreProtection(p), texte: accents(p.libelle), code: accents(p.txt), lien: documentGpu(p, p.urlfic || p.nomfic) }))); await pause0();
+    U.partsGenres = essai('prot', () => partsGenres(R.site, protS)); await pause0();
     U.servitudes = essai('serv', () => objetsDe(R.site, lu.servS, lu.servL, lu.servP, p => String(p.suptype || '').toLowerCase() + '|' + (accents(p.nomsuplitt) || p.fichier || p.nomass || ''),
       p => ({ type: String(p.suptype || '').toLowerCase(), texte: accents(p.nomsuplitt), dessus: /^monument/i.test(accents(p.typeass)), lien: documentGpu(p, p.fichier) })));
     return U;
@@ -9651,17 +9670,24 @@ const AVANT = window.AVANT = (() => {
     return { id: 'logement', titre: 'Logement', etat, vide: U.partiel.has('zone') && (!E.length || E.every(e => e.pire === 'rien')), phrase: E.length ? phrase : ['Pas de plan local publié, à voir avec la mairie', ...phrase], manque: U.partiel.has('zone') ? 'logement lu en partie' : '', detail: detail + document_ + (petites.length ? `<p>Touche aussi, pour moins de 1\u00a0%\u00a0: ${petites.map(z => esc(z.libelle)).join(', ')}.</p>` : '')
       + orphelines.map(l => `<p class="avRelire">À relire\u00a0: vous aviez noté «\u00a0${AVIS[l.avis]}\u00a0»${l.page ? ', p.\u00a0' + esc(l.page) : ''}, pour la zone ${esc(l.libelle)}. Elle n'est plus sur ce site. <button type="button" class="lienTexte" data-oublier="${esc(l.libelle)}">Retirer cette note</button></p>`).join('') };
   }
-  const GENRES = { boise: 'espace boisé classé', paysage: 'espace paysager protégé', bati: 'bâti protégé', patrimoine: 'patrimoine bâti, paysager ou éléments de paysages à protéger', mixite: 'mixité sociale', reserve: 'emplacement réservé' };
-  // Sous-code général 07/00 : le libellé de la commune, cité, s'il est seul et court. Sinon le début du libellé national, sans dire si c'est un bâtiment ou un paysage.
-  const nomGenre = (g, l) => { const T = [...new Set(l.map(o => o.texte))]; return g === 'patrimoine' && T.length === 1 && T[0] && T[0].length <= 60 ? cite(T[0]) : GENRES[g]; };
+  // Du plus contraignant au moins contraignant : ce qui empêche de bâtir ou d'utiliser le sol, puis ce qui s'y conserve, puis ce qui oriente le projet
+  const GENRES = { boise: 'espace boisé classé', interdit: 'constructibilité limitée, secteur avec interdiction', reserve: 'emplacement réservé', cultive: 'terrain cultivé ou non bâti à protéger', limite: 'constructibilité limitée', paysage: 'espace paysager protégé', bati: 'bâti protégé', patrimoine: 'patrimoine protégé, genre non précisé', oap: 'OAP à lire', mixite: 'mixité sociale' };
+  // Le nom donné par la commune, cité, s'il est seul et court. Le code 07/00 ne dit pas si c'est un bâtiment ou un paysage : sinon c'est écrit (2.6, point 153). Une OAP sans nom propre garde son numéro, s'il y en a un.
+  const SANS_NOM = /^(p[ée]rim[èe]tre comportant|\(?programmation|orientations? d.?\s?am[ée]nagement)/i, nomOap = o => { const t = o.texte.replace(/^OAP\s*:?\s*/i, ''); return t && !SANS_NOM.test(t) ? cite(t) : /^OAP? ?n?°? ?\d+/i.test(o.code || '') ? esc(o.code) : ''; };
+  const nomGenre = (g, l) => {
+    const T = [...new Set(l.map(o => o.texte))], seul = T.length === 1 && T[0] && T[0].length <= 60 ? cite(T[0]) : '';
+    if (g === 'oap') { const N = [...new Set(l.map(nomOap))]; return GENRES.oap + (N.length > 1 ? ', ' + N.length + ' secteurs' : N[0] && N[0].length <= 72 ? '\u00a0: ' + N[0] : ''); }
+    return g === 'patrimoine' ? seul || GENRES[g] : (g === 'limite' || g === 'interdit') && seul ? GENRES[g] + '\u00a0: ' + seul : GENRES[g];
+  };
   const combien = (part, l) => { if (part) return pct(part).replace(' du site', ''); const m = l.reduce((t, o) => t + o.m, 0); return m ? `${fr(Math.round(m))}\u00a0m` : l.reduce((t, o) => t + o.n, 0) > 1 ? `${l.reduce((t, o) => t + o.n, 0)} points` : '1 point'; };
   const ou = o => o.forme === 'surface' ? pct(o.part) : o.forme === 'ligne' ? `une ligne de ${fr(Math.round(o.m))}\u00a0m sur le site` : `${o.n} point${s(o.n)} sur le site`;
   // Les premières en clair, les suivantes à un clic : Lille a 19 monuments
   const liste = (l, f, max = 6) => l.slice(0, max).map(f).join('') + (l.length > max ? `<details class="avSuite"><summary>Voir les ${l.length - max} autres</summary>${l.slice(max).map(f).join('')}</details>` : '');
   function ligneProtections(U) {
     const P = U.protections, partiel = U.partiel.has('prot'), G = Object.keys(GENRES).map(g => [g, P.filter(o => o.genre === g)]).filter(([, l]) => l.length);
-    return { id: 'protections', titre: 'Protections du PLU', manque: partiel ? 'protections du PLU lues en partie' : '', etat: P.length || partiel ? 'verifier' : 'rien', vide: !P.length, phrase: P.length ? [haut(G.map(([g, l]) => `${nomGenre(g, l)} (${combien(U.partsGenres[g], l)})`).join(', '))] : [partiel ? 'Réponse incomplète du Géoportail' : 'Ni espace boisé classé, ni patrimoine ou paysage protégé, ni emplacement réservé, ni mixité sociale dans les fichiers publiés ici'],
-      detail: P.length ? '<p>Texte officiel, à lire dans le plan local d\'urbanisme (PLU)\u00a0:</p>' + G.map(([g, l]) => `<p>${haut(GENRES[g])}</p>` + liste(l, o => citation(o.texte || 'sans nom dans les données', ou(o)))).join('') + [...new Set(P.map(o => o.lien).filter(Boolean))].slice(0, 3).map(u => `<p>${/reglement/i.test(u) ? reglement(u) : lien(u, 'Ouvrir le document')}</p>`).join('') : '<p>Le plan peut contenir d\'autres protections (vues, terrains cultivés, gabarits), que l\'outil ne lit pas.</p>' };
+    const dire = ([g, l]) => nomGenre(g, l) + (g === 'oap' ? '' : ` (${combien(U.partsGenres[g], l)})`), reste = G.length - 3, partout = U.oapCommune.length ? `<p>Orientations d'aménagement et de programmation (OAP) valables dans toute la commune, sans compter comme un point\u00a0:</p>` + U.oapCommune.map(t => citation(t || 'sans nom dans les données')).join('') : '';
+    return { id: 'protections', titre: 'Contraintes du PLU', manque: partiel ? 'contraintes du PLU lues en partie' : '', etat: P.length || partiel ? 'verifier' : 'rien', vide: !P.length, phrase: P.length ? [haut(G.slice(0, 3).map(dire).join(', ')) + (reste > 0 ? ` et ${reste} autre${s(reste)}` : '')] : [partiel ? 'Réponse incomplète du Géoportail' : 'Ni espace boisé classé, ni constructibilité limitée, ni emplacement réservé, ni terrain cultivé, patrimoine ou paysage protégé, ni secteur d\'OAP (orientations d\'aménagement), ni mixité sociale dans les fichiers publiés ici'],
+      detail: P.length ? '<p>Texte officiel, à lire dans le plan local d\'urbanisme (PLU)\u00a0:</p>' + G.map(([g, l]) => `<p>${g === 'oap' ? 'Orientations d\'aménagement et de programmation (OAP), à lire' : haut(GENRES[g])}</p>` + liste(l, o => citation(o.texte || 'sans nom dans les données', ou(o)))).join('') + [...new Set(P.map(o => o.lien).filter(Boolean))].slice(0, 3).map(u => `<p>${/reglement/i.test(u) ? reglement(u) : lien(u, 'Ouvrir le document')}</p>`).join('') + partout : partout + '<p>Le plan peut contenir d\'autres contraintes (vues, gabarits, stationnement), que l\'outil ne lit pas.</p>' };
   }
   // Noms simples des servitudes, d'après les catégories du Géoportail de l'urbanisme. Un code absent de la liste est écrit tel quel.
   const SERVITUDES = { a1: 'bois et forêts', a4: 'passage au bord de l\'eau', a5: 'canalisation d\'eau', a7: 'forêt de protection', a9: 'zone agricole protégée', ac2: 'site inscrit ou classé', ac3: 'réserve naturelle', ac4: 'site patrimonial remarquable', as1: 'protection de l\'eau potable', el3: 'chemin au bord de l\'eau', el7: 'alignement de voie', el9: 'passage sur le littoral', el11: 'accès interdit sur voie rapide',
@@ -9691,10 +9717,10 @@ const AVANT = window.AVANT = (() => {
   function lignes() {
     const { U, K, S } = R, T = []; if (U) {
       const m = U.muet, GEOP = `<p>L'outil ne sait pas ce que disent les règles ici.${Object.keys(lectures()).length ? ' Vos lectures sont gardées.' : ''}</p><p>${lien('https://www.geoportail-urbanisme.gouv.fr/', 'Ouvrir le Géoportail de l\'urbanisme')}</p>`;
-      if (m.size === 3) T.push(muette('gpu', 'Logement, protections, servitudes', 'Non lus, ' + GPU_MUET, GEOP, 'logement, protections et servitudes non lus'));
+      if (m.size === 3) T.push(muette('gpu', 'Logement, contraintes du PLU, servitudes', 'Non lus, ' + GPU_MUET, GEOP, 'logement, contraintes du PLU et servitudes non lus'));
       else {
         if (m.has('zone')) T.push(muette('logement', 'Logement', 'Non lu, ' + GPU_MUET, GEOP, 'logement non lu')); else T.push(ligneLogement(U));
-        if (m.has('prot')) T.push(muette('protections', 'Protections du PLU', 'Non lues, ' + GPU_MUET, GEOP, 'protections du PLU non lues')); else if (m.has('zone') || U.zones.L.length || U.protections.length) T.push(ligneProtections(U));   // sans plan local, une seule ligne le dit
+        if (m.has('prot')) T.push(muette('protections', 'Contraintes du PLU', 'Non lues, ' + GPU_MUET, GEOP, 'contraintes du PLU non lues')); else if (m.has('zone') || U.zones.L.length || U.protections.length) T.push(ligneProtections(U));   // sans plan local, une seule ligne le dit
         T.push(m.has('serv') ? muette('servitudes', 'Servitudes', 'Non lues, ' + GPU_MUET, GEOP, 'servitudes non lues') : ligneServitudes(U));
       }
     }
@@ -9807,7 +9833,7 @@ const PLU = window.PLU = (() => {
   const douteuse = (z, r) => r.etat !== 'valeur' || (r.bandes && !r.bandes.fond) || (z.edifiable !== 'lu' && r.cas.length > 0);
 
   function cas(c, note = '') {
-    const d = c.source === 'plan' ? 'Plan du Géoportail' + (c.metresLigne ? ', le long d\'une ligne dans la zone' : c.part ? `, ${pct(c.part)} de la zone` : '') : `Règlement, zone ${esc(c.zone)}, lu par Edifiable`;
+    const d = c.source === 'plan' ? 'Plan du Géoportail' + (c.metresLigne ? ', trait le long du site' : c.part ? `, ${pct(c.part)} de la zone` : '') : `Règlement, zone ${esc(c.zone)}, lu par Edifiable`;
     const texte = c.phrase || (c.source === 'plan' && c.valeur ? c.valeur : '');
     return `<div class="pluCas"><b>${esc(c.court)}</b>${c.condition ? `<span>${esc(c.condition.charAt(0).toUpperCase() + c.condition.slice(1))}</span>` : ''}<span class="pluSource">${d}</span>${note ? `<span>${note}</span>` : ''}${texte ? `<p class="avCite">${c.source === 'plan' ? 'Écrit sur le plan\u00a0: ' : ''}${cite(texte)}</p>` : ''}</div>`;
   }

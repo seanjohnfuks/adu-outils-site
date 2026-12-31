@@ -4,9 +4,19 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.5",
-   "date": "30/12/2026",
+   "version": "2.6",
+   "date": "31/12/2026",
    "journal": [
+    {
+     "date": "31 décembre 2026",
+     "versions": [
+      {
+       "v": "2.6",
+       "resume": "« Avant d'acheter » lit aussi les secteurs à construction limitée, les terrains à protéger et les orientations d'aménagement.",
+       "detail": "« Protections du PLU » devient « Contraintes du PLU » (plan local d'urbanisme) dans « Avant d'acheter » : l'outil lit aussi les secteurs où la construction est limitée, les terrains à protéger et les orientations d'aménagement et de programmation (OAP) du site. Les trois contraintes les plus fortes sont dans la phrase, le reste dans le détail. Une hauteur écrite sur un trait du plan renvoie au règlement pour sa portée."
+      }
+     ]
+    },
     {
      "date": "30 décembre 2026",
      "versions": [
@@ -306,9 +316,19 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "2.1",
-   "date": "30/12/2026",
+   "version": "2.2",
+   "date": "31/12/2026",
    "journal": [
+    {
+     "date": "31 décembre 2026",
+     "versions": [
+      {
+       "v": "2.2",
+       "resume": "Dans le volume maximal, les parcs et jardins protégés sont retirés d'office.",
+       "detail": "Volume maximal : le patrimoine paysager (parcs et jardins protégés par le plan local d'urbanisme, PLU) est retiré par défaut. Vous pouvez le remettre si le règlement permet de construire. Une hauteur écrite sur un trait du plan renvoie au règlement pour sa portée."
+      }
+     ]
+    },
     {
      "date": "30 décembre 2026",
      "versions": [
