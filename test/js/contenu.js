@@ -4,12 +4,17 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.7",
+   "version": "2.8",
    "date": "31/12/2026",
    "journal": [
     {
      "date": "31 décembre 2026",
      "versions": [
+      {
+       "v": "2.8",
+       "resume": "« Règles du PLU » lit plus de règles : largeur de la rue, bandes et indices du plan.",
+       "detail": "« Règles du PLU » (plan local d'urbanisme) lit aussi la hauteur donnée par la largeur de la rue plus quelques mètres, et la pleine terre et l'emprise au sol écrites par bande et par indice du plan. Un nombre qui n'est pas sûr reste « à lire »."
+      },
       {
        "v": "2.7",
        "resume": "Les règles du plan local d'urbanisme (PLU) se lisent d'un coup d'œil, avec une petite coupe du terrain.",
@@ -321,12 +326,17 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "2.3",
+   "version": "2.4",
    "date": "31/12/2026",
    "journal": [
     {
      "date": "31 décembre 2026",
      "versions": [
+      {
+       "v": "2.4",
+       "resume": "Le volume maximal devient une image de présentation, et l'étude de capacité propose trois façons de l'occuper.",
+       "detail": "Volume maximal : un volume en verre violet, posé ou soulevé. Soulevé, il montre la part à bâtir, la pleine terre et les toits plantés demandés par le plan local d'urbanisme (PLU). Nouveau, « Étude de capacité » : trois propositions d'immeubles, îlot ouvert, cour jardin et plots, contrôlées avec vos règles, avec la surface de plancher et le nombre de logements estimés. Comparez-les, créez une variante du projet, ajoutez-les à l'export."
+      },
       {
        "v": "2.3",
        "resume": "Le volume maximal est dessiné en faces planes, et l'exemple s'ouvre dans son quartier.",

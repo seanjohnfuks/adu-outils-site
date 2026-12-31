@@ -32,7 +32,7 @@
 </ol></details></nav>
 <main class="texte">
 <h1 id="faire-une-axonometrie-de-site">Faire une axonométrie de site</h1>
-<p>Version 2.3 du 31/12/2026.</p>
+<p>Version 2.4 du 31/12/2026.</p>
 <p>J'ai fait cet outil pour qu'on puisse sortir nous-mêmes une vue 3D d'un site, avec les bâtiments du projet. Vous dessinez un contour, vous donnez un nombre de niveaux et un usage. L'outil dessine les façades, raconte les phases et sort les images, le PowerPoint, le plan masse et la vidéo.</p>
 <p>Le fichier s'ouvre dans Chrome ou Edge, d'un double-clic. Il faut juste être connecté à internet pour les données de l'IGN (Institut national de l'information géographique).</p>
 <h2 id="premiers-pas">Premiers pas</h2>
@@ -100,7 +100,7 @@
 <p>Le volume dans lequel un bâtiment peut tenir, d'après les règles que vous confirmez. Ce n'est ni un projet, ni une surface constructible.</p>
 <ol>
 <li>Dans la « Fiche PLU », cliquez « Volume maximal d'après le PLU ». L'outil lit le Géoportail de l'urbanisme et Edifiable, un service privé qui lit les règlements. Seules la commune et la zone partent vers Edifiable.</li>
-<li>Pour chaque zone, lisez les règles : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie) et pleine terre (sol naturel, rien dessous). Ouvrez une règle pour voir sa condition, le texte officiel et le lien vers le règlement.</li>
+<li>Pour chaque zone, lisez les règles : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol (part du terrain bâtie), pleine terre (sol naturel, rien dessous) et biotope (toits ou dalles plantés). Ouvrez une règle pour voir sa condition, le texte officiel et le lien vers le règlement.</li>
 <li>Répondez aux questions : choisir entre deux valeurs, choisir l'indice du plan, donner la largeur de la rue, mettre des étages en mètres, saisir une valeur absente. Une hauteur donnée en étages est marquée « hypothèse ». Une hauteur écrite sur un trait du plan peut valoir pour tout le terrain ou seulement près de la rue : sa portée se lit dans le règlement.</li>
 <li>« Confirmer les règles de cette zone ». Le bouton reste gris tant qu'une question est ouverte. Chaque règle reste modifiable.</li>
 <li>Quand toutes les zones sont confirmées, « Dessiner le volume ».</li>
@@ -109,12 +109,30 @@
 <p>Les côtés du terrain sont en couleur : voie, voisin, zone naturelle. Un côté mal reconnu se change d'un clic, dans la vue ou dans la liste. Un côté « à préciser » compte comme un voisin.</p>
 <ul>
 <li>Les espaces boisés classés et les espaces paysagers protégés sont retirés du volume. Un patrimoine paysager (parc, jardin) l'est aussi : remettez-le si le règlement permet de construire, en décochant « Retirer du volume ». Un bâti protégé reste dedans, marqué « à lire ».</li>
-<li>L'emprise au sol et la pleine terre sont écrites à côté du volume, pas dessinées. Le vrai bâtiment est souvent bien plus petit.</li>
+<li>Quand le règlement permet de construire plus haut le long d'une seule rue, l'outil prend celle qui permet le plus d'emprise au sol. La ligne « Plus haut sur la rue… » le dit, « Changer » en prend une autre.</li>
+<li>« Posé » montre le volume sur le terrain, avec la coupe sur la rue. « Soulevé » le monte et montre le sol. Rayures violettes : la part à bâtir. Rayures d'herbe : la pleine terre. Carrés plantés sur le toit : le biotope, à l'échelle. La largeur des rayures donne la vraie part, pas l'emplacement.</li>
+<li>Le biotope est un coefficient, pas une surface. Un toit avec 30 cm de terre compte pour moitié : 410 m² demandés font 820 m² de toit.</li>
+<li>Une règle marquée « à lire » n'est pas dessinée. Lisez le règlement, puis saisissez sa valeur.</li>
 <li>Le volume dessiné est un peu plus petit que le volume permis, jamais plus grand : les petites dents du contour sont lissées, et les parties de moins de 5 m de large ne sont pas dessinées. Le nombre de m³ annoncé est celui de la forme que vous voyez.</li>
-<li>Quand le volume est montré, un bâtiment existant qui dépasse sur le site garde seulement sa partie hors du site. Le trait en tirets montre le pied du volume derrière un immeuble.</li>
-<li>« Garder dans la scène » met le volume dans les autres écrans et dans les exports, avec sa phrase d'avertissement. Sans ce choix, rien ne change dans vos images. La vue éclatée ne le montre jamais.</li>
+<li>Les immeubles qui cacheraient le volume sont aplatis. Un bâtiment existant à cheval sur la limite garde seulement sa partie hors du site.</li>
+<li>« Garder dans la scène » met le volume dans les autres écrans et ajoute une image « Volume maximal » à l'export, posé ou soulevé comme vous l'avez laissé. Sans ce choix, rien ne change dans vos images. La vue éclatée ne le montre jamais.</li>
 <li>Sans bâtiment du projet, le volume gardé remplace les bâtiments du site dans l'image. Avec un projet, il devient transparent autour.</li>
 <li>Tout peut se saisir à la main, sans Edifiable. Si le site, la zone ou la version du PLU change, les règles sont à confirmer de nouveau.</li>
+</ul>
+<h4 id="etude-de-capacite">Étude de capacité</h4>
+<p>Trois façons d'occuper le volume, dessinées comme de vrais immeubles de logements. Le bouton est en bas de la fiche, actif quand les règles sont confirmées.</p>
+<ol>
+<li>Choisissez une proposition. « Îlot ouvert » : des immeubles le long des rues, un parc au milieu. « Cour jardin » : un front sur la rue la plus haute, deux immeubles autour d'une cour derrière. « Plots » : deux immeubles sur la rue, de petits immeubles carrés dans un parc.</li>
+<li>« Comparer » montre les trois côte à côte.</li>
+<li>« Créer une variante » en fait de vrais bâtiments, que vous pouvez modifier. La variante affichée avant ne change pas. Dans la nouvelle, les bâtiments existants du site sont démolis en phase 1.</li>
+</ol>
+<ul>
+<li>La SDP (surface de plancher) est l'emprise de chaque immeuble multipliée par ses niveaux. Les logements en sont déduits : 93 % de la SDP en surface habitable (SHAB), 59 m² par logement. Changez ces deux nombres dans « Hypothèses ».</li>
+<li>L'outil contrôle les hauteurs, les reculs, l'écart entre immeubles, le bâti, la pleine terre et le biotope. Ce qui reste à lire est nommé : stationnement, abords d'un monument historique, risques.</li>
+<li>« Logements : à vérifier » : un immeuble est dans une zone où le logement semble interdit. La fiche nomme la zone. Sans ce message, vérifiez quand même dans le règlement que le logement est permis.</li>
+<li>« Ne tient pas sur ce terrain » : aucun essai de cette forme ne respecte toutes les règles.</li>
+<li>« Ajouter à l'export » ajoute deux images : les trois propositions, puis celle que vous avez choisie.</li>
+<li>Le jardin est indicatif. Les nombres sont une estimation à confirmer par l'architecte.</li>
 </ul>
 <h3 id="contexte-du-site">Contexte du site</h3>
 <ul>
@@ -229,7 +247,7 @@
 <li>La photo de l'IGN peut avoir quelques années.</li>
 <li>La « Position du soleil » montre où tombent les ombres, ce n'est pas une étude d'ensoleillement.</li>
 <li>La fiche PLU ne remplace ni la lecture du règlement ni un certificat d'urbanisme. Les reculs ne sont pas comparés.</li>
-<li>Le volume maximal suppose un sol plat. Il ne tient compte ni des vues, ni des distances entre bâtiments, ni du stationnement, ni des servitudes.</li>
+<li>Le volume maximal suppose un sol plat. Il ne tient compte ni des vues, ni du stationnement, ni des servitudes. L'écart entre immeubles est contrôlé dans l'étude de capacité seulement.</li>
 <li>Les prix DVF sont des prix de vente passés.</li>
 <li>Un site de plus de 3 km est refusé.</li>
 <li>Une scène garde vos formes et vos réglages, pas les données de l'IGN, rechargées à chaque fois.</li>
@@ -248,6 +266,7 @@
 </ul>
 <h2 id="versions">Versions</h2>
 <ul>
+<li>31/12/2026, version 2.4 : volume maximal en dessin de présentation, posé ou soulevé, étude de capacité avec trois propositions d'immeubles.</li>
 <li>31/12/2026, version 2.3 : volume maximal en faces planes, la règle de chaque face d'un clic, exemple dans son quartier.</li>
 <li>31/12/2026, version 2.2 : parcs et jardins protégés retirés du volume, portée d'un trait du plan à lire dans le règlement.</li>
 <li>30/12/2026, version 2.1 : volume maximal d'après les règles du PLU que vous confirmez.</li>

@@ -2134,7 +2134,7 @@ const DONNEES_SITE = (() => {
 // ---------------------------------------------------------------------
 const LECTEUR_PLU = (() => {
   const EDIFIABLE = 'https://edifiable.fr/api/plan/', CODES_PLAN = { hauteur: '39', emprise: '38', voie: '15', limites: '15' }, SUJETS = ['hauteur', 'voie', 'limites', 'emprise', 'verts'];
-  const NOMS = { hauteur: 'Hauteur maximale', voie: 'Recul sur la rue', limites: 'Recul des voisins', emprise: 'Emprise au sol', verts: 'Pleine terre' };
+  const NOMS = { hauteur: 'Hauteur maximale', voie: 'Recul sur la rue', limites: 'Recul des voisins', emprise: 'Emprise au sol', verts: 'Pleine terre', biotope: 'Biotope' };
   const MIN_PART = 0.01;   // une prescription qui couvre moins de 1 % de la zone, dans le site, ne fait que la toucher
   const nb = t => +String(t).replace(',', '.'), fr = n => String(Math.round(n * 100) / 100).replace('.', ','), haut = t => t.charAt(0).toUpperCase() + t.slice(1);
   const nu = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[-\s]+/g, ' ').trim(), nomCourt = t => nu(t).replace(/^(le|la|les|l) /, '');
@@ -2175,6 +2175,12 @@ const LECTEUR_PLU = (() => {
   // Rend { vaut, role, texte, precis, attend } : vaut faux = pour ailleurs. role : general (vaut pour la zone, avec ses exceptions), particulier (une autre condition), apart (annexes, équipements, piscines…)
   function condition(quand, ctx) {
     const r = { vaut: true, role: 'general', texte: '', precis: false, attend: '' }, Z = [], gardes = []; let w = String(quand || '').trim(), hors = false; if (!w) return r;
+    // « à Bagnolet (zones UC et UM), à Bobigny et Montreuil (zones UC, UM et UR), hors les sentes » : chaque commune a ses zones, seul son groupe compte
+    const GR = /(?:^|,? et |, )(?:à|aux|au) ([A-ZÉÈÎ][^(),]*?) \(((?:toutes )?zones?[^)]*)\)/g, gr = [...w.matchAll(GR)]; if (ctx.plusieurs && gr.length > 1 && gr[0].index === 0) {
+      const de = g => { const L = g[1].split(/, | et /).map(nomCourt); return ctx.noms.filter(n => L.includes(nomCourt(n))); }, mien = gr.filter(g => de(g).length); if (!mien.length) return { ...r, vaut: false, lieu: gr[0][1] };
+      const der = gr[gr.length - 1], suite = w.slice(der.index + der[0].length).replace(/^,? ?/, ''), tous = de(mien[0]).length === ctx.noms.length, z = mien[0][2].replace(/^toutes zones ?/, '').replace(/^zones?/, 'en $&').replace(/ hors /, ', hors ');
+      w = [tous ? '' : 'à ' + mien[0][1], z, suite].filter(Boolean).join(', ');
+    }
     const plan = /(?:en |dans le )?secteurs? ([A-Z]\d+(?: bis)?) du plan des hauteurs/.exec(w);
     if (plan) { if (!ctx.secteurs || !ctx.secteurs.length) r.attend = 'plan'; else if (!ctx.secteurs.includes(plan[1].toUpperCase())) return { ...r, vaut: false }; else r.precis = true; w = w.replace(plan[0], '⟨ok⟩'); }
     const garder = (m, L) => { Z.push(L.split(/, | et | ou /).map(t => t.replace(/^en /, ''))); return `⟨${Z.length - 1}⟩`; }; w = w.replace(DIT_ZONE, garder).replace(DIT_EN, garder);
@@ -2208,6 +2214,8 @@ const LECTEUR_PLU = (() => {
     const t = (String(v || '') + (sujet === 'limites' && /L ?≥ ?H ?\/|moitié de la (hauteur|différence)/.test(quand) ? ', ' + quand : '')).replace(/\u00a0/g, ' ').trim(), un = k => { const m = new RegExp(k, 'i').exec(t); return m ? nb(m[1]) : null; }, x = { type: 'texte', court: haut(t) };
     if (/^(non règ?l[eé]ment|non réglement|surface non réglement|emprise non réglementée$|pas de (hauteur|règle)|aucune hauteur|hauteur non limitée)/i.test(t)) return { type: 'libre', court: 'Non réglementée' };
     if (sujet === 'hauteur') {
+      // « distance à l'alignement opposé, augmentée de 3 m » : la largeur de la rue + 3 m au bord, puis 1 m de plus par mètre de recul (pente : vrai)
+      const D = /^hauteur au plus égale à la distance (?:comptée horizontalement )?(?:à l'|jusqu'(?:à l'|au point d'))alignement opposé(?:, augmentée de (\d+(?:[.,]\d+)?) m(?![²2a-zà-ÿ])|, (sans majoration)|$)/i.exec(t.replace(/’/g, "'")); if (D) { const plus = D[1] ? nb(D[1]) : 0; return { type: 'rue', plus, pente: true, unite: 'm', court: `Distance à l'alignement opposé${plus ? ` + ${fr(plus)} m` : ''}` }; }
       const L = /Hmax = L ?\+ ?(\d+(?:[.,]\d+)?)/i.exec(t); if (L) return { type: 'rue', plus: nb(L[1]), unite: 'm', court: `Largeur de la rue + ${fr(nb(L[1]))} m`, bande: 'rue' };
       if (/plan général des hauteurs|plan des hauteurs|règlement graphique|document graphique|tableau du règlement|dispositions générales/i.test(t)) return { type: 'renvoi', court: /tableau/i.test(t) ? 'À lire dans le tableau du règlement' : /générales/i.test(t) ? 'À lire dans le règlement' : 'À lire sur le plan' };
       const m = un('^' + M), e = /R ?\+ ?(\d+)/.exec(t); if (/au-delà de la hauteur|au-dessus d(e|u) /i.test(t) && !/terrain naturel/i.test(t)) return { type: 'hors' };
@@ -2236,10 +2244,10 @@ const LECTEUR_PLU = (() => {
       const a = /^(\d[\d ]*) m² (?:d'emprise au sol|au plus|maximum)/.exec(t); if (a) return { type: 'surface', m2: +a[1].replace(/ /g, ''), unite: 'm²', court: `${a[1]} m² au plus` };
       return p == null ? x : { type: 'part', part: p / 100, unite: '%', court: `${fr(p)} % au plus`, ...(b ? { bande: b[1] === 'principale' ? 'rue' : 'fond', ...(b[2] && b[1] === 'principale' ? { largeur: +b[2] } : {}) } : {}), ...(/première|par |construction/.test(t) || !/terrain|unité|bande|^\d+ %$|emprise au sol$|d'emprise/.test(t) ? { type: 'texte', court: haut(t) } : {}) }; }
     if (/^aucun pourcentage/i.test(t)) return { type: 'part', part: 0, unite: '%', court: 'Aucun minimum' };
-    return p == null ? x : { type: 'part', part: p / 100, unite: '%', court: `${fr(p)} % au moins` };
+    const B = /de la bande (principale|secondaire)(?: de (\d+(?:[.,]\d+)?) m)?/.exec(t); return p == null ? x : { type: 'part', part: p / 100, unite: '%', court: `${fr(p)} % au moins`, ...(B ? { bande: B[1] === 'principale' ? 'rue' : 'fond', ...(B[2] ? { largeur: nb(B[2]) } : {}) } : {}) };
   }
   // Ce qui parle bien du sujet : sous « espaces verts », Edifiable range aussi les arbres, le biotope et les plantations
-  const duSujet = (s, c) => s === 'verts' ? /pleine terre/i.test(c.value + ' ' + (c.when || '')) && !/arbres?/i.test(c.value) && !/^espaces? de pleine terre/i.test(c.when || '') || /non réglement/i.test(c.value) || (/^\d+ %$/.test(c.value.trim()) && !/aménagement|végétal|biotope|paysag/i.test(c.when || '')) : s === 'hauteur' ? !/^(garde|pare|attique|toitures?|dernier niveau|serre|retrait d'attique|point |plateau|pente|\+|dépassement|mesurée|combles|étages)/i.test(c.value) : true;
+  const duSujet = (s, c) => s === 'biotope' ? /biotope/i.test(c.value) && /%/.test(c.value) : s === 'verts' ? /pleine terre/i.test(c.value + ' ' + (c.when || '')) && !/arbres?/i.test(c.value) && !/^espaces? de pleine terre/i.test(c.when || '') || /non réglement/i.test(c.value) || (/^\d+ %$/.test(c.value.trim()) && !/aménagement|végétal|biotope|paysag/i.test(c.when || '')) : s === 'hauteur' ? !/^(garde|pare|attique|toitures?|dernier niveau|serre|retrait d'attique|point |plateau|pente|\+|dépassement|mesurée|combles|étages)/i.test(c.value) : true;
 
   // ---------- le plan du Géoportail ----------
   // Une valeur de plan est lue si elle est écrite en clair : « 17m », « 12mHT », « R+4 », « Secteur C1 ». Un code (« NR/22 ») ou une case vide reste à lire sur le plan.
@@ -2272,7 +2280,7 @@ const LECTEUR_PLU = (() => {
       const m = mesurer(s, c.value, c.when || ''); if (m.type === 'hors') continue;
       R.cas.push({ ...m, role: q.attend ? 'attend' : q.role, precis: q.precis, valeur: c.value, condition: q.texte, attend: q.attend, source: 'edifiable', zone: E.zone, document: E.document, date: E.date, page: null, phrase: c.sentence || '', article: src.article || '' });
     }
-    if (attend === 'indice') return { ...R, etat: 'indice', court: 'Indice à choisir', raison: 'indice', choix: (ctx.choix || {})[s === 'verts' ? 'emprise' : s] || [] };
+    if (attend === 'indice') return { ...R, etat: 'indice', court: 'Indice à choisir', raison: 'indice', choix: (ctx.choix || {})[s === 'verts' || s === 'biotope' ? 'emprise' : s] || [] };
     R.cas = R.cas.filter(c => c.role !== 'attend'); const T = R.cas.filter(c => c.source === 'edifiable'), G = T.filter(c => c.role === 'general'), mes = G.filter(c => !['texte', 'renvoi'].includes(c.type)), un = L => [...new Set(L.map(c => c.court))];
     const conclure = (etat, court, precision = '') => Object.assign(R, { etat, court, precision });
     // plan et texte
@@ -2288,14 +2296,15 @@ const LECTEUR_PLU = (() => {
     if (!src || !T.length) { R.raison = E ? E.raison || 'absent' : 'muet'; if (renvoiPlan) { R.raison = 'plan'; R.court = 'À lire sur le plan'; } return R; }
     if (renvoiPlan && !mes.length || G.length && G.every(c => c.type === 'renvoi') || !mes.length && G.some(c => c.type === 'renvoi')) { R.raison = 'plan'; R.court = G.length ? G[0].court : 'À lire sur le plan'; if (/tableau|règlement$/.test(R.court)) R.raison = 'absent'; return R; }
     // une règle pour la bande sur rue, une autre derrière
-    const rue = mes.filter(c => c.bande === 'rue' || (s === 'hauteur' && !c.bande && c.precis)), fond = mes.filter(c => c.bande === 'fond');
+    const pente = T.find(c => c.pente && c.role === 'general'), sansPente = mes.filter(c => !c.pente), dit = pente ? `Sans dépasser la distance à l'alignement opposé${pente.plus ? ` + ${fr(pente.plus)} m` : ''}` : '';
+    const rue = sansPente.filter(c => c.bande === 'rue' || (s === 'hauteur' && !c.bande && c.precis)), fond = sansPente.filter(c => c.bande === 'fond');
     if (rue.length && (fond.length || rue.some(c => c.bande))) {
       const L = (s === 'hauteur' ? ctx.bande : 0) || rue.map(c => c.largeur).find(Boolean), basse = s === 'hauteur' ? rue.reduce((a, b) => b.metres < a.metres ? b : a) : rue[0], devant = L ? `jusqu'à ${fr(L)} m de la rue` : 'sur la rue';
-      const f = un(fond); if (f.length < 2) { conclure('valeur', f.length ? `${basse.court.replace(/ au plus$/, '')} ${devant}, puis ${f[0].charAt(0).toLowerCase() + f[0].slice(1)}` : `${basse.court} ${devant}`, f.length ? haut(fond[0].condition) : 'Plus loin, à lire dans le règlement'); R.bandes = { largeur: L || null, deEmprise: s === 'hauteur' && !!ctx.bande, rue: basse, fond: fond[0] || null };
-        const l = T.filter(c => c.type === 'rue' && c.role === 'particulier'); if (l.length) R.precision = `Sans dépasser la largeur de la rue + ${l.map(c => fr(c.plus)).sort((a, b) => nb(a) - nb(b)).join(' ou ')} m, selon le rez-de-chaussée`; return R; }
+      const f = un(fond); if (f.length < 2) { conclure('valeur', f.length ? `${basse.court.replace(/ au (plus|moins)$/, '')} ${devant}, puis ${f[0].charAt(0).toLowerCase() + f[0].slice(1)}` : `${basse.court} ${devant}`, f.length ? haut(fond[0].condition) : 'Plus loin, à lire dans le règlement'); R.bandes = { largeur: L || null, deEmprise: s === 'hauteur' && !!ctx.bande, rue: basse, fond: fond[0] || null };
+        if (dit) R.precision = dit; const l = T.filter(c => c.type === 'rue' && !c.pente && c.role === 'particulier'); if (l.length) R.precision = `Sans dépasser la largeur de la rue + ${l.map(c => fr(c.plus)).sort((a, b) => nb(a) - nb(b)).join(' ou ')} m, selon le rez-de-chaussée`; return R; }
     }
-    const precis = mes.filter(c => c.precis), V = precis.length ? precis : mes, u = un(V);
-    if (u.length === 1) { const c = V.find(x => x.condition) || V[0], ex = G.filter(x => x.type === 'texte'); return conclure('valeur', u[0], s === 'limites' && ex.some(x => /^En limite/i.test(x.court)) ? 'Sur la limite dans certains cas' : courte(c.condition)); }
+    const M2 = sansPente.length ? sansPente : mes, precis = M2.filter(c => c.precis), V = precis.length ? precis : M2, u = un(V);
+    if (u.length === 1) { const c = V.find(x => x.condition) || V[0], ex = G.filter(x => x.type === 'texte'); return conclure('valeur', u[0], s === 'limites' && ex.some(x => /^En limite/i.test(x.court)) ? 'Sur la limite dans certains cas' : dit && !c.pente ? dit : courte(c.condition)); }
     if (u.length > 1) return conclure('selon', u.length < 5 ? enumerer(u) : `${u.length} cas à lire`, 'Selon l\'endroit ou la construction');
     const part = T.filter(c => c.role === 'particulier'); if (G.length === 1) return conclure('selon', G[0].court, haut(G[0].condition || ''));   // une phrase, sans mesure : jamais présentée comme une valeur sûre
     if (part.length || G.length) {
@@ -2313,8 +2322,56 @@ const LECTEUR_PLU = (() => {
     return null;
   }
 
+  // ---------- les dispositions communes à toutes les zones ----------
+  // Dans un règlement à indices (Est Ensemble), les règles sont écrites une seule fois, par indice, dans des articles communs que les règles déjà rangées d'Edifiable ne couvrent pas toutes.
+  // Edifiable donne ces articles en entier à l'adresse « zone/* ». On n'y lit que des phrases reconnues mot à mot, avec la commune et la zone qu'elles visent. Le reste est « à lire ».
+  const plat = t => String(t || '').replace(/[’‘]/g, "'").replace(/\u00a0/g, ' ').replace(/s 'appliquent/g, "s'appliquent");
+  // Les phrases d'un indice : [{ t, titre, bande, largeur, ou }], ou = la commune et la zone visées, comme Edifiable les écrit (« à Romainville, en zone UM »)
+  function phrasesIndice(texte, indice) {
+    const P = plat(texte).split(/\n[^\n]*dispositions qui s'appliquent aux secteurs régis par cet indice[^\n]*\n/i).slice(1), DEBUT = /^([A-Z]\d?|[a-z]\d+|\d{1,2}[a-z]?) (?=[A-ZÉ•])/, R = [];
+    for (const page of P) {
+      let ici = false, titre = '', lieu = '', zone = '', bande = null, tas = ''; const poser = () => { const t = tas.replace(/\s+/g, ' ').trim(); tas = ''; if (!t || !ici) return; const b = /Dans la bande (principale|secondaire)(?: d'une profondeur de (\d+(?:[.,]\d+)?) mètres)?/.exec(t); if (b) bande = { b: b[1] === 'principale' ? 'rue' : 'fond', l: b[2] ? nb(b[2]) : null }; R.push({ t, titre, bande: bande && bande.b, largeur: bande && bande.l, ou: [lieu && 'à ' + lieu, zone && 'en ' + zone].filter(Boolean).join(', ') }); };
+      for (let l of page.split('\n')) {
+        l = l.trim(); if (/^(l'indice|IV\.|Nom|)$/.test(l)) continue; const d = DEBUT.exec(l); if (d && !/^(À|A) /.test(d[0] + (ici ? l : ''))) { poser(); ici = d[1] === indice; titre = lieu = zone = ''; bande = null; l = l.slice(d[0].length); } else if (d && d[1] === 'A' && /^A Emprise/.test(l)) { poser(); ici = indice === 'A'; titre = lieu = zone = ''; bande = null; l = l.slice(2); }
+        const c = /^Sur (?:la|les) communes? (?:de |des |du |d')(.+?)$/.exec(l), z = /^En (zones? [^:.]+?)(?: \([^)]*\))? ?:$/.exec(l) || /^(?:Règles|Dispositions) particulières en (zones? [^:.]+?) ?:$/.exec(l);
+        if (/^(Emprise au sol des constructions|Nature en ville|Implantation (?:par rapport|des constructions)[^:]*) ?:?$/.test(l)) { poser(); titre = l; lieu = zone = ''; bande = null; continue; }
+        if (c) { poser(); lieu = c[1].replace(/,? et (?:de |des |du |d')/g, ' et '); zone = ''; bande = null; continue; } if (z) { poser(); zone = z[1]; continue; }
+        if (/^[•▪]/.test(l)) { poser(); l = l.slice(1).trim(); } for (const [i, m] of l.split(/(?<=[a-zé%)]\.) (?=[A-ZÉ])/).entries()) { if (i) poser(); tas += ' ' + m; } if (/(?<=[a-zé%)])\.$/.test(l)) poser();
+      }
+      poser();
+    }
+    return R;
+  }
+  // Rend des cas écrits comme ceux d'Edifiable (valeur, condition, phrase), et ce qui n'a pas de place dans ses sujets : distance entre bâtiments, terrain d'angle, valeurs du biotope, nombre d'étages
+  function dispositions(j, lu, communes) {
+    const art = n => ((j.articles || []).find(a => String(a.number) === n) || {}).text || '', titreArt = q => (j.articles || []).find(a => q.test(a.document_heading || '')) || {}, cas = { limites: [], voie: [], verts: [], biotope: [], emprise: [] }, D = { cas, entre: null, angle: null, niveaux: [], coefs: null };
+    const quand = (i, p) => [`indice ${i}`, p.ou].filter(Boolean).join(', '), S = (q, i) => i ? phrasesIndice(titreArt(q).text, i) : [], PCT = '(\\d+(?:[.,]\\d+)?) ?%';
+    for (const p of S(/^emprise au sol/i, lu.emprise)) {
+      const de = p.bande === 'rue' && p.largeur ? `de la bande principale de ${fr(p.largeur)} m` : p.bande === 'fond' ? 'de la bande secondaire' : p.bande ? null : 'du terrain', q = { when: quand(lu.emprise, p), sentence: p.t };
+      const m = new RegExp(`^(?:En plus de la règle ci-dessus, )?(?:[Dd]ans la bande [^:,]*[:,] )?(?:[Uu]ne part de |au minimum )${PCT}(?: minimum)? de la superficie du terrain(?: située dans cette bande)? (?:doit|doivent) être traitée?s? en (espace de pleine terre|coefficient de biotope)`).exec(p.t); if (m && de) cas[/biotope/.test(m[2]) ? 'biotope' : 'verts'].push({ value: `${m[1]} % ${de} en ${/biotope/.test(m[2]) ? 'coefficient de biotope' : 'pleine terre'}`, ...q });
+      const f = p.bande === 'fond' && new RegExp(`^Dans la bande secondaire, l'emprise au sol des constructions est limitée à ${PCT} maximum de la superficie du terrain située dans cette bande\\.?$`).exec(p.t); if (f) cas.emprise.push({ value: `${f[1]} % de la bande secondaire`, ...q });
+      if (p.bande === 'fond' && /^Cette dernière disposition ne s'applique pas .*constructions existantes implantées partiellement ou totalement en bande secondaire/.test(p.t) && cas.verts.some(c => /bande secondaire/.test(c.value))) D.terreSauf = p.t;
+      if (/situé à l'angle de deux voies/.test(p.t) && /une seule des bandes principales/.test(p.t)) { const k = condition(p.ou, { libelle: j.libelle, base: j.base, noms: communes, plusieurs: true }); if (k.vaut) D.angle = { phrase: p.t, article: titreArt(/^emprise au sol/i).number || '' }; }
+    }
+    const sansRegle = t => { const m = /^En (zones? [^,]+), Il n'est pas fixé de règle/i.exec(t); return !!m && condition('en ' + m[1], { libelle: j.libelle, base: j.base, noms: communes, plusieurs: true }).vaut; }; let retrait = '', hors = false; for (const p of S(/^implantation.*limites|limites séparatives/i, lu.limites)) {
+      const ENTRE = /^La distance séparant deux constructions non contiguës doit être au moins égale à la (moitié) de la hauteur de la construction la plus haute, avec un minimum de (\d+(?:[.,]\d+)?) mètres\.?$/.exec(p.t), RET = /^La distance de retrait comptée horizontalement de tout point de la construction au point le plus proche de la limite séparative, doit être au moins égale à la moitié de la hauteur de la construction, avec un minimum de (\d+(?:[.,]\d+)?) mètres\.?$/.exec(p.t);
+      const k = condition(p.ou, { libelle: j.libelle, base: j.base, noms: communes, plusieurs: true }); if (/les unes par/.test(p.titre)) { if (sansRegle(p.t)) D.entre = null; else if (ENTRE && k.vaut) D.entre = { part: 0.5, min: nb(ENTRE[2]), phrase: p.t, article: titreArt(/^implantation.*limites|limites séparatives/i).number || '', ...(p.ou ? { condition: p.ou } : {}) }; continue; }
+      if (/^L'implantation des constructions est possible sur les limites séparatives ou en retrait\.?$/.test(p.t) && !p.ou) retrait = p.t; else if (RET && retrait && !p.ou) cas.limites.push({ value: `en limite ou à la moitié de la hauteur, au moins ${fr(nb(RET[1]))} m`, when: quand(lu.limites, p), sentence: `${retrait} En cas de retrait : ${p.t}` }); else if (k.vaut && p.ou && /\d+ mètres/.test(p.t)) hors = true; else if (sansRegle(p.t)) hors = true;
+    }
+    if (hors) cas.limites = [];   // une autre distance est écrite pour cette commune ou cette zone : à lire
+    { const V = S(/^implantation.*(voies|emprises publiques)/i, lu.voie); if (V.length && /^Il n'est pas fixé de règle\.?$/.test(V[0].t) && !V[0].ou && !V.slice(1).some(p => /\d+ mètres/.test(p.t) && condition(p.ou, { libelle: j.libelle, base: j.base, noms: communes, plusieurs: true }).vaut)) cas.voie.push({ value: 'non réglementée', when: `indice ${lu.voie}`, sentence: V[0].t }); }
+    { let m = null; for (const p of S(/^hauteur/i, lu.hauteur)) { if (p.ou) continue; const h = /La hauteur des constructions est limitée à (\d+(?:[.,]\d+)?) mètres maximum/.exec(p.t), n = /Le nombre de niveaux est limité à R ?\+ ?(\d+) maximum/.exec(p.t); if (h) m = { bande: p.bande, metres: nb(h[1]) }; if (n && m && m.bande === p.bande) { D.niveaux.push({ ...m, niveaux: +n[1] }); m = null; } } }
+    // Valeur écologique : le règlement donne l'équivalence de 100 m² de pleine terre pour chaque épaisseur de terre
+    const def = plat(art('1')).replace(/\s+/g, ' '), e = /100 m² d'espace en pleine terre (.{0,500})/.exec(def); if (e) {
+      const K = Object.fromEntries([...e[1].matchAll(/(\d+) m² d'épaisseur de terre végétale (?:[^\d.]{0,40}?)d'au moins (\d+) cm/g)].map(m => [m[2], 100 / +m[1]])), t1 = /Sur les communes de ([^.]{3,120}?) Le type de surface n°1 n'est pas comptabilisé dans le calcul du coefficient de biotope/.exec(def), sans1 = !!t1 && communes.length > 0 && communes.every(c => nu(t1[1]).includes(nomCourt(c)));
+      if (K[30]) D.coefs = { terre30: K[30], terre70: K[70] || null, pleine: 1, sans1, phrase: t1 && sans1 ? t1[0].replace(/^.*? Le type/, 'Le type') + '.' : '', article: '1' };
+    }
+    return D;
+  }
+
   // ---------- lecture ----------
   // json(url) : la lecture de chaque outil (délai, file). Rend ce qu'Edifiable dit de la zone, ou pourquoi il ne dit rien : muet, document, zone.
+  // Les dispositions communes ne sont demandées que si le règlement emploie des indices. Sans réponse, ce qu'elles diraient reste à lire.
   async function edifiable(z, communes, json) {
     let commune = null, autre = null;
     const code = /^DU_(\d{5})$/.exec(z.partition || ''), L = code ? [{ insee: code[1] }] : communes;
@@ -2324,7 +2381,7 @@ const LECTEUR_PLU = (() => {
     const j = await json(`${EDIFIABLE}${encodeURIComponent(commune.insee)}/zone/${encodeURIComponent(t.code)}`); if (!j || !j.zone || !Array.isArray(j.rules)) return { raison: 'zone' };
     if (!memeDocument((j.zone.document || {}).name, z.idurba)) return { raison: 'document', autre: (j.zone.document || {}).name };
     if (t.sure === false && !(j.zone.sectors || []).some(s => s.toUpperCase() === z.libelle.toUpperCase()) && !j.rules.some(r => r.cases.some(c => new RegExp(`(^|[^A-Za-z0-9])${z.libelle.replace(/[^\w]/g, '\\$&')}($|[^A-Za-z0-9])`).test(c.when || '')))) return { raison: 'zone' };
-    return { zone: j.zone.code, mere: t.mere, document: j.zone.document.name, date: j.zone.document.approved_on || '', lien: ((commune.j.regulation.zones.find(x => x.code === t.code) || {}).page_url) || '', regles: j.rules, regle: s => j.rules.find(r => r.topic === s && r.cases.length) };
+    return { zone: j.zone.code, mere: t.mere, document: j.zone.document.name, date: j.zone.document.approved_on || '', toutes: `${EDIFIABLE}${encodeURIComponent(commune.insee)}/zone/%2A`, insee: commune.insee, lien: ((commune.j.regulation.zones.find(x => x.code === t.code) || {}).page_url) || '', regles: j.rules, regle: s => j.rules.find(r => r.topic === s && r.cases.length) };
   }
   // site : anneau. communes : [{ insee, nom }], celle du site d'abord. zones : [{ libelle, part, partition, idurba, reglement, polys }].
   // prescriptions : [{ typepsc, stypepsc, libelle, txt, lien, geometrie }], ou null si le Géoportail n'a pas répondu. longueurDedans(ligne, anneau) : mètres.
@@ -2334,24 +2391,41 @@ const LECTEUR_PLU = (() => {
       const z = { ...z0, T, dedans: T.faire('intersection', [T.vers([site])], z0.polys.map(T.vers)) };
       let E = null, muet = false; try { E = await edifiable(z, communes, une); } catch (e) { muet = true; }
       const lue = E && E.regles ? E : null, plan = prescriptions ? planDe(site, z, prescriptions, longueurDedans) : [], I = lue ? indices(z.libelle, lue.zone, lue.regles) : null, date = DONNEES_SITE.versionDocument(z.idurba);
-      const lu = { ...(I ? I.lu : {}), ...(choisis[z.libelle] || {}) }; if (lu.emprise) lu.verts = lu.emprise;
+      const lu = { ...(I ? I.lu : {}), ...(choisis[z.libelle] || {}) }; if (lu.emprise) lu.verts = lu.biotope = lu.emprise;
       const intercommunal = !/^DU_\d{5}$/.test(z.partition || ''), ctx = { libelle: z.libelle, base: lue ? lue.zone : z.libelle, noms: communes.map(c => c.nom).filter(Boolean), plusieurs: intercommunal, secteurs: plan.filter(p => p.type === 'secteur').map(p => p.secteur), indices: I ? lu : {}, choix: I ? I.choix : {}, document: z.idurba, date };
       const vide = E && !lue ? { raison: E.raison, regle: () => null } : null, source = lue || vide;
       const emp = regle('emprise', ctx, source, plan); ctx.bande = emp.bandes && emp.bandes.largeur;
-      const regles = Object.fromEntries(SUJETS.map(s => [s, s === 'emprise' ? emp : regle(s, ctx, source, plan)]));
-      return { libelle: z.libelle, part: z.part, contour: T.retour(z.dedans), reglement: z.reglement, document: z.idurba, date, edifiable: muet ? 'muet' : lue ? 'lu' : E.raison, autreDocument: (E && E.autre) || '', zoneLue: lue ? lue.zone : '', lienEdifiable: lue ? lue.lien : '', mere: !!(lue && lue.mere), dateEdifiable: lue ? lue.date : '', planMuet: !prescriptions, plan, indices: I ? lu : null, regles, logement: lue ? logement(ctx, lue) : null };
+      const regles = Object.fromEntries(SUJETS.map(s => [s, s === 'emprise' ? emp : regle(s, ctx, source, plan)])); let biotope = regle('biotope', ctx, lue && { ...lue, regle: () => lue.regle('verts') } || source, plan), D = null;
+      if (lue && I && (lu.emprise || lu.limites || lu.hauteur)) try {
+        const j = await une(lue.toutes), ici = communes.filter(c => c.insee === lue.insee || !lue.insee).map(c => c.nom).filter(Boolean); if (j && j.zone && memeDocument((j.zone.document || {}).name, z.idurba)) D = dispositions({ ...j, libelle: z.libelle, base: lue.zone }, lu, ctx.noms.length ? ctx.noms : ici);
+      } catch (e) { }
+      if (D) {
+        const avec = s => { const c = D.cas[s] || []; return c.length ? regle(s, ctx, { ...lue, zone: 'dispositions communes', regle: () => ({ topic: s, cases: c, article: '' }) }, plan) : null; };
+        for (const s of ['voie', 'limites', 'verts']) if (regles[s].etat === 'lire' && regles[s].raison !== 'plan') regles[s] = avec(s) || regles[s]; if (biotope.etat === 'lire') biotope = avec('biotope') || biotope;
+        // L'emprise derrière la bande sur rue, si elle manque : la phrase de l'indice la donne (Est Ensemble, indice P)
+        if (D.cas.emprise.length && emp.bandes && !emp.bandes.fond) {
+          const X = D.cas.emprise, src = lue.regle('emprise'), r = regle('emprise', ctx, { ...lue, regle: () => ({ ...src, cases: [...src.cases, ...X] }) }, plan); if (r.bandes && r.bandes.fond) { for (const c of r.cas) if (X.some(x => x.sentence === c.phrase)) Object.assign(c, { zone: 'dispositions communes', article: '' }); regles.emprise = r; }
+        }
+        // La pleine terre écrite deux fois : une part de tout le terrain, et une autre de la bande secondaire. Les deux valent ensemble, ce n'est pas un choix.
+        const V = avec('verts'), P = V ? V.cas.filter(c => c.role === 'general' && c.type === 'part') : [], tout = P.filter(c => !c.bande), der = P.filter(c => c.bande === 'fond');
+        if (tout.length === 1 && der.length === 1 && P.length === 2 && regles.emprise.bandes && regles.emprise.bandes.largeur) regles.verts.terre = { largeur: regles.emprise.bandes.largeur, tout: tout[0], fond: der[0], sauf: D.terreSauf || '' };
+        const B = regles.hauteur.bandes; for (const n of D.niveaux) for (const c of regles.hauteur.cas) if (c.metres === n.metres && (c.bande || null) === (n.bande || null)) c.niveaux = n.niveaux; if (B) for (const c of [B.rue, B.fond]) { const x = c && regles.hauteur.cas.find(y => y.metres === c.metres && y.bande === c.bande); if (x && x.niveaux != null) c.niveaux = x.niveaux; }
+      }
+      const plus = { biotope, entre: D && D.entre, angle: D && D.angle, coefs: D && D.coefs };
+      return { libelle: z.libelle, part: z.part, contour: T.retour(z.dedans), reglement: z.reglement, document: z.idurba, date, edifiable: muet ? 'muet' : lue ? 'lu' : E.raison, autreDocument: (E && E.autre) || '', zoneLue: lue ? lue.zone : '', lienEdifiable: lue ? lue.lien : '', mere: !!(lue && lue.mere), dateEdifiable: lue ? lue.date : '', planMuet: !prescriptions, plan, indices: I ? lu : null, regles, plus, logement: lue ? logement(ctx, lue) : null };
     }));
     return { zones: Z, muet: Z.length > 0 && Z.every(z => z.edifiable === 'muet') };
   }
-  return { lire, SUJETS, NOMS, EDIFIABLE, CODES_PLAN: ['15', '38', '39'], condition, mesurer, valeurPlan, zoneMere, indices };
+  return { lire, dispositions, SUJETS, NOMS, EDIFIABLE, CODES_PLAN: ['15', '38', '39'], condition, mesurer, valeurPlan, zoneMere, indices };
 })();
 
 // Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '2.7',
+  VERSION: '2.8',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['2.8', '« Règles du PLU » (plan local d\'urbanisme) lit plus de règles : la hauteur donnée par la largeur de la rue plus quelques mètres, et la pleine terre et l\'emprise au sol écrites par bande et par indice du plan. Un nombre qui n\'est pas sûr reste « à lire ».'],
     ['2.7', '« Règles du PLU » (plan local d\'urbanisme) se lit d\'un coup d\'œil : une petite coupe du terrain, de la rue au voisin, avec la hauteur et les reculs dessus. Ce que l\'outil n\'a pas lu y est marqué « à lire ». Dessous, une valeur courte par règle. Les conditions, la phrase officielle et la source s\'ouvrent d\'un clic. La zone choisie est foncée sur la carte.'],
     ['2.6', '« Protections du PLU » devient « Contraintes du PLU » (plan local d\'urbanisme) dans « Avant d\'acheter » : l\'outil lit aussi les secteurs où la construction est limitée, les terrains à protéger et les orientations d\'aménagement et de programmation (OAP) du site. Les trois contraintes les plus fortes sont dans la phrase, le reste dans le détail. Une hauteur écrite sur un trait du plan renvoie au règlement pour sa portée.'],
     ['2.5', 'Nouveau, « Règles du PLU » (plan local d\'urbanisme), à droite de l\'écran Site : hauteur maximale, recul sur la rue, recul des voisins, emprise au sol et pleine terre de chaque zone, avec la phrase officielle, la source et le lien. Quand le plan et le texte ne disent pas la même chose, les deux valeurs sont montrées. « Avant d\'acheter » dit quand le logement semble interdit, à confirmer dans le règlement.'],
@@ -9860,7 +9934,7 @@ const PLU = window.PLU = (() => {
     if (r.bandes) {
       const a = r.bandes.rue, b = r.bandes.fond, l = r.bandes.largeur ? `${fr(r.bandes.largeur)} m de la rue` : '', loin = l ? 'après ' + l : 'plus loin de la rue';
       if (a.type === 'libre') return b ? [b.court, `${loin}, libre avant`] : ['À lire en partie', `libre ${l ? 'jusqu\'à ' + l : 'sur la rue'}`];
-      return [`${a.court.replace(/ au plus$/, '')}, puis ${b ? bas(b.court) : 'à lire'}`, [/étroite/.test(cond) ? loin.replace(' de la rue', '') : loin, cond].filter(Boolean).join(', ')];
+      return [`${a.court.replace(/ au (plus|moins)$/, '')}, puis ${b ? bas(b.court) : 'à lire'}`, [/étroite/.test(cond) ? loin.replace(' de la rue', '') : loin, cond].filter(Boolean).join(', ')];
     }
     if (r.etat === 'deux') return [`${uniques(duPlan(r))} ou ${uniques(duTexte(r))}`, `le plan dit ${uniques(duPlan(r))}, le texte ${uniques(duTexte(r))}`];
     if (r.etat === 'selon') return r.cas.every(x => x.source === 'plan') ? [uniques(duPlan(r)) || r.court, 'sur le plan seulement, à vérifier'] : r.court.length < 24 ? [r.court, 'voir le détail'] : ['Plusieurs cas', 'voir le détail'];
