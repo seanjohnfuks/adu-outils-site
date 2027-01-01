@@ -2315,12 +2315,53 @@ const LECTEUR_PLU = (() => {
     R.raison = 'absent'; return R;
   }
   const regle = (...a) => { const R = regle0(...a); R.autres = R.etat === 'valeur' || R.etat === 'deux' ? R.cas.filter(c => c.role === 'particulier').length : 0; return R; };
-  // Le logement : seulement une interdiction écrite pour cette zone. Rien trouvé ne veut pas dire autorisé, et rien n'est dit dans ce cas.
+  // ---------- les destinations ----------
+  // Ce que le règlement interdit, ou n'admet que sous condition, dans cette zone (point 193, Sean, 31/12/2026). Rien trouvé ne veut pas dire autorisé, et rien n'est dit dans ce cas.
+  // etat : « interdit », seulement si c'est écrit sans réserve. « condition » dès qu'une réserve, une exception ou une condition est écrite : jamais « interdit ».
+  const LOGE = /logement|habitation/i, RESERVE = /sauf|except|réserve|gardien|fonction|présence permanente|condition|seulement|uniquement|à moins|hors mention|autres? que|non liée|non destinée|en dehors de celles/i;
+  // Ce qui ne dit rien du logement neuf dans la zone : un rez-de-chaussée, une orientation, un bruit, un secteur inondable, des habitations de loisirs
+  const PARTIEL = /rez-de-chauss[ée]e|mono-orient|isolement|aux bruits|zone inondable|saisonnier/i, LEGERE = /(?:habitations?|logements?) légères?(?: de loisirs?)?/gi;
+  function destinations(ctx, E) {
+    const r = E && E.regle('usage'), L = []; if (!r) return L;
+    for (const c of r.cases) { const v = String(c.value || ''), w = String(c.when || ''), non = /\binterdit/i.test(v), oui = /\b(admis|autoris|maximum)/i.test(v); if (!non && !oui) continue; const q = condition(c.when, { ...ctx, indice: null }); if (!q.vaut || q.attend) continue;
+      if (oui && !non && !RESERVE.test(v + ' ' + w) && q.role === 'general') continue;   // admise sans condition
+      L.push({ etat: non && !RESERVE.test(v + ' ' + w) && q.role === 'general' ? 'interdit' : 'condition', valeur: v, condition: w, phrase: c.sentence || '', source: 'edifiable', zone: E.zone, document: E.document, date: E.date, page: null }); }
+    return L;
+  }
   function logement(ctx, E) {
-    const r = E && E.regle('usage'); if (!r) return null;
-    for (const c of r.cases) { if (!/(logement|habitation)[^.]*\binterdit/i.test(c.value) || /sauf|gardien|fonction/i.test(c.value)) continue; const q = condition(c.when, { ...ctx, indice: null }); if (q.vaut && !q.attend && q.role === 'general') return { valeur: c.value, condition: q.texte, phrase: c.sentence || '', source: 'edifiable', zone: E.zone, document: E.document, date: E.date, page: null }; }
+    if (!E) return null; const D = destinations(ctx, E), sans = t => t.replace(LEGERE, ''), dit = d => LOGE.test(sans(d.valeur + ' ' + d.condition)) && !PARTIEL.test(d.valeur), sur = D.find(d => d.etat === 'interdit' && LOGE.test(sans(d.valeur)) && !PARTIEL.test(d.valeur) && !/changement/i.test(d.valeur)); if (sur) return sur;
+    // Une réserve ne compte que si elle porte sur le logement neuf : interdit sous réserve, ou admis seulement pour le gardien. Une limite d'extension ou d'annexe ne dit rien du neuf.
+    const sous = D.find(d => d.etat === 'condition' && dit(d) && !/extension|surélévation|annexe|changement|étudiant/i.test(d.valeur) && (/interdit/i.test(d.valeur) && LOGE.test(sans(d.valeur)) || /gardien|(logement|habitation)s? de fonction|présence permanente/i.test(d.valeur + ' ' + d.condition))); return sous || logementTexte(ctx, E);
+  }
+  // Le texte des deux premiers articles, quand Edifiable n'en a rien rangé. Trois façons d'écrire reconnues, et pas d'autre :
+  //   « Sont interdites : les constructions à usage d'habitation »,
+  //   « Les constructions de toute nature sauf celles prévues à l'article 2 », et l'article 2 ne nomme pas le logement,
+  //   « Sont interdits les constructions qui ne sont ni autorisées ni admises sous condition », et rien dans l'article n'autorise ni n'admet le logement neuf.
+  function logementTexte(ctx, E) {
+    const A = (E.articles || []).filter(a => /destination|occupation|utilisation|usage|affectation|interdit/i.test(a.document_heading || a.heading || '')).slice(0, 2).map(a => ({ t: plat(a.text).replace(/\*/g, ''), titre: a.document_heading || a.heading || '' })); if (!A.length) return null;
+    const rend = (etat, phrase) => ({ etat, valeur: etat === 'interdit' ? 'Logement interdit' : 'Logement admis sous condition', condition: '', phrase: phrase.replace(/\s+/g, ' ').trim(), source: 'edifiable', zone: E.zone, document: E.document, date: E.date, page: null });
+    const lignes = t => t.replace(/([;:.])\s+(?=(?:\d{1,2}\.? |[a-z]\) |[-•▪] ?)?(?:Les |La |Le |L'|Dans |En |Sont ))/g, '$1\n').split('\n').map(l => l.trim()).filter(Boolean), ailleurs = l => { const m = /^(?:Dans|En|Pour) (?:les? |la |l')?(?:seuls? )?(?:sous-)?(?:secteurs?|zones?)? ?((?:\d?A?U|N|A)[A-Za-z0-9*]*)/.exec(l); return m ? !designe(m[1], ctx.libelle, ctx.base) || (designe(m[1], ctx.libelle, ctx.base) === 1 && m[1].toUpperCase() !== ctx.base.toUpperCase()) && !ctx.libelle.toUpperCase().startsWith(m[1].toUpperCase()) : false; };
+    // 1. la liste des interdictions
+    let interdit = /interdit/i.test(A[0].titre) && !/autoris|admis|condition/i.test(A[0].titre), hors = false;
+    for (const l of lignes(A[0].t)) {
+      if (/^(?:Dans|En|Pour) (?:les? |la )?(?:sous-)?(?:secteurs?|zones?)/.test(l)) hors = ailleurs(l) || !/interdit/i.test(l); else if (/\bsont (?:toutefois |également )?(?:autorisé|admis)|\bsoumis(?:es?)? à (?:des )?conditions?/i.test(l)) interdit = false; else if (/\bsont interdit(e|s|es)\b/i.test(l)) { interdit = true; hors = false; }
+      if (interdit && !hors && /^(?:\d{1,2}\.? |[a-z]\) |[-•▪] ?)?(?:Sont interdite?s? ?:? ?)?(?:Les |Toutes les |Toute )?(?:nouvelles )?constructions?(?: nouvelles)? (?:(?:à|destinées?) (?:usage|destination)|destinées?) (?:exclusive )?(?:d'|de |au |à l'|à )(?:logement|habitation)s?\b/i.test(l) && !/légères/i.test(l) && !PARTIEL.test(l)) return rend(RESERVE.test(l) || /vis[ée]e?s à l'article/i.test(l) ? 'condition' : 'interdit', l);
+    }
+    // 2. tout est interdit, sauf l'article suivant
+    const tout = /(?:^|\n|\. )(?:1\.? ?)?((?:Sont interdite?s? ?:? ?)?(?:Les|Toutes les) constructions de toute nature,? (?:sauf|à l'exception de) celles (?:prévues|mentionnées|visées|autorisées) à l'article [A-Z0-9.\s-]{1,12}?\d)/i.exec(A[0].t); if (tout && A[1]) { const m = A[1].t.split(/(?<=[.;])\s+/).find(x => LOGE.test(x) && !/légères/i.test(x)); return m ? rend('condition', m) : rend('interdit', tout[1] + '.'); }
+    // 3. la liste fermée : le tableau n'a aucune case « autorisé », et le logement n'est pas dans ce qui est admis
+    const ferme = /(Sont interdits les constructions,? [^.]*?qui ne sont ni autorisés ni admis sous condition[^.,]*)/i.exec(A[0].t.replace(/\s+/g, ' ')); if (ferme && !A[0].t.split('\n').some(l => /^autorisée?s?$/i.test(l.trim()) || /(^| )autorisées?$/.test(l.trim()) && l.trim().split(' ').length < 4)) {
+      const admis = A[0].t.replace(/\s+/g, ' ').split(/(?=[a-z]\) |Article \d)/).filter(x => /\badmises?\b/.test(x) && /Logement/.test(x) && !/extension/i.test(x) && !/Destination Habitation/.test(x)); return admis.length ? rend('condition', admis[0]) : rend('interdit', ferme[1] + '.'); }
     return null;
   }
+  // Les destinations écrites dans les données du Géoportail (CNIG, page 29 : 20 habitation, 21 logement), quand la commune les a remplies. Peu le font.
+  function logementOfficiel(p, z) {
+    if (!p) return null; const a = k => new Set(String(p[k] || '').split(/\D+/).filter(Boolean)), N = a('destnon'), C = a('destcdt'), O = a('destoui'), k = [N, C, O].some(s => s.has('21')) ? '21' : '20', mot = k === '21' ? 'Logement' : 'Habitation';
+    if (O.has(k) || N.has(k) === C.has(k)) return null; return { etat: N.has(k) ? 'interdit' : 'condition', valeur: `${mot} : ${N.has(k) ? 'interdit' : 'sous condition'}`, condition: '', phrase: '', source: 'geoportail', zone: z.libelle, document: z.idurba, date: '', page: null };
+  }
+  // Les mots de l'écran, les mêmes dans tous les outils. Zones : [{ nom, logement }]
+  const ditLogement = l => l.etat === 'interdit' ? 'semble interdit' : 'sous condition';
+  const phraseLogement = Z => { const G = ['interdit', 'condition'].map(e => Z.filter(z => z.logement && z.logement.etat === e)).filter(g => g.length); return G.length ? `Logement\u00a0: ${G.map(g => `${ditLogement(g[0].logement)} en zone${g.length > 1 ? 's' : ''} ${g.map(z => z.nom).join(' et ')}`).join(', ')}, à vérifier.` : ''; };
 
   // ---------- les dispositions communes à toutes les zones ----------
   // Dans un règlement à indices (Est Ensemble), les règles sont écrites une seule fois, par indice, dans des articles communs que les règles déjà rangées d'Edifiable ne couvrent pas toutes.
@@ -2381,8 +2422,9 @@ const LECTEUR_PLU = (() => {
     const j = await json(`${EDIFIABLE}${encodeURIComponent(commune.insee)}/zone/${encodeURIComponent(t.code)}`); if (!j || !j.zone || !Array.isArray(j.rules)) return { raison: 'zone' };
     if (!memeDocument((j.zone.document || {}).name, z.idurba)) return { raison: 'document', autre: (j.zone.document || {}).name };
     if (t.sure === false && !(j.zone.sectors || []).some(s => s.toUpperCase() === z.libelle.toUpperCase()) && !j.rules.some(r => r.cases.some(c => new RegExp(`(^|[^A-Za-z0-9])${z.libelle.replace(/[^\w]/g, '\\$&')}($|[^A-Za-z0-9])`).test(c.when || '')))) return { raison: 'zone' };
-    return { zone: j.zone.code, mere: t.mere, document: j.zone.document.name, date: j.zone.document.approved_on || '', toutes: `${EDIFIABLE}${encodeURIComponent(commune.insee)}/zone/%2A`, insee: commune.insee, lien: ((commune.j.regulation.zones.find(x => x.code === t.code) || {}).page_url) || '', regles: j.rules, regle: s => j.rules.find(r => r.topic === s && r.cases.length) };
+    return { zone: j.zone.code, mere: t.mere, document: j.zone.document.name, date: j.zone.document.approved_on || '', toutes: `${EDIFIABLE}${encodeURIComponent(commune.insee)}/zone/%2A`, insee: commune.insee, lien: ((commune.j.regulation.zones.find(x => x.code === t.code) || {}).page_url) || '', regles: j.rules, articles: j.articles || [], regle: s => j.rules.find(r => r.topic === s && r.cases.length) };
   }
+  // zones[].officiel, facultatif : les destinations de la zone au Géoportail (destnon, destcdt, destoui).
   // site : anneau. communes : [{ insee, nom }], celle du site d'abord. zones : [{ libelle, part, partition, idurba, reglement, polys }].
   // prescriptions : [{ typepsc, stypepsc, libelle, txt, lien, geometrie }], ou null si le Géoportail n'a pas répondu. longueurDedans(ligne, anneau) : mètres.
   async function lire({ site, communes, zones, prescriptions, json, longueurDedans, indices: choisis = {} }) {
@@ -2412,19 +2454,20 @@ const LECTEUR_PLU = (() => {
         const B = regles.hauteur.bandes; for (const n of D.niveaux) for (const c of regles.hauteur.cas) if (c.metres === n.metres && (c.bande || null) === (n.bande || null)) c.niveaux = n.niveaux; if (B) for (const c of [B.rue, B.fond]) { const x = c && regles.hauteur.cas.find(y => y.metres === c.metres && y.bande === c.bande); if (x && x.niveaux != null) c.niveaux = x.niveaux; }
       }
       const plus = { biotope, entre: D && D.entre, angle: D && D.angle, coefs: D && D.coefs };
-      return { libelle: z.libelle, part: z.part, contour: T.retour(z.dedans), reglement: z.reglement, document: z.idurba, date, edifiable: muet ? 'muet' : lue ? 'lu' : E.raison, autreDocument: (E && E.autre) || '', zoneLue: lue ? lue.zone : '', lienEdifiable: lue ? lue.lien : '', mere: !!(lue && lue.mere), dateEdifiable: lue ? lue.date : '', planMuet: !prescriptions, plan, indices: I ? lu : null, regles, plus, logement: lue ? logement(ctx, lue) : null };
+      return { libelle: z.libelle, part: z.part, contour: T.retour(z.dedans), reglement: z.reglement, document: z.idurba, date, edifiable: muet ? 'muet' : lue ? 'lu' : E.raison, autreDocument: (E && E.autre) || '', zoneLue: lue ? lue.zone : '', lienEdifiable: lue ? lue.lien : '', mere: !!(lue && lue.mere), dateEdifiable: lue ? lue.date : '', planMuet: !prescriptions, plan, indices: I ? lu : null, regles, plus, logement: (lue ? logement(ctx, lue) : null) || logementOfficiel(z0.officiel, z), destinations: lue ? destinations(ctx, lue) : [] };
     }));
     return { zones: Z, muet: Z.length > 0 && Z.every(z => z.edifiable === 'muet') };
   }
-  return { lire, dispositions, SUJETS, NOMS, EDIFIABLE, CODES_PLAN: ['15', '38', '39'], condition, mesurer, valeurPlan, zoneMere, indices };
+  return { lire, dispositions, ditLogement, phraseLogement, SUJETS, NOMS, EDIFIABLE, CODES_PLAN: ['15', '38', '39'], condition, mesurer, valeurPlan, zoneMere, indices };
 })();
 
 // Cartes de site ADU – version 1.10 du 25/11/2026.
 // REGLAGES : tout ce qu'on peut changer sans toucher au reste du code.
 const REGLAGES = {
-  VERSION: '2.8',
+  VERSION: '2.9',
   // v1.23 : bouton « Nouveautés », une ligne par version (la plus récente en haut)
   NOUVEAUTES: [
+    ['2.9', '« Avant d\'acheter » dit plus souvent quand le logement semble interdit dans une zone, et dit maintenant « sous condition, à vérifier » quand le règlement ne l\'admet que pour un gardien ou sous réserve. La phrase du règlement est dans le détail.'],
     ['2.8', '« Règles du PLU » (plan local d\'urbanisme) lit plus de règles : la hauteur donnée par la largeur de la rue plus quelques mètres, et la pleine terre et l\'emprise au sol écrites par bande et par indice du plan. Un nombre qui n\'est pas sûr reste « à lire ».'],
     ['2.7', '« Règles du PLU » (plan local d\'urbanisme) se lit d\'un coup d\'œil : une petite coupe du terrain, de la rue au voisin, avec la hauteur et les reculs dessus. Ce que l\'outil n\'a pas lu y est marqué « à lire ». Dessous, une valeur courte par règle. Les conditions, la phrase officielle et la source s\'ouvrent d\'un clic. La zone choisie est foncée sur la carte.'],
     ['2.6', '« Protections du PLU » devient « Contraintes du PLU » (plan local d\'urbanisme) dans « Avant d\'acheter » : l\'outil lit aussi les secteurs où la construction est limitée, les terrains à protéger et les orientations d\'aménagement et de programmation (OAP) du site. Les trois contraintes les plus fortes sont dans la phrase, le reste dans le détail. Une hauteur écrite sur un trait du plan renvoie au règlement pour sa portée.'],
@@ -9646,7 +9689,7 @@ const AVANT_LIRE = (() => {
     const [plan, communes] = await Promise.all([Promise.all(['planS', 'planL'].map(k => couche(R, k))).then(L => L.flatMap(x => x.F)).catch(e => { R.erreurs.push('Géoportail de l\'urbanisme, plan : ' + e.message); return null; }),
       z.every(x => /^DU_\d{5}$/.test(x.partition)) ? [] : COMMUNE_SITE.communes(R.site, u => lire(R, u, Array.isArray)).catch(e => { R.erreurs.push('Commune du site : ' + e.message); return []; })]);
     const r = await LECTEUR_PLU.lire({ site: R.site, communes, longueurDedans, json: u => edifiable(R, u),
-      zones: z.map(x => ({ ...x, idurba: x.version, polys: F.filter(f => (f.properties.libelle || '') === x.libelle && (f.properties.partition || '') === x.partition).flatMap(f => couperPolys(polysGeo(f.geometry), b)) })),
+      zones: z.map(x => ({ ...x, idurba: x.version, officiel: (F.find(f => (f.properties.libelle || '') === x.libelle && (f.properties.partition || '') === x.partition) || {}).properties, polys: F.filter(f => (f.properties.libelle || '') === x.libelle && (f.properties.partition || '') === x.partition).flatMap(f => couperPolys(polysGeo(f.geometry), b)) })),
       prescriptions: plan && plan.map(f => ({ ...f.properties, libelle: accents(f.properties.libelle), txt: accents(f.properties.txt), typepsc: String(f.properties.typepsc), stypepsc: String(f.properties.stypepsc), lien: documentGpu(f.properties, f.properties.urlfic || f.properties.nomfic), geometrie: f.geometry && (/Polygon$/.test(f.geometry.type) ? { type: 'MultiPolygon', coordinates: couperPolys(polysGeo(f.geometry), b) } : f.geometry) })) });
     if (r.zones.some(x => x.edifiable === 'muet')) R.erreurs.push('Edifiable : pas de réponse'); return r;
   }
@@ -9711,7 +9754,7 @@ const AVANT = window.AVANT = (() => {
   const BOFIP = 'https://bofip.impots.gouv.fr/doctrine/pgp/2504-PGP', GPU_MUET = 'le Géoportail de l\'urbanisme n\'a pas répondu', ouverts = new Set(), gardees = new Map();
   let R = null, delai = 0, deplie = false;
   const bas = t => t.charAt(0).toLowerCase() + t.slice(1), haut = t => t.charAt(0).toUpperCase() + t.slice(1), s = n => n > 1 ? 's' : '', et = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
-  const cite = t => `«\u00a0${esc(t)}\u00a0»`, citation = (t, suite) => `<p class="avCite">${cite(t)}${suite ? ', ' + suite : ''}</p>`, lien = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : '';
+  const cite = t => `«\u00a0${esc(t)}\u00a0»`, citation = (t, suite) => `<p class="avCite">${cite(String(t).replace(/«\s*/g, '“').replace(/\s*»/g, '”'))}${suite ? ', ' + suite : ''}</p>`, lien = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : '';
   const pct = p => p >= 0.9995 ? 'tout le site' : p < 0.01 ? 'moins de 1\u00a0% du site' : Math.min(99, Math.round(p * 100)) + '\u00a0% du site';
   const reglement = (u, plus = '') => lien(u, `Ouvrir le règlement${plus}${/\.pdf($|#)/i.test(u) ? ' (PDF)' : ''}`);
 
@@ -9729,21 +9772,21 @@ const AVANT = window.AVANT = (() => {
   // ---------- les lignes ----------
   const OFFICIEL = { interdit: 'Interdit d\'après les données officielles', conditions: 'Sous conditions, à lire dans le règlement', autorise: 'Ni interdit ni sous conditions dans les données lues', contradiction: 'Données officielles contradictoires, règlement à lire', vide: 'Règlement à lire' };
   // 2.5 (point 151) : une interdiction lue par Edifiable est une proposition, « semble », à confirmer par la lecture de l'utilisateur. Rien trouvé n'est jamais « autorisé ».
-  const interditLu = z => { const x = R && R.P && R.P.zones.find(q => q.libelle === z.libelle); return z.dit !== 'interdit' && x && x.logement; };
+  const interditLu = z => { const x = R && R.P && R.P.zones.find(q => q.libelle === z.libelle); return x && x.logement && z.dit !== 'interdit' && !(z.dit === 'conditions' && x.logement.etat === 'condition') && x.logement; }, SEMBLE = l => l.etat === 'interdit' ? 'Semble interdit' : 'Sous condition, à vérifier';
   function ligneLogement(U) {
     const Z = U.zones.L.filter(z => z.part >= DONNEES_SITE.SEUIL_PART), petites = U.zones.L.filter(z => z.part < DONNEES_SITE.SEUIL_PART), T = lectures(), orphelines = Object.values(T).filter(l => !U.zones.L.some(z => z.libelle === l.libelle));
     const E = Z.map(z => { const l = T[z.libelle], bon = l && valable(l, z), semble = !bon && interditLu(z), pire = semble ? 'verifier' : z.dit === 'interdit' || (bon && l.avis === 'interdit') ? 'bloquer' : z.dit === 'autorise' && !(l && !bon) && !(bon && l.avis === 'conditions') ? 'rien' : 'verifier';
-      return { z, l, bon, semble, pire, mot: semble ? 'Semble interdit' + (l ? '. Votre lecture est à relire' : '') : [z.dit === 'vide' && l ? '' : OFFICIEL[z.dit], l ? bon ? texteLecture(l) : 'Votre lecture est à relire' : ''].filter(Boolean).join('. ') }; });
+      return { z, l, bon, semble, pire, mot: semble ? SEMBLE(semble) + (l ? '. Votre lecture est à relire' : '') : [z.dit === 'vide' && l ? '' : OFFICIEL[z.dit], l ? bon ? texteLecture(l) : 'Votre lecture est à relire' : ''].filter(Boolean).join('. ') }; });
     const sans = U.zones.sans >= DONNEES_SITE.SEUIL_PART, etat = E.some(e => e.pire === 'bloquer') ? 'bloquer' : !sans && !U.partiel.has('zone') && E.length && E.every(e => e.pire === 'rien') ? 'rien' : 'verifier';
     const nom = z => `${z.nom ? cite(z.nom) : 'Zone ' + esc(z.libelle)}, ${pct(z.part)}`, meme = E.every(e => e.mot === E[0].mot);
-    const phrase = (meme && E.length && !E[0].semble ? [E[0].mot, ...E.map(e => nom(e.z))] : E.map(e => e.semble ? `Semble interdit en zone ${esc(e.z.libelle)}, ${pct(e.z.part)}${e.l ? '. Votre lecture est à relire' : ''}` : `${nom(e.z)}\u00a0: ${bas(e.mot)}`)).concat(sans && E.length ? [`${pct(U.zones.sans)} sans zone publiée`] : [], U.partiel.has('zone') ? ['Réponse incomplète du Géoportail'] : [], orphelines.length ? [`${orphelines.length} autre${s(orphelines.length)} lecture${s(orphelines.length)} à relire`] : []);
+    const phrase = (meme && E.length && !E[0].semble ? [E[0].mot, ...E.map(e => nom(e.z))] : E.map(e => e.semble ? `${e.semble.etat === 'interdit' ? 'Semble interdit en zone ' : 'Sous condition, à vérifier\u00a0: '}${esc(e.z.libelle)}${e.semble.etat === 'interdit' ? ', ' + pct(e.z.part) : ''}${e.l ? '. Votre lecture est à relire' : ''}` : `${nom(e.z)}\u00a0: ${bas(e.mot)}`)).concat(sans && E.length ? [`${pct(U.zones.sans)} sans zone publiée`] : [], U.partiel.has('zone') ? ['Réponse incomplète du Géoportail'] : [], orphelines.length ? [`${orphelines.length} autre${s(orphelines.length)} lecture${s(orphelines.length)} à relire`] : []);
     const liens = [...new Set(Z.map(z => z.reglement).filter(Boolean))];
     const unSeul = Z.length > 1 && E.every(e => e.z.dit === 'vide' && !e.semble), VIDE = 'Les données officielles ne disent pas si le logement est autorisé. À lire dans le règlement\u00a0: ce qui est interdit et ce qui est soumis à conditions.';   // deux zones muettes : la même phrase une seule fois
     const bloc = e => { const z = e.z, l = e.l, dit = { vide: unSeul ? '' : VIDE,
         interdit: `Destinations interdites dans les données\u00a0: ${cite(z.mot)}${z.autres > 0 ? ` et ${z.autres} autre${s(z.autres)}` : ''}. À lire aussi\u00a0: les exceptions.`, conditions: `Les données officielles disent ${cite(z.mot)} sous conditions. Elles sont dans le règlement.`,
         autorise: `Les données officielles disent ${cite(z.mot)} autorisé${z.mot === 'Habitation' ? 'e' : ''}. Hauteur, emprise et autres règles restent à lire.`, contradiction: 'Les données officielles se contredisent sur le logement dans cette zone. Le règlement tranche.' }[z.dit];
       const relire = l && !e.bon ? `<p class="avRelire">À relire\u00a0: vous aviez noté «\u00a0${AVIS[l.avis]}\u00a0»${l.page ? ', p.\u00a0' + esc(l.page) : ''}, le ${esc(l.date)}. Le document a changé depuis.</p>` : '';
-      return `<div class="avZone" data-zone="${esc(z.libelle)}"><p><b>Zone ${esc(z.libelle)}</b>${z.nom ? ', ' + cite(z.nom) : ''}${Z.length > 1 ? ', ' + pct(z.part) : ''}</p>${e.semble ? `<p>Edifiable, un service privé qui lit le règlement, y trouve une interdiction. À confirmer dans le règlement.</p>${citation(e.semble.phrase || e.semble.valeur, e.semble.condition ? esc(e.semble.condition) : '')}` : dit ? `<p>${dit}</p>` : ''}${relire}<div class="avLecture" role="group" aria-label="Ma lecture du règlement, zone ${esc(z.libelle)}"><span class="avMot">Ma lecture</span><span class="avChoix">`
+      return `<div class="avZone" data-zone="${esc(z.libelle)}"><p><b>Zone ${esc(z.libelle)}</b>${z.nom ? ', ' + cite(z.nom) : ''}${Z.length > 1 ? ', ' + pct(z.part) : ''}</p>${e.semble ? `<p>Edifiable, un service privé qui lit le règlement, y trouve une ${e.semble.etat === 'interdit' ? 'interdiction' : 'condition'}. À confirmer dans le règlement.</p>${citation(e.semble.phrase || e.semble.valeur, e.semble.condition ? esc(e.semble.condition) : '')}` : dit ? `<p>${dit}</p>` : ''}${relire}<div class="avLecture" role="group" aria-label="Ma lecture du règlement, zone ${esc(z.libelle)}"><span class="avMot">Ma lecture</span><span class="avChoix">`
         + Object.entries(AVIS).map(([k, t]) => { const a = !!(e.bon && l.avis === k); return `<button type="button" class="petit${a ? ' actif' : ''}" data-avis="${k}" aria-pressed="${a}"${a ? ' title="Cliquez encore pour retirer la note"' : ''}>${t}</button>`; }).join('')
         + `</span>${l ? `<label class="avPage">Page du règlement<input data-page maxlength="12" inputmode="numeric" autocomplete="off" value="${esc(l.page)}"></label>` : ''}</div></div>`; };
     const V = [...new Set(Z.map(z => DONNEES_SITE.versionDocument(z.version)).filter(Boolean))];

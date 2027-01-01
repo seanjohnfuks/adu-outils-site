@@ -4,12 +4,17 @@ window.CONTENU = {
   {
    "id": "cartes",
    "nom": "Cartes",
-   "version": "2.8",
+   "version": "2.9",
    "date": "31/12/2026",
    "journal": [
     {
      "date": "31 décembre 2026",
      "versions": [
+      {
+       "v": "2.9",
+       "resume": "« Avant d'acheter » dit quand le logement est interdit ou n'est admis que sous condition.",
+       "detail": "« Avant d'acheter » dit plus souvent quand le logement semble interdit dans une zone, et dit maintenant « sous condition, à vérifier » quand le règlement ne l'admet que pour un gardien ou sous réserve. La phrase du règlement est dans le détail."
+      },
       {
        "v": "2.8",
        "resume": "« Règles du PLU » lit plus de règles : largeur de la rue, bandes et indices du plan.",
@@ -326,12 +331,17 @@ window.CONTENU = {
   {
    "id": "axonometries",
    "nom": "Axonométries",
-   "version": "2.4",
+   "version": "2.5",
    "date": "31/12/2026",
    "journal": [
     {
      "date": "31 décembre 2026",
      "versions": [
+      {
+       "v": "2.5",
+       "resume": "L'étude de capacité dit quand le logement n'est admis que sous condition.",
+       "detail": "Le volume maximal et l'étude de capacité disent quand le plan local d'urbanisme (PLU) n'admet le logement que sous condition, par exemple pour un gardien, avec la zone et la phrase du règlement. Dans ce cas, l'étude n'annonce plus de nombre de logements."
+      },
       {
        "v": "2.4",
        "resume": "Le volume maximal devient une image de présentation, et l'étude de capacité propose trois façons de l'occuper.",

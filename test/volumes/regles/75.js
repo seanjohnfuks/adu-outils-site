@@ -1,0 +1,1 @@
+REGLES_LUES("75",{"date":"2027-01-01","regles":[{"x":"La hauteur reste à lire : à lire sur le plan."},{"x":"La hauteur reste à lire : 1,9 m."},{"x":"Zone naturelle, agricole ou à urbaniser : à lire dans le règlement."}],"phrases":[],"zones":{"75056":{"UV":0,"UG":1,"UGSU":0,"N":2}},"versions":{"DU_75056":"75056_PLU_20260616"}});
